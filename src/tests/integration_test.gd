@@ -129,7 +129,9 @@ func _run() -> void:
 	_check(int(main.state) == ST_PLAYING, "card dismissed -> PLAYING")
 	_check(main.stands.has("aristotle_1") and main.stands.has("lincoln_1"),
 		"spare scriptures placed as stands (Library/Chapel)")
-	_check(main.stands.size() == 14, "all 14 scriptures placed as stands (got %d)" % main.stands.size())
+	_check(main.stands.size() == 16, "all 16 scriptures placed as stands (got %d)" % main.stands.size())
+	_check(main.stands.has("psalm_19_1") and main.stands.has("prov_4_23"),
+		"observatory scriptures placed (psalm_19_1/prov_4_23)")
 	_check(main.stands.has("prov_27_1") and main.stands.has("franklin_3"),
 		"workshop scriptures placed (prov_27_1/franklin_3)")
 	_check(main.pond != null, "zone2 pond built")
@@ -287,6 +289,24 @@ func _run() -> void:
 		main.panel._win()
 		await _frames(2)
 		_check(h4.defeated, "sir later beaten by sprint solve")
+		main._on_lesson_dismissed()
+		await _frames(2)
+
+	# --- v0.8: Worry Wisp encounter + reframe solve
+	var h5: Habit = null
+	for hh in main.habits:
+		if hh.habit_id == "worrywisp":
+			h5 = hh
+			break
+	_check(h5 != null, "worry wisp spawned")
+	if h5 != null:
+		await _prepare_for_encounter(h5)
+		_check(await _wait_for_state(ST_ENCOUNTER, 40), "proximity -> ENCOUNTER (worry wisp)")
+		main.panel._start_solve()
+		_check(main.panel._kind == "worrywisp", "worry wisp reframe mini-game starts")
+		main.panel._win()
+		await _frames(2)
+		_check(h5.defeated, "worry wisp beaten by reframe solve")
 		main._on_lesson_dismissed()
 		await _frames(2)
 

@@ -86,6 +86,19 @@
         "Sir Later shrank with every tap. Big jobs are just small starts wearing a trench coat.",
         "Done beats perfect beats someday. Your future self just sent a thank-you note."
       ]
+    },
+    "worrywisp": {
+      "flavor": "What if... what if... what if it all goes wrong?",
+      "givein_lessons": [
+        "Worry rehearses disasters that mostly never arrive — and charges you full price for the rehearsal.",
+        "Answering 'what if' with more 'what ifs' loops forever. One concrete next step breaks the loop.",
+        "Your brain treats worry like planning. It isn't — planning ends in an action, worry ends in a spiral."
+      ],
+      "solve_lessons": [
+        "You replaced a catastrophising thought with a grounded next step. Worry shrinks when it meets a plan.",
+        "Most rehearsed disasters never show up. The ones that do get handled better by a calm mind.",
+        "Name the worry, shrink it to one true sentence, do the next small thing. That's the whole spell."
+      ]
     }
   },
   "scriptures": [
@@ -130,7 +143,13 @@
       "tie_in": "procrastinator", "place": "workshop" },
     { "id": "franklin_3", "title": "Not Till Tomorrow", "source": "Benjamin Franklin, Poor Richard's Almanack (attributed)",
       "text": "Never leave that till tomorrow which you can do today.",
-      "tie_in": "procrastinator", "place": "workshop" }
+      "tie_in": "procrastinator", "place": "workshop" },
+    { "id": "psalm_19_1", "title": "Look Up", "source": "Psalm 19:1 (KJV)",
+      "text": "The heavens declare the glory of God; and the firmament sheweth his handywork.",
+      "tie_in": "worrywisp", "place": "observatory" },
+    { "id": "prov_4_23", "title": "Guard Your Heart", "source": "Proverbs 4:23 (KJV)",
+      "text": "Keep thy heart with all diligence; for out of it are the issues of life.",
+      "tie_in": "procrastinator", "place": "observatory" }
   ],
   "fail_lesson": "The habit slips away laughing — this time. Regroup at a Common Tree, breathe, and try the next one. Setbacks are tuition, not verdicts."
 }

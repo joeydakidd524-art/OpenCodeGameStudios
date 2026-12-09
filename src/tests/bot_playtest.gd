@@ -258,6 +258,20 @@ func _solve_encounter() -> bool:
 								_click(btn)
 								focus_idx += 1
 								break
+			"worrywisp":
+				odds_t += 1.0 / 60.0
+				if odds_t > 0.35:
+					odds_t = 0.0
+					var rw_q: String = ""
+					for c in main.panel._body.get_children():
+						if c is Label and (c as Label).text.contains("?"):
+							rw_q = (c as Label).text.trim_prefix("🧩 ").strip_edges()
+					for entry in EncounterPanel.REFRAME_Q:
+						if String(entry[0]) == rw_q:
+							for b in _all_buttons(main.panel._body):
+								if (b as Button).text == String(entry[1]):
+									_click(b as Button)
+							break
 			"procrastinator":
 				sprint_t += 1.0 / 60.0
 				if sprint_t > 0.12:

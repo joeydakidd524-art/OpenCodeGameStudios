@@ -33,7 +33,7 @@ No import step is needed beyond opening the project once in the editor.
 
 - Beat bad habits by solving (Gambler = odds, Smoky = breath timing,
   Pink Slip = priority order, Junk Monger = budget fit, Doom-Scroller 📱 =
-  memorize-and-repeat focus sequence, Sir Later 🐌 = mash-to-start sprint) to earn
+  memorize-and-repeat focus sequence, Sir Later 🐌 = mash-to-start sprint, Worry Wisp 🌀 = reframe the thought) to earn
   **Habit-Beat Points (HBP)** and grow your streak multiplier. Doom-Scrollers
   haunt Castle Hill; Sir Later naps on Zone 1–2 roads.
 - Gates: **80 HBP** → Wisdom Quarter, **200 HBP** → Castle Hill,

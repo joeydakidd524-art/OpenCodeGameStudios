@@ -227,6 +227,8 @@ func _draw() -> void:
 			_draw_doomscroller(bob, flash)
 		"procrastinator":
 			_draw_sir_later(bob, flash)
+		"worrywisp":
+			_draw_worrywisp(bob, flash)
 		_:
 			draw_circle(Vector2(0, bob), 16.0, Color("#44aa66"))
 	# chase telegraph ring (pulsing) + orbiting stars while stunned
@@ -398,3 +400,31 @@ func _draw_sir_later(bob: float, flash: bool) -> void:
 	var snail_x: float = 14.0 + sin(_phase * 0.4) * 2.0
 	draw_circle(Vector2(snail_x, 20), 4.5, Color("#d9a441"))
 	draw_circle(Vector2(snail_x - 3, 17), 3.0, Color("#b57f2e"))
+
+
+func _draw_worrywisp(bob: float, flash: bool) -> void:
+	var tremble: float = sin(_phase * 9.0) * 1.6
+	var c: Color = Color(0.62, 0.72, 0.82, 0.92) if not flash else Color.WHITE
+	var cx: float = tremble
+	# wavy wispy body
+	draw_circle(Vector2(cx, bob), 16.0, c)
+	draw_rect(Rect2(cx - 16, bob - 4, 32, 18), c)
+	for i in 4:
+		var x0: float = cx - 16.0 + float(i) * 8.0
+		var tip_y: float = 14.0 + bob + (sin(_phase * 7.0 + float(i)) * 3.0)
+		draw_colored_polygon(PackedVector2Array([Vector2(x0, 12 + bob), Vector2(x0 + 8, 12 + bob), Vector2(x0 + 4, tip_y + 3.0)]), c)
+	# spiral worried eyes + small wavy mouth
+	for sx in [-6.0, 6.0]:
+		draw_arc(Vector2(cx + sx, -4 + bob), 4.2, _phase * 2.0, _phase * 2.0 + PI * 1.6, 14, Color("#1d2c3a"), 1.8)
+	draw_arc(Vector2(cx, 6 + bob), 5.0, PI + 0.4, TAU - 0.4, 12, Color("#1d2c3a"), 2.0)
+	# sweat drop
+	draw_circle(Vector2(cx + 13, -6 + bob + sin(_phase * 3.0) * 2.0), 2.6, Color("#7fd4ff"))
+	# magnifying glass held up to worries
+	var lg := Vector2(cx + 17, 8 + bob)
+	draw_arc(lg, 7.0, 0, TAU, 20, Color("#8a5a33"), 2.5)
+	draw_line(lg + Vector2(5, 5), lg + Vector2(11, 11), Color("#8a5a33"), 3.0)
+	# floating question scribbles (dots + arcs)
+	for i in 2:
+		var qp := Vector2(cx - 14 + float(i) * 26.0, -20 + bob + sin(_phase * 4.0 + float(i) * 2.0) * 2.0)
+		draw_arc(qp, 4.0, -0.4, PI * 1.2, 10, Color(0.35, 0.5, 0.7, 0.9), 2.0)
+		draw_circle(qp + Vector2(-1, 7), 1.4, Color(0.35, 0.5, 0.7, 0.9))

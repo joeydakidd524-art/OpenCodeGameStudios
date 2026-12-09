@@ -8,8 +8,8 @@
 
 - **Project:** Habit Quest: Road to the Princess — 2D top-down open-world
   mobile game (Godot 4.3, GDScript, portrait 720×1280, GL Compatibility).
-- **Version:** 0.7.0 (dev), export presets at 0.4.0 → bump to 0.7.0 at next export.
-- **Verified:** logic 47/47 · integration 74/74 · bot playtest 13/13 ·
+- **Version:** 0.8.0 (dev), export presets at 0.4.0 → bump to 0.8.0 at next export.
+- **Verified:** logic 47/47 · integration 79/79 · bot playtest 13/13 ·
   export preflight all-pass · `--export-pack` Android .pck boots clean.
 - **Signing:** upload keystore generated at `$HOME/habit-quest-upload.keystore`
   (passwords `$HOME/.habitquest_keystore_passwords.txt`) — **back up off-device**;

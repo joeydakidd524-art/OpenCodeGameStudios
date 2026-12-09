@@ -225,6 +225,7 @@ func _habit_color(habit_id: String) -> Color:
 		"junkmonger": return Color("#c9b44a")
 		"doomscroller": return Color("#8e6cc8")
 		"procrastinator": return Color("#b8a6d9")
+		"worrywisp": return Color("#9fb6c9")
 	return Color.WHITE
 
 
@@ -435,6 +436,9 @@ func _building_defs() -> Array:
 		{"name": "Maker's Workshop", "pos": Vector2(2050, 1420), "size": Vector2(240, 160),
 		 "wall": Color("#8a97a8"), "roof": Color("#a85f3a"), "chapel": false, "zone": 1,
 		 "scriptures": ["prov_27_1", "franklin_3"], "interior": Vector2(6200, -3400)},
+		{"name": "Observatory", "pos": Vector2(430, 250), "size": Vector2(240, 160),
+		 "wall": Color("#7d8aa8"), "roof": Color("#33415e"), "chapel": false, "zone": 3,
+		 "scriptures": ["psalm_19_1", "prov_4_23"], "interior": Vector2(7600, -3400)},
 	]
 
 
@@ -528,6 +532,8 @@ func _build_habits() -> void:
 		["doomscroller", [Vector2(1500, 240), Vector2(900, 330), Vector2(1200, 400)]],
 		["procrastinator", [Vector2(1200, 1260), Vector2(700, 1460), Vector2(1700, 1200)]],
 		["procrastinator", [Vector2(900, 700), Vector2(1600, 980), Vector2(1200, 560)]],
+		["worrywisp", [Vector2(800, 900), Vector2(1700, 620), Vector2(1200, 980)]],
+		["worrywisp", [Vector2(600, 300), Vector2(1800, 250), Vector2(1200, 420)]],
 	]
 	for d in defs:
 		var h := Habit.new()
@@ -1031,7 +1037,7 @@ func _scan_interactable() -> void:
 	# doors / exits
 	for def in buildings_data:
 		if current_interior.is_empty():
-			if player.position.distance_to(def["door_in"]) < 50.0:
+			if player.position.distance_to(def["door_in"]) < 58.0:
 				consider.call("enter", def["door_in"], 1, "🚪 Enter " + String(def["name"]), def)
 		elif def["name"] == String(current_interior.get("name", "")):
 			if player.position.distance_to(def["exit_pos"]) < 54.0:
@@ -1278,6 +1284,7 @@ func _start_encounter(h: Habit) -> void:
 		"procrastinator": sting_pitch = 0.9
 		"junkmonger": sting_pitch = 1.15
 		"gambler": sting_pitch = 1.05
+		"worrywisp": sting_pitch = 0.95
 	audio.play("encounter", -6.0, sting_pitch)
 	if is_instance_valid(juice):
 		juice.ring(h.position, Color(1.0, 0.35, 0.3, 0.85), 52.0, 0.4, 3.0)

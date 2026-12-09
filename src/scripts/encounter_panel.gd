@@ -271,6 +271,7 @@ func _emoji(habit_id: String) -> String:
 		"junkmonger": return "🛍"
 		"doomscroller": return "📱"
 		"procrastinator": return "🐌"
+		"worrywisp": return "🌀"
 	return "👾"
 
 
@@ -293,6 +294,7 @@ func _start_solve() -> void:
 		"junkmonger": _build_budget()
 		"doomscroller": _build_focus()
 		"procrastinator": _build_sprint()
+		"worrywisp": _build_reframe()
 		_: _build_odds()
 	var first_btn: Button = _first_enabled_button(_body)
 	if first_btn != null:
@@ -382,6 +384,16 @@ func _fail(why: String) -> void:
 
 
 # --------------------------------------------------------------- gambler: odds
+
+const REFRAME_Q := [
+	["\"I'll definitely fail tomorrow,\" your brain says. Most grounded response?", "I prepared some — first step: review topic one now", ["Yes, I'm doomed, why try", "Tests don't matter at all, never study"]],
+	["One rejection arrives: \"No one will ever hire me.\" Grounded reply?", "One no is data about fit, not a verdict — apply to the next three", ["Everyone will always reject me", "Jobs are pointless, give up applying"]],
+	["A cough starts: \"This must be something serious.\" Grounded reply?", "A cough is a symptom to watch, not a diagnosis — rest, fluids, doctor if it worsens", ["Web said the worst case is certain", "Ignore it completely forever"]],
+	["Your friend hasn't replied in hours. Grounded reply?", "People get busy and forget — one kind follow-up beats scrolling their profile", ["They hate me now, obviously", "Message them twelve times today"]],
+	["Money feels tight this month. Grounded first step?", "List income, then trim one essential expense this week", ["Panic-spend to feel better", "Never look at the numbers again"]],
+	["Before presenting: \"Everyone will judge me.\" Grounded reply?", "Nervous energy helps focus — they came for the content, not a performance", ["They will definitely laugh at me", "Pretend to be sick and skip it"]],
+]
+
 
 const ODDS_Q := [
 	["Which is MOST likely?", "Heads on 1 coin (1 in 2)", ["Heads twice on 2 coins (1 in 4)", "A specific number on 1 die (1 in 6)"]],
@@ -649,6 +661,35 @@ func _build_focus_buttons() -> void:
 					(_focus_seq[_focus_next] if _focus_next < _focus_seq.size() else "?"))
 		)
 		row_box.add_child(b)
+
+
+# --------------------------------------------------------------- worry wisp: reframe
+
+func _build_reframe() -> void:
+	var pool: Array = []
+	for entry in REFRAME_Q:
+		pool.append(entry)
+	var q: Array = pool[_rng.randi_range(0, pool.size() - 1)]
+	var prompt := _mk(21, Color.WHITE)
+	prompt.text = "🧩 " + String(q[0])
+	prompt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_body.add_child(prompt)
+	var options: Array = [String(q[1])]
+	for d in q[2]:
+		options.append(String(d))
+	options.shuffle()
+	for opt in options:
+		var b := _btn(String(opt), Color("#4a6b7a"), 19)
+		var captured: String = String(opt)
+		var correct: String = String(q[1])
+		b.pressed.connect(func() -> void:
+			if captured == correct:
+				_win()
+			else:
+				b.disabled = true
+				_lose_heart("✗ The Wisp giggles: \"See? Disaster!\" — pick the grounded thought.")
+		)
+		_body.add_child(b)
 
 
 # --------------------------------------------------------------- sir later: sprint

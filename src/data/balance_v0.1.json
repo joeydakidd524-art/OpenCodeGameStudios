@@ -3,7 +3,7 @@
     "max_hp": 100,
     "speed": 200.0,
     "slash_cooldown_s": 0.45,
-    "slash_range_px": 58.0,
+    "slash_range_px": 66.0,
     "slash_stun_s": 1.2,
     "grace_after_thaw_s": 2.0
   },
@@ -56,7 +56,8 @@
     "pinkslip":  { "display_name": "Pink Slip",       "damage": 12, "speed": 130.0, "awareness": 185.0 },
     "junkmonger":{ "display_name": "Junk Monger",     "damage": 12, "speed": 115.0, "awareness": 180.0 },
     "doomscroller": { "display_name": "Doom-Scroller", "damage": 14, "speed": 125.0, "awareness": 190.0 },
-    "procrastinator": { "display_name": "Sir Later (Procrastination)", "damage": 10, "speed": 100.0, "awareness": 170.0 }
+    "procrastinator": { "display_name": "Sir Later (Procrastination)", "damage": 10, "speed": 100.0, "awareness": 170.0 },
+    "worrywisp": { "display_name": "Worry Wisp", "damage": 11, "speed": 112.0, "awareness": 180.0 }
   },
   "princesses": {
     "aurelia":  { "hbp_multiplier": 1.1,  "damage_taken_multiplier": 1.0 },

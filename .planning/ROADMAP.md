@@ -9,7 +9,8 @@
 | v0.5 | Skills remediation (gamedev pack): InputMap actions+buffer, camera limits/look-ahead, atomic versioned saves, focus-out pause, squash | ✅ shipped (verified) |
 | v0.6 | Mobile + UI/UX skills pass: focus rings/keyboard nav, reduced-motion, pop-in, haptics, 60fps mobile cap, signing key, export-pack smoke | ✅ shipped (verified) |
 | v0.7 | Skills remake: Unity-controller sprint/sneak/stamina, WuWa-tier graphics presets, reference-style cover (supersampled; AI gen credential-blocked) | ✅ shipped (verified) |
-| v0.8 | Human closed playtest → tuning (slash window F5, door radius F2, difficulty) | ⏭ next |
+| v0.8 | Content drop: Worry Wisp + reframe mini-game, Observatory (+2 Scriptures = 16), F2/F5 tuning from bot report | ✅ shipped (verified) |
+| v0.9 | Human closed playtest → tuning (slash window F5, door radius F2, difficulty) | ⏭ next |
 | v0.8 | On-device signed AAB + perf pass on Helio-class hardware | ⏭ pending desktop/phone |
 | v0.9 | Store release prep: title check, privacy labels, screenshots, listing | ⏭ pending |
 

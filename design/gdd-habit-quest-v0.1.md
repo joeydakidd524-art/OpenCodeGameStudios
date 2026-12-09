@@ -419,3 +419,22 @@ Full audit: `design/v0.5-v0.6-skills-integration-audit.md`. Headlines:
   fallback, bundle updated).
 - **Verification:** logic 47/47 · integration 74/74 (sneak/sprint/preset
   checks) · bot playthrough 13/13 · export-pack re-exported and re-bundled.
+
+---
+
+## 25. v0.8 Content Drop (implemented)
+
+- **Worry Wisp** (7th habit, Zones 2–3): trembling wisp with spiral eyes and
+  magnifying glass; mini-game **Reframe** — pick the grounded response to a
+  catastrophising thought (6 authored scenarios). Damage 11, speed 112.
+- **Observatory** (Zone 3, 6th enterable building): +2 Scriptures
+  (Psalm 19:1, Proverbs 4:23) → **16 stands** total; castle gate still
+  requires any 5.
+- **Bot-report tuning applied:** slash range 58→66px (F5: slash-first
+  window was ~0.1s at closing speed) and building-door interact radius
+  50→58px (F2: shrine prompt masked the door at the threshold edge).
+  Both remain candidates for confirmation in the human playtest.
+- **Cover:** AI generation attempted 3× (Invalid credential in this
+  environment); shipped cover is the 2048px supersampled render.
+- **Verification:** logic 52/52 · integration 79/79 · bot 13/13 ·
+  export-pack re-exported (198 KB .pck) and Valentine bundle re-zipped.

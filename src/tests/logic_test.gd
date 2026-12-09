@@ -82,6 +82,13 @@ func _init() -> void:
 	_check(String(pro_content.get("flavor", "")) != "", "procrastinator flavor line")
 	_check((pro_content.get("givein_lessons", []) as Array).size() >= 2, "procrastinator give-in lessons")
 	_check((pro_content.get("solve_lessons", []) as Array).size() >= 2, "procrastinator solve lessons")
+	var worry_def: Dictionary = bal.habit_def("worrywisp")
+	_check(String(worry_def.get("display_name", "")) == "Worry Wisp", "worrywisp in balance")
+	_check(int(worry_def.get("damage", -1)) == 11, "worrywisp damage 11")
+	var worry_content: Dictionary = bal.habit_content("worrywisp")
+	_check(String(worry_content.get("flavor", "")) != "", "worrywisp flavor line")
+	_check((worry_content.get("givein_lessons", []) as Array).size() >= 2, "worrywisp give-in lessons")
+	_check((worry_content.get("solve_lessons", []) as Array).size() >= 2, "worrywisp solve lessons")
 	_check(int(bal.d("scoring.secret_bonus", -1)) == 50, "secret star fruit bonus = 50")
 
 	# --- v0.2: every scripture placed exactly once (incl. former spares)
