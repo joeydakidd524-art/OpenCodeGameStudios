@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14201a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Daily Bread — Bible (KJV)</title>
+<style>
+  :root{
+    --bg:#14201a; --card:#22331f; --card2:#1b2b19; --gold:#ffd94a;
+    --rose:#ff8fa3; --text:#f5f0e6; --muted:#b9c9b4; --line:#3a5232;
+  }
+  *{box-sizing:border-box}
+  html{font-size:18px}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:Georgia,'Times New Roman',serif;
+    padding:calc(12px + env(safe-area-inset-top)) 14px calc(20px + env(safe-area-inset-bottom));
+  }
+  .wrap{max-width:640px;margin:0 auto}
+  header{text-align:center;padding:14px 0 6px}
+  h1{font-size:1.9rem;margin:0;color:var(--gold);letter-spacing:.02em}
+  .sub{color:var(--muted);font-size:.95rem;margin-top:4px}
+  .toolbar{display:flex;gap:10px;align-items:center;margin:14px 0}
+  .toolbar input[type=search]{
+    flex:1;min-height:48px;border-radius:12px;border:2px solid var(--line);
+    background:var(--card2);color:var(--text);padding:0 14px;font-size:1rem;font-family:inherit;
+  }
+  .toolbar button{
+    min-width:48px;min-height:48px;border-radius:12px;border:2px solid var(--line);
+    background:var(--card);color:var(--gold);font-size:1.05rem;font-family:inherit;cursor:pointer;
+  }
+  .daily{
+    background:linear-gradient(160deg,#2c4423,#1e3319);border:2px solid var(--gold);
+    border-radius:16px;padding:16px;margin:8px 0 16px;
+  }
+  .daily .tag{color:var(--rose);font-size:.8rem;letter-spacing:.14em;text-transform:uppercase}
+  .daily .ref{color:var(--gold);font-weight:bold;margin-top:2px}
+  .daily .txt{font-size:1.15rem;line-height:1.55;margin-top:6px;font-style:italic}
+  details{
+    background:var(--card);border:2px solid var(--line);border-radius:14px;
+    margin:0 0 10px;padding:0 14px;
+  }
+  details.today{border-color:var(--gold)}
+  summary{
+    list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;gap:10px;
+    font-size:1.05rem;padding:10px 0;
+  }
+  summary::-webkit-details-marker{display:none}
+  summary .ref{color:var(--gold);font-weight:bold}
+  summary .topic{
+    margin-left:auto;font-size:.75rem;color:var(--rose);border:1px solid var(--rose);
+    border-radius:999px;padding:3px 9px;white-space:nowrap;
+  }
+  details .txt{font-size:1.08rem;line-height:1.6;padding:0 2px 14px;font-style:italic}
+  details .tip{color:var(--muted);font-size:.9rem;line-height:1.5;padding:0 2px 14px}
+  .hidden{display:none}
+  footer{color:var(--muted);font-size:.85rem;text-align:center;margin-top:18px;line-height:1.5}
+  .noresults{display:none;text-align:center;color:var(--muted);padding:22px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>📖 Daily Bread</h1>
+    <div class="sub">Bible — King James Version · works offline · tap a verse to read it</div>
+  </header>
+
+  <div class="toolbar">
+    <input type="search" id="q" placeholder="Search verses… (e.g. trust, heart, strength)" aria-label="Search verses">
+    <button id="fontDown" aria-label="Decrease text size">A−</button>
+    <button id="fontUp" aria-label="Increase text size">A+</button>
+  </div>
+
+  <section class="daily" id="dailyCard">
+    <div class="tag">Verse of the day</div>
+    <div class="ref" id="dailyRef">…</div>
+    <div class="txt" id="dailyTxt">…</div>
+  </section>
+
+  <main id="list">
+    <details data-search="genesis beginning created heaven earth">
+      <summary><span class="ref">Genesis 1:1</span><span class="topic">Beginning</span></summary>
+      <div class="txt">In the beginning God created the heaven and the earth.</div>
+    </details>
+
+    <details data-search="psalm shepherd lord want provide">
+      <summary><span class="ref">Psalm 23:1</span><span class="topic">Trust</span></summary>
+      <div class="txt">The LORD is my shepherd; I shall not want.</div>
+    </details>
+
+    <details data-search="psalm heavens declare glory god firmament handywork sky wonder">
+      <summary><span class="ref">Psalm 19:1</span><span class="topic">Looking up</span></summary>
+      <div class="txt">The heavens declare the glory of God; and the firmament sheweth his handywork.</div>
+      <div class="tip">When worries crowd in, look up — creation speaks louder than the spiral. (From Habit Quest's Observatory.)</div>
+    </details>
+
+    <details data-search="proverbs trust lord heart lean understanding wisdom decision">
+      <summary><span class="ref">Proverbs 3:5</span><span class="topic">Trust</span></summary>
+      <div class="txt">Trust in the LORD with all thine heart; and lean not unto thine own understanding.</div>
+    </details>
+
+    <details data-search="proverbs diligence heart issues life guard">
+      <summary><span class="ref">Proverbs 4:23</span><span class="topic">Guard your heart</span></summary>
+      <div class="txt">Keep thy heart with all diligence; for out of it are the issues of life.</div>
+      <div class="tip">What you let in guards what comes out. Choose your inputs carefully.</div>
+    </details>
+
+    <details data-search="proverbs wealth vanity labour increase money spending junk">
+      <summary><span class="ref">Proverbs 13:11</span><span class="topic">Money</span></summary>
+      <div class="txt">Wealth gotten by vanity shall be diminished: but he that gathereth by labour shall increase.</div>
+      <div class="tip">Against the Junk Monger: quick gains leak away; steady work compounds.</div>
+    </details>
+
+    <details data-search="proverbs way seemeth right man end death shortcut gambling">
+      <summary><span class="ref">Proverbs 14:12</span><span class="topic">Shortcuts</span></summary>
+      <div class="txt">There is a way which seemeth right unto a man, but the end thereof are the ways of death.</div>
+      <div class="tip">Against the Gambler Gremlin: the shortcut that feels right can be the trap.</div>
+    </details>
+
+    <details data-search="proverbs slow anger mighty ruleth spirit temper calm">
+      <summary><span class="ref">Proverbs 16:32</span><span class="topic">Self-control</span></summary>
+      <div class="txt">He that is slow to anger is better than the mighty; and he that ruleth his spirit than he that taketh a city.</div>
+      <div class="tip">The breath mini-game, in one verse: rule your spirit before the moment rules you.</div>
+    </details>
+
+    <details data-search="proverbs diligent plenteousness hasty want work job">
+      <summary><span class="ref">Proverbs 21:5</span><span class="topic">Work</span></summary>
+      <div class="txt">The thoughts of the diligent tend only to plenteousness; but of every one that is hasty only to want.</div>
+      <div class="tip">Against Pink Slip despair: diligence, in order, opens doors.</div>
+    </details>
+
+    <details data-search="proverbs boast tomorrow day bring forth procrastination later">
+      <summary><span class="ref">Proverbs 27:1</span><span class="topic">Today</span></summary>
+      <div class="txt">Boast not thyself of to morrow; for thou knowest not what a day may bring forth.</div>
+      <div class="tip">Against Sir Later: tomorrow is not promised — start today.</div>
+    </details>
+
+    <details data-search="ecclesiastes prosperity adversity joyful consider god balance">
+      <summary><span class="ref">Ecclesiastes 7:14</span><span class="topic">Balance</span></summary>
+      <div class="txt">In the day of prosperity be joyful, but in the day of adversity consider: God also hath set the one over against the other.</div>
+    </details>
+
+    <details data-search="isaiah wait lord renew strength eagles run weary walk faint tired">
+      <summary><span class="ref">Isaiah 40:31</span><span class="topic">Strength</span></summary>
+      <div class="txt">But they that wait upon the LORD shall renew their strength; they shall mount up with wings as eagles; they shall run, and not be weary; and they shall walk, and not faint.</div>
+    </details>
+
+    <details data-search="jeremiah thoughts peace evil expected end hope future">
+      <summary><span class="ref">Jeremiah 29:11</span><span class="topic">Hope</span></summary>
+      <div class="txt">For I know the thoughts that I think toward you, saith the LORD, thoughts of peace, and not of evil, to give you an expected end.</div>
+    </details>
+
+    <details data-search="john loved world god son believeth everlasting life">
+      <summary><span class="ref">John 3:16</span><span class="topic">Love</span></summary>
+      <div class="txt">For God so loved the world, that he gave his only begotten Son, that whosoever believeth in him should not perish, but have everlasting life.</div>
+    </details>
+
+    <details data-search="romans all things work together good love god called purpose">
+      <summary><span class="ref">Romans 8:28</span><span class="topic">Purpose</span></summary>
+      <div class="txt">And we know that all things work together for good to them that love God, to them who are the called according to his purpose.</div>
+    </details>
+
+    <details data-search="philippians can do all things christ strengtheneth me strength worry">
+      <summary><span class="ref">Philippians 4:13</span><span class="topic">Strength</span></summary>
+      <div class="txt">I can do all things through Christ which strengtheneth me.</div>
+      <div class="tip">Against the Worry Wisp: one verse, one step at a time.</div>
+    </details>
+  </main>
+
+  <div class="noresults" id="noResults">No verses match that search yet — try “trust”, “heart”, or “strength”.</div>
+
+  <footer>
+    King James Version (public domain in the US) · 16 verses<br>
+    The Scripture collection from Habit Quest — beat bad habits by solving, not giving in.<br>
+    Install: browser menu → “Add to Home screen” / “Install app”.
+  </footer>
+</div>
+
+<script>
+(function () {
+  var cards = Array.prototype.slice.call(document.querySelectorAll('#list details'));
+  // Verse of the day: seeded by the LOCAL date (not UTC) so it changes at midnight on your phone.
+  var now = new Date();
+  var stamp = now.getFullYear() + '-' + (now.getMonth() + 1) + '-' + now.getDate();
+  var h = 5381;
+  for (var i = 0; i < stamp.length; i++) { h = ((h * 33) + stamp.charCodeAt(i)) >>> 0; }
+  var pick = cards[h % cards.length];
+  var ref = pick.querySelector('.ref').textContent;
+  var txt = pick.querySelector('.txt').textContent;
+  document.getElementById('dailyRef').textContent = ref;
+  document.getElementById('dailyTxt').textContent = '“' + txt + '”';
+  pick.classList.add('today');
+
+  // Search filter
+  var q = document.getElementById('q');
+  var noRes = document.getElementById('noResults');
+  q.addEventListener('input', function () {
+    var term = q.value.trim().toLowerCase();
+    var shown = 0;
+    cards.forEach(function (c) {
+      var hay = (c.getAttribute('data-search') + ' ' + c.textContent).toLowerCase();
+      var ok = !term || hay.indexOf(term) !== -1;
+      c.classList.toggle('hidden', !ok);
+      if (ok) shown++;
+    });
+    noRes.style.display = shown ? 'none' : 'block';
+  });
+
+  // Text size (accessibility): adjusts root size, layout reflows safely
+  var root = document.documentElement;
+  var size = 18;
+  function applySize() { root.style.fontSize = size + 'px'; }
+  document.getElementById('fontUp').addEventListener('click', function () {
+    size = Math.min(24, size + 2); applySize();
+  });
+  document.getElementById('fontDown').addEventListener('click', function () {
+    size = Math.max(14, size - 2); applySize();
+  });
+})();
+</script>
+</body>
+</html>
