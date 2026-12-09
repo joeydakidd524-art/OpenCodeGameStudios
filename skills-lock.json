@@ -679,6 +679,13 @@
       "source": "mickpletcher/AI-Skills",
       "sourceType": "github"
     },
+    "task-observer": {
+      "commit": "407f62489d7553c67e7579c4f16ecd20f05371c2",
+      "computedHash": "ee10882c850ccd8d61877eebd428736b4f94c93e94a23a2de51e505b15573fcb",
+      "skillPath": "skills/task-observer/SKILL.md",
+      "source": "rebelytics/one-skill-to-rule-them-all",
+      "sourceType": "github"
+    },
     "threejs-gltf-loading": {
       "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
       "computedHash": "69f3baaec416969cf9b955ae7804b84e079a82c941c9bcb52cf235581e31bab6",

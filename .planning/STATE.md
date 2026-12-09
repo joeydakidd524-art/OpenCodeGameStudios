@@ -15,7 +15,7 @@
   (passwords `$HOME/.habitquest_keystore_passwords.txt`) — **back up off-device**;
   never commit (outside repo by design).
 - **Skills:** 80 gamedev + mobile-games + mobile-game-dev + ui-ux-pro-max suite
-  installed; 509 unquarantined from >100k-star repos + 38 AI-Skills (mickpletcher) — see
+  installed; 509 unquarantined from >100k-star repos + 38 AI-Skills (mickpletcher) + task-observer meta-skill (observation log in skill-observations/, proposals approval-gated) — see
   `design/v0.5-v0.6-skills-integration-audit.md`.
 
 ## Next actions
