@@ -1,10 +1,1123 @@
 {
   "skills": {
+    "001-commands-inventory": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "62f3983fc25937d3453a56933e9c3f2bae7d1ec69bff16c5bf95e5f5b6dde061",
+      "skillPath": "skills/001-commands-inventory/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "002-agents-inventory": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "7028c46ee4f1e640f3d166c1dd19a5a15c0194c014b29cccf6601881e1da5c6e",
+      "skillPath": "skills/002-agents-inventory/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "003-skills-inventory": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ca9f1fdec333449c6a33c64eba2800ab414044e6215fd77eca41c79c71a6ddce",
+      "skillPath": "skills/003-skills-inventory/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "004-commands-installation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "32cff5ef3a78012bdf9966831fbff5f6a8e62baf2752e09f904edad83e2d3544",
+      "skillPath": "skills/004-commands-installation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "005-agents-installation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "d3ba6f6527da4e339e6a140549711a242153d08a23556471c2ee16cf01361960",
+      "skillPath": "skills/005-agents-installation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "012-agile-epic": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "660833c54561811684509b76c479f0396a53477811203acf7b03d0b5bfc353b7",
+      "skillPath": "skills/012-agile-epic/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "013-agile-feature": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "e77aa0cf905ca9f3caf3cbe84f69d4fe613fd36f83fd36e30e713fc6f6e9734d",
+      "skillPath": "skills/013-agile-feature/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "014-agile-user-story": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ebdbe67a8e00078be8f607e89a668721ac49becfb4af83c3ce1dfc675a26830b",
+      "skillPath": "skills/014-agile-user-story/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "021-problem-framing": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3de09dabc756c2cdad9410bb84c89e39326d7fbbe9cb08b393d2e35799bab622",
+      "skillPath": "skills/021-problem-framing/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "022-root-cause-analysis": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "493f61fb98b0d1162d467f6870e72263cbfc26231f3e0f776cc3ade226e156b2",
+      "skillPath": "skills/022-root-cause-analysis/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "023-assumption-analysis": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ad9d4f2151803991fea4656260090d59a60607e0185efb775cae776410970ccb",
+      "skillPath": "skills/023-assumption-analysis/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "024-context-mapping": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "1a46cf70532e73a937ca07ad6757d5111b1a8dd5d3d6638ad602a9821f2db89f",
+      "skillPath": "skills/024-context-mapping/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "025-quality-attribute-discovery": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "c62d8b730d24662531c7b816c2ec8ee3ecc78acd7e86542c55743713561f5a8c",
+      "skillPath": "skills/025-quality-attribute-discovery/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "030-architecture-adr-general": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "0fcbd850be7c9541e1e43adda815eca882c8ff3e615b285ee6ef1e97e1fd590f",
+      "skillPath": "skills/030-architecture-adr-general/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "033-architecture-diagrams": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5cb3a4ec91d35f65adfc4e4cd7d1ea28e44226f44b91cf63c929857722a292da",
+      "skillPath": "skills/033-architecture-diagrams/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "041-planning-plan-mode": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "684bbd597c4aef528b159db74c7a57c34e609501702f2bffc675e6cd7e26b0e9",
+      "skillPath": "skills/041-planning-plan-mode/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "042-planning-openspec": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "421d998e75ac43ffe679e073d7f3ff21f38c100db154d7410bb5db25c8879416",
+      "skillPath": "skills/042-planning-openspec/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "043-planning-github-issues": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "dee8959d76df9e1a63da522933fe7b2c1313b635e551da5d919c305a07b39f0a",
+      "skillPath": "skills/043-planning-github-issues/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "044-planning-jira": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "19f817e4b62ca4576dcdae859f40061408d86315c17b63dbc178f3c17dd3234a",
+      "skillPath": "skills/044-planning-jira/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "045-planning-azure-devops": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3c1c09305c85131ca13810abc93ebd2c7e411442b44056700130804e3367bfe3",
+      "skillPath": "skills/045-planning-azure-devops/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "051-design-two-steps-methods": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "56b1c176d9577d2a1183cde5bfcc93cbddf1a9231f8931d16c2259f1b8bc8060",
+      "skillPath": "skills/051-design-two-steps-methods/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "052-design-hamburger-method": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "fd3ba19d5b61b8257ac08e15d01c31d9da40ca356e341b5063e7ddb1bef9c83d",
+      "skillPath": "skills/052-design-hamburger-method/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "053-design-simple-rules": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "943af380b80e2f89cf826063bd01f688df54177f7e74e17747c0c9cffd57123b",
+      "skillPath": "skills/053-design-simple-rules/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "054-design-tdd": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3afa37299a4f7f54777fb51cb48105e710ae6dd11d4df09a1030197224cb64ee",
+      "skillPath": "skills/054-design-tdd/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "055-design-parallel-change": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "be7e9ea16dd610ddf3e29ac44e4fb7d261d6b50cc58d59d244c21b1c0dc5c1c4",
+      "skillPath": "skills/055-design-parallel-change/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "056-design-avoid-breaking-changes": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "fa4ec8e84c4a7e0139e346674f7bfa3a2d4a5c81c3b966da0f3630f38021c010",
+      "skillPath": "skills/056-design-avoid-breaking-changes/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "057-design-feature-toggles": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f6b4836f64a39e25f6f77395f2dbd7f8106ca15009f05d37472903a7f86fb75c",
+      "skillPath": "skills/057-design-feature-toggles/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "058-design-bdd": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ff1110ad8d7dbf5567ba041a346994c894ff8ff0a8e810bca3ebce8028cad416",
+      "skillPath": "skills/058-design-bdd/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "059-design-atdd": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "1cd19f4fdde1fc96623d4765cad4e3411bbde7fbd4506116a57aecdb9ce28898",
+      "skillPath": "skills/059-design-atdd/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "110-java-maven-best-practices": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9870b504dac3aa42e9d4854ec8943c1a08dd1d3ea783f4ec4df415d9d63347ad",
+      "skillPath": "skills/110-java-maven-best-practices/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "111-java-maven-dependencies": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "13d052642256a14864893af521e8bed1df84a23402b18cd857e2be62aa23052d",
+      "skillPath": "skills/111-java-maven-dependencies/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "112-java-maven-plugins": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f03841b3d1654e70b2f7c8db4f74d05c2f2686f61c13809a7359db7133cebff4",
+      "skillPath": "skills/112-java-maven-plugins/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "113-java-maven-documentation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "afd28a9e6b3b3c0a179689d8687a65855a94faa2c5c48924e9e9f5213bd3f240",
+      "skillPath": "skills/113-java-maven-documentation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "114-java-maven-search": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "17d5677436a5381733c82c14b6c72c44dc5be1f3ddbe29d891ee3efef0a35fd4",
+      "skillPath": "skills/114-java-maven-search/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "121-java-object-oriented-design": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "04d0b1d76a7fbdc9c485f7b27890a8b3ea638fd6c1f2cb43a95fe7be6589eecf",
+      "skillPath": "skills/121-java-object-oriented-design/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "122-java-type-design": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5400cfc85ead9f289a5bdcc4c4828d1631a7a3790a5975b49b16dc658defed50",
+      "skillPath": "skills/122-java-type-design/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "123-java-design-patterns": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3be1ed86692f96c5a4674371b7c9a06a12048686fa62cba079451b56af5c21d5",
+      "skillPath": "skills/123-java-design-patterns/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "124-java-secure-coding": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "acfbd4edb6f82326f8f966c770687d1f67f07d3d3decc8e3ff9d03285a72679f",
+      "skillPath": "skills/124-java-secure-coding/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "125-java-concurrency": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "0b6bd9021e792719553c7072b160d7b87f122ea499821b8f6cf0a5d844ea8e63",
+      "skillPath": "skills/125-java-concurrency/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "126-java-exception-handling": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "11f138bbbab076df6272cbe2df47120a387a45bdcd2a07c3916e75f189d822b4",
+      "skillPath": "skills/126-java-exception-handling/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "128-java-generics": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f301751e7a98d5eb9a33d06ddb2edbd40f2d2f18af71b9dfdfdfa04f3aa6cbc8",
+      "skillPath": "skills/128-java-generics/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "130-java-testing-strategies": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9807a5a06fc6ef0f540278fd78a3ab36c763c62d02c46e4b3f74b732ebcd3457",
+      "skillPath": "skills/130-java-testing-strategies/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "131-java-testing-unit-testing": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3d18330d3b933f1f1832262dedaa2d12fe465a97a38e35a7946433ae51560dea",
+      "skillPath": "skills/131-java-testing-unit-testing/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "132-java-testing-integration-testing": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "34b6887f9eeaa048763bc3b6f6854628575a0481f116d2aa1d51acfa8551c482",
+      "skillPath": "skills/132-java-testing-integration-testing/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "133-java-testing-acceptance-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "8598293fcbcfc8fd7a6a6e9f06226004a1b23719813c372ff0f85882500da6f1",
+      "skillPath": "skills/133-java-testing-acceptance-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "141-java-refactoring-with-modern-features": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "6ab31ce34aad788f2236c3fc278b375bcf03d245012211c92d74502133cd6e0f",
+      "skillPath": "skills/141-java-refactoring-with-modern-features/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "142-java-functional-programming": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "a74968a14ca419df8c83eabf063301c393cca7b584fee7521eba3e817948b952",
+      "skillPath": "skills/142-java-functional-programming/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "143-java-functional-exception-handling": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "01ce0c99d06abb41115fb85b22d170797e675b0b778abdbf0ba026b7848e0d30",
+      "skillPath": "skills/143-java-functional-exception-handling/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "144-java-data-oriented-programming": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "b3fe1a1bcc77a1710f4bae3b074dd17774cd381d92413dac6921ecaf163c015e",
+      "skillPath": "skills/144-java-data-oriented-programming/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "145-java-refactoring-high-performance": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "2bb57052ccacbaf86134746d0317637aafc9bd9106d68b6bd6a9c3bebb99220d",
+      "skillPath": "skills/145-java-refactoring-high-performance/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "151-java-performance-jmeter": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "4c8c2681d9bb6b76bf1129ba384e5c811c277910f6d758751443b1c5d9127114",
+      "skillPath": "skills/151-java-performance-jmeter/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "152-java-performance-gatling": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3fb3cfc7dc340ddf44aad25250106f11e3095589367ee59b2ebd78506ce0df52",
+      "skillPath": "skills/152-java-performance-gatling/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "161-java-profiling-detect": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "58af8f91e5f85c32e5a70b86bc5a48eace629c875cf8d7b4afdb7847947f0df8",
+      "skillPath": "skills/161-java-profiling-detect/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "162-java-profiling-analyze": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "66ca99232e6f14f97fef208541f803f511dd63fc9b42f0d0b2d7dbe42d6ccb40",
+      "skillPath": "skills/162-java-profiling-analyze/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "163-java-profiling-refactor": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "bd2fd0312f329b75191ddbe5384d94db52dedf2a1b74b4dded9222b95db29792",
+      "skillPath": "skills/163-java-profiling-refactor/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "164-java-profiling-verify": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9d66853dd994d223ea2f6fdc0ce3a0a34b8f36578f90cb1f1c96722007f0c10b",
+      "skillPath": "skills/164-java-profiling-verify/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "170-java-documentation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "360f7140fc38c64a355bc46afa429f42f2db0c5c05d95be15ef13f1765b70acf",
+      "skillPath": "skills/170-java-documentation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "181-java-observability-logging": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "15138d1d169609279095d6a570bd138f430be96143f769ad1a5078e17fa319f0",
+      "skillPath": "skills/181-java-observability-logging/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "182-java-observability-metrics-micrometer": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "2b8a8cb56614fac428f14e150891455fb75670eed0305ad7bdaa0b08ee5eec05",
+      "skillPath": "skills/182-java-observability-metrics-micrometer/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "183-java-observability-tracing-opentelemetry": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "27c4f8a2fb2decdebbad8eafb19b0400c32c5066de4dde4e763976a737211e73",
+      "skillPath": "skills/183-java-observability-tracing-opentelemetry/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "200-agents-md": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "edc4080284c2801a22e1f69d2a360da1992d271c8d2bed05e78186cabb085858",
+      "skillPath": "skills/200-agents-md/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "300-frameworks-spring-boot-create-project": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "bea4b10c8f7f8081dbbf9547dcd08eacc02d09ba87c1ad5aed9dbf415e4866c4",
+      "skillPath": "skills/300-frameworks-spring-boot-create-project/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "301-frameworks-spring-boot-core": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "55df7d17d48778c650d881abefde5918e481beb030fb12899ae8aaea4622cf23",
+      "skillPath": "skills/301-frameworks-spring-boot-core/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "302-frameworks-spring-boot-rest": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "59a3caaf5aaabd8ae77f0701192729d38a56f58f265c9719453470e1ff53a50b",
+      "skillPath": "skills/302-frameworks-spring-boot-rest/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "303-frameworks-spring-boot-validation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "55b21ea52f389c38f089e911214994a7c1e51c3ffb691d7943d65e3c6c9b8b2b",
+      "skillPath": "skills/303-frameworks-spring-boot-validation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "304-frameworks-spring-boot-security": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "050a3152f9e50d42453eadaf28e2246e26d5bb24d0d27092495f390101d469af",
+      "skillPath": "skills/304-frameworks-spring-boot-security/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "305-frameworks-spring-boot-modulith": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9e4a70ccf653aa9d714818825dd287eee8b08c3f2ef716c3ef00a0ba3db97370",
+      "skillPath": "skills/305-frameworks-spring-boot-modulith/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "311-frameworks-spring-jdbc": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "957ffe125ac085fca180724781a7d167d647b641f42e5f6baca356f88b52cd4e",
+      "skillPath": "skills/311-frameworks-spring-jdbc/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "312-frameworks-spring-data-jdbc": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f0997fcb5a7624a3f2f8aadeddb0af78a4d1a635dc869a72b61702852b5ae49e",
+      "skillPath": "skills/312-frameworks-spring-data-jdbc/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "313-frameworks-spring-db-migrations-flyway": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f5224cb39930289574cfa1b5ca5f6e40ce94587659d43f47fe380b606be2bd34",
+      "skillPath": "skills/313-frameworks-spring-db-migrations-flyway/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "314-frameworks-spring-kafka": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "38ce4c01f022a7da8a9e74af613c76ebe23a9957a107c60a5df5b27528974abd",
+      "skillPath": "skills/314-frameworks-spring-kafka/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "315-frameworks-spring-mongodb": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "e3516221c063428b14ebb3fc87b3b98fc7d8cbe556588017b629485f80660fa6",
+      "skillPath": "skills/315-frameworks-spring-mongodb/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "316-frameworks-spring-mongodb-migrations-mongock": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "315d121b1a0d8e5839383ae7d7db24b0ae2fe5d241da6fc087f36f79c9ef9e44",
+      "skillPath": "skills/316-frameworks-spring-mongodb-migrations-mongock/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "321-frameworks-spring-boot-testing-unit-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ddfb3c023cbcbdff67e5792e8d0d6ea525bd743a49178198afb335e955f29876",
+      "skillPath": "skills/321-frameworks-spring-boot-testing-unit-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "322-frameworks-spring-boot-testing-integration-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "c69f2a40fba11795c36f76084cc399db384eb4866a93d235a35e3fad94642432",
+      "skillPath": "skills/322-frameworks-spring-boot-testing-integration-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "323-frameworks-spring-boot-testing-acceptance-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ca6ccdd441d0d8363c2e34eaf28cce4649bcac0677f8e8c640134e5019883243",
+      "skillPath": "skills/323-frameworks-spring-boot-testing-acceptance-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "400-frameworks-quarkus-create-project": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "8661a4de56a3f39332f11d854f1279386710f5d1473b196d031909a7f1f2f9e7",
+      "skillPath": "skills/400-frameworks-quarkus-create-project/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "401-frameworks-quarkus-core": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "03eeda482b61351a5958d70c37dd578b8f47ef67f1609c4f6b8b0b242ef06b7b",
+      "skillPath": "skills/401-frameworks-quarkus-core/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "402-frameworks-quarkus-rest": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "4aec4b91b00b386ae121501a7becf7708beccfd9dc21fcd39120efb3ed856d6f",
+      "skillPath": "skills/402-frameworks-quarkus-rest/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "403-frameworks-quarkus-validation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "36c522dd201886ae33d08855b11b580bbbb3ab517ec6c5e2f8e68b80d02badf3",
+      "skillPath": "skills/403-frameworks-quarkus-validation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "404-frameworks-quarkus-security": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "722c33a68851d99a16de7a75a2fbece1f0791244cd44cee22f1280234311efe0",
+      "skillPath": "skills/404-frameworks-quarkus-security/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "411-frameworks-quarkus-jdbc": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "d12eab336d2f45d6e6c8bae62bb2c093ec1514e1048d516371cf15d7fcb5450f",
+      "skillPath": "skills/411-frameworks-quarkus-jdbc/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "412-frameworks-quarkus-panache": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "492302f03b720e2855cbf4b8434801703813a08b0189fa55bc80a805e5b2d54b",
+      "skillPath": "skills/412-frameworks-quarkus-panache/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "413-frameworks-quarkus-db-migrations-flyway": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "538d011bb029d98a04b1aa4f89220287e4ff011e97c55909301c8eb32db0e0d4",
+      "skillPath": "skills/413-frameworks-quarkus-db-migrations-flyway/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "414-frameworks-quarkus-kafka": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "33bd0687c2646772ea928eb532ac6654237d50a8a46f27f57d1dfd9eeca8e72f",
+      "skillPath": "skills/414-frameworks-quarkus-kafka/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "415-frameworks-quarkus-mongodb": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "4a649115283eca0365de9120a7d3798070f90a9940083afd96eb537a4602d9c1",
+      "skillPath": "skills/415-frameworks-quarkus-mongodb/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "416-frameworks-quarkus-mongodb-migrations-mongock": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "b807ab81e164ea45b4d847b636ddd125f3baed95e0c3c41653586c2486e2e324",
+      "skillPath": "skills/416-frameworks-quarkus-mongodb-migrations-mongock/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "421-frameworks-quarkus-testing-unit-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "8c8ceb86c330bb39360ac15004025723604ed83e27c7cf80fab746e71e796238",
+      "skillPath": "skills/421-frameworks-quarkus-testing-unit-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "422-frameworks-quarkus-testing-integration-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "ec01b04a2bc76ab75b410e83d5476dacd3c104decd9aa2f4a54c535495e0414b",
+      "skillPath": "skills/422-frameworks-quarkus-testing-integration-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "423-frameworks-quarkus-testing-acceptance-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "27a12dd76f4a22911719da998acd7b6ac14849a9f7dbff972f2380d3b34b3267",
+      "skillPath": "skills/423-frameworks-quarkus-testing-acceptance-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "500-frameworks-micronaut-create-project": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "f6ae7678c7713e3f1248bba5b16777cb969a036539edf8c00d19a69df030d351",
+      "skillPath": "skills/500-frameworks-micronaut-create-project/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "501-frameworks-micronaut-core": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "11c1b888291875dd2be56cfebab4fc9bc5081ad0860de420dd51dea63a86396b",
+      "skillPath": "skills/501-frameworks-micronaut-core/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "502-frameworks-micronaut-rest": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "886e5449156c2e227ec33d2593b84823f6ef9fa0274f2b1c6cf838ff8886d159",
+      "skillPath": "skills/502-frameworks-micronaut-rest/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "503-frameworks-micronaut-validation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "0b584eed8cb46d0848fc2a1b4a4b8bc3bb09fe28333399735ca0087d616918fe",
+      "skillPath": "skills/503-frameworks-micronaut-validation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "504-frameworks-micronaut-security": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "2a5073d3585b6828e8e6f05b201b987e273acd29326775548f41dc5b46ddcee7",
+      "skillPath": "skills/504-frameworks-micronaut-security/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "511-frameworks-micronaut-jdbc": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5ff4c5fff6568e29c84f764781460f9f57e1cb4e50189b3b8d3b12787af1b2ce",
+      "skillPath": "skills/511-frameworks-micronaut-jdbc/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "512-frameworks-micronaut-data": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5a32fbc7a4d478df5de91e803fc0545c44fd0c28f1ba35382a09bf7950657c15",
+      "skillPath": "skills/512-frameworks-micronaut-data/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "513-frameworks-micronaut-db-migrations-flyway": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "461b5a193237faea50ce6cc36defc0a150d3db838b32116661cd060c02c773fc",
+      "skillPath": "skills/513-frameworks-micronaut-db-migrations-flyway/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "514-frameworks-micronaut-kafka": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "a0bc98c0107ec99b66c1930832cb59842273094822f552a635e1c7ef13a10a00",
+      "skillPath": "skills/514-frameworks-micronaut-kafka/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "515-frameworks-micronaut-mongodb": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "8cf7043e2e558ad0e5a9a3f5a6ee4d70a518c5019a1a7f6bdce038dbc3ade880",
+      "skillPath": "skills/515-frameworks-micronaut-mongodb/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "516-frameworks-micronaut-mongodb-migrations-mongock": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9fb18d7fc7d6bc576f50b2517bdaf687fea7ab94f7db00b13aa9aa02fbfbf72c",
+      "skillPath": "skills/516-frameworks-micronaut-mongodb-migrations-mongock/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "521-frameworks-micronaut-testing-unit-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "d1b494bc795c81d28a35ce1130ad989189aa4cf0fa4bce715dee4c18e4afc0d1",
+      "skillPath": "skills/521-frameworks-micronaut-testing-unit-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "522-frameworks-micronaut-testing-integration-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "9aa1a7b29ad4d4f33c6b2f908cb05e3989b8200da6625ead36c7528f5a5a44e4",
+      "skillPath": "skills/522-frameworks-micronaut-testing-integration-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "523-frameworks-micronaut-testing-acceptance-tests": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "45b0c50a89a3c528a99c71a8ef7607455325f6db2274727e8c92162aea4af55e",
+      "skillPath": "skills/523-frameworks-micronaut-testing-acceptance-tests/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "701-technologies-openapi": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "dd648189ca4fa028fde65cfbd74633b3c46bceae1872417301dff5a8c573da05",
+      "skillPath": "skills/701-technologies-openapi/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "702-technologies-wiremock": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "e923e83438e0099796a2f636003622389f096927f87c7855536355848179678c",
+      "skillPath": "skills/702-technologies-wiremock/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "703-technologies-fuzzing-testing": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "604bb2a696036a45fd51b5cc715de01ec3ac3be62021ca18d18a709ab0dec464",
+      "skillPath": "skills/703-technologies-fuzzing-testing/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "704-technologies-sql": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "c4f4421e11135cabbecfff23fd1d2eda2b14df4ab9e2f11b505389d6ff4e9eba",
+      "skillPath": "skills/704-technologies-sql/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "705-technologies-nosql-mongodb": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "983f3d86bab9b465a09fd82bc3bf82223a57370aa7d0b1bdd067917e662db63c",
+      "skillPath": "skills/705-technologies-nosql-mongodb/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "706-technologies-containers-docker": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5196ac31be989795ba0e6ddce92df2c26921b4ab447f48fe097586f77687f7a5",
+      "skillPath": "skills/706-technologies-containers-docker/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "707-technologies-hexagonal-architecture": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "5f0da71c1cd46bb71d26ed1d122adbfac3f37967a2537832322f9ed90cbe5b9a",
+      "skillPath": "skills/707-technologies-hexagonal-architecture/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "801-regulations-eu-ai-act": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "40f699fb120f26a801ec30c66d42e70942876b6558e98546afa4c2d4826236bd",
+      "skillPath": "skills/801-regulations-eu-ai-act/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "802-regulations-dora": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "4b144694e1e9b61aad4b8115c87b993a8205875cc9030487270e24d58b07e87d",
+      "skillPath": "skills/802-regulations-dora/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "803-regulations-gdpr": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "cefb35a2356072a685ac0c21e722e2f9cc800dd1a35aae5676ca5aadb8dc5ce5",
+      "skillPath": "skills/803-regulations-gdpr/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "804-regulations-eu-nis2": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "3f55ccb175062e10821fbd1ea99e4cc925ba069a51f33ec01dac8ebd21b976d0",
+      "skillPath": "skills/804-regulations-eu-nis2/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "805-regulations-eu-cyber-resilience-act": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "7be50e5e40a53d30abadce5a7735bc7104f720b9b8b6e66fa23441cc12fdbe8a",
+      "skillPath": "skills/805-regulations-eu-cyber-resilience-act/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "806-regulations-eu-data-act": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "4e9741de0e1e4a9782d29f5b1d2184447f962fc3e64ec152b6f15dae930ef4cb",
+      "skillPath": "skills/806-regulations-eu-data-act/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "807-regulations-eu-digital-services-act": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "843ba4ab899985f274e754109f73ced8fdc08c94f364e9e5680d77f68eebf2d3",
+      "skillPath": "skills/807-regulations-eu-digital-services-act/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "808-regulations-eu-digital-markets-act": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "cb8b5058978f0abf4178012e4ea5ed2600213127d45bd422b62bbc278223b277",
+      "skillPath": "skills/808-regulations-eu-digital-markets-act/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "810-regulations-eu-mifid-ii": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "1bd5b15a08b24ec3ee2cce9975092d75d9e00682904ad6cc4c8cb8750133f0d6",
+      "skillPath": "skills/810-regulations-eu-mifid-ii/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "811-regulations-eu-market-abuse-regulation": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "05565701aa041f9c607f78718000c4e4c6d3fe0e1dd89e248570b8a4eb2a81f0",
+      "skillPath": "skills/811-regulations-eu-market-abuse-regulation/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "812-regulations-eu-product-liability-directive": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "578661cf99d527764305d170856eca58f48be42b67a5d8fca3d5c81e9793c2ab",
+      "skillPath": "skills/812-regulations-eu-product-liability-directive/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "813-regulations-iso-42001": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "6799382b501683bd4a32e5a34057a8d6c21c18be55dae709f64ef05c6ff7b807",
+      "skillPath": "skills/813-regulations-iso-42001/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
+    "814-regulations-iso-25010": {
+      "commit": "8ff85b5867356c929dba1a6162ccc47a68381865",
+      "computedHash": "23f654aaeb0ab5a10bbaf4d6c47854d14dd3e77585f05b212099d1688cc07a45",
+      "skillPath": "skills/814-regulations-iso-25010/SKILL.md",
+      "source": "jabrena/plinth",
+      "sourceType": "github"
+    },
     "ai-behavior-trees-utility-ai": {
       "commit": "38c4a0267b7fc7e454a53186992ba30d209f04ac",
       "computedHash": "cf907aa8e339ca034ebd30a868148f7fa678dd3058f17636002772835612724a",
       "skillPath": "skills/disciplines/ai-behavior-trees-utility-ai/SKILL.md",
       "source": "gamedev-skills/awesome-gamedev-agent-skills",
+      "sourceType": "github"
+    },
+    "aif": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "97fb85285e8913c493bf44426890962b3b44f1c758031d77787bc37d8dff9385",
+      "skillPath": "skills/aif/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-architecture": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "b26f21590a40cd1d24cf6ec06babf59d11908c9404492d66e2cf5525295bd8da",
+      "skillPath": "skills/aif-architecture/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-archive": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "1ca741967c330d00c5749734e37967b7d605859d93bbce80f298c555c556981d",
+      "skillPath": "skills/aif-archive/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-best-practices": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "d9299670c4563ef2e96c9fdae2edfc625538867b13b6e6eb4a094ce065ce79f0",
+      "skillPath": "skills/aif-best-practices/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-build-automation": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "9bc8d2a479ebda040708b3ff75e66543d50068585fcfcfeb2f775a9bab67787d",
+      "skillPath": "skills/aif-build-automation/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-ci": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "c4f63b9b434f6599ff7e709c3f474c40f3b4aa4bf8c5392b9fa476c93e56489b",
+      "skillPath": "skills/aif-ci/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-commit": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "c12b1929c7fe827eb393777f524d1f3f2a0c849702750c24b59e4a372172732a",
+      "skillPath": "skills/aif-commit/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-distillation": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "72bd0877beb6c80a6570cb3c17fb55dc5b94e1c3f44a4a9ce858582375ba1ad9",
+      "skillPath": "skills/aif-distillation/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-dockerize": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "288098f4cc49d965fcd99e7f28f148e136cc9d1420d7af30e222c3b5d57271d5",
+      "skillPath": "skills/aif-dockerize/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-docs": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "891f06ef37ae93c3a74719b11bd4d34903c2fbceb874bb1722ee77098201940e",
+      "skillPath": "skills/aif-docs/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-evolve": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "55f6789f0d4679c3d14bcc64a247eef0d2cb40f281577fdfdec864bdd86f84c4",
+      "skillPath": "skills/aif-evolve/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-explore": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "8199bf8814fb539278282044767559755fa42b8f38011e122b6d81685cd3a5ac",
+      "skillPath": "skills/aif-explore/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-fix": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "23e376b6f0246b32e8fa383a26958b0598ba30a2e949768245ce649e1cf72570",
+      "skillPath": "skills/aif-fix/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-grounded": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "752a35ba6a4a4836c7218e1b6e8c328ed9dbf30bb534d983e2e0369b0a4dbd8d",
+      "skillPath": "skills/aif-grounded/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-implement": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "0fec0fc9d47e8d1f026b552ad95ee33fa56242b47b68b6726bb3469c82b96025",
+      "skillPath": "skills/aif-implement/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-improve": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "021c5758f7a7dcc6bd29d6ebd79844dd7f5c7398e9d659b003a899c648ca790f",
+      "skillPath": "skills/aif-improve/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-loop": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "d1ee8016c17eb74be34001bfeba5439458ebe238d1cb12055ae35aea3f25fa0c",
+      "skillPath": "skills/aif-loop/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-plan": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "ae46f84693ce0ea659947aa81f2071421651beadf4dd0f164282d2c06b873c94",
+      "skillPath": "skills/aif-plan/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-plan-overview": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "2fd563878bbb5ce9cddac69dbc12856aece3006895d737e697bb53491320dc99",
+      "skillPath": "skills/aif-plan-overview/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-qa": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "b5689458a252d668c64361602d3d9d4864388467f70024e15cd81761e333f814",
+      "skillPath": "skills/aif-qa/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-qa-check": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "b6f8cc2107ea3115f2c8ed8c8185479b79b862539e284c58c4ad416a2d5da6d7",
+      "skillPath": "skills/aif-qa-check/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-quality-setup": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "b9de5074bef49891204ec1a33ef078d06d4d82c584681b199e267bd5af8ced34",
+      "skillPath": "skills/aif-quality-setup/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-reference": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "8e9e24ecbb25dfb9da74ca170455a763accbdefc0887f636167c0880feb813ee",
+      "skillPath": "skills/aif-reference/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-review": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "b78efb520799cd368e52ed5e09699236653802d8a879d91970cc9a86d286eaca",
+      "skillPath": "skills/aif-review/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-roadmap": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "c7a218da21e4cf91154e58301b478d314d46576c6484ed4026dc6ed6f84f0a02",
+      "skillPath": "skills/aif-roadmap/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-roadmap-next": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "867b9b8e4a44db86b2c89aac33fca96a39468fdc63092470295afb273a2465e2",
+      "skillPath": "skills/aif-roadmap-next/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-rules": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "0ffe0f7ec32137b784919fb4bf3cdbf2a894f34ab80aaa4b21b474a369e2abb5",
+      "skillPath": "skills/aif-rules/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-rules-check": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "69621834d3537a5cc301dd4089824e2b7ce3d581c4b3f8774ad2bd898b35a1ed",
+      "skillPath": "skills/aif-rules-check/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-security-checklist": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "cd5813e2e82dd46e724cc9f022cf5531cc87ab1cdcb7347069448c060cbeb91f",
+      "skillPath": "skills/aif-security-checklist/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-skill-generator": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "32f567a4c0da5782d4484c7d215e2cabc3bdaa4f7b0bd3b3416f8ab75b7f6ead",
+      "skillPath": "skills/aif-skill-generator/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-skills-audit": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "24c7f3acbeee10cdf9756e342743c9247945d902e53cff4f5cebe5670fc05eaf",
+      "skillPath": "skills/aif-skills-audit/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-swarm": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "1c9e3f30305347364c79f819236e5be304eac51ec65e176cd485e250de466637",
+      "skillPath": "skills/aif-swarm/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-transfer": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "75fa736592dc3ce09231d87e3226fcb7f3d8c4d0f6ed03758f371da7810d74af",
+      "skillPath": "skills/aif-transfer/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-verify": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "8ce60b2e3f1be2cf107229190f29feef3771d735b93e04420baf9bc9e134ef15",
+      "skillPath": "skills/aif-verify/SKILL.md",
+      "source": "lee-to/ai-factory",
+      "sourceType": "github"
+    },
+    "aif-warmup": {
+      "commit": "26f24470d3b3943a9cd8b8940b4780d6cb4fc51c",
+      "computedHash": "738a3de1579708f382bb624596c1ef7e363c7f85d557dd2573c39b5705616355",
+      "skillPath": "skills/aif-warmup/SKILL.md",
+      "source": "lee-to/ai-factory",
       "sourceType": "github"
     },
     "alpaca-trading": {
