@@ -457,6 +457,12 @@ Full audit: `design/v0.5-v0.6-skills-integration-audit.md`. Headlines:
 - **Turbulenz check:** `turbulenz/turbulenz_engine` is an MIT TypeScript
   HTML5 engine with no SKILL.md files; vendored for reference only, not
   integrated (different engine; skills CLI: no valid skills found).
-- **Still pending:** release AAB signed with the upload keystore
-  (desktop/console step), on-device smoke test of the APK by a human,
+- **Release AAB built (follow-up):** `HabitQuest-v0.8-release.aab`
+  (23,107,035 bytes) via QEMU-emulated x86_64 `aapt2` (Maven and SDK
+  aapt2 are x86_64-only; amd64 userspace libs installed via apt
+  multiarch in proot, SDK `aapt2` wrapped through `qemu-x86_64`).
+  `jarsigner -verify` passes. Upload-key-signed release APK also built
+  (`downloads/HabitQuest-v0.8-release.apk`, 23,170,160 bytes,
+  apksigner CN=Habit Quest).
+- **Still pending:** on-device smoke test of the APK/AAB by a human,
   human closed playtest.
