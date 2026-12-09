@@ -70,6 +70,7 @@ var _shake_mag: float = 0.0
 var _hitstop_t: float = 0.0
 var _tutorial_step: int = 0
 var motion_reduced: bool = false
+var graphics_quality: String = "balanced"
 var _slashes_done: int = 0
 var _apples_eaten: int = 0
 # v0.4: pond, secret star fruit, zone banners, ambient leaves
@@ -86,10 +87,7 @@ const CAM_BASE := Vector2(0, -24)
 
 func _ready() -> void:
 	_rng.randomize()
-	# mobile skills: cap at 60 on mobile (smooth, but stops 120Hz battery drain;
-	# 30fps would feel juddery for slash timing). Desktop/editor untouched.
-	if OS.has_feature("mobile"):
-		Engine.max_fps = 60
+	# FPS/graphics presets applied after save load (see _apply_graphics).
 	_load_save()
 	audio = AudioManager.new()
 	audio.name = "AudioManager"
@@ -97,6 +95,7 @@ func _ready() -> void:
 	juice = JuiceLayer.new()
 	juice.name = "JuiceLayer"
 	add_child(juice)
+	_apply_graphics(graphics_quality)
 
 	_build_world_static()
 	_build_gates()
@@ -140,6 +139,8 @@ func _ready() -> void:
 	hud.set_hp(player.hp, player.max_hp)
 	hud.reduce_motion_changed.connect(_set_reduce_motion)
 	hud.set_reduce_motion(motion_reduced)
+	hud.graphics_changed.connect(_set_graphics_quality)
+	hud.set_graphics_quality(graphics_quality)
 	_set_reduce_motion(motion_reduced)
 	_refresh_hud_stats()
 	_enter_title()
@@ -227,6 +228,38 @@ func _habit_color(habit_id: String) -> Color:
 	return Color.WHITE
 
 
+func _apply_graphics(q: String) -> void:
+	# WuWa-config preset tiers adapted to Godot (their patcher/CVars target a
+	# different game+engine and are NOT copied): Performance / Balanced / Pretty(High-Visual).
+	graphics_quality = q
+	var mobile: bool = OS.has_feature("mobile")
+	match q:
+		"performance":
+			Engine.max_fps = 30
+			if is_instance_valid(juice):
+				juice.quality_scale = 0.5
+			if mobile:
+				get_tree().root.content_scale_factor = 0.8
+		"pretty":
+			Engine.max_fps = 0
+			if is_instance_valid(juice):
+				juice.quality_scale = 1.0
+			if mobile:
+				get_tree().root.content_scale_factor = 1.0
+		_:
+			graphics_quality = "balanced"
+			Engine.max_fps = 60 if mobile else 0
+			if is_instance_valid(juice):
+				juice.quality_scale = 0.85
+			if mobile:
+				get_tree().root.content_scale_factor = 1.0
+
+
+func _set_graphics_quality(q: String) -> void:
+	_apply_graphics(q)
+	_save_game(current_princess)
+
+
 func _set_reduce_motion(on: bool) -> void:
 	motion_reduced = on
 	if is_instance_valid(juice):
@@ -289,6 +322,10 @@ func _on_player_stepped() -> void:
 		absf(player.position.y - 210.0) < 35.0 or absf(player.position.y - 740.0) < 35.0 or \
 		absf(player.position.y - 1320.0) < 35.0
 	var pitch: float = 1.28 if on_road else (0.82 if player.position.y < -1000.0 else 1.0)
+	if player.is_sprinting:
+		pitch *= 1.2
+	elif player.is_sneaking:
+		pitch *= 0.85
 	audio.play("step", -18.0, pitch * _rng.randf_range(0.92, 1.12))
 	if is_instance_valid(juice) and is_instance_valid(player) and state == GameState.PLAYING:
 		juice.dust(player.position + Vector2(0, 20))
@@ -854,7 +891,7 @@ func _physics_process(delta: float) -> void:
 					break
 			if not repelled:
 				hh2.repel_center = Vector2.INF
-			hh2.awareness_mult = 2.5 if player.is_frozen() else 1.0
+			hh2.awareness_mult = 2.5 if player.is_frozen() else (0.55 if player.is_sneaking else 1.0)
 			hh2.speed_boost = 1.2 if player.is_frozen() else 1.0
 	shadelet.shiver = in_aura
 	shadelet.panic = player.is_frozen()
@@ -1560,6 +1597,7 @@ func _load_save() -> void:
 		if board_v is Array:
 			_leaderboard = board_v
 		motion_reduced = bool(parsed.get("reduce_motion", false))
+		graphics_quality = String(parsed.get("graphics_quality", "balanced"))
 		return
 
 
@@ -1573,6 +1611,7 @@ func _save_game(pid: String) -> void:
 		"daily_results": _daily_results,
 		"leaderboard": _leaderboard,
 		"reduce_motion": motion_reduced,
+		"graphics_quality": graphics_quality,
 	}
 	# Atomic write (save-systems skill): tmp -> .bak keeps last good -> rename.
 	var tmp: String = SAVE_PATH + ".tmp"

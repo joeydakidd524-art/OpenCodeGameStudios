@@ -9,6 +9,7 @@ const MAX_POPUPS := 24
 
 var _particles: Array = []  # {pos, vel, life, max_life, color, size, gravity}
 var effects_enabled: bool = true  # ui-ux-pro-max: reduced-motion accessibility gate
+var quality_scale: float = 1.0  # graphics preset (WuWa tiers): scales particle counts
 var _rings: Array = []      # {pos, max_r, life, max_life, color, width}
 var _arcs: Array = []       # {pos, angle, life, max_life}
 var _popups: Array = []     # {pos, text, color, life, max_life, font_size}
@@ -43,7 +44,8 @@ func spawn_particle(pos: Vector2, vel: Vector2, color: Color, size: float, life:
 
 func burst(pos: Vector2, color: Color, count: int = 14, speed: float = 120.0,
 		size: float = 3.5, life: float = 0.55) -> void:
-	for i in count:
+	var eff_count: int = maxi(1, int(round(float(count) * quality_scale)))
+	for i in eff_count:
 		var ang: float = _rng.randf() * TAU
 		var sp: float = speed * _rng.randf_range(0.35, 1.15)
 		spawn_particle(pos, Vector2(cos(ang), sin(ang)) * sp, color,
@@ -51,13 +53,16 @@ func burst(pos: Vector2, color: Color, count: int = 14, speed: float = 120.0,
 
 
 func dust(pos: Vector2) -> void:
+	if quality_scale < 0.75 and _rng.randf() > 0.5:
+		return
 	spawn_particle(pos + Vector2(_rng.randf_range(-6, 6), 0),
 		Vector2(_rng.randf_range(-14, 14), _rng.randf_range(-26, -8)),
 		Color(0.85, 0.78, 0.6, 0.55), _rng.randf_range(2.0, 3.5), 0.5, -30.0)
 
 
 func sparkle(pos: Vector2, color: Color, count: int = 16) -> void:
-	for i in count:
+	var eff_count: int = maxi(1, int(round(float(count) * quality_scale)))
+	for i in eff_count:
 		var ang: float = _rng.randf() * TAU
 		var dist: float = _rng.randf_range(6.0, 26.0)
 		spawn_particle(pos + Vector2(cos(ang), sin(ang)) * dist,

@@ -28,6 +28,8 @@ func _define_input_actions() -> void:
 		"move_up": [KEY_W, KEY_UP],
 		"move_down": [KEY_S, KEY_DOWN],
 		"slash": [KEY_J, KEY_SPACE],
+		"sprint": [KEY_SHIFT],
+		"sneak": [KEY_C],
 		"interact": [KEY_E, KEY_ENTER, KEY_KP_ENTER],
 		"pause": [KEY_ESCAPE, KEY_P],
 		"mute": [KEY_M],

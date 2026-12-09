@@ -257,6 +257,17 @@ func _run() -> void:
 	main._set_reduce_motion(true)
 	_check(not main.juice.effects_enabled and main.motion_reduced, "reduce-motion disables juice layer")
 	_check(main.panel.motion_reduced, "reduce-motion reaches encounter panel (no pop-in)")
+	main.hud.joy_vector = Vector2(0.3, 0)
+	await _frames(3)
+	_check(main.player.is_sneaking, "low stick deflection sneaks (Unity crouch pattern)")
+	main.hud.joy_vector = Vector2.RIGHT
+	await _frames(3)
+	_check(main.player.is_sprinting, "full stick deflection sprints (stamina)")
+	main.hud.joy_vector = Vector2.ZERO
+	await _frames(2)
+	main._apply_graphics("performance")
+	_check(Engine.max_fps == 30 and is_equal_approx(main.juice.quality_scale, 0.5), "performance preset caps fps + juice scale (WuWa tiers)")
+	main._apply_graphics("balanced")
 	main._add_shake(6.0, 0.3)
 	_check(main._shake_t == 0.0, "reduce-motion suppresses screen shake")
 	main._set_reduce_motion(false)

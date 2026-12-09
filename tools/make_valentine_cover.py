@@ -12,7 +12,8 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path("downloads/habit-quest-v0.6-valentine/cover-valentine.png")
-W = H = 1024
+SS = 3  # supersample factor: draw at 3072, downscale to 2048 for smooth edges
+W = H = 1024 * SS
 
 
 def font(size: int) -> ImageFont.FreeTypeFont:
@@ -23,7 +24,7 @@ def font(size: int) -> ImageFont.FreeTypeFont:
     ]
     for path in candidates:
         if Path(path).exists():
-            return ImageFont.truetype(path, size)
+            return ImageFont.truetype(path, size * SS)
     return ImageFont.load_default()
 
 
@@ -44,25 +45,59 @@ def outlined_text(draw, xy, text, fnt, fill, outline, width=4):
     draw.text(xy, text, font=fnt, fill=fill, anchor="ma")
 
 
+class ScaledDraw:
+    """Proxy around ImageDraw that scales geometry by SS (arc/pieslice angles untouched)."""
+
+    def __init__(self, draw):
+        self._d = draw
+
+    def _s(self, v):
+        if isinstance(v, (list, tuple)):
+            return [self._s(x) for x in v]
+        if isinstance(v, (int, float)):
+            return v * SS
+        return v
+
+    def __getattr__(self, name):
+        attr = getattr(self._d, name)
+        if not callable(attr):
+            return attr
+
+        def wrapper(*args, **kw):
+            if name in ("arc", "pieslice") and len(args) >= 3:
+                args = (self._s(args[0]), args[1], args[2]) + tuple(self._s(a) for a in args[3:])
+            else:
+                args = tuple(self._s(a) for a in args)
+            if "width" in kw:
+                kw["width"] = kw["width"] * SS
+            if "radius" in kw:
+                kw["radius"] = kw["radius"] * SS
+            return attr(*args, **kw)
+
+        return wrapper
+
+
 def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     rng = random.Random(42)
     img = Image.new("RGB", (W, H), "#ffc2d4")
     d = ImageDraw.Draw(img)
+    raw = d
+    d = ScaledDraw(d)
 
     # sky gradient (valentine sunset)
     top = (247, 168, 196)
     mid = (255, 194, 212)
     low = (255, 229, 236)
-    for y in range(0, 620):
-        t = y / 620.0
+    for y in range(0, 620 * SS):
+        t = y / (620.0 * SS)
         if t < 0.55:
             k = t / 0.55
             c = tuple(int(top[i] + (mid[i] - top[i]) * k) for i in range(3))
         else:
             k = (t - 0.55) / 0.45
             c = tuple(int(mid[i] + (low[i] - mid[i]) * k) for i in range(3))
-        d.line([(0, y), (W, y)], fill=c)
+        raw.line([(0, y), (W, y)], fill=c)
 
     # sun + glow
     for r, col in [(120, "#ffe9f0"), (95, "#fff3b0"), (72, "#ffdf6b")]:
@@ -95,11 +130,11 @@ def main() -> None:
     d.line([(px + 7, py - 30), (px + 20, py - 44)], fill="#f0c297", width=5)
 
     # ground + winding path
-    for y in range(620, H):
-        t = (y - 620) / (H - 620)
+    for y in range(620 * SS, H):
+        t = (y - 620 * SS) / (H - 620 * SS)
         c = tuple(int(122 + (86 - 122) * t) for _ in range(1)), 
         col = (int(122 - 36 * t), int(174 - 34 * t), int(90 - 20 * t))
-        d.line([(0, y), (W, y)], fill=col)
+        raw.line([(0, y), (W, y)], fill=col)
     path_pts = [(60, 1050), (260, 900), (470, 780), (650, 680), (800, 610), (850, 580)]
     d.line(path_pts, fill="#e8d5b0", width=92, joint="curve")
     d.line(path_pts, fill="#f2e3c2", width=64, joint="curve")
@@ -119,6 +154,8 @@ def main() -> None:
         d.ellipse([fx - 4, fy - 4, fx + 4, fy + 4], fill=col)
 
     # the big heart he chases + trail
+    heart(d, 648, 405, 155, "#ffb3c2")
+    heart(d, 648, 405, 122, "#ff8fa3")
     heart(d, 648, 405, 95, "#e63950")
     for (hx, hy, hs, col) in [(540, 520, 34, "#ff6b81"), (455, 600, 26, "#ff8fa3"),
                               (590, 300, 30, "#ff6b81"), (250, 300, 24, "#ffb3c2"),
@@ -174,6 +211,7 @@ def main() -> None:
     outlined_text(d, (512, 160), "ROAD TO THE PRINCESS", font(38), "#8e2450", "#ffe5ec", 3)
     outlined_text(d, (512, 940), "VALENTINE EDITION", font(44), "#fff5f7", "#7a1f3d", 4)
 
+    img = img.resize((2048, 2048), Image.LANCZOS)
     img.save(OUT)
     print(f"cover written: {OUT} ({OUT.stat().st_size:,} bytes)")
 

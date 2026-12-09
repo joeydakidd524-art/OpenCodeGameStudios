@@ -24,6 +24,10 @@ var dead: bool = false
 var facing: Vector2 = Vector2.DOWN
 var camera: Camera2D = null
 var cam_look_offset: Vector2 = Vector2(0, -24)
+var stamina: float = 100.0
+var exhausted: bool = false
+var is_sprinting: bool = false
+var is_sneaking: bool = false
 var _buffer_t: float = 0.0
 var _slash_buffer_until: float = -1.0
 const CAM_BASE_OFF := Vector2(0, -24)
@@ -176,6 +180,18 @@ func _physics_process(delta: float) -> void:
 		dir += touch_vector
 		if dir.length() > 1.0:
 			dir = dir.normalized()
+		var input_mag: float = clampf(dir.length(), 0.0, 1.0)
+		is_sneaking = Input.is_action_pressed("sneak") or (input_mag > 0.05 and input_mag < 0.35)
+		var sprint_wanted: bool = Input.is_action_pressed("sprint") or input_mag > 0.9
+		is_sprinting = sprint_wanted and not is_sneaking and not exhausted and input_mag > 0.1
+		if is_sprinting:
+			stamina = maxf(0.0, stamina - 28.0 * delta)
+			if stamina <= 0.0:
+				exhausted = true
+		else:
+			stamina = minf(100.0, stamina + 18.0 * delta)
+			if exhausted and stamina >= 25.0:
+				exhausted = false
 		if dir.length() > 0.05:
 			facing = dir.normalized()
 			_walk_phase += delta * 11.0
@@ -183,7 +199,9 @@ func _physics_process(delta: float) -> void:
 			if _step_accum >= 30.0:
 				_step_accum = 0.0
 				stepped.emit()
-		velocity = dir * effective_speed()
+		var move_speed: float = effective_speed() * (1.35 if is_sprinting else (0.55 if is_sneaking else 1.0))
+		velocity = dir * move_speed
+		scale = Vector2(1.08, 0.86) if is_sneaking else Vector2.ONE
 	# camera look-ahead (camera-systems skill): eased toward travel direction,
 	# frame-rate independent exponential smoothing. Main applies this offset
 	# plus any shake each frame.
@@ -226,6 +244,11 @@ func _draw() -> void:
 	draw_circle(Vector2(-3, head_y - 5), 7.0, Color("#5a4030"))
 	draw_circle(Vector2(4, head_y - 6), 6.0, Color("#5a4030"))
 	draw_rect(Rect2(-9, head_y - 9, 18, 5), Color("#5a4030"))
+	# deep-blue hair streak + ribbon bow (reference art accent, v0.7)
+	draw_line(Vector2(2, head_y - 8), Vector2(7, head_y - 1), Color("#5a8fe8"), 2.5)
+	draw_colored_polygon(PackedVector2Array([Vector2(-9, head_y - 5), Vector2(-17, head_y - 10), Vector2(-17, head_y)]), Color("#3a6fd8"))
+	draw_colored_polygon(PackedVector2Array([Vector2(-9, head_y - 5), Vector2(-1, head_y - 10), Vector2(-1, head_y)]), Color("#3a6fd8"))
+	draw_circle(Vector2(-9, head_y - 5), 2.6, Color("#274b96"))
 	# eyes by facing flavour
 	var look := Vector2(facing.x * 1.5, facing.y * 1.0)
 	draw_circle(Vector2(-4, head_y + 1) + look, 1.4, Color("#241a12"))

@@ -23,6 +23,8 @@ No import step is needed beyond opening the project once in the editor.
 |---|---|---|
 | Move | Left virtual joystick | WASD / arrow keys |
 | Slash sword (stun + knockback) | ⚔ SLASH button | `J` or `Space` |
+| Sprint (drains stamina, refills when walking) | Push joystick to the edge | `Shift` |
+| Sneak (slow + crouch, habits notice you less) | Gentle stick deflection | Hold `C` |
 | Interact (read, enter, eat apple, meet princess) | ✋ USE button | `E` / `Enter` |
 | Pause | ❚❚ button | `Esc` / `P` |
 | Mute all sound | — (pause-menu sliders) | `M` |
@@ -119,7 +121,7 @@ src/
     main.tscn              Single entry scene (world built in code)
   tests/
     logic_test.gd          Headless balance/scoring unit tests (47 checks)
-    integration_test.*     Headless play-through test (71 checks)
+    integration_test.*     Headless play-through test (74 checks)
     bot_playtest.*         Bot plays the real route end-to-end (13 checks)
 ```
 

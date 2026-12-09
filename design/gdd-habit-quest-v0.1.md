@@ -398,3 +398,24 @@ Full audit: `design/v0.5-v0.6-skills-integration-audit.md`. Headlines:
   code-drawn world + JSON retained), full SVG icon set replacing
   text-paired emoji (v0.7 art pass), on-device perf/store submission
   (needs desktop + phone; checklist in `src/README.md`).
+
+---
+
+## 24. v0.7 Skills Remake (implemented)
+
+- **Unity-3D-Character-Controller transfers (GDScript ports, MIT clone in
+  `tools/vendor/`, not copied code):** sprint with stamina + exhaustion
+  lockout (Shift / full stick), sneak/crouch (C / low stick: 0.55× speed,
+  habit awareness ×0.55, crouch pose), movement-state flags driving
+  footstep pitch. Camera-limit concept was already implemented in v0.5.
+- **Mobile-WuWa-Config transfer (concept only):** pause-menu Graphics
+  quality presets — Performance (30fps, 0.5× juice, 0.8 mobile scale) /
+  Balanced / Pretty — persisted in save. WuWa patcher/configs/CVars target
+  a different game+engine and were not integrated or copied.
+- **Art direction from user reference image:** deep-blue ribbon bow + hair
+  streak on the boy; Valentine cover rebuilt supersampled at 2048px.
+  AI image generation attempted 3× — Invalid credential in this
+  environment every time; supersampled cover shipped instead (honest
+  fallback, bundle updated).
+- **Verification:** logic 47/47 · integration 74/74 (sneak/sprint/preset
+  checks) · bot playthrough 13/13 · export-pack re-exported and re-bundled.

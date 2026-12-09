@@ -16,6 +16,7 @@ signal princess_picked(princess_id: String)
 signal music_volume_changed(db: float)
 signal sfx_volume_changed(db: float)
 signal reduce_motion_changed(enabled: bool)
+signal graphics_changed(quality_index: int)
 
 var joy_vector: Vector2 = Vector2.ZERO
 var selected_princess: String = "aurelia"
@@ -43,6 +44,7 @@ var _safe_bottom_px: float = 0.0
 var _resume_btn: Button
 var _again_btn: Button
 var _reduce_check: CheckBox
+var _gfx_option: OptionButton
 var _hp_band: int = 1
 var _stats_key: String = ""
 var _joy_base: Panel
@@ -410,6 +412,17 @@ func _build_pause() -> void:
 	_reduce_check.add_theme_font_size_override("font_size", 18)
 	_reduce_check.toggled.connect(func(on: bool) -> void: reduce_motion_changed.emit(on))
 	vbox.add_child(_reduce_check)
+	var gfx_label := _mk_label("Graphics quality", 17)
+	vbox.add_child(gfx_label)
+	_gfx_option = OptionButton.new()
+	_gfx_option.focus_mode = Control.FOCUS_ALL
+	_gfx_option.add_theme_font_size_override("font_size", 18)
+	_gfx_option.add_item("Performance (battery saver)", 0)
+	_gfx_option.add_item("Balanced", 1)
+	_gfx_option.add_item("Pretty (high visual)", 2)
+	_gfx_option.select(1)
+	_gfx_option.item_selected.connect(func(idx: int) -> void: graphics_changed.emit(idx))
+	vbox.add_child(_gfx_option)
 	music_volume_changed.emit(-8.0)
 	sfx_volume_changed.emit(-4.0)
 
@@ -628,6 +641,13 @@ func hide_ending() -> void:
 func set_reduce_motion(on: bool) -> void:
 	if _reduce_check != null:
 		_reduce_check.set_pressed_no_signal(on)
+
+
+func set_graphics_quality(q: String) -> void:
+	if _gfx_option == null:
+		return
+	var idx: int = {"performance": 0, "balanced": 1, "pretty": 2}.get(q, 1)
+	_gfx_option.select(idx)
 
 
 func set_touch_enabled(on: bool) -> void:
