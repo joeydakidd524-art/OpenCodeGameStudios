@@ -438,3 +438,25 @@ Full audit: `design/v0.5-v0.6-skills-integration-audit.md`. Headlines:
   environment); shipped cover is the 2048px supersampled render.
 - **Verification:** logic 52/52 · integration 79/79 · bot 13/13 ·
   export-pack re-exported (198 KB .pck) and Valentine bundle re-zipped.
+
+---
+
+## 26. On-Device APK Build (implemented)
+
+- **Toolchain assembled on the phone:** Ubuntu via proot-distro with
+  OpenJDK 17.0.21 (host JDK 21 and glibc-loader JDK 17 both failed Android
+  tooling), Godot 4.3 export templates installed into the container,
+  Android SDK platform 34 + build-tools 34.0.0, licenses accepted.
+- **Build route:** Godot prebuilt-template debug export (no Gradle):
+  `--export-debug "Android"` splices the verified game data into the
+  `android_debug.apk` template and signs with the debug keystore.
+  Output: `downloads/HabitQuest-v0.8-debug.apk` (24,529,985 bytes);
+  AndroidManifest.xml, classes.dex and arm64 `libgodot_android.so`
+  verified in the archive; `apksigner verify` passes
+  (CN=Android Debug certificate).
+- **Turbulenz check:** `turbulenz/turbulenz_engine` is an MIT TypeScript
+  HTML5 engine with no SKILL.md files; vendored for reference only, not
+  integrated (different engine; skills CLI: no valid skills found).
+- **Still pending:** release AAB signed with the upload keystore
+  (desktop/console step), on-device smoke test of the APK by a human,
+  human closed playtest.
