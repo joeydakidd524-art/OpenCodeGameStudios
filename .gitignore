@@ -33,3 +33,10 @@ omp-session-*.html
 
 # Submodule dependencies
 tools/aseprite-mcp/.venv/
+
+# Downloaded skill-repo clones (top-level provenance docs stay tracked)
+external-skills/*/
+tools/vendor/
+
+# Build outputs (export packs, covers, zips — regenerate with tools/)
+dist/

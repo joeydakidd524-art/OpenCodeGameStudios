@@ -1,0 +1,2572 @@
+{
+  "promoted_count": 509,
+  "by_repo": {
+    "DietrichGebert__ponytail": 6,
+    "Graphify-Labs__graphify": 1,
+    "Leonxlnx__taste-skill": 1,
+    "addyosmani__agent-skills": 24,
+    "anthropics__skills": 19,
+    "garrytan__gstack": 71,
+    "langgenius__dify": 7,
+    "mattpocock__skills": 36,
+    "morluto__rea": 7,
+    "multica-ai__andrej-karpathy-skills": 1,
+    "nexu-io__open-design": 205,
+    "obra__superpowers": 15,
+    "paperclipai__paperclip": 76,
+    "pbakaus__impeccable": 1,
+    "thedotmack__claude-mem": 33,
+    "tt-a1i__archify": 6
+  },
+  "skipped_dup_live_count": 634,
+  "skipped_dup_batch_count": 0,
+  "skipped_stub_count": 12,
+  "note": "Merged run1 (457) + run2 (late downloads: open-design partial restore, archify). dup/stub counts are from run2 only.",
+  "promoted": [
+    {
+      "name": "ponytail",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail/SKILL.md"
+    },
+    {
+      "name": "ponytail-audit",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail-audit/SKILL.md"
+    },
+    {
+      "name": "ponytail-debt",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail-debt/SKILL.md"
+    },
+    {
+      "name": "ponytail-gain",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail-gain/SKILL.md"
+    },
+    {
+      "name": "ponytail-help",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail-help/SKILL.md"
+    },
+    {
+      "name": "ponytail-review",
+      "repo": "DietrichGebert__ponytail",
+      "source": "external-skills/DietrichGebert__ponytail/.openclaw/skills/ponytail-review/SKILL.md"
+    },
+    {
+      "name": "graphify",
+      "repo": "Graphify-Labs__graphify",
+      "source": "external-skills/Graphify-Labs__graphify/skills/graphify/SKILL.md"
+    },
+    {
+      "name": "design-taste-frontend",
+      "repo": "Leonxlnx__taste-skill",
+      "source": "external-skills/Leonxlnx__taste-skill/skills/taste-skill/SKILL.md"
+    },
+    {
+      "name": "accessibility-engineering",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/accessibility-engineering/SKILL.md"
+    },
+    {
+      "name": "api-and-interface-design",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/api-and-interface-design/SKILL.md"
+    },
+    {
+      "name": "browser-testing-with-devtools",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/browser-testing-with-devtools/SKILL.md"
+    },
+    {
+      "name": "ci-cd-and-automation",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/ci-cd-and-automation/SKILL.md"
+    },
+    {
+      "name": "code-review-and-quality",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/code-review-and-quality/SKILL.md"
+    },
+    {
+      "name": "code-simplification",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/code-simplification/SKILL.md"
+    },
+    {
+      "name": "constraint-driven-development",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/constraint-driven-development/SKILL.md"
+    },
+    {
+      "name": "context-engineering",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/context-engineering/SKILL.md"
+    },
+    {
+      "name": "debugging-and-error-recovery",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/debugging-and-error-recovery/SKILL.md"
+    },
+    {
+      "name": "deprecation-and-migration",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/deprecation-and-migration/SKILL.md"
+    },
+    {
+      "name": "documentation-and-adrs",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/documentation-and-adrs/SKILL.md"
+    },
+    {
+      "name": "doubt-driven-development",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/doubt-driven-development/SKILL.md"
+    },
+    {
+      "name": "frontend-ui-engineering",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/frontend-ui-engineering/SKILL.md"
+    },
+    {
+      "name": "git-workflow-and-versioning",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/git-workflow-and-versioning/SKILL.md"
+    },
+    {
+      "name": "idea-refine",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/idea-refine/SKILL.md"
+    },
+    {
+      "name": "incremental-implementation",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/incremental-implementation/SKILL.md"
+    },
+    {
+      "name": "interview-me",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/interview-me/SKILL.md"
+    },
+    {
+      "name": "observability-and-instrumentation",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/observability-and-instrumentation/SKILL.md"
+    },
+    {
+      "name": "planning-and-task-breakdown",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/planning-and-task-breakdown/SKILL.md"
+    },
+    {
+      "name": "security-and-hardening",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/security-and-hardening/SKILL.md"
+    },
+    {
+      "name": "shipping-and-launch",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/shipping-and-launch/SKILL.md"
+    },
+    {
+      "name": "source-driven-development",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/source-driven-development/SKILL.md"
+    },
+    {
+      "name": "spec-driven-development",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/spec-driven-development/SKILL.md"
+    },
+    {
+      "name": "using-agent-skills",
+      "repo": "addyosmani__agent-skills",
+      "source": "external-skills/addyosmani__agent-skills/skills/using-agent-skills/SKILL.md"
+    },
+    {
+      "name": "academy-guide",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/academy-guide/SKILL.md"
+    },
+    {
+      "name": "algorithmic-art",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/algorithmic-art/SKILL.md"
+    },
+    {
+      "name": "brand-guidelines",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/brand-guidelines/SKILL.md"
+    },
+    {
+      "name": "canvas-design",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/canvas-design/SKILL.md"
+    },
+    {
+      "name": "claude-api",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/claude-api/SKILL.md"
+    },
+    {
+      "name": "discernment-nudge",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/discernment-nudge/SKILL.md"
+    },
+    {
+      "name": "doc-coauthoring",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/doc-coauthoring/SKILL.md"
+    },
+    {
+      "name": "docx",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/docx/SKILL.md"
+    },
+    {
+      "name": "frontend-design",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/frontend-design/SKILL.md"
+    },
+    {
+      "name": "internal-comms",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/internal-comms/SKILL.md"
+    },
+    {
+      "name": "mcp-builder",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/mcp-builder/SKILL.md"
+    },
+    {
+      "name": "pdf",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/pdf/SKILL.md"
+    },
+    {
+      "name": "pptx",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/pptx/SKILL.md"
+    },
+    {
+      "name": "skill-creator",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/skill-creator/SKILL.md"
+    },
+    {
+      "name": "slack-gif-creator",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/slack-gif-creator/SKILL.md"
+    },
+    {
+      "name": "theme-factory",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/theme-factory/SKILL.md"
+    },
+    {
+      "name": "web-artifacts-builder",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/web-artifacts-builder/SKILL.md"
+    },
+    {
+      "name": "webapp-testing",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/webapp-testing/SKILL.md"
+    },
+    {
+      "name": "xlsx",
+      "repo": "anthropics__skills",
+      "source": "external-skills/anthropics__skills/skills/xlsx/SKILL.md"
+    },
+    {
+      "name": "alpha",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/test/fixtures/context-bill/tree-a/alpha/SKILL.md"
+    },
+    {
+      "name": "autoplan",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/autoplan/SKILL.md"
+    },
+    {
+      "name": "benchmark",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/benchmark/SKILL.md"
+    },
+    {
+      "name": "benchmark-models",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/benchmark-models/SKILL.md"
+    },
+    {
+      "name": "browse",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/browse/SKILL.md"
+    },
+    {
+      "name": "build-check",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/build-check/SKILL.md"
+    },
+    {
+      "name": "canary",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/canary/SKILL.md"
+    },
+    {
+      "name": "captain",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/captain/SKILL.md"
+    },
+    {
+      "name": "careful",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/careful/SKILL.md"
+    },
+    {
+      "name": "ci-audit",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ci-audit/SKILL.md"
+    },
+    {
+      "name": "codex",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/codex/SKILL.md"
+    },
+    {
+      "name": "context-restore",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/context-restore/SKILL.md"
+    },
+    {
+      "name": "context-save",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/context-save/SKILL.md"
+    },
+    {
+      "name": "design-consultation",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/design-consultation/SKILL.md"
+    },
+    {
+      "name": "design-html",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/design-html/SKILL.md"
+    },
+    {
+      "name": "design-motion",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/design-motion/SKILL.md"
+    },
+    {
+      "name": "design-shotgun",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/design-shotgun/SKILL.md"
+    },
+    {
+      "name": "design-taste",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/design-taste/SKILL.md"
+    },
+    {
+      "name": "deslop-shared-libs",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/deslop-shared-libs/SKILL.md"
+    },
+    {
+      "name": "devex-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/devex-review/SKILL.md"
+    },
+    {
+      "name": "diagram",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/diagram/SKILL.md"
+    },
+    {
+      "name": "digital-twin",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/digital-twin/SKILL.md"
+    },
+    {
+      "name": "document-generate",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/document-generate/SKILL.md"
+    },
+    {
+      "name": "document-release",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/document-release/SKILL.md"
+    },
+    {
+      "name": "eval-plan",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/eval-plan/SKILL.md"
+    },
+    {
+      "name": "freeze",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/freeze/SKILL.md"
+    },
+    {
+      "name": "gstack",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/SKILL.md"
+    },
+    {
+      "name": "gstack-openclaw-ceo-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/openclaw/skills/gstack-openclaw-ceo-review/SKILL.md"
+    },
+    {
+      "name": "gstack-openclaw-office-hours",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/openclaw/skills/gstack-openclaw-office-hours/SKILL.md"
+    },
+    {
+      "name": "gstack-openclaw-retro",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/openclaw/skills/gstack-openclaw-retro/SKILL.md"
+    },
+    {
+      "name": "gstack-plan",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/qm/sandbox/skills/gstack-plan/SKILL.md"
+    },
+    {
+      "name": "gstack-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/qm/sandbox/skills/gstack-review/SKILL.md"
+    },
+    {
+      "name": "gstack-ship",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ship/SKILL.md"
+    },
+    {
+      "name": "gstack-upgrade",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/gstack-upgrade/SKILL.md"
+    },
+    {
+      "name": "guard",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/guard/SKILL.md"
+    },
+    {
+      "name": "hackernews-frontpage",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/browser-skills/hackernews-frontpage/SKILL.md"
+    },
+    {
+      "name": "health",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/health/SKILL.md"
+    },
+    {
+      "name": "ios-clean",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ios-clean/SKILL.md"
+    },
+    {
+      "name": "ios-design-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ios-design-review/SKILL.md"
+    },
+    {
+      "name": "ios-fix",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ios-fix/SKILL.md"
+    },
+    {
+      "name": "ios-qa",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ios-qa/SKILL.md"
+    },
+    {
+      "name": "ios-sync",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ios-sync/SKILL.md"
+    },
+    {
+      "name": "land-and-deploy",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/land-and-deploy/SKILL.md"
+    },
+    {
+      "name": "landing-report",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/landing-report/SKILL.md"
+    },
+    {
+      "name": "learn",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/learn/SKILL.md"
+    },
+    {
+      "name": "make-pdf",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/make-pdf/SKILL.md"
+    },
+    {
+      "name": "modernize",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/modernize/SKILL.md"
+    },
+    {
+      "name": "office-hours",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/office-hours/SKILL.md"
+    },
+    {
+      "name": "open-gstack-browser",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/open-gstack-browser/SKILL.md"
+    },
+    {
+      "name": "pair-agent",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/pair-agent/SKILL.md"
+    },
+    {
+      "name": "plan-ceo-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/plan-ceo-review/SKILL.md"
+    },
+    {
+      "name": "plan-design-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/plan-design-review/SKILL.md"
+    },
+    {
+      "name": "plan-devex-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/plan-devex-review/SKILL.md"
+    },
+    {
+      "name": "plan-eng-review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/plan-eng-review/SKILL.md"
+    },
+    {
+      "name": "plan-tune",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/plan-tune/SKILL.md"
+    },
+    {
+      "name": "port",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/port/SKILL.md"
+    },
+    {
+      "name": "qa",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/qa/SKILL.md"
+    },
+    {
+      "name": "qa-only",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/qa-only/SKILL.md"
+    },
+    {
+      "name": "review",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/review/SKILL.md"
+    },
+    {
+      "name": "runaway-stopper",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/runaway-stopper/SKILL.md"
+    },
+    {
+      "name": "scrape",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/scrape/SKILL.md"
+    },
+    {
+      "name": "setup-browser-cookies",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/setup-browser-cookies/SKILL.md"
+    },
+    {
+      "name": "setup-deploy",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/setup-deploy/SKILL.md"
+    },
+    {
+      "name": "setup-gbrain",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/setup-gbrain/SKILL.md"
+    },
+    {
+      "name": "skillify",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/skillify/SKILL.md"
+    },
+    {
+      "name": "spec",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/spec/SKILL.md"
+    },
+    {
+      "name": "sync-gbrain",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/sync-gbrain/SKILL.md"
+    },
+    {
+      "name": "test-audit",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/test-audit/SKILL.md"
+    },
+    {
+      "name": "ubicloud",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/ubicloud/SKILL.md"
+    },
+    {
+      "name": "unfreeze",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/unfreeze/SKILL.md"
+    },
+    {
+      "name": "write-skill",
+      "repo": "garrytan__gstack",
+      "source": "external-skills/garrytan__gstack/write-skill/SKILL.md"
+    },
+    {
+      "name": "backend-code-review",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/backend-code-review/SKILL.md"
+    },
+    {
+      "name": "dify-openspec",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/dify-openspec/SKILL.md"
+    },
+    {
+      "name": "difyctl",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/skills/difyctl/SKILL.md"
+    },
+    {
+      "name": "e2e-cucumber-playwright",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/e2e-cucumber-playwright/SKILL.md"
+    },
+    {
+      "name": "frontend-data-fetching",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/frontend-data-fetching/SKILL.md"
+    },
+    {
+      "name": "frontend-testing",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/frontend-testing/SKILL.md"
+    },
+    {
+      "name": "how-to-write-component",
+      "repo": "langgenius__dify",
+      "source": "external-skills/langgenius__dify/.agents/skills/how-to-write-component/SKILL.md"
+    },
+    {
+      "name": "ask-matt",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/ask-matt/SKILL.md"
+    },
+    {
+      "name": "chief-of-staff",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/chief-of-staff/SKILL.md"
+    },
+    {
+      "name": "claude-handoff",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/claude-handoff/SKILL.md"
+    },
+    {
+      "name": "codebase-design",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/codebase-design/SKILL.md"
+    },
+    {
+      "name": "diagnosing-bugs",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/diagnosing-bugs/SKILL.md"
+    },
+    {
+      "name": "domain-modeling",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/domain-modeling/SKILL.md"
+    },
+    {
+      "name": "git-guardrails-claude-code",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/misc/git-guardrails-claude-code/SKILL.md"
+    },
+    {
+      "name": "grilling",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/grilling/SKILL.md"
+    },
+    {
+      "name": "handoff",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/handoff/SKILL.md"
+    },
+    {
+      "name": "implement",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/implement/SKILL.md"
+    },
+    {
+      "name": "implement-spec",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/implement-spec/SKILL.md"
+    },
+    {
+      "name": "improve-codebase-architecture",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/improve-codebase-architecture/SKILL.md"
+    },
+    {
+      "name": "loop-me",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/loop-me/SKILL.md"
+    },
+    {
+      "name": "migrate-to-shoehorn",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/misc/migrate-to-shoehorn/SKILL.md"
+    },
+    {
+      "name": "perfect-docs",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/perfect-docs/SKILL.md"
+    },
+    {
+      "name": "pr",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/pr/SKILL.md"
+    },
+    {
+      "name": "research",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/research/SKILL.md"
+    },
+    {
+      "name": "retro",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/retro/SKILL.md"
+    },
+    {
+      "name": "scaffold-exercises",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/misc/scaffold-exercises/SKILL.md"
+    },
+    {
+      "name": "setup-matt-pocock-skills",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/setup-matt-pocock-skills/SKILL.md"
+    },
+    {
+      "name": "setup-pre-commit",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/misc/setup-pre-commit/SKILL.md"
+    },
+    {
+      "name": "setup-ts-deep-modules",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/setup-ts-deep-modules/SKILL.md"
+    },
+    {
+      "name": "software-factory",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/software-factory/SKILL.md"
+    },
+    {
+      "name": "tdd",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/tdd/SKILL.md"
+    },
+    {
+      "name": "teach",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/teach/SKILL.md"
+    },
+    {
+      "name": "to-questionnaire",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/to-questionnaire/SKILL.md"
+    },
+    {
+      "name": "to-spec",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/to-spec/SKILL.md"
+    },
+    {
+      "name": "to-tickets",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/to-tickets/SKILL.md"
+    },
+    {
+      "name": "triage",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/triage/SKILL.md"
+    },
+    {
+      "name": "wait-what",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/wait-what/SKILL.md"
+    },
+    {
+      "name": "wayfinder",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/wayfinder/SKILL.md"
+    },
+    {
+      "name": "wizard",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/engineering/wizard/SKILL.md"
+    },
+    {
+      "name": "writing-beats",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/writing-beats/SKILL.md"
+    },
+    {
+      "name": "writing-for-agents",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/productivity/writing-for-agents/SKILL.md"
+    },
+    {
+      "name": "writing-fragments",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/writing-fragments/SKILL.md"
+    },
+    {
+      "name": "writing-shape",
+      "repo": "mattpocock__skills",
+      "source": "external-skills/mattpocock__skills/skills/in-progress/writing-shape/SKILL.md"
+    },
+    {
+      "name": "rea-analysis-optimization",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-analysis-optimization/SKILL.md"
+    },
+    {
+      "name": "rea-artifact-format",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-artifact-format/SKILL.md"
+    },
+    {
+      "name": "rea-bug-fix",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-bug-fix/SKILL.md"
+    },
+    {
+      "name": "rea-changelog-update",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-changelog-update/SKILL.md"
+    },
+    {
+      "name": "rea-ci-tests-audit",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-ci-tests-audit/SKILL.md"
+    },
+    {
+      "name": "rea-tool-design",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/rea-tool-design/SKILL.md"
+    },
+    {
+      "name": "reverse-engineer-anything",
+      "repo": "morluto__rea",
+      "source": "external-skills/morluto__rea/.agents/skills/reverse-engineer-anything/SKILL.md"
+    },
+    {
+      "name": "karpathy-guidelines",
+      "repo": "multica-ai__andrej-karpathy-skills",
+      "source": "external-skills/multica-ai__andrej-karpathy-skills/skills/karpathy-guidelines/SKILL.md"
+    },
+    {
+      "name": "article-magazine",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/article-magazine/SKILL.md"
+    },
+    {
+      "name": "aster-atelier",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/aster-atelier/SKILL.md"
+    },
+    {
+      "name": "audio-jingle",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/audio-jingle/SKILL.md"
+    },
+    {
+      "name": "blog-post",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/blog-post/SKILL.md"
+    },
+    {
+      "name": "build-test",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/build-test/SKILL.md"
+    },
+    {
+      "name": "card-twitter",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/card-twitter/SKILL.md"
+    },
+    {
+      "name": "card-xiaohongshu",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/card-xiaohongshu/SKILL.md"
+    },
+    {
+      "name": "claude-agent-lab",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-claude-agent-lab/SKILL.md"
+    },
+    {
+      "name": "clinical-case-report",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/clinical-case-report/SKILL.md"
+    },
+    {
+      "name": "code-import",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/code-import/SKILL.md"
+    },
+    {
+      "name": "codex-interactive-capability-map",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/codex-interactive-capability-map/SKILL.md"
+    },
+    {
+      "name": "contact-widget",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/contact-widget/SKILL.md"
+    },
+    {
+      "name": "critique",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/critique/SKILL.md"
+    },
+    {
+      "name": "critique-theater",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/critique-theater/SKILL.md"
+    },
+    {
+      "name": "dashboard",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/dashboard/SKILL.md"
+    },
+    {
+      "name": "data-report",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/data-report/SKILL.md"
+    },
+    {
+      "name": "dating-web",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/dating-web/SKILL.md"
+    },
+    {
+      "name": "dcf-valuation",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/dcf-valuation/SKILL.md"
+    },
+    {
+      "name": "deck-guizang-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/deck-guizang-editorial/SKILL.md"
+    },
+    {
+      "name": "deck-open-slide-canvas",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/deck-open-slide-canvas/SKILL.md"
+    },
+    {
+      "name": "deck-swiss-international",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/deck-swiss-international/SKILL.md"
+    },
+    {
+      "name": "design-brief",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/design-brief/SKILL.md"
+    },
+    {
+      "name": "design-extract",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/design-extract/SKILL.md"
+    },
+    {
+      "name": "diff-review",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/diff-review/SKILL.md"
+    },
+    {
+      "name": "digital-eguide",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/digital-eguide/SKILL.md"
+    },
+    {
+      "name": "direction-picker",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/direction-picker/SKILL.md"
+    },
+    {
+      "name": "discovery-question-form",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/discovery-question-form/SKILL.md"
+    },
+    {
+      "name": "distilbook-explainer",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-distilbook-explainer/SKILL.md"
+    },
+    {
+      "name": "doc-kami-parchment",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/doc-kami-parchment/SKILL.md"
+    },
+    {
+      "name": "docs-page",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/docs-page/SKILL.md"
+    },
+    {
+      "name": "email-marketing",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/email-marketing/SKILL.md"
+    },
+    {
+      "name": "eng-runbook",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/eng-runbook/SKILL.md"
+    },
+    {
+      "name": "figma-extract",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/figma-extract/SKILL.md"
+    },
+    {
+      "name": "finance-report",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/finance-report/SKILL.md"
+    },
+    {
+      "name": "flowai-live-dashboard-template",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/flowai-live-dashboard-template/SKILL.md"
+    },
+    {
+      "name": "frame-data-chart-nyt",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-data-chart-nyt/SKILL.md"
+    },
+    {
+      "name": "frame-flowchart-sticky",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-flowchart-sticky/SKILL.md"
+    },
+    {
+      "name": "frame-glitch-title",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-glitch-title/SKILL.md"
+    },
+    {
+      "name": "frame-light-leak-cinema",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-light-leak-cinema/SKILL.md"
+    },
+    {
+      "name": "frame-liquid-bg-hero",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-liquid-bg-hero/SKILL.md"
+    },
+    {
+      "name": "frame-logo-outro",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-logo-outro/SKILL.md"
+    },
+    {
+      "name": "frame-macos-notification",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frame-macos-notification/SKILL.md"
+    },
+    {
+      "name": "frontend-slides",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/frontend-slides/SKILL.md"
+    },
+    {
+      "name": "fs-creative-voltage",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/fs-creative-voltage/SKILL.md"
+    },
+    {
+      "name": "fs-editorial-forest",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/fs-editorial-forest/SKILL.md"
+    },
+    {
+      "name": "fs-electric-studio",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/fs-electric-studio/SKILL.md"
+    },
+    {
+      "name": "fs-emerald-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/fs-emerald-editorial/SKILL.md"
+    },
+    {
+      "name": "fs-notebook-tabs",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/fs-notebook-tabs/SKILL.md"
+    },
+    {
+      "name": "gamified-app",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/gamified-app/SKILL.md"
+    },
+    {
+      "name": "github-dashboard",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/github-dashboard/SKILL.md"
+    },
+    {
+      "name": "hatch-pet",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hatch-pet/SKILL.md"
+    },
+    {
+      "name": "hps-academic-paper",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-academic-paper/SKILL.md"
+    },
+    {
+      "name": "hps-bauhaus",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-bauhaus/SKILL.md"
+    },
+    {
+      "name": "hps-memphis-pop",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-memphis-pop/SKILL.md"
+    },
+    {
+      "name": "hps-retro-tv",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-retro-tv/SKILL.md"
+    },
+    {
+      "name": "hps-true-blueprint",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-true-blueprint/SKILL.md"
+    },
+    {
+      "name": "hps-y2k-chrome",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/hps-y2k-chrome/SKILL.md"
+    },
+    {
+      "name": "hr-onboarding",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/hr-onboarding/SKILL.md"
+    },
+    {
+      "name": "html-ppt",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt/SKILL.md"
+    },
+    {
+      "name": "html-ppt-course-module",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-course-module/SKILL.md"
+    },
+    {
+      "name": "html-ppt-graphify-dark-graph",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-graphify-dark-graph/SKILL.md"
+    },
+    {
+      "name": "html-ppt-hermes-cyber-terminal",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-hermes-cyber-terminal/SKILL.md"
+    },
+    {
+      "name": "html-ppt-knowledge-arch-blueprint",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-knowledge-arch-blueprint/SKILL.md"
+    },
+    {
+      "name": "html-ppt-obsidian-claude-gradient",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-obsidian-claude-gradient/SKILL.md"
+    },
+    {
+      "name": "html-ppt-pitch-deck",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-pitch-deck/SKILL.md"
+    },
+    {
+      "name": "html-ppt-presenter-mode",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-presenter-mode-reveal/SKILL.md"
+    },
+    {
+      "name": "html-ppt-product-launch",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-product-launch/SKILL.md"
+    },
+    {
+      "name": "html-ppt-taste-brutalist",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-taste-brutalist/SKILL.md"
+    },
+    {
+      "name": "html-ppt-taste-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-taste-editorial/SKILL.md"
+    },
+    {
+      "name": "html-ppt-tech-sharing",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-tech-sharing/SKILL.md"
+    },
+    {
+      "name": "html-ppt-testing-safety-alert",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-testing-safety-alert/SKILL.md"
+    },
+    {
+      "name": "html-ppt-weekly-report",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-weekly-report/SKILL.md"
+    },
+    {
+      "name": "html-ppt-xhs-pastel-card",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-xhs-pastel-card/SKILL.md"
+    },
+    {
+      "name": "html-ppt-xhs-white-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-xhs-white-editorial/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-8-bit-orbit",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-8-bit-orbit/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-biennale-yellow",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-biennale-yellow/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-block-frame",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-block-frame/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-blue-professional",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-blue-professional/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-bold-poster",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-bold-poster/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-broadside",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-broadside/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-capsule",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-capsule/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-cartesian",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-cartesian/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-cobalt-grid",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-cobalt-grid/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-coral",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-coral/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-creative-mode",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-creative-mode/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-daisy-days",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-daisy-days/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-editorial-tri-tone",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-editorial-tri-tone/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-grove",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-grove/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-long-table",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-long-table/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-mat",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-mat/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-monochrome",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-monochrome/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-neo-grid-bold",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-neo-grid-bold/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-peoples-platform",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-peoples-platform/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-pin-and-paper",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-pin-and-paper/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-pink-script",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-pink-script/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-playful",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-playful/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-raw-grid",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-raw-grid/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-retro-windows",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-retro-windows/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-retro-zine",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-retro-zine/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-sakura-chroma",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-sakura-chroma/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-scatterbrain",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-scatterbrain/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-signal",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-signal/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-soft-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-soft-editorial/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-stencil-tablet",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-stencil-tablet/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-studio",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-studio/SKILL.md"
+    },
+    {
+      "name": "html-ppt-zhangzara-vellum",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/html-ppt-zhangzara-vellum/SKILL.md"
+    },
+    {
+      "name": "huashu-annual-letter",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-annual-letter/SKILL.md"
+    },
+    {
+      "name": "huashu-bento-insight",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-bento-insight/SKILL.md"
+    },
+    {
+      "name": "huashu-golden-circle",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-golden-circle/SKILL.md"
+    },
+    {
+      "name": "huashu-keynote-black",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-keynote-black/SKILL.md"
+    },
+    {
+      "name": "huashu-luxe-whitespace",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-luxe-whitespace/SKILL.md"
+    },
+    {
+      "name": "huashu-pentagram-grid",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-pentagram-grid/SKILL.md"
+    },
+    {
+      "name": "huashu-slides",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-slides/SKILL.md"
+    },
+    {
+      "name": "huashu-sparkline-arc",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-sparkline-arc/SKILL.md"
+    },
+    {
+      "name": "huashu-takram-soft-tech",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/huashu-takram-soft-tech/SKILL.md"
+    },
+    {
+      "name": "hyperframes",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/hyperframes/SKILL.md"
+    },
+    {
+      "name": "ib-pitch-book",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/ib-pitch-book/SKILL.md"
+    },
+    {
+      "name": "image-poster",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/image-poster/SKILL.md"
+    },
+    {
+      "name": "invoice",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/invoice/SKILL.md"
+    },
+    {
+      "name": "kami-deck",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/kami-deck/SKILL.md"
+    },
+    {
+      "name": "kami-landing",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/kami-landing/SKILL.md"
+    },
+    {
+      "name": "kanban-board",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/kanban-board/SKILL.md"
+    },
+    {
+      "name": "last30days",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/last30days/SKILL.md"
+    },
+    {
+      "name": "live-artifact",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/live-artifact/SKILL.md"
+    },
+    {
+      "name": "live-dashboard",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/live-dashboard/SKILL.md"
+    },
+    {
+      "name": "magazine-poster",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/magazine-poster/SKILL.md"
+    },
+    {
+      "name": "magazine-web-ppt",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/guizang-ppt/SKILL.md"
+    },
+    {
+      "name": "meeting-notes",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/meeting-notes/SKILL.md"
+    },
+    {
+      "name": "mind-clarity-journey",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-mind-clarity-journey/SKILL.md"
+    },
+    {
+      "name": "mobile-app",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/mobile-app/SKILL.md"
+    },
+    {
+      "name": "mobile-onboarding",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/mobile-onboarding/SKILL.md"
+    },
+    {
+      "name": "mockup-device-3d",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/mockup-device-3d/SKILL.md"
+    },
+    {
+      "name": "motion-claude-design-team",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-claude-design-team/SKILL.md"
+    },
+    {
+      "name": "motion-flowdrive-motion-reel",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-flowdrive-motion-reel/SKILL.md"
+    },
+    {
+      "name": "motion-frames",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/motion-frames/SKILL.md"
+    },
+    {
+      "name": "motion-future",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-future/SKILL.md"
+    },
+    {
+      "name": "motion-kinetic-motion-designer",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-kinetic-motion-designer/SKILL.md"
+    },
+    {
+      "name": "motion-opus-design-lab",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-opus-design-lab/SKILL.md"
+    },
+    {
+      "name": "motion-product-promo",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-product-promo/SKILL.md"
+    },
+    {
+      "name": "motion-semantic-color-stripes",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-semantic-color-stripes/SKILL.md"
+    },
+    {
+      "name": "motion-showreel",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-showreel/SKILL.md"
+    },
+    {
+      "name": "motion-tixfox-ticket-promo",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-tixfox-ticket-promo/SKILL.md"
+    },
+    {
+      "name": "motion-ui-morph",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-ui-morph/SKILL.md"
+    },
+    {
+      "name": "motion-visual-lesson",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-visual-lesson/SKILL.md"
+    },
+    {
+      "name": "motion-windows-studio-launch",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-windows-studio-launch/SKILL.md"
+    },
+    {
+      "name": "od-contribute",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/.claude/skills/od-contribute/SKILL.md"
+    },
+    {
+      "name": "od-plugin-contribute-open-design",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/od-plugin-contribute-open-design/SKILL.md"
+    },
+    {
+      "name": "od-plugin-publish-github",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/od-plugin-publish-github/SKILL.md"
+    },
+    {
+      "name": "open-design-homepage",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/open-design-homepage/SKILL.md"
+    },
+    {
+      "name": "open-design-landing",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/open-design-landing/SKILL.md"
+    },
+    {
+      "name": "open-design-landing-deck",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/open-design-landing-deck/SKILL.md"
+    },
+    {
+      "name": "orbit-general",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/orbit-general/SKILL.md"
+    },
+    {
+      "name": "orbit-github",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/orbit-github/SKILL.md"
+    },
+    {
+      "name": "orbit-gmail",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/orbit-gmail/SKILL.md"
+    },
+    {
+      "name": "orbit-linear",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/orbit-linear/SKILL.md"
+    },
+    {
+      "name": "orbit-notion",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/orbit-notion/SKILL.md"
+    },
+    {
+      "name": "patch-edit",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/patch-edit/SKILL.md"
+    },
+    {
+      "name": "pm-spec",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/pm-spec/SKILL.md"
+    },
+    {
+      "name": "poster-hero",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/poster-hero/SKILL.md"
+    },
+    {
+      "name": "ppt-keynote",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/ppt-keynote/SKILL.md"
+    },
+    {
+      "name": "pptx-html-fidelity-audit",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/pptx-html-fidelity-audit/SKILL.md"
+    },
+    {
+      "name": "pricing-page",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/pricing-page/SKILL.md"
+    },
+    {
+      "name": "prompt-motion-gallery",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-prompt-motion-gallery/SKILL.md"
+    },
+    {
+      "name": "replit-deck",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/replit-deck/SKILL.md"
+    },
+    {
+      "name": "resume-modern",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/resume-modern/SKILL.md"
+    },
+    {
+      "name": "rewrite-plan",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/rewrite-plan/SKILL.md"
+    },
+    {
+      "name": "saas-landing",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/saas-landing/SKILL.md"
+    },
+    {
+      "name": "sample-plugin",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/apps/daemon/tests/fixtures/plugin-fixtures/sample-plugin/SKILL.md"
+    },
+    {
+      "name": "simple-deck",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/simple-deck/SKILL.md"
+    },
+    {
+      "name": "sky-water-tessellation",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-sky-water-tessellation/SKILL.md"
+    },
+    {
+      "name": "social-carousel",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/social-carousel/SKILL.md"
+    },
+    {
+      "name": "social-media-dashboard",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/social-media-dashboard/SKILL.md"
+    },
+    {
+      "name": "social-media-matrix-tracker-template",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/social-media-matrix-tracker-template/SKILL.md"
+    },
+    {
+      "name": "social-reddit-card",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/social-reddit-card/SKILL.md"
+    },
+    {
+      "name": "social-spotify-card",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/social-spotify-card/SKILL.md"
+    },
+    {
+      "name": "social-x-post-card",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/social-x-post-card/SKILL.md"
+    },
+    {
+      "name": "sprite-animation",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/sprite-animation/SKILL.md"
+    },
+    {
+      "name": "superx-audience-growth",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/motion-superx-audience-growth/SKILL.md"
+    },
+    {
+      "name": "team-okrs",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/team-okrs/SKILL.md"
+    },
+    {
+      "name": "todo-write",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/todo-write/SKILL.md"
+    },
+    {
+      "name": "token-map",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/atoms/token-map/SKILL.md"
+    },
+    {
+      "name": "trading-analysis-dashboard-template",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/trading-analysis-dashboard-template/SKILL.md"
+    },
+    {
+      "name": "tweaks",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/tweaks/SKILL.md"
+    },
+    {
+      "name": "ve-midnight-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/ve-midnight-editorial/SKILL.md"
+    },
+    {
+      "name": "ve-terminal-mono",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/ve-terminal-mono/SKILL.md"
+    },
+    {
+      "name": "velar-luxury-real-estate",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/velar-luxury-real-estate/SKILL.md"
+    },
+    {
+      "name": "vfx-text-cursor",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/vfx-text-cursor/SKILL.md"
+    },
+    {
+      "name": "video-hyperframes",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/video-hyperframes/SKILL.md"
+    },
+    {
+      "name": "video-shortform",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/video-shortform/SKILL.md"
+    },
+    {
+      "name": "waitlist-page",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/waitlist-page/SKILL.md"
+    },
+    {
+      "name": "web-prototype",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/web-prototype/SKILL.md"
+    },
+    {
+      "name": "web-prototype-taste-brutalist",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/web-prototype-taste-brutalist/SKILL.md"
+    },
+    {
+      "name": "web-prototype-taste-editorial",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/web-prototype-taste-editorial/SKILL.md"
+    },
+    {
+      "name": "web-prototype-taste-soft",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/web-prototype-taste-soft/SKILL.md"
+    },
+    {
+      "name": "webgl-aurora-veil",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/webgl-aurora-veil/SKILL.md"
+    },
+    {
+      "name": "webgl-caustic-pool",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/webgl-caustic-pool/SKILL.md"
+    },
+    {
+      "name": "webgl-depth-gallery",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/plugins/_official/examples/webgl-depth-gallery/SKILL.md"
+    },
+    {
+      "name": "webgl-experience",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/webgl-experience/SKILL.md"
+    },
+    {
+      "name": "weekly-update",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/weekly-update/SKILL.md"
+    },
+    {
+      "name": "wireframe-annotated",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/wireframe-annotated/SKILL.md"
+    },
+    {
+      "name": "wireframe-greybox",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/wireframe-greybox/SKILL.md"
+    },
+    {
+      "name": "wireframe-mobile-flow",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/wireframe-mobile-flow/SKILL.md"
+    },
+    {
+      "name": "wireframe-sketch",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/wireframe-sketch/SKILL.md"
+    },
+    {
+      "name": "worker-visualizer",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/worker-visualizer/SKILL.md"
+    },
+    {
+      "name": "x-research",
+      "repo": "nexu-io__open-design",
+      "source": "external-skills/nexu-io__open-design/design-templates/x-research/SKILL.md"
+    },
+    {
+      "name": "brainstorming",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/brainstorming/SKILL.md"
+    },
+    {
+      "name": "diagnosing-superpowers",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/diagnosing-superpowers/SKILL.md"
+    },
+    {
+      "name": "dispatching-parallel-agents",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/dispatching-parallel-agents/SKILL.md"
+    },
+    {
+      "name": "executing-plans",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/executing-plans/SKILL.md"
+    },
+    {
+      "name": "finishing-a-development-branch",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/finishing-a-development-branch/SKILL.md"
+    },
+    {
+      "name": "receiving-code-review",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/receiving-code-review/SKILL.md"
+    },
+    {
+      "name": "requesting-code-review",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/requesting-code-review/SKILL.md"
+    },
+    {
+      "name": "subagent-driven-development",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/subagent-driven-development/SKILL.md"
+    },
+    {
+      "name": "systematic-debugging",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/systematic-debugging/SKILL.md"
+    },
+    {
+      "name": "test-driven-development",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/test-driven-development/SKILL.md"
+    },
+    {
+      "name": "using-git-worktrees",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/using-git-worktrees/SKILL.md"
+    },
+    {
+      "name": "using-superpowers",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/using-superpowers/SKILL.md"
+    },
+    {
+      "name": "verification-before-completion",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/verification-before-completion/SKILL.md"
+    },
+    {
+      "name": "writing-plans",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/writing-plans/SKILL.md"
+    },
+    {
+      "name": "writing-skills",
+      "repo": "obra__superpowers",
+      "source": "external-skills/obra__superpowers/skills/writing-skills/SKILL.md"
+    },
+    {
+      "name": "add-product-e2e-eval",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/add-product-e2e-eval/SKILL.md"
+    },
+    {
+      "name": "add-runner-eval",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/add-runner-eval/SKILL.md"
+    },
+    {
+      "name": "agent-browser",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/browser/agent-browser/SKILL.md"
+    },
+    {
+      "name": "agentmail",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/agentmail/SKILL.md"
+    },
+    {
+      "name": "channels-queues-and-workflows",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/channels-queues-and-workflows/SKILL.md"
+    },
+    {
+      "name": "check-pr",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/check-pr/SKILL.md"
+    },
+    {
+      "name": "company-creator",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/company-creator/SKILL.md"
+    },
+    {
+      "name": "complain",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/complain/SKILL.md"
+    },
+    {
+      "name": "content-calendar",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/teams-catalog/catalog/optional/content/content-machine/skills/content-calendar/SKILL.md"
+    },
+    {
+      "name": "create-agent-adapter",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-agent-adapter/SKILL.md"
+    },
+    {
+      "name": "create-case",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-case/SKILL.md"
+    },
+    {
+      "name": "create-connector",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-connector/SKILL.md"
+    },
+    {
+      "name": "create-external-bot-integration",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-external-bot-integration/SKILL.md"
+    },
+    {
+      "name": "create-issue-interaction-ui",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-issue-interaction-ui/SKILL.md"
+    },
+    {
+      "name": "create-paperclip-bundled-skill",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-paperclip-bundled-skill/SKILL.md"
+    },
+    {
+      "name": "create-runner-adapter",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-runner-adapter/SKILL.md"
+    },
+    {
+      "name": "create-verification-skill",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/create-verification-skill/SKILL.md"
+    },
+    {
+      "name": "deal-with-security-advisory",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/deal-with-security-advisory/SKILL.md"
+    },
+    {
+      "name": "delegate-work",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/integrations/assistant-plugins/claude/paperclip/skills/delegate-work/SKILL.md"
+    },
+    {
+      "name": "design-critique",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/product/design-critique/SKILL.md"
+    },
+    {
+      "name": "design-guide",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.claude/skills/design-guide/SKILL.md"
+    },
+    {
+      "name": "diagnose-why-work-stopped",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/diagnose-why-work-stopped/SKILL.md"
+    },
+    {
+      "name": "directions-lab",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/directions-lab/SKILL.md"
+    },
+    {
+      "name": "doc-maintenance",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/doc-maintenance/SKILL.md"
+    },
+    {
+      "name": "first-task",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/server/src/onboarding-assets/first-task/skills/first-task/SKILL.md"
+    },
+    {
+      "name": "fix-failed-paperclip-run",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/fix-failed-paperclip-run/SKILL.md"
+    },
+    {
+      "name": "fix-slow-queries",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/fix-slow-queries/SKILL.md"
+    },
+    {
+      "name": "follow-up-results",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/integrations/assistant-plugins/claude/paperclip/skills/follow-up-results/SKILL.md"
+    },
+    {
+      "name": "garden-inbox",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/garden-inbox/SKILL.md"
+    },
+    {
+      "name": "github-pr-workflow",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/software-development/github-pr-workflow/SKILL.md"
+    },
+    {
+      "name": "honeycomb-tracing",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/honeycomb-tracing/SKILL.md"
+    },
+    {
+      "name": "index-refresh",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/index-refresh/SKILL.md"
+    },
+    {
+      "name": "issue-triage",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/paperclip-operations/issue-triage/SKILL.md"
+    },
+    {
+      "name": "llm-wiki-maintainer",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/wiki-maintainer/SKILL.md"
+    },
+    {
+      "name": "maintain-storybook",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/maintain-storybook/SKILL.md"
+    },
+    {
+      "name": "maintain-verification-skill",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/maintain-verification-skill/SKILL.md"
+    },
+    {
+      "name": "paperclip",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/paperclip/SKILL.md"
+    },
+    {
+      "name": "paperclip-board",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/paperclip-board/SKILL.md"
+    },
+    {
+      "name": "paperclip-capsules",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/product/paperclip-capsules/SKILL.md"
+    },
+    {
+      "name": "paperclip-converting-plans-to-tasks",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/paperclip-converting-plans-to-tasks/SKILL.md"
+    },
+    {
+      "name": "paperclip-create-agent",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/paperclip-create-agent/SKILL.md"
+    },
+    {
+      "name": "paperclip-create-plugin",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/paperclip-create-plugin/SKILL.md"
+    },
+    {
+      "name": "paperclip-dev-workspace-run-verify-fix",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/paperclip-dev-workspace-run-verify-fix/SKILL.md"
+    },
+    {
+      "name": "paperclip-distill",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/paperclip-distill/SKILL.md"
+    },
+    {
+      "name": "paperclip-evals",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/paperclip-evals/SKILL.md"
+    },
+    {
+      "name": "paperclip-lite",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/paperclip-lite/SKILL.md"
+    },
+    {
+      "name": "paperclip-page",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/paperclip-page/SKILL.md"
+    },
+    {
+      "name": "paperclip-task-bridge",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/adapters/hermes/skills/paperclip-task-bridge/SKILL.md"
+    },
+    {
+      "name": "para-memory-files",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/para-memory-files/SKILL.md"
+    },
+    {
+      "name": "pr-gardening",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/pr-gardening/SKILL.md"
+    },
+    {
+      "name": "pr-report",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/pr-report/SKILL.md"
+    },
+    {
+      "name": "prcheckloop",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/prcheckloop/SKILL.md"
+    },
+    {
+      "name": "prepare-mcp-integration",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/software-development/prepare-mcp-integration/SKILL.md"
+    },
+    {
+      "name": "prepare-paperclip-pr",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/prepare-paperclip-pr/SKILL.md"
+    },
+    {
+      "name": "qa-acceptance",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/quality/qa-acceptance/SKILL.md"
+    },
+    {
+      "name": "ramp",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/finance/ramp/SKILL.md"
+    },
+    {
+      "name": "reflection-coach",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/paperclip-operations/reflection-coach/SKILL.md"
+    },
+    {
+      "name": "release",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/release/SKILL.md"
+    },
+    {
+      "name": "release-announcement",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/content/release-announcement/SKILL.md"
+    },
+    {
+      "name": "release-changelog",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/release-changelog/SKILL.md"
+    },
+    {
+      "name": "release-changelog-discord-message",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/release-changelog-discord-message/SKILL.md"
+    },
+    {
+      "name": "review-my-team",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/integrations/assistant-plugins/claude/paperclip/skills/review-my-team/SKILL.md"
+    },
+    {
+      "name": "review-storybook",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/review-storybook/SKILL.md"
+    },
+    {
+      "name": "setup-code-maintenance-bot",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/setup-code-maintenance-bot/SKILL.md"
+    },
+    {
+      "name": "simplified-english",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/optional/content/simplified-english/SKILL.md"
+    },
+    {
+      "name": "slack",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/slack/SKILL.md"
+    },
+    {
+      "name": "status-card-query",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/paperclip-operations/status-card-query/SKILL.md"
+    },
+    {
+      "name": "suggestion-box",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/skills/suggestion-box/SKILL.md"
+    },
+    {
+      "name": "summarize-status",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/paperclip-operations/summarize-status/SKILL.md"
+    },
+    {
+      "name": "task-planning",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/paperclip-operations/task-planning/SKILL.md"
+    },
+    {
+      "name": "terminal-bench-loop",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/terminal-bench-loop/SKILL.md"
+    },
+    {
+      "name": "verify-paperclip",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/.agents/skills/verify-paperclip/SKILL.md"
+    },
+    {
+      "name": "wiki-ingest",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/wiki-ingest/SKILL.md"
+    },
+    {
+      "name": "wiki-lint",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/wiki-lint/SKILL.md"
+    },
+    {
+      "name": "wiki-query",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/plugins/plugin-llm-wiki/skills/wiki-query/SKILL.md"
+    },
+    {
+      "name": "wireframe",
+      "repo": "paperclipai__paperclip",
+      "source": "external-skills/paperclipai__paperclip/packages/skills-catalog/catalog/bundled/product/wireframe/SKILL.md"
+    },
+    {
+      "name": "impeccable",
+      "repo": "pbakaus__impeccable",
+      "source": "external-skills/pbakaus__impeccable/.agent/skills/impeccable/SKILL.md"
+    },
+    {
+      "name": "agent-cost-report",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/claude-mem-cursor/skills/agent-cost-report/SKILL.md"
+    },
+    {
+      "name": "babysit",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/babysit/SKILL.md"
+    },
+    {
+      "name": "backup-setup",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/backup-setup/SKILL.md"
+    },
+    {
+      "name": "build-and-release",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/build-and-release/SKILL.md"
+    },
+    {
+      "name": "ccs-align",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/ccs-align/SKILL.md"
+    },
+    {
+      "name": "childhood",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/childhood/SKILL.md"
+    },
+    {
+      "name": "claude-mem-install",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/claude-mem-cursor/skills/install/SKILL.md"
+    },
+    {
+      "name": "cloud-sync",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/cloud-sync/SKILL.md"
+    },
+    {
+      "name": "community-sweep",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/.claude/skills/community-sweep/SKILL.md"
+    },
+    {
+      "name": "dashboard-chat-best-practices",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/integrations/eve/template/.agents/skills/dashboard-chat-best-practices/SKILL.md"
+    },
+    {
+      "name": "design-is",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/design-is/SKILL.md"
+    },
+    {
+      "name": "do",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/openclaw/skills/do/SKILL.md"
+    },
+    {
+      "name": "eve-chat-template-eve",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/integrations/eve/template/.agents/skills/eve-chat-template-eve/SKILL.md"
+    },
+    {
+      "name": "host-observer",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/claude-mem-grok-bot/skills/host-observer/SKILL.md"
+    },
+    {
+      "name": "how-it-works",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/how-it-works/SKILL.md"
+    },
+    {
+      "name": "knowledge-agent",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/knowledge-agent/SKILL.md"
+    },
+    {
+      "name": "learn-codebase",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/learn-codebase/SKILL.md"
+    },
+    {
+      "name": "make-plan",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/openclaw/skills/make-plan/SKILL.md"
+    },
+    {
+      "name": "mem-search",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/claude-mem-cursor/skills/mem-search/SKILL.md"
+    },
+    {
+      "name": "mem-setup",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/cowork/skills/mem-setup/SKILL.md"
+    },
+    {
+      "name": "mode-creator",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/mode-creator/SKILL.md"
+    },
+    {
+      "name": "oh-my-issues",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/oh-my-issues/SKILL.md"
+    },
+    {
+      "name": "openclaw",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/openclaw/SKILL.md"
+    },
+    {
+      "name": "owner-goals",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/owner-goals/SKILL.md"
+    },
+    {
+      "name": "pathfinder",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/pathfinder/SKILL.md"
+    },
+    {
+      "name": "request-progress",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/request-progress/SKILL.md"
+    },
+    {
+      "name": "screenpipe",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/screenpipe/SKILL.md"
+    },
+    {
+      "name": "smart-explore",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/smart-explore/SKILL.md"
+    },
+    {
+      "name": "standup",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/standup/SKILL.md"
+    },
+    {
+      "name": "timeline-report",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/timeline-report/SKILL.md"
+    },
+    {
+      "name": "version-bump",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/version-bump/SKILL.md"
+    },
+    {
+      "name": "weekly-digests",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/weekly-digests/SKILL.md"
+    },
+    {
+      "name": "wowerpoint",
+      "repo": "thedotmack__claude-mem",
+      "source": "external-skills/thedotmack__claude-mem/plugin/skills/wowerpoint/SKILL.md"
+    },
+    {
+      "name": "archify",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/archify/SKILL.md"
+    },
+    {
+      "name": "archify-pr",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/archify-pr/SKILL.md"
+    },
+    {
+      "name": "archify-review",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/.agents/skills/archify-review/SKILL.md"
+    },
+    {
+      "name": "archify-tuning",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/.agents/skills/archify-tuning/SKILL.md"
+    },
+    {
+      "name": "simplify-codebase",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/.agents/skills/simplify-codebase/SKILL.md"
+    },
+    {
+      "name": "test-value",
+      "repo": "tt-a1i__archify",
+      "source": "external-skills/tt-a1i__archify/.agents/skills/test-value/SKILL.md"
+    }
+  ]
+}
