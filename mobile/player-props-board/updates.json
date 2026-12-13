@@ -1,6 +1,6 @@
 {
-  "build": 22,
+  "build": 23,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 22: camo theme removed; 2032 blackest futuristic (pure black, minimal glass, cyan/indigo accent, high contrast)."
+  "notes": "Build 23: white-background angry cartoon gorilla cover (icon, splash, feature) with graffiti CONGO."
 }
