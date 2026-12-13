@@ -1,6 +1,6 @@
 {
-  "build": 57,
+  "build": 58,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 57: career vs-opponent history for ALL players (ESPN game logs vs upcoming opponent across every former team, to last-10, progressive publish), cache v3; UFC fighters get a deepened ~4-year cards window for rematch history (UFC game-log endpoint is broken upstream)."
+  "notes": "Build 58: Juice-style redesign - slate rounded cards, orange pill tabs/search, hero median line, last-5 value chips, Past matchups comparison strip (per-market medians vs upcoming opponent from career history), level HUD pill, fixed bottom nav (Profile/Games/CONGO/Chat/Wire)."
 }

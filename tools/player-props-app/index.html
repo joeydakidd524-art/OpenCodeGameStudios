@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 57;
+    var BUNDLED_BUILD = 58;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -282,6 +282,41 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .terms-body p{margin:0 0 10px}
   .terms-open{color:var(--acc);font-size:11.5px}
   #chatReward{font-size:12.5px;color:var(--acc);font-weight:700}
+  /* === Juice-style skin: slate cards, orange accents, compact chips, bottom nav === */
+  :root{--bg:#13151f;--panel:#1e2230;--panel2:#262b3d;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.14);--txt:#f2f4fa;--mut:#9aa3b8;--acc:#ff8a3d;--vio:#8b5cf6;--mag:#f472b6;--grn:#34d399}
+  body{background:#13151f;padding-bottom:92px}
+  h1{background:linear-gradient(90deg,#ffffff,#ffb26b 45%,#ff8a3d 70%,#f472b6);-webkit-background-clip:text;background-clip:text}
+  h1 .dot{-webkit-text-fill-color:#ff8a3d;color:#ff8a3d;text-shadow:0 0 12px rgba(255,138,61,.6)}
+  header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .hud-pill{flex:0 0 auto;background:#232838;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#ffb26b}
+  .card{background:#1e2230;border:1px solid rgba(255,255,255,.09);border-radius:20px;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+  .tab{background:#232838;border:1.5px solid rgba(255,255,255,.12)}
+  .tab.on{background:#2b3044;border-color:#ff8a3d;color:#fff;box-shadow:0 0 0 1px rgba(255,138,61,.35)}
+  .tab.on .tab-emoji{transform:scale(1.12)}
+  button.act{background:linear-gradient(90deg,#ff8a3d,#fb7185);color:#fff;box-shadow:0 4px 16px rgba(255,138,61,.35)}
+  select,input[type=search]{background:#232838;border-radius:999px;border-color:rgba(255,255,255,.14)}
+  .statbar b{color:#ffb26b}
+  .bar>i{background:linear-gradient(90deg,#ff8a3d,#f472b6,#8b5cf6);box-shadow:none}
+  th{color:#ffb26b;background:#1a1e2b}
+  td.p{color:#fff;text-shadow:none}
+  .bookline{color:#ffb26b}
+  .chatbtn{background:#232838;border-color:rgba(255,255,255,.16)}
+  .nextline-hero{font-size:23px;font-weight:900;color:#ffb26b;letter-spacing:.01em}
+  .l5chip{display:inline-block;background:#171b28;border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:4px 9px;margin:1px 2px;font-weight:800;color:#f2f4fa}
+  .cmp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .cmp-chip{background:#171b28;border:1px solid rgba(255,138,61,.25);border-radius:10px;padding:5px 8px;text-align:center;min-width:52px}
+  .cmp-chip .cl{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#9aa3b8;font-weight:700}
+  .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#ffb26b}
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:900;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(22,25,38,.97);border-top:1px solid rgba(255,255,255,.10);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav button{background:none;border:0;color:#9aa3b8;font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer;min-width:58px;min-height:44px;justify-content:center}
+  .bottomnav .bic{font-size:21px;line-height:1.1}
+  .bottomnav button.nav-on{color:#ff8a3d}
+  .bottomnav .nav-orb{width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#ff8a3d,#f472b6);color:#fff;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 8px 20px rgba(255,138,61,.45);border:2px solid rgba(255,255,255,.25)}
+  .bottomnav .nav-orb-wrap{padding:0 4px}
+  @media(max-width:760px){
+    tr{background:#222737;border-color:rgba(255,255,255,.10);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:13px 15px}
+    td::before{color:#ff8a3d}
+  }
 </style>
 </head>
 <body>
@@ -317,6 +352,7 @@ try{
 </div>
 <header>
   <h1>Congo <span class="dot">●</span> Vs Opponent Median Board</h1>
+  <span class="hud-pill" id="hudLevel">⭐ Lv 1</span>
 </header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
@@ -367,7 +403,7 @@ try{
       <table>
         <thead><tr>
           <th>Player</th><th>Team</th><th>Market</th><th>Next game line</th><th>Meetings</th>
-          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Chat</th>
+          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Past matchups</th><th>Chat</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -376,7 +412,7 @@ try{
       <div class="nomeet-head">No meetings vs upcoming opponent (<span id="noMeetCount">0</span>)</div>
       <div class="wrap">
         <table>
-          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Chat</th></tr></thead>
+          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Past matchups</th><th>Chat</th></tr></thead>
           <tbody id="noMeetRows"></tbody>
         </table>
       </div>
@@ -384,6 +420,13 @@ try{
     </div>
     <div class="status" id="emptyMsg"></div>
   </section>
+<nav class="bottomnav" aria-label="Main">
+  <button data-nav="profile"><span class="bic">👤</span>Profile</button>
+  <button data-nav="games" class="nav-on"><span class="bic">🏟️</span>Games</button>
+  <span class="nav-orb-wrap"><button class="nav-orb" data-nav="games" aria-label="CONGO home">C</button></span>
+  <button data-nav="chat"><span class="bic">💬</span>Chat</button>
+  <button data-nav="news"><span class="bic">📰</span>Wire</button>
+</nav>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><b id="chatTitle">Chat</b><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
@@ -424,7 +467,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 57; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 58; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1397,6 +1440,11 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
       const _bookValsVs = _dispMeetings.map(x => _oddsMapVs[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null);
       const _bookOverVs = _bookValsVs.filter((bl, _bi) => bl != null && _dispMeetings[_bi].v > bl).length;
       const _bookNVs = _bookValsVs.filter(v => v != null).length;
+      const _pastGames = _histVs || (_ng ? player.games.filter(gm => normName(gm.opp || "") === normName(_ng.opp || "")) : []);
+      const _vsMarketMedians = _pastGames.length ? cfg.markets.map(mm => {
+        const vals = _pastGames.map(gm => gm.vals ? gm.vals[mm.key] : mm.get(gm.stats)).filter(v => v != null);
+        return vals.length ? { key: mm.key, label: mm.label, med: medianOf(vals.slice(-10)) } : null;
+      }).filter(Boolean) : [];
       const _bookOver = _bookLineVals.filter((bl, _bi) => bl != null && last5[_bi].v > bl).length;
       const _bookN = _bookLineVals.filter(v => v != null).length;
       const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
@@ -1405,7 +1453,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1497,12 +1545,14 @@ function awardXP(n, key){
   updateRewardUI();
 }
 function updateRewardUI(){
-  const el = document.getElementById("chatReward");
-  if (!el) return;
   const r = loadRewards();
   const lv = levelFor(r.xp);
   const next = [50, 150, 400][lv.n - 1] || 400;
-  el.textContent = "⭐ Lv" + lv.n + " " + lv.t + " · " + r.xp + " XP" + (lv.n < 4 ? " · " + Math.max(0, next - r.xp) + " to Lv" + (lv.n + 1) : " · max level");
+  const txt = "⭐ Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP" + (lv.n < 4 ? " \u00b7 " + Math.max(0, next - r.xp) + " to Lv" + (lv.n + 1) : " \u00b7 max level");
+  const el = document.getElementById("chatReward");
+  if (el) el.textContent = txt;
+  const hud = document.getElementById("hudLevel");
+  if (hud) hud.textContent = "\u2b50 Lv" + lv.n + " \u00b7 " + r.xp + " XP";
 }
 const NAME_A = ["Turbo", "Lucky", "Neon", "Sharp", "Golden", "Cosmic", "Rapid", "Bold", "Swift", "Mighty"];
 const NAME_B = ["Tiger", "Falcon", "Viper", "Lynx", "Cobra", "Panda", "Orca", "Bolt", "Comet", "Raven"];
@@ -1578,7 +1628,7 @@ function render(){
     const tr = document.createElement("tr");
     const lastVal = r.values[r.values.length-1];
     const l5 = r.values.map((v,i)=>{
-      const cls = r.vsList ? "" : (r.marks[i]==="o" ? "o" : r.marks[i]==="u" ? "u" : "p");
+      const cls = r.vsList ? "l5chip" : (r.marks[i]==="o" ? "o" : r.marks[i]==="u" ? "u" : "p");
       const sym = r.marks[i]==="o" ? "▲" : r.marks[i]==="u" ? "▼" : "■";
       const disp = (SPORTS[cur].custom === "ufc" && r.market === "win") ? (v ? "W" : "L") : v;
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
@@ -1586,10 +1636,11 @@ function render(){
     tr.innerHTML = `
       <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><b>${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
+      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
-      <td data-label="Chat">${pickCellHTML(r)}</td>`;
+      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`}</td>
+      <td data-label="Past matchups">—</td><td data-label="Chat">${pickCellHTML(r)}</td>`;
     tbody.appendChild(tr);
   });
   if (hiddenCount){
@@ -1641,6 +1692,13 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
   saveComments(all);
   renderMsgs();
 });
+document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  const tnav = b.dataset.nav;
+  if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
+  else if (tnav === "news"){ const nc = document.getElementById("newsCard"); if (nc) nc.scrollIntoView({ behavior: "smooth" }); }
+  else if (tnav === "profile") showNamePicker();
+  else window.scrollTo({ top: 0, behavior: "smooth" });
+}));
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
