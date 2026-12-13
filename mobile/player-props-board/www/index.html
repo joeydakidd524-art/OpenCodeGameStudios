@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 18;
+    var BUNDLED_BUILD = 19;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -271,7 +271,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 18; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 19; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -320,7 +320,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
 
 /* ---------- sport config ---------- */
 const SPORTS = {
-  nba:{ label:"NBA 🏀", path:"basketball/nba", windowDays:28, cap:600,
+  nba:{ label:"NBA 🏀", path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -329,21 +329,21 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nfl:{ label:"NFL 🏈", path:"football/nfl", windowDays:63, cap:400,
+  nfl:{ label:"NFL 🏈", path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rush Yards",get:s=>gVal(s,"rushing","YDS")},
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaaf:{ label:"NCAAF 🎓🏈", path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true,
+  ncaaf:{ label:"NCAAF 🎓🏈", path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rushing Yards",get:s=>gVal(s,"rushing","YDS")},
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaab:{ label:"NCAAB 🎓🏀", path:"basketball/mens-college-basketball", windowDays:21, cap:400, groups:"50", rankedOnly:true,
+  ncaab:{ label:"NCAAB 🎓🏀", path:"basketball/mens-college-basketball", windowDays:21, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -352,7 +352,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nhl:{ label:"NHL 🏒", path:"hockey/nhl", windowDays:35, cap:500,
+  nhl:{ label:"NHL 🏒", path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
     markets:[
       {key:"points",label:"Points (G+A)",get:s=>sumVals(s,["G","A"])},
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
@@ -428,7 +428,7 @@ async function fetchEvents(cfg){
     let anchor = new Date();
     try{ const d0 = await fetchJSON(`${API}${cfg.path}/scoreboard`); const ev0 = (d0.events||[])[0]; if (ev0) anchor = new Date(ev0.date); }catch(e){}
     const seenU = new Set(); const evs = [];
-    await pool(Array.from({length: 25}, (_,i)=>i), 6, async m=>{
+    await pool(Array.from({length: 25}, (_,i)=>i), 10, async m=>{
       const to = new Date(anchor.getTime() - m*30*86400000);
       const from = new Date(anchor.getTime() - (m+1)*30*86400000);
       const ds = ymd(from) + "-" + ymd(to);
@@ -442,7 +442,7 @@ async function fetchEvents(cfg){
   let events = [];
   if (cfg.weeks){ // NCAAF: ESPN ignores ?dates=, needs season/week/seasontype
     const yr = new Date().getFullYear(); const season = (new Date().getUTCMonth() >= 7) ? yr : yr - 1;
-    await pool(Array.from({length: 15}, (_,i)=>18-i), 6, async w=>{
+    await pool(Array.from({length: 15}, (_,i)=>18-i), 10, async w=>{
       try{
         const d = await fetchJSON(`${API}${cfg.path}/scoreboard?season=${season}&week=${w}&seasontype=2${cfg.groups?`&groups=${cfg.groups}`:""}`);
         (d.events||[]).forEach(e=>events.push(e));
@@ -451,7 +451,7 @@ async function fetchEvents(cfg){
   } else {
     const days = [];
     for (let i = cfg.windowDays; i >= 1; i--) days.push(ymd(new Date(Date.now() - i*86400000)));
-    await pool(days, 6, async ds=>{
+    await pool(days, 10, async ds=>{
       try{
         const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}${cfg.groups?`&groups=${cfg.groups}`:""}`);
         (d.events||[]).forEach(e=>events.push(e));
@@ -480,7 +480,7 @@ async function fetchEvents(cfg){
   }
   return completed.slice(0, cfg.cap);
 }
-function parseBoxscore(summary, event){
+function parseBoxscore(summary, event, cfg2){
   const out = [];
   const teams = (summary.boxscore && summary.boxscore.players) || [];
   const teamNames = teams.map(t => (t.team && t.team.displayName) || "");
@@ -500,6 +500,8 @@ function parseBoxscore(summary, event){
         (a.stats || []).forEach((v, idx)=>{
           const lab = labels[idx]; if (!lab) return;
           const n = num(v); if (n == null) return;
+          const keep = (cfg2 || SPORTS[cur] || {}).keep;
+          if (keep && !(keep.includes(lab) || keep.includes(grp + ":" + lab))) return;
           if (grp) p.stats[grp+":"+lab] = n;
           p.stats[lab] = n;
         });
@@ -536,20 +538,22 @@ function parseUfcEvent(detail, event){
   return out;
 }
 let newsCache = {};
+const newsTs = {};
 const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 async function fetchNews(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return [];
   const ck = "propsNews.v1." + key;
+  if (newsCache[key] && Date.now() - (newsTs[key] || 0) < 15*60000) return newsCache[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
-    if (c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; return c.articles; }
+    if (c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; newsTs[key] = c.ts; return c.articles; }
   }catch(e){}
   try{
     const d = await fetchJSON(`${API}${cfg.path}/news?limit=60`);
     const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
       published: a.published || "", url: (((a.links && a.links.web && a.links.web.href) || "").replace(/^http:/, "https:")) })).filter(a=>a.headline);
-    newsCache[key] = arts;
+    newsCache[key] = arts; newsTs[key] = Date.now();
     try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
     return arts;
   }catch(e){ return newsCache[key] || []; }
@@ -596,13 +600,15 @@ function renderNews(){
   }).join("");
 }
 let nextBySport = {};
+const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
   const ck = "propsNext.v1." + key;
+  if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 60*60000) return nextBySport[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
-    if (c && Date.now() - c.ts < 60*60000){ nextBySport[key] = c.map; return c.map; }
+    if (c && Date.now() - c.ts < 60*60000){ nextBySport[key] = c.map; nextTs[key] = c.ts; return c.map; }
   }catch(e){}
   const map = { byTeam:{}, byName:{} };
   const cutoff = Date.now() - 86400000;
@@ -645,13 +651,58 @@ async function fetchNextGames(key){
       const urls = [`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`];
       for (let i = 1; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
       const collected = [];
-      await pool(urls, 6, async u=>{ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} });
+      await pool(urls, 10, async u=>{ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} });
       collected.sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
     }
   }catch(e){}
-  nextBySport[key] = map;
+  nextBySport[key] = map; nextTs[key] = Date.now();
   try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), map })); }catch(e){}
   return map;
+}
+const sportMem = {};
+let prefetchScheduled = false;
+async function prefetchSport(key){
+  const cfg = SPORTS[key];
+  if (!cfg || cfg.offseason) return;
+  const fresh = sportMem[key] && Date.now() - sportMem[key].ts < 20*60000;
+  if (fresh) return;
+  try{
+    const c = JSON.parse(localStorage.getItem("propsApp.v1." + key) || "null");
+    if (c && Date.now() - c.ts < 20*60000){ sportMem[key] = { ts: c.ts, games: c.games, meta: c.meta }; return; }
+  }catch(e){}
+  try{
+    const events = await fetchEvents(cfg);
+    if (!events.length) return;
+    const games = [];
+    await pool(events, 10, async ev=>{
+      if (cfg.custom === "ufc"){
+        const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
+        const players = parseUfcEvent(det, ev);
+        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        return;
+      }
+      const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
+      const players = parseBoxscore(s, ev, cfg);
+      if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+    });
+    games.sort((a,b)=> new Date(a.date) - new Date(b.date));
+    const meta = { events: events.length, fetchedAt: new Date().toISOString(),
+      from: games.length ? games[0].date : null, to: games.length ? games[games.length-1].date : null };
+    sportMem[key] = { ts: Date.now(), games, meta };
+    try{ localStorage.setItem("propsApp.v1." + key, JSON.stringify({ ts: Date.now(), games, meta })); }catch(e){}
+  }catch(e){}
+}
+function schedulePrefetch(){
+  if (prefetchScheduled) return;
+  prefetchScheduled = true;
+  const order = ORDER.filter(k=>!SPORTS[k].offseason && k !== cur);
+  let idx = 0;
+  const next = ()=>{
+    if (idx >= order.length) return;
+    const k = order[idx++];
+    prefetchSport(k).then(()=> setTimeout(next, 600));
+  };
+  setTimeout(next, 2500);
 }
 async function loadSport(force){
   const cfg = SPORTS[cur];
@@ -663,23 +714,26 @@ async function loadSport(force){
   const cacheKey = "propsApp.v1." + cur;
   let events = null;
   if (!force){
+    const mem = sportMem[cur];
+    if (mem && Date.now() - mem.ts < 20*60000){ gamesCache = mem.games; finishLoad(mem.meta); btn.disabled=false; return; }
     try{
       const c = JSON.parse(localStorage.getItem(cacheKey) || "null");
-      if (c && Date.now() - c.ts < 20*60000){ gamesCache = c.games; finishLoad(c.meta); btn.disabled=false; return; }
+      if (c && Date.now() - c.ts < 20*60000){ sportMem[cur] = { ts: c.ts, games: c.games, meta: c.meta }; gamesCache = c.games; finishLoad(c.meta); btn.disabled=false; return; }
     }catch(e){}
   }
   try{
+    $("rows").innerHTML = '<tr><td class="small">Loading\u2026</td></tr>';
     setStatus(`Loading ${cfg.label}…`); setProg(8);
     events = await fetchEvents(cfg);
     if (!events.length){
       setProg(100); if (window.hideSplash) window.hideSplash();
       setStatus("No completed games found in the fetch window — this league may be between seasons right now.", true);
-      $("coverage").textContent = "0 completed games in window. If the sport is in the off-season, check back when play resumes.";
+      $("coverage").textContent = "0 games processed";
       btn.disabled = false; return;
     }
     setStatus(`${events.length} games — loading…`);
     const games = [];
-    await pool(events, 6, async ev=>{
+    await pool(events, 10, async ev=>{
       if (cfg.custom === "ufc"){
         const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
         const players = parseUfcEvent(det, ev);
@@ -687,12 +741,13 @@ async function loadSport(force){
         return;
       }
       const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
-      const players = parseBoxscore(s, ev);
+      const players = parseBoxscore(s, ev, cfg);
       if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
     }, (d,t)=> setProg(8 + 88*d/t));
     gamesCache = games.sort((a,b)=> new Date(a.date)-new Date(b.date));
     const meta = { events: events.length, fetchedAt: new Date().toISOString(),
       from: gamesCache.length ? gamesCache[0].date : null, to: gamesCache.length ? gamesCache[gamesCache.length-1].date : null };
+    sportMem[cur] = { ts: Date.now(), games: gamesCache, meta };
     try{ localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), games: gamesCache, meta })); }catch(e){}
     finishLoad(meta);
   }catch(err){
@@ -711,6 +766,7 @@ function finishLoad(meta){
   const cfgNow = SPORTS[cur];
   $("coverage").textContent = gamesCache.length + " games processed";
   fillTeams(); renderNews(); render();
+  schedulePrefetch();
 }
 function buildRows(){
   const cfg = SPORTS[cur];
