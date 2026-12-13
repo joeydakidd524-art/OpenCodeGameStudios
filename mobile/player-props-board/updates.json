@@ -1,6 +1,6 @@
 {
-  "build": 36,
+  "build": 37,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 36: splash background image removed \u2014 clean dark screen, CONGO letters + loading bar only (native + HTML)."
+  "notes": "Build 35: Kalshi next-game implied lines (keyless) + optional Odds API key for FanDuel/DraftKings/Bally/Caesars historical last-5 book grading."
 }
