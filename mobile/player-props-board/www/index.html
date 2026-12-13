@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 16;
+    var BUNDLED_BUILD = 17;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -22,12 +22,16 @@
 </script>
 <script>
 window.__splashT0 = Date.now();
+window.setSplashProgress = function(p){
+  document.querySelectorAll(".splash-letter").forEach(function(el, i){ el.classList.toggle("on", p >= (i/8)*100); });
+};
+document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgress(1); });
 window.hideSplash = function(force){
   var el = document.getElementById("splash");
   if (!el || el.classList.contains("hide")) return;
   var remain = 900 - (Date.now() - window.__splashT0);
   if (!force && remain > 0){ setTimeout(function(){ window.hideSplash(true); }, remain); return; }
-  var _f = document.getElementById("splashFill"); if (_f) _f.style.width = "100%";
+  if (window.setSplashProgress) window.setSplashProgress(100); var _bf = document.getElementById("splashBarFill"); if (_bf) _bf.style.width = "100%";
   setTimeout(function(){ el.classList.add("hide"); }, 180);
   setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 550);
 };
@@ -158,6 +162,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .splash-fill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:nowrap;color:transparent;
     background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;
     transition:width .25s ease}
+  .splash-letter{color:rgba(142,166,200,.30);transition:color .25s ease,text-shadow .25s ease,transform .25s ease;display:inline-block}
+  .splash-letter.on{color:var(--lc,#22d3ee);text-shadow:0 0 18px var(--lc,#22d3ee);transform:translateY(-2px) scale(1.07)}
+  .splash-gap{display:inline-block;width:.5em}
+  .splash-bar>i{animation:none;width:0%;transition:width .25s ease}
   .splash-t{font-weight:900;letter-spacing:.14em;font-size:21px;text-transform:uppercase;
     background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .splash-s{color:#8ea6c8;font-size:13px;margin-top:10px;letter-spacing:.04em}
@@ -174,7 +182,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word"><span class="splash-base">LIVE DATA</span><span class="splash-fill" id="splashFill">LIVE DATA</span></div>
+    <div class="splash-word" aria-label="LIVE DATA"><span class="splash-letter" style="--lc:#22d3ee">L</span><span class="splash-letter" style="--lc:#38bdf8">I</span><span class="splash-letter" style="--lc:#818cf8">V</span><span class="splash-letter" style="--lc:#a78bfa">E</span><span class="splash-gap"></span><span class="splash-letter" style="--lc:#c084fc">D</span><span class="splash-letter" style="--lc:#e879f9">A</span><span class="splash-letter" style="--lc:#f472b6">T</span><span class="splash-letter" style="--lc:#fb7185">A</span></div>
+    <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
 </div>
@@ -262,7 +271,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 16; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 17; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -388,7 +397,7 @@ function showOffseason(k){
   renderNews(); fetchNews(k).then(renderNews);
   setProg(100);
 }
-function setProg(p){ $("prog").style.width = p + "%"; const sf = document.getElementById("splashFill"); if (sf) sf.style.width = p + "%"; }
+function setProg(p){ $("prog").style.width = p + "%"; if (window.setSplashProgress) window.setSplashProgress(p); const bf = document.getElementById("splashBarFill"); if (bf) bf.style.width = p + "%"; }
 function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent=t; }
 
 /* ---------- ESPN fetching ---------- */
