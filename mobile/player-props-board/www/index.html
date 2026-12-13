@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 10;
+    var BUNDLED_BUILD = 11;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -141,7 +141,7 @@
 <body>
 <header>
   <h1>Player Props Board <span class="dot">●</span> Last-5 Over/Under</h1>
-  <p class="sub">Last-5 over/under hit rates vs. each player's own prior average. Proxy line — not sportsbook odds.</p>
+  <p class="sub">Last-5 over/under hit rates vs. each player's own prior average, plus a projected next-game line from last-5 form. Proxy — not sportsbook odds.</p>
 </header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
@@ -222,7 +222,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 10; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 11; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -542,11 +542,70 @@ function renderNews(){
     return `<div class="news-item">${a.url ? `<a href="${esc(a.url)}"${tgt}>${inner}</a>` : inner}</div>`;
   }).join("");
 }
+let nextBySport = {};
+async function fetchNextGames(key){
+  const cfg = SPORTS[key];
+  if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
+  const ck = "propsNext.v1." + key;
+  try{
+    const c = JSON.parse(localStorage.getItem(ck) || "null");
+    if (c && Date.now() - c.ts < 60*60000){ nextBySport[key] = c.map; return c.map; }
+  }catch(e){}
+  const map = { byTeam:{}, byName:{} };
+  const cutoff = Date.now() - 86400000;
+  const addTeamEvent = ev => {
+    const comps = ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
+    const st = ev.competitions && ev.competitions[0] && ev.competitions[0].status && ev.competitions[0].status.type;
+    if (!comps || comps.length < 2 || (st && st.completed)) return;
+    if (new Date(ev.date).getTime() < cutoff) return;
+    for (let i = 0; i < 2; i++){
+      const team = comps[i].team && comps[i].team.displayName;
+      const opp = comps[1-i].team && comps[1-i].team.displayName;
+      if (!team) continue;
+      const k = normName(team);
+      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", date: ev.date, name: ev.name || "" };
+    }
+  };
+  try{
+    if (cfg.custom === "ufc"){
+      const from = ymd(new Date(Date.now() - 86400000));
+      const to = ymd(new Date(Date.now() + 35*86400000));
+      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${from}-${to}`);
+      const evs = (d.events || []).sort((a,b)=> new Date(a.date) - new Date(b.date)).slice(0, 5);
+      for (const ev of evs){
+        try{
+          const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
+          for (const c of (det.competitions || [])){
+            const comps = c.competitors || [];
+            if (comps.length < 2) continue;
+            comps.forEach((comp, idx)=>{
+              const ath = comp.athlete || {};
+              if (ath.displayName) map.byName[normName(ath.displayName)] = { opp: ((comps[1-idx] || {}).athlete || {}).displayName || "TBD", date: ev.date, name: ev.name || "" };
+            });
+          }
+        }catch(e){}
+      }
+    } else if (cfg.weeks){
+      const d = await fetchJSON(`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`);
+      (d.events || []).sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
+    } else {
+      const urls = [`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`];
+      for (let i = 1; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
+      const collected = [];
+      for (const u of urls){ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} }
+      collected.sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
+    }
+  }catch(e){}
+  nextBySport[key] = map;
+  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), map })); }catch(e){}
+  return map;
+}
 async function loadSport(force){
   const cfg = SPORTS[cur];
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
   fetchNews(cur).then(()=>{ renderNews(); if (rowsCache.length){ buildRows(); fillTeams(); render(); } });
+  fetchNextGames(cur).then(()=>{ if (rowsCache.length){ buildRows(); fillTeams(); render(); } });
   rowsCache = []; gamesCache = [];
   const cacheKey = "propsApp.v1." + cur;
   let events = null;
@@ -633,11 +692,14 @@ const needBase = cfg.minBaseline || 2;
         push++; return "p";
       });
       for (let i=last5.length-1;i>=0;i--){ if(!seenOver && marks[i]==="o") streakOver++; else seenOver=true; if(!seenUnder && marks[i]==="u") streakUnder++; else seenUnder=true; }
+      const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
+      const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(player.team)])) || null;
+      const _nextLine = m.rawLine ? Math.round(_l5avg*100) : Math.round(_l5avg*2)/2;
       rowsCache.push({ name:player.name, team:player.team, market:m.key, marketLabel:m.label, line,
         baselineN: baseline.length, windowN: seq.length,
         values: last5.map(x=>x.v), dates: last5.map(x=>x.date), opps: last5.map(x=>x.opp),
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: last5.reduce((t,x)=>t+x.v,0)/5 });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -694,7 +756,8 @@ function render(){
     tr.innerHTML = `
       <td class="p">${esc(r.name)}<div class="small">last5 avg ${r.l5avg % 1 ? r.l5avg.toFixed(1) : r.l5avg} \u00b7 ${r.windowN} gms tracked</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Line (prior avg)"><b>${r.line}</b><div class="small">${r.baselineN}-game prior avg</div></td>
+      <td data-label="Grading line (prior avg)"><b>${r.line}</b><div class="small">${r.baselineN}-game prior avg</div></td>
+      <td data-label="Next game line"><b>${r.market === "win" ? r.nextLine + "% win proj." : r.nextLine + " proj."}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">from last-5 form</div></td>
       <td class="l5" data-label="Last 5 games">${l5}<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[4]))}</div></td>
       <td data-label="Over hits"><span class="${r.over>=4?"pill hot":"pill"}">${r.over}/5</span><div class="track"><i style="width:${r.over*20}%"></i></div></td>
       <td data-label="Under hits"><span class="${r.under>=4?"pill cold":"pill"}">${r.under}/5</span><div class="track under"><i style="width:${r.under*20}%"></i></div></td>

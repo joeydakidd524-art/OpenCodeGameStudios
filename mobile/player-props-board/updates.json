@@ -1,6 +1,6 @@
 {
-  "build": 10,
+  "build": 11,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 10: Steals/Blocks/Stocks (NBA/NCAAB) + explicit Most unders sort (auto-switches to Unders mode)."
+  "notes": "Build: next-game opponent/date + projected next-game line (from last-5 form) on every player card, all sports."
 }
