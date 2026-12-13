@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 21;
+    var BUNDLED_BUILD = 22;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -179,51 +179,57 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .hidden{display:none!important}
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
 
-  /* === CONGO camo theme (BAPE-inspired ABC palette, original pattern) === */
+    /* === CONGO 2032 blackest futuristic === */
   :root{
-    --bg:#0d0f06; --panel:rgba(20,22,11,.88); --panel2:rgba(32,36,18,.80);
-    --line:rgba(190,200,130,.26); --line2:rgba(214,192,138,.38);
-    --txt:#f2ecd8; --mut:#b6bd97; --acc:#a3c14a; --vio:#d6c08a; --mag:#e07a3f;
-    --grn:#9bc53d; --red:#e86a33; --blu:#d6c08a;
-    --glow:0 0 24px rgba(163,193,74,.14), inset 0 1px 0 rgba(255,255,255,.05);
+    --bg:#000000; --panel:rgba(10,12,18,.88); --panel2:rgba(16,20,30,.80);
+    --line:rgba(148,197,255,.14); --line2:rgba(148,197,255,.24);
+    --txt:#f5f8ff; --mut:#9aa7bd; --acc:#67e8f9; --vio:#a5b4fc; --mag:#e879f9;
+    --grn:#2ee6a8; --red:#fb7185; --blu:#a5b4fc;
+    --glow:0 0 0 1px rgba(148,197,255,.06), 0 10px 34px rgba(0,0,0,.55);
   }
-  body{background:linear-gradient(rgba(9,11,5,.88),rgba(9,11,5,.93)),url("camo.png");background-size:540px 540px}
-  h1{background:linear-gradient(90deg,#f2ecd8,#a3c14a 40%,#d6c08a 72%,#e07a3f);-webkit-background-clip:text;background-clip:text}
-  h1 .dot{-webkit-text-fill-color:#a3c14a;color:#a3c14a;text-shadow:0 0 14px #a3c14a}
-  .sub b{color:#cde08a}
-  .tab{background:linear-gradient(145deg,#333a1c,#14170b);border-color:rgba(214,192,138,.35);color:#f2ecd8}
-  .tab.on{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304;box-shadow:0 0 20px rgba(163,193,74,.5)}
-  .card{background:linear-gradient(rgba(18,20,10,.90),rgba(10,12,6,.92)),url("camo.png");background-size:420px 420px}
-  .stat{background:linear-gradient(145deg,rgba(163,193,74,.22),rgba(214,192,138,.12));border-color:rgba(190,200,130,.24)}
-  .stat .n{background:linear-gradient(90deg,#cde08a,#e8d9a8);-webkit-background-clip:text;background-clip:text}
-  select:focus,input[type=search]:focus{border-color:#a3c14a;box-shadow:0 0 12px rgba(163,193,74,.4)}
-  .seg button.on{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304}
-  button.act{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304;box-shadow:0 0 18px rgba(163,193,74,.4)}
-  .bar>i{background:linear-gradient(90deg,#8fae3f,#d6c08a,#e07a3f,#8fae3f);background-size:200% 100%;box-shadow:0 0 14px rgba(163,193,74,.65)}
-  th{color:#cde08a;background:rgba(12,14,7,.96)}
-  td.p{color:#f2ecd8}
-  .o{color:#b7e04a;text-shadow:0 0 9px rgba(155,197,61,.55)}
-  .u{color:#ff9a5c;text-shadow:0 0 9px rgba(232,106,51,.5)}
-  .pill.hot{background:linear-gradient(90deg,#9bc53d,#cde08a);color:#141a05;box-shadow:0 0 13px rgba(155,197,61,.5)}
-  .pill.cold{background:linear-gradient(90deg,#e86a33,#e8a33d);color:#241003;box-shadow:0 0 13px rgba(232,106,51,.45)}
-  .track>i{background:linear-gradient(90deg,#9bc53d,#cde08a);box-shadow:0 0 10px rgba(155,197,61,.6)}
-  .track.under>i{background:linear-gradient(90deg,#e86a33,#e8a33d);box-shadow:0 0 10px rgba(232,106,51,.55)}
-  .trade-tag{color:#ff9a5c}
-  .news-item a:hover{color:#cde08a}
-  .offseason b{color:#cde08a}
-  .count{color:#b7e04a;text-shadow:0 0 16px rgba(155,197,61,.6)}
-  footer a{color:#cde08a}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#8fae3f,#d6c08a)}
-  html{scrollbar-color:#4a5526 #0d0f06}
+  body{background:radial-gradient(1000px 520px at 50% -12%, rgba(34,211,238,.10), transparent 60%), #000}
+  h1{background:linear-gradient(90deg,#ffffff,#67e8f9 45%,#a5b4fc);-webkit-background-clip:text;background-clip:text}
+  h1 .dot{-webkit-text-fill-color:#67e8f9;color:#67e8f9;text-shadow:0 0 12px rgba(103,232,249,.8)}
+  .sub b{color:#a5f3fc}
+  .tab{background:rgba(255,255,255,.05);border:1px solid rgba(148,197,255,.20);border-radius:999px;color:#dbeafe;
+    clip-path:none;letter-spacing:.08em}
+  .tab.on{background:#e8f6ff;color:#000;border-color:transparent;box-shadow:0 0 22px rgba(103,232,249,.35)}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--panel);
+    border:1px solid rgba(148,197,255,.14);box-shadow:var(--glow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  .stat{background:rgba(255,255,255,.04);border:1px solid rgba(148,197,255,.14);clip-path:none}
+  .stat .n{background:linear-gradient(90deg,#ffffff,#67e8f9);-webkit-background-clip:text;background-clip:text}
+  select:focus,input[type=search]:focus{border-color:#67e8f9;box-shadow:0 0 0 3px rgba(103,232,249,.18)}
+  .seg button.on{background:#e8f6ff;color:#000}
+  button.act{background:linear-gradient(90deg,#67e8f9,#a5b4fc);color:#000;clip-path:none;border-radius:10px;
+    box-shadow:0 0 20px rgba(103,232,249,.28)}
+  .bar>i{background:linear-gradient(90deg,#67e8f9,#818cf8,#67e8f9);box-shadow:0 0 12px rgba(103,232,249,.5)}
+  th{color:#a5f3fc;background:rgba(0,0,0,.96)}
+  td.p{color:#ffffff}
+  .o{color:#2ee6a8;text-shadow:0 0 7px rgba(46,230,168,.35)}
+  .u{color:#fb7185;text-shadow:0 0 7px rgba(251,113,133,.32)}
+  .pill.hot{background:linear-gradient(90deg,#2ee6a8,#67e8f9);color:#02120c;box-shadow:0 0 12px rgba(46,230,168,.35)}
+  .pill.cold{background:linear-gradient(90deg,#fb7185,#f9a8d4);color:#1c040c;box-shadow:0 0 12px rgba(251,113,133,.32)}
+  .track>i{background:linear-gradient(90deg,#2ee6a8,#67e8f9);box-shadow:0 0 9px rgba(46,230,168,.4)}
+  .track.under>i{background:linear-gradient(90deg,#fb7185,#f9a8d4);box-shadow:0 0 9px rgba(251,113,133,.38)}
+  .trade-tag{color:#f9a8d4}
+  .news-item a:hover{color:#a5f3fc}
+  .offseason b{color:#a5f3fc}
+  .count{color:#67e8f9;text-shadow:0 0 14px rgba(103,232,249,.45)}
+  footer a{color:#a5f3fc}
+  .offseason h2{background:linear-gradient(90deg,#ffffff,#67e8f9,#a5b4fc);-webkit-background-clip:text;background-clip:text}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#164e63,#312e81)}
+  html{scrollbar-color:#164e63 #000}
   @media(max-width:760px){
-    tr{background:linear-gradient(rgba(163,193,74,.13),rgba(10,12,6,.93)),url("camo.png");background-size:380px 380px}
+    tr{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--panel2);
+      border-color:rgba(148,197,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.5)}
+    td::before{color:#67e8f9}
   }
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#b7e04a">C</span><span class="splash-letter" style="--lc:#d6c08a">O</span><span class="splash-letter" style="--lc:#9bc53d">N</span><span class="splash-letter" style="--lc:#e07a3f">G</span><span class="splash-letter" style="--lc:#e8d9a8">O</span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
@@ -312,7 +318,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 21; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 22; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
