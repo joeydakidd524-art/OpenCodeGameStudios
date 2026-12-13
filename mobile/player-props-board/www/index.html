@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 7;
+    var BUNDLED_BUILD = 8;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -221,7 +221,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 7; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 8; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -488,7 +488,7 @@ async function fetchNews(key){
   try{
     const d = await fetchJSON(`${API}${cfg.path}/news?limit=60`);
     const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
-      published: a.published || "", url: (a.links && a.links.web && a.links.web.href) || "" })).filter(a=>a.headline);
+      published: a.published || "", url: (((a.links && a.links.web && a.links.web.href) || "").replace(/^http:/, "https:")) })).filter(a=>a.headline);
     newsCache[key] = arts;
     try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
     return arts;
@@ -531,7 +531,8 @@ function renderNews(){
     const tag = /traded|trade|acquired/.test(txt) ? ' <span class="trade-tag">🔁 TRADE NEWS</span>'
       : /released|waived/.test(txt) ? ' <span class="trade-tag">\u2702 ROSTER MOVE</span>' : "";
     const inner = esc(a.headline) + tag + ` <span class="small">${esc(timeAgo(a.published))}</span>`;
-    return `<div class="news-item">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${inner}</a>` : inner}</div>`;
+    const tgt = /Android/i.test(navigator.userAgent) ? "" : ' target="_blank" rel="noopener"';
+    return `<div class="news-item">${a.url ? `<a href="${esc(a.url)}"${tgt}>${inner}</a>` : inner}</div>`;
   }).join("");
 }
 async function loadSport(force){

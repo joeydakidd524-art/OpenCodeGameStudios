@@ -1,6 +1,6 @@
 {
-  "build": 7,
+  "build": 8,
   "version": "1.2",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 7: decluttered UI text; UFC win-market default + rounds fallback + 1-fight baseline."
+  "notes": "Build 8: force https on article links; Android opens links in system browser (no cleartext/WebView hijack)."
 }

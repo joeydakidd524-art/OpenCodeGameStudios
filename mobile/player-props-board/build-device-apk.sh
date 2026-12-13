@@ -60,6 +60,18 @@ public class MainActivity extends Activity {
                 android.util.Log.e("PBWEB", m.message() + " @" + m.sourceId() + ":" + m.lineNumber());
                 return true;
             }
+            public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r){
+                android.net.Uri u = r.getUrl();
+                String scheme = u.getScheme();
+                if (("http".equals(scheme) || "https".equals(scheme)) && !"localhost".equals(u.getHost())){
+                    try{
+                        android.net.Uri secure = "http".equals(scheme) ? u.buildUpon().scheme("https").build() : u;
+                        startActivity(new android.content.Intent(android.content.Intent.ACTION_VIEW, secure));
+                    }catch(Exception ignored){}
+                    return true;
+                }
+                return false;
+            }
             public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e){
                 android.util.Log.e("PBWEB", "ERR " + r.getUrl() + " " + e.getDescription());
             }
@@ -79,7 +91,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 8 --version-name 1.7 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 9 --version-name 1.8 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
