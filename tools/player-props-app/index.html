@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 40;
+    var BUNDLED_BUILD = 41;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -375,7 +375,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 40; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 41; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1096,6 +1096,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         push++; return "p";
       });
       for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
+      const _bookLineVals = last5.map(x => (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null));
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
       const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       const _nextLine = m.rawLine ? Math.round(_l5avg*100) : Math.round(_l5avg*2)/2;
@@ -1106,7 +1107,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         if (_pi >= 0){ _pickVal = seq[_pi].v; _pickResult = _pickVal === _pick.line ? "push" : ((_pick.choice === "over") ? (_pickVal > _pick.line ? "hit" : "miss") : (_pickVal < _pick.line ? "hit" : "miss")); if (_pickResult === "hit" && !_pick.awarded){ _pick.awarded = true; savePicks(); awardXP(25); } }
       }
       const _bookOver = over;
-      const _bookN = over + under + push;
+      const _bookN = _bookLineVals.filter(v => v != null).length;
       const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
       const _polyNextLine = null;
       rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line,
