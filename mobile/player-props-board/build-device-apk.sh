@@ -9,8 +9,8 @@ trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
 mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
-cp "$ROOT"/www/*.html "$WORK/assets/"
-printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">LIVE DATA</string></resources>' > "$WORK/res/values/strings.xml"
+cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
+printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">CONGO</string></resources>' > "$WORK/res/values/strings.xml"
 cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"
 cat > "$WORK/res/drawable/window_bg.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -113,7 +113,7 @@ aapt2 link -o "$WORK/app-unsigned.apk" --version-code 21 --version-name 3.0 -I "
 KS="$OUT_DIR/debug.keystore"
 if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass android -keypass android -dname "CN=Android Debug,O=LIVE DATA,C=US" >/dev/null 2>&1
+    -storepass android -keypass android -dname "CN=Android Debug,O=CONGO,C=US" >/dev/null 2>&1
 fi
 zipalign -f -p 4 "$WORK/app-unsigned.apk" "$WORK/app-aligned.apk"
 apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \

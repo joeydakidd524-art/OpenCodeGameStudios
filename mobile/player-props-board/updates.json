@@ -1,6 +1,6 @@
 {
-  "build": 20,
+  "build": 21,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 20: LIVE DATA letters glow from first frame (native bitmap + CSS dim-glow -> full glow sequentially)."
+  "notes": "Build 21: renamed to CONGO with cartoon gorilla cover (icon, splash bg, splash letters C-O-N-G-O). Includes speed + glow changes."
 }

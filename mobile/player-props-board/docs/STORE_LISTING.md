@@ -1,10 +1,10 @@
-# Store listing copy — LIVE DATA
+# Store listing copy — CONGO
 
 Paste into Play Console › Store presence › Main store listing.
 Category: **Sports**. Target audience: **18+** (see publishing checklist for why).
 
 ## Title (≤30 chars)
-`LIVE DATA: Last 5 Form` (22)
+`CONGO: Last 5 Form` (19)
 
 ## Short description (≤80 chars)
 `Last-5 over/under hit rates for NBA, NFL, NCAA, NHL, WNBA & MLB players.` (72)

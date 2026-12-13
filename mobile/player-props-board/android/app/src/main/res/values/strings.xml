@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">LIVE DATA</string>
-    <string name="title_activity_main">LIVE DATA</string>
+    <string name="app_name">CONGO</string>
+    <string name="title_activity_main">CONGO</string>
     <string name="package_name">com.playerpropsboard.app</string>
     <string name="custom_url_scheme">com.playerpropsboard.app</string>
 </resources>

@@ -1,10 +1,10 @@
-# Privacy Policy — LIVE DATA
+# Privacy Policy — CONGO
 
 _Effective: December 13, 2026. Host this file at a public HTTPS URL (e.g. GitHub Pages) and paste that URL into Play Console. Replace the contact email below before publishing._
 
 ## Summary
 
-LIVE DATA does not collect, sell, or share any personal data.
+CONGO does not collect, sell, or share any personal data.
 There are no user accounts, no ads, no analytics or tracking SDKs, and no
 in-app purchases.
 

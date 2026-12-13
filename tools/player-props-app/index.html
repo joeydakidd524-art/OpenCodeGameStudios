@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 20;
+    var BUNDLED_BUILD = 21;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -23,7 +23,7 @@
 <script>
 window.__splashT0 = Date.now();
 window.setSplashProgress = function(p){
-  document.querySelectorAll(".splash-letter").forEach(function(el, i){ el.classList.toggle("on", p >= (i/8)*100); });
+  var els = document.querySelectorAll(".splash-letter"); els.forEach(function(el, i){ el.classList.toggle("on", p >= (i/Math.max(1, els.length))*100); });
 };
 document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgress(1); });
 window.hideSplash = function(force){
@@ -40,8 +40,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04050d">
-<meta name="description" content="Live-data last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
-<title>LIVE DATA — Last 5 Games Over/Under Board</title>
+<meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
+<title>CONGO — Last 5 Games Over/Under Board</title>
 <style>
   :root{
     --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
@@ -156,6 +156,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
     transition:opacity .45s ease}
   #splash.hide{opacity:0;pointer-events:none}
+  #splash{background-image:linear-gradient(rgba(4,5,13,.38),rgba(4,5,13,.74)),url("cover.png");background-size:cover;background-position:center 28%}
   .splash-box{text-align:center;padding:24px}
   .splash-word{position:relative;display:inline-block;font-weight:900;letter-spacing:.18em;font-size:34px;text-transform:uppercase;line-height:1.15}
   .splash-base{color:rgba(142,166,200,.30)}
@@ -182,14 +183,14 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="LIVE DATA"><span class="splash-letter" style="--lc:#22d3ee">L</span><span class="splash-letter" style="--lc:#38bdf8">I</span><span class="splash-letter" style="--lc:#818cf8">V</span><span class="splash-letter" style="--lc:#a78bfa">E</span><span class="splash-gap"></span><span class="splash-letter" style="--lc:#c084fc">D</span><span class="splash-letter" style="--lc:#e879f9">A</span><span class="splash-letter" style="--lc:#f472b6">T</span><span class="splash-letter" style="--lc:#fb7185">A</span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#ffb300">C</span><span class="splash-letter" style="--lc:#ff8a3d">O</span><span class="splash-letter" style="--lc:#facc15">N</span><span class="splash-letter" style="--lc:#a3e635">G</span><span class="splash-letter" style="--lc:#34d399">O</span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
 </div>
 </div>
 <header>
-  <h1>Live Data <span class="dot">●</span> Last-5 Over/Under</h1>
+  <h1>Congo <span class="dot">●</span> Last-5 Over/Under</h1>
   <p class="sub">Last-5 over/under hit rates vs. each player's own prior average, plus a projected next-game line from last-5 form. Proxy — not sportsbook odds.</p>
 </header>
 <main>
@@ -271,7 +272,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 20; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 21; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
