@@ -1,6 +1,6 @@
 {
-  "build": 39,
+  "build": 40,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 39: Polymarket slug uses ESPN homeAway orientation, one slug per game (cap 20); clearer book coverage."
+  "notes": "Build 40: fixed no-zoom framing; ESPN-stat prior-avg grading + proj next line restored; Kalshi/Polymarket removed; top-5 wire; fullscreen chat XP rewards + emoji reactions; username picker gating splash; Terms/Privacy sheet."
 }
