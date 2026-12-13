@@ -1,6 +1,6 @@
 {
-  "build": 45,
+  "build": 46,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 45: Last 5 section now shows last 5 vs upcoming opponent; prediction = median of last 10 meetings vs that team; over/under/trend grading cells removed."
+  "notes": "Build 46: new clean cover - no gorilla/circle/box, CONGO stacked centre on full futuristic 2029 background (build 45 vs-opponent list/median retained)."
 }
