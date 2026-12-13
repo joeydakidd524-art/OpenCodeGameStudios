@@ -1,6 +1,6 @@
 {
-  "build": 32,
+  "build": 33,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 32: no immersive fullscreen; system status/nav bars visible, app content below them (no overlap)."
+  "notes": "Build 33: player names bolder/larger (900 weight, 22px mobile) with subtle cyan glow; hierarchy without overwhelm."
 }

@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 32;
+    var BUNDLED_BUILD = 33;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -224,6 +224,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
   body{padding-top:env(safe-area-inset-top)}
+  /* === Player name emphasis === */
+  td.p{font-weight:900;letter-spacing:.015em;font-size:18px;text-shadow:0 0 12px rgba(103,232,249,.22)}
+  @media(max-width:760px){ td.p{font-size:22px;line-height:1.25} }
 </style>
 </head>
 <body>
@@ -320,7 +323,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 32; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 33; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
