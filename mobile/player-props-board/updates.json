@@ -1,6 +1,6 @@
 {
-  "build": 14,
+  "build": 15,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 14: fetch timeouts (15s), parallel scoreboard scans, splash held until data ready (180s failsafe), native gradient window bg."
+  "notes": "Build 15: games/fights tracked unit is per-sport (NCAAF/NBA/etc say games again)."
 }
