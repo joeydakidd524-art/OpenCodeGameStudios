@@ -1,6 +1,6 @@
 {
-  "build": 28,
+  "build": 29,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 28: top decluttered \u2014 header paragraph removed, compact title, stat boxes compressed to one summary line."
+  "notes": "Build 29: smooth rounded edges on sport tabs/buttons/cards (no chamfered clip-paths), larger touch padding."
 }

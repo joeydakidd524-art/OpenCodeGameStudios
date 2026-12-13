@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 28;
+    var BUNDLED_BUILD = 29;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -185,6 +185,14 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   h1{font-size:19px;margin:0}
   .statbar{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);align-items:baseline}
   .statbar b{color:var(--acc);font-size:16px}
+  /* === Smooth edges everywhere (no chamfered clip-paths) === */
+  .tab{clip-path:none;border-radius:999px;min-height:46px;padding:11px 18px}
+  button.act{clip-path:none;border-radius:999px}
+  .stat{clip-path:none;border-radius:16px}
+  .card{border-radius:22px}
+  select,input[type=search]{border-radius:14px}
+  .seg{border-radius:999px}
+  @media(max-width:760px){ tr{border-radius:20px} }
 </style>
 </head>
 <body>
@@ -273,7 +281,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 28; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 29; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
