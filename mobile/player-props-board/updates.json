@@ -1,6 +1,6 @@
 {
-  "build": 44,
+  "build": 45,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 44: next-game prediction = MEDIAN of last 10 meetings vs upcoming opponent (schedule-history fetch, 24h cache); prior-avg projection cell removed."
+  "notes": "Build 45: Last 5 section now shows last 5 vs upcoming opponent; prediction = median of last 10 meetings vs that team; over/under/trend grading cells removed."
 }
