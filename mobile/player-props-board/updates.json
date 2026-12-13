@@ -1,6 +1,6 @@
 {
-  "build": 41,
+  "build": 43,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 41: fix ReferenceError _bookLineVals (restore definition; book count from actual book lines). Live loading restored."
+  "notes": "Build 43: vs-opponent prediction (60% vs-opp meetings + 40% last-5), season-deep windows, accurate book-hit counts."
 }

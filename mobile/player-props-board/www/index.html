@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 41;
+    var BUNDLED_BUILD = 43;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -375,7 +375,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 41; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 43; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -424,7 +424,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
 
 /* ---------- sport config ---------- */
 const SPORTS = {
-  nba:{ label:"NBA", emoji:"🏀", tint:"rgba(234,88,12,.22)", kalshi:{PTS:"KXNBAPTS",REB:"KXNBAREB",AST:"KXNBAAST",STL:"KXNBASTL",BLK:"KXNBABLK",PRA:"KXNBAPRA"}, roster:true, logo:{league:"nba", key:"abbr"}, path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
+  nba:{ label:"NBA", emoji:"🏀", tint:"rgba(234,88,12,.22)", kalshi:{PTS:"KXNBAPTS",REB:"KXNBAREB",AST:"KXNBAAST",STL:"KXNBASTL",BLK:"KXNBABLK",PRA:"KXNBAPRA"}, roster:true, logo:{league:"nba", key:"abbr"}, path:"basketball/nba", windowDays:74, cap:520, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -433,7 +433,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", kalshi:{passYds:"KXNFLPASSYDS",rushYds:"KXNFLRSHYDS",recYds:"KXNFLRECYDS",rec:"KXNFLREC"}, roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", kalshi:{passYds:"KXNFLPASSYDS",rushYds:"KXNFLRSHYDS",recYds:"KXNFLRECYDS",rec:"KXNFLREC"}, roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:98, cap:320, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rush Yards",get:s=>gVal(s,"rushing","YDS")},
@@ -447,7 +447,7 @@ const SPORTS = {
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", logo:{league:"ncaa", key:"id"}, path:"basketball/mens-college-basketball", windowDays:21, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
+  ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", logo:{league:"ncaa", key:"id"}, path:"basketball/mens-college-basketball", windowDays:42, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -456,7 +456,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", kalshi:{points:"KXNHLPTS",assists:"KXNHLAST"}, roster:true, logo:{league:"nhl", key:"abbr"}, path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
+  nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", kalshi:{points:"KXNHLPTS",assists:"KXNHLAST"}, roster:true, logo:{league:"nhl", key:"abbr"}, path:"hockey/nhl", windowDays:74, cap:520, keep:["G","A","SOG"],
     markets:[
       {key:"points",label:"Points (G+A)",get:s=>sumVals(s,["G","A"])},
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
@@ -788,7 +788,7 @@ async function prefetchSport(key){
   const fresh = sportMem[key] && Date.now() - sportMem[key].ts < 20*60000;
   if (fresh) return;
   try{
-    const c = JSON.parse(localStorage.getItem("propsApp.v2." + key) || "null");
+    const c = JSON.parse(localStorage.getItem("propsApp.v3." + key) || "null");
     if (c && Date.now() - c.ts < 20*60000){ sportMem[key] = { ts: c.ts, games: c.games, meta: c.meta }; return; }
   }catch(e){}
   try{
@@ -810,7 +810,7 @@ async function prefetchSport(key){
     const meta = { events: events.length, fetchedAt: new Date().toISOString(),
       from: games.length ? games[0].date : null, to: games.length ? games[games.length-1].date : null };
     sportMem[key] = { ts: Date.now(), games, meta };
-    try{ localStorage.setItem("propsApp.v2." + key, JSON.stringify({ ts: Date.now(), games, meta })); }catch(e){}
+    try{ localStorage.setItem("propsApp.v3." + key, JSON.stringify({ ts: Date.now(), games, meta })); }catch(e){}
   }catch(e){}
   delete sportPromises[key];
 }
@@ -997,7 +997,7 @@ async function loadSport(force){
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
   showAllRows = false;
-  const cacheKey = "propsApp.v2." + cur;
+  const cacheKey = "propsApp.v3." + cur;
   let events = null;
   if (!force){
     const mem = sportMem[cur];
@@ -1100,13 +1100,16 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
       const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       const _nextLine = m.rawLine ? Math.round(_l5avg*100) : Math.round(_l5avg*2)/2;
+      const _vsMeetings = _ng ? seq.filter(x => normName(x.opp) === normName(_ng.opp)).slice(-5) : [];
+      const _vsOppAvg = _vsMeetings.length ? _vsMeetings.reduce((tt,x)=>tt+x.v,0)/_vsMeetings.length : null;
+      const _vsOppLine = _vsOppAvg != null ? (m.rawLine ? Math.round((0.6*_vsOppAvg + 0.4*_l5avg)*100) : Math.round((0.6*_vsOppAvg + 0.4*_l5avg)*2)/2) : null;
       const _pick = loadPicks()[cur + "|" + player.id + "|" + m.key] || null;
       let _pickResult = null, _pickVal = null;
       if (_pick && _pick.nextDate){
         const _pi = seq.findIndex(x => x.date >= _pick.nextDate);
         if (_pi >= 0){ _pickVal = seq[_pi].v; _pickResult = _pickVal === _pick.line ? "push" : ((_pick.choice === "over") ? (_pickVal > _pick.line ? "hit" : "miss") : (_pickVal < _pick.line ? "hit" : "miss")); if (_pickResult === "hit" && !_pick.awarded){ _pick.awarded = true; savePicks(); awardXP(25); } }
       }
-      const _bookOver = over;
+      const _bookOver = _bookLineVals.filter((bl, _bi) => bl != null && last5[_bi].v > bl).length;
       const _bookN = _bookLineVals.filter(v => v != null).length;
       const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
       const _polyNextLine = null;
@@ -1114,7 +1117,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         baselineN: baseline.length, windowN: seq.length,
         values: last5.map(x=>x.v), dates: last5.map(x=>x.date), opps: last5.map(x=>x.opp),
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal, bookLineVals: _bookLineVals, bookOver: _bookOver, bookN: _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal, bookLineVals: _bookLineVals, bookOver: _bookOver, bookN: _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1336,7 +1339,7 @@ function render(){
       <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${SPORTS[cur].custom === "ufc" && r.market === "win" ? "last5 win% " + Math.round(r.l5avg*100) + "%" : "last5 avg " + (r.l5avg % 1 ? r.l5avg.toFixed(1) : r.l5avg)} \u00b7 ${r.windowN} ${SPORTS[cur].custom === "ufc" ? "fights tracked" : "games tracked"}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="ESPN projection line"><b>${r.line}</b><div class="small">${r.market === "win" && SPORTS[cur].custom === "ufc" ? "win = over \u00b7 loss = under" : r.baselineN + "-game prior avg \u00b7 ESPN stats"}</div></td>
-      <td data-label="Next game line"><b>${r.market === "win" ? r.nextLine + "% proj." : r.nextLine + " proj."}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">from last-5 form</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
+      <td data-label="Next game line"><b>${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.market === "win" ? r.nextLine + "% proj." : r.nextLine + " proj.")}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 " + r.vsOppN + " meetings vs opp \u00b7 avg " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 60% vs-opp + 40% last-5" : "from last-5 form"}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td class="l5" data-label="Last 5 games">${l5}<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[4]))}</div>${r.bookN ? `<div class="small">📚 Books ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}${SPORTS[cur].custom === "ufc" ? `<div class="small">vs ${r.opps.map(o=>esc(String(o||"?").split(" ").slice(-1)[0])).join(" \u00b7 ")}</div>` : ""}</td>
       <td data-label="Over hits"><span class="${r.over>=4?"pill hot":"pill"}">${r.over}/5</span><div class="track"><i style="width:${r.over*20}%"></i></div></td>
       <td data-label="Under hits"><span class="${r.under>=4?"pill cold":"pill"}">${r.under}/5</span><div class="track under"><i style="width:${r.under*20}%"></i></div></td>
