@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 52;
+    var BUNDLED_BUILD = 54;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -23,19 +23,42 @@
 <script>
 window.__splashT0 = Date.now();
 try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); }catch(e){ window.__needName = false; }
+window.__splashMinMs = 3000;
+window.__splashP = 0;
+window.__splashDone = false;
+window.__splashHiding = false;
 window.setSplashProgress = function(p){
-  var els = document.querySelectorAll(".splash-letter"); els.forEach(function(el, i){ el.classList.toggle("on", p >= (i/Math.max(1, els.length))*100); });
+  window.__splashP = p;
+  var disp = window.__splashDone ? p : Math.min(p, 92);
+  var els = document.querySelectorAll(".splash-letter"); els.forEach(function(el, i){ el.classList.toggle("on", disp >= (i/Math.max(1, els.length))*100); });
+  var bf = document.getElementById("splashBarFill"); if (bf) bf.style.width = disp + "%";
 };
 document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgress(1); });
 window.hideSplash = function(force){
   if (window.__needName && !force) return;
   var el = document.getElementById("splash");
-  if (!el || el.classList.contains("hide")) return;
-  var remain = 1200 - (Date.now() - window.__splashT0);
-  if (!force && remain > 0){ setTimeout(function(){ window.hideSplash(true); }, remain); return; }
-  if (window.setSplashProgress) window.setSplashProgress(100); var _bf = document.getElementById("splashBarFill"); if (_bf) _bf.style.width = "100%";
-  setTimeout(function(){ el.classList.add("hide"); }, 180);
-  setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 550);
+  if (!el || el.classList.contains("hide") || window.__splashHiding) return;
+  var finishNow = function(){
+    window.__splashDone = true; window.__splashHiding = true;
+    window.setSplashProgress(100);
+    setTimeout(function(){ el.classList.add("hide"); }, 150);
+    setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 750);
+  };
+  if (force){ finishNow(); return; }
+  var remain = window.__splashMinMs - (Date.now() - window.__splashT0);
+  if (remain <= 0){ finishNow(); return; }
+  /* Friendly finish: hold the splash for the remainder of the minimum display time,
+     easing the bar/letters smoothly to 100% instead of jumping, then fade out. */
+  window.__splashHiding = true; window.__splashDone = true;
+  var sub = document.getElementById("splashSub"); if (sub) sub.textContent = "Ready";
+  var startDisp = Math.min(window.__splashP || 0, 92);
+  var t0 = Date.now();
+  var iv = setInterval(function(){
+    var k = (Date.now() - t0) / remain;
+    if (k >= 1){ clearInterval(iv); window.__splashHiding = false; window.hideSplash(true); return; }
+    var eased = 1 - Math.pow(1 - k, 2);
+    window.setSplashProgress(startDisp + (100 - startDisp) * eased);
+  }, 70);
 };
 setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000);
 </script>
@@ -401,7 +424,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 52; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 54; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -544,7 +567,7 @@ function showOffseason(k){
   renderNews(); fetchNews(k).then(renderNews);
   setProg(100);
 }
-function setProg(p){ $("prog").style.width = p + "%"; if (window.setSplashProgress) window.setSplashProgress(p); const bf = document.getElementById("splashBarFill"); if (bf) bf.style.width = p + "%"; }
+function setProg(p){ $("prog").style.width = p + "%"; if (window.setSplashProgress) window.setSplashProgress(p); }
 function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent=t; }
 
 /* ---------- ESPN fetching ---------- */
@@ -639,7 +662,9 @@ function parseBoxscore(summary, event, cfg2){
   const teamNames = teams.map(t => (t.team && t.team.displayName) || "");
   for (const t of teams){
     const teamName = (t.team && t.team.displayName) || "";
-    const opp = teamNames.find(n => n && n !== teamName) || "";
+    const oppObj = teams.find(tt => tt !== t && tt.team && t.team && tt.team.displayName !== t.team.displayName) || teams.find(tt => tt !== t);
+    const opp = (oppObj && oppObj.team && oppObj.team.displayName) || teamNames.find(n => n && n !== teamName) || "";
+    const oppId = (oppObj && oppObj.team && (oppObj.team.id || "")) || "";
     const byId = new Map();
     for (const st of (t.statistics || [])){
       const labels = st.labels || [];
@@ -660,7 +685,7 @@ function parseBoxscore(summary, event, cfg2){
         });
       }
     }
-    byId.forEach(p=> out.push({ ...p, date: event.date, opp }));
+    byId.forEach(p=> out.push({ ...p, date: event.date, opp, oppId }));
   }
   return out;
 }
@@ -1047,58 +1072,64 @@ async function fetchVsHistory(key, force){
       if (c && Date.now() - c.ts < 24*3600000){ vsHistBySport[key] = c.data; vsHistTs[key] = c.ts; return; }
     }catch(e){}
   }
+  if (!nextBySport[key]){ try{ await fetchNextGames(key); }catch(e){} }
   const nextMap = nextBySport[key];
   if (!nextMap || !nextMap.byTeam) return;
-  // Upcoming matchups only: build unordered team-id pairs from the next-games map.
+  // Scope to matchups involving teams actually on this board (gamesCache window).
+  // College sports list 100+ upcoming teams; unscoped history fetches never finish there.
+  const tracked = new Set();
+  if (key === cur){
+    for (const g of (gamesCache || [])) for (const pl of (g.players || [])) if (pl.team) tracked.add(normName(pl.team));
+  }
   const pairKeys = new Map();
-  const teamIds = new Map();
   for (const tk in nextMap.byTeam){
     const e = nextMap.byTeam[tk];
     if (!e.teamId || !e.oppId) continue;
+    if (tracked.size && !tracked.has(tk) && !tracked.has(normName(e.opp || ""))) continue;
     const ids = [String(e.teamId), String(e.oppId)].sort();
     pairKeys.set(ids.join("|"), ids);
-    teamIds.set(String(e.teamId), true);
-    teamIds.set(String(e.oppId), true);
   }
   if (!pairKeys.size) return;
+  const teamIds = new Map();
+  pairKeys.forEach(ids => { teamIds.set(ids[0], true); teamIds.set(ids[1], true); });
   const seasons = seasonYearsFor(key);
   const byPair = new Map();
   pairKeys.forEach((ids, pk)=> byPair.set(pk, new Map()));
   let schedOk = false;
-  await pool([...teamIds.keys()], 6, async tid => {
-    for (const season of seasons){
-      try{
-        const d = await fetchJSON(`${API}${cfg.path}/teams/${tid}/schedule?season=${season}`);
-        if (d && Array.isArray(d.events)) schedOk = true;
-        for (const ev of (d.events || [])){
-          const comp = ev.competitions && ev.competitions[0];
-          const st = comp && comp.status && comp.status.type;
-          if (!comp || !st || !st.completed) continue;
-          const comps = comp.competitors || [];
-          if (comps.length < 2) continue;
-          const ids = [String((comps[0].team || {}).id || ""), String((comps[1].team || {}).id || "")].sort();
-          const pk = ids.join("|");
-          if (!byPair.has(pk)) continue;
-          byPair.get(pk).set(String(ev.id), { id: String(ev.id), date: ev.date });
-        }
-      }catch(e){}
-    }
+  const schedTasks = [];
+  [...teamIds.keys()].forEach(tid => seasons.forEach(season => schedTasks.push({ tid, season })));
+  await pool(schedTasks, 10, async tk => {
+    try{
+      const d = await fetchJSON(`${API}${cfg.path}/teams/${tk.tid}/schedule?season=${tk.season}`);
+      if (d && Array.isArray(d.events)) schedOk = true;
+      for (const ev of (d.events || [])){
+        const comp = ev.competitions && ev.competitions[0];
+        const st = comp && comp.status && comp.status.type;
+        if (!comp || !st || !st.completed) continue;
+        const comps = comp.competitors || [];
+        if (comps.length < 2) continue;
+        const ids = [String((comps[0].team || {}).id || ""), String((comps[1].team || {}).id || "")].sort();
+        const pk = ids.join("|");
+        if (!byPair.has(pk)) continue;
+        byPair.get(pk).set(String(ev.id), { id: String(ev.id), date: ev.date });
+      }
+    }catch(e){}
   });
-  // Last 10 meetings PER upcoming pair (not recent games overall), summaries deduped.
+  // Last 10 meetings PER upcoming pair (not recent games overall), summaries deduped + capped.
   const evMap = new Map();
   byPair.forEach(m => {
     [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10).forEach(ev=> evMap.set(ev.id, ev));
   });
-  const evList = [...evMap.values()];
+  const evList = [...evMap.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 300);
   if (!evList.length){ if (schedOk){ vsHistBySport[key] = {}; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: {} })); }catch(e){} } return; }
   const byPlayer = {};
-  await pool(evList, 8, async ev => {
+  await pool(evList, 10, async ev => {
     try{
       const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
       const players = parseBoxscore(s, { date: ev.date, id: ev.id }, cfg);
       for (const pl of players){
         const rec = byPlayer[pl.id] = byPlayer[pl.id] || { name: pl.name, vs: {} };
-        const ok2 = normName(pl.opp || "");
+        const ok2 = pl.oppId ? "id:" + pl.oppId : normName(pl.opp || "");
         const vals = {};
         for (const mk of cfg.markets){ const v = mk.get(pl.stats); if (v != null) vals[mk.key] = v; }
         (rec.vs[ok2] = rec.vs[ok2] || []).push({ date: ev.date, opp: pl.opp, vals });
@@ -1122,11 +1153,12 @@ function medianOf(arr){
   return s.length % 2 ? s[mid] : (s[mid-1] + s[mid]) / 2;
 }
 async function loadSport(force){
+  window.__loadForce = !!force;
   const cfg = SPORTS[cur];
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
   fetchNews(cur).then(()=>{ renderNews(); scheduleRebuild(); });
-  fetchNextGames(cur).then(()=>{ if (rowsCache.length) scheduleRebuild(); return fetchVsHistory(cur, force); }).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
+  fetchNextGames(cur).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchTransactions(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
@@ -1191,6 +1223,7 @@ function finishLoad(meta){
   const cfgNow = SPORTS[cur];
   $("coverage").textContent = gamesCache.length + " games processed";
   fillTeams(); renderNews(); render();
+  fetchVsHistory(cur, !!window.__loadForce).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   /* prefetch disabled for launch smoothness: sports load on demand from the 6h cache */
   fetchOddsBookLines(cur, false).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
 }
@@ -1234,7 +1267,8 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
       const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       const _histRec = _ng && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
-      const _histList = (_histRec && _histRec.vs[normName(_ng.opp)]) ? _histRec.vs[normName(_ng.opp)].map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null) : [];
+      const _histVs = _histRec ? ((_ng.oppId ? _histRec.vs["id:" + _ng.oppId] : null) || _histRec.vs[normName(_ng.opp)] || null) : null;
+      const _histList = _histVs ? _histVs.map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null) : [];
       const _seqList = (cfg.custom === "ufc" && _ng) ? seq.filter(x => normName(x.opp) === normName(_ng.opp)).slice(-10) : [];
       const _meetList = _histList.length ? _histList.slice(0, 10) : _seqList;
       const _vsVals = _meetList.map(x => x.v);
@@ -1391,7 +1425,7 @@ function chooseName(nm){
   const cn = document.getElementById("chatName");
   if (cn) cn.value = nm;
   awardXP(5, "welcome");
-  if (window.hideSplash) window.hideSplash(true);
+  if (window.hideSplash) window.hideSplash();
 }
 function openTerms(sec){
   const sh = document.getElementById("termsSheet");

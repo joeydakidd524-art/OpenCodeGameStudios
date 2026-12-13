@@ -1,6 +1,6 @@
 {
-  "build": 52,
+  "build": 54,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 52: Over/Under pick system removed entirely (per-player OVER/UNDER buttons, Overs/Unders/Both tabs, Min Hits, hit sorting). Cleaner board: median line + meetings + last-5 vs opponent + chat only. Chat now works in both main and no-meetings sections."
+  "notes": "Build 54: vs-opponent history now scoped to board teams + parallel schedule fetches + team-ID matching (fixes college boards stuck on loading), history kicks off after board games load; plus friendlier 3s splash with smooth finish."
 }
