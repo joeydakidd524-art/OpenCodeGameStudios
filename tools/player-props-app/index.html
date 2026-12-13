@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 58;
+    var BUNDLED_BUILD = 59;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -313,6 +313,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .bottomnav button.nav-on{color:#ff8a3d}
   .bottomnav .nav-orb{width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#ff8a3d,#f472b6);color:#fff;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 8px 20px rgba(255,138,61,.45);border:2px solid rgba(255,255,255,.25)}
   .bottomnav .nav-orb-wrap{padding:0 4px}
+
+  /* === Safe-area: keep sheet headers below the phone status bar === */
+  #chatSheet,#termsSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:#222737;border-color:rgba(255,255,255,.10);border-radius:18px;box-shadow:0 6px 18px rgba(0,0,0,.35);padding:13px 15px}
     td::before{color:#ff8a3d}
@@ -467,7 +471,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 58; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 59; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

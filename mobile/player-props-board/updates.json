@@ -1,6 +1,6 @@
 {
-  "build": 58,
+  "build": 59,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 58: Juice-style redesign - slate rounded cards, orange pill tabs/search, hero median line, last-5 value chips, Past matchups comparison strip (per-market medians vs upcoming opponent from career history), level HUD pill, fixed bottom nav (Profile/Games/CONGO/Chat/Wire)."
+  "notes": "Build 59: safe-area padding on chat/terms sheets and header (max(env(safe-area-inset-top),30px)) so headers clear the phone status/clock/battery bar."
 }
