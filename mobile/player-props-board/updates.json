@@ -1,6 +1,6 @@
 {
-  "build": 8,
+  "build": 9,
   "version": "1.2",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 8: force https on article links; Android opens links in system browser (no cleartext/WebView hijack)."
+  "notes": "Build 9: Steals, Blocks and Blocks+Steals markets for NBA/NCAAB."
 }

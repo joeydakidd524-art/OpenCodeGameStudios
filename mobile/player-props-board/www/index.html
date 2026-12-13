@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 8;
+    var BUNDLED_BUILD = 9;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -221,7 +221,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 8; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 9; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -275,6 +275,9 @@ const SPORTS = {
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
       {key:"AST",label:"Assists",get:s=>anyVal(s,"AST")},
+      {key:"STL",label:"Steals",get:s=>anyVal(s,"STL")},
+      {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
+      {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
   nfl:{ label:"NFL 🏈", path:"football/nfl", windowDays:63, cap:400,
     markets:[
@@ -295,6 +298,9 @@ const SPORTS = {
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
       {key:"AST",label:"Assists",get:s=>anyVal(s,"AST")},
+      {key:"STL",label:"Steals",get:s=>anyVal(s,"STL")},
+      {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
+      {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
   nhl:{ label:"NHL 🏒", path:"hockey/nhl", windowDays:35, cap:500,
     markets:[
