@@ -1,6 +1,6 @@
 {
-  "build": 35,
+  "build": 36,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 35: live team correction via ESPN transactions (60d) + full roster cross-check; trade flags from transactions; news initial+lastname matching."
+  "notes": "Build 36: splash background image removed \u2014 clean dark screen, CONGO letters + loading bar only (native + HTML)."
 }
