@@ -1,6 +1,6 @@
 {
-  "build": 43,
+  "build": 44,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 43: vs-opponent prediction (60% vs-opp meetings + 40% last-5), season-deep windows, accurate book-hit counts."
+  "notes": "Build 44: next-game prediction = MEDIAN of last 10 meetings vs upcoming opponent (schedule-history fetch, 24h cache); prior-avg projection cell removed."
 }
