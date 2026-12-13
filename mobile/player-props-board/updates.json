@@ -1,6 +1,6 @@
 {
-  "build": 19,
+  "build": 20,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 19: in-memory per-sport cache, idle prefetch of all sports, stat pruning, 10-wide parallel fetches, instant skeleton on switch."
+  "notes": "Build 20: LIVE DATA letters glow from first frame (native bitmap + CSS dim-glow -> full glow sequentially)."
 }

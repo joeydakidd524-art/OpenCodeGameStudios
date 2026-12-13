@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 19;
+    var BUNDLED_BUILD = 20;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -162,8 +162,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .splash-fill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:nowrap;color:transparent;
     background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;
     transition:width .25s ease}
-  .splash-letter{color:rgba(142,166,200,.30);transition:color .25s ease,text-shadow .25s ease,transform .25s ease;display:inline-block}
-  .splash-letter.on{color:var(--lc,#22d3ee);text-shadow:0 0 18px var(--lc,#22d3ee);transform:translateY(-2px) scale(1.07)}
+  .splash-letter{color:var(--lc,#22d3ee);opacity:.38;text-shadow:0 0 14px var(--lc,#22d3ee);transition:color .25s ease,text-shadow .25s ease,transform .25s ease,opacity .25s ease;display:inline-block}
+  .splash-letter.on{color:var(--lc,#22d3ee);opacity:1;text-shadow:0 0 22px var(--lc,#22d3ee);transform:translateY(-2px) scale(1.07)}
   .splash-gap{display:inline-block;width:.5em}
   .splash-bar>i{animation:none;width:0%;transition:width .25s ease}
   .splash-t{font-weight:900;letter-spacing:.14em;font-size:21px;text-transform:uppercase;
@@ -271,7 +271,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 19; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 20; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
