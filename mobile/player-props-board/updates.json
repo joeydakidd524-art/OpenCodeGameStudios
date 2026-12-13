@@ -1,6 +1,6 @@
 {
-  "build": 30,
+  "build": 31,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 30: sport categories are emoji touch tiles (big emoji + label, sport-tinted, press pop)."
+  "notes": "Build 31: per-player Over/Under picks (saved, auto-graded vs next game) + local comments/chat sheets per player and per sport, likes."
 }
