@@ -8,14 +8,13 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/classes" "$WORK/dex"
+mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$WORK/assets/"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">LIVE DATA</string></resources>' > "$WORK/res/values/strings.xml"
+cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"
 cat > "$WORK/res/drawable/window_bg.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <gradient android:startColor="#0a1626" android:centerColor="#04050d" android:endColor="#120a24" android:angle="135" />
-</shape>
+<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/splash_bg" android:gravity="fill" />
 EOF
 cat > "$WORK/res/values/themes.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -92,6 +91,7 @@ public class MainActivity extends Activity {
                 android.util.Log.e("PBWEB", "ERR " + r.getUrl() + " " + e.getDescription());
             }
         });
+        web.setBackgroundColor(0xFF04050D);
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
     }
@@ -107,7 +107,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 18 --version-name 2.7 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 19 --version-name 2.8 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

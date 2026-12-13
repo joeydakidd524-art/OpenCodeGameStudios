@@ -1,6 +1,6 @@
 {
-  "build": 17,
+  "build": 18,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 17: splash loads letter-by-letter (LIVE DATA lights sequentially with progress) + thin bar."
+  "notes": "Build 18: native splash bitmap window background (no black flash) + 1.8s min splash display."
 }

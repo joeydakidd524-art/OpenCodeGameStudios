@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 17;
+    var BUNDLED_BUILD = 18;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -29,7 +29,7 @@ document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgre
 window.hideSplash = function(force){
   var el = document.getElementById("splash");
   if (!el || el.classList.contains("hide")) return;
-  var remain = 900 - (Date.now() - window.__splashT0);
+  var remain = 1800 - (Date.now() - window.__splashT0);
   if (!force && remain > 0){ setTimeout(function(){ window.hideSplash(true); }, remain); return; }
   if (window.setSplashProgress) window.setSplashProgress(100); var _bf = document.getElementById("splashBarFill"); if (_bf) _bf.style.width = "100%";
   setTimeout(function(){ el.classList.add("hide"); }, 180);
@@ -271,7 +271,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 17; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 18; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
