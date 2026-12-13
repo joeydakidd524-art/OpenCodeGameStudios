@@ -1,6 +1,6 @@
 {
-  "build": 27,
+  "build": 28,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 27: lag fixes \u2014 prefetch dedupe+gentler pacing, coalesced rebuilds, 120-row render cap + Show all, debounced search, no backdrop blur, content-visibility."
+  "notes": "Build 28: top decluttered \u2014 header paragraph removed, compact title, stat boxes compressed to one summary line."
 }
