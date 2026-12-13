@@ -8,9 +8,25 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/classes" "$WORK/dex"
+mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$WORK/assets/"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">Player Props Board</string></resources>' > "$WORK/res/values/strings.xml"
+cat > "$WORK/res/drawable/window_bg.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <gradient android:startColor="#0a1626" android:centerColor="#04050d" android:endColor="#120a24" android:angle="135" />
+</shape>
+EOF
+cat > "$WORK/res/values/themes.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@drawable/window_bg</item>
+        <item name="android:statusBarColor">#04050d</item>
+        <item name="android:navigationBarColor">#04050d</item>
+    </style>
+</resources>
+EOF
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   mkdir -p "$WORK/res/mipmap-$d"
   cp "$ROOT/android/app/src/main/res/mipmap-$d/ic_launcher.png" "$WORK/res/mipmap-$d/ic_launcher.png"
@@ -21,7 +37,7 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
-        android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+        android:theme="@style/AppTheme" android:allowBackup="false">
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -91,7 +107,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 14 --version-name 2.3 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 15 --version-name 2.4 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 13;
+    var BUNDLED_BUILD = 14;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -21,14 +21,16 @@
 })();
 </script>
 <script>
-window.hideSplash = function(){
+window.__splashT0 = Date.now();
+window.hideSplash = function(force){
   var el = document.getElementById("splash");
-  if (el && !el.classList.contains("hide")){
-    el.classList.add("hide");
-    setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 550);
-  }
+  if (!el || el.classList.contains("hide")) return;
+  var remain = 900 - (Date.now() - window.__splashT0);
+  if (!force && remain > 0){ setTimeout(function(){ window.hideSplash(true); }, remain); return; }
+  el.classList.add("hide");
+  setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 550);
 };
-setTimeout(function(){ if (window.hideSplash) window.hideSplash(); }, 4000);
+setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000);
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -167,7 +169,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(); }, 4000);
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
     <div class="splash-t">Player Props Board</div>
-    <div class="splash-s">Loading latest board</div>
+    <div class="splash-s" id="splashSub">Loading latest board</div>
     <div class="splash-bar"><i></i></div>
   </div>
 </div>
@@ -254,7 +256,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(); }, 4000);
 <script>
 "use strict";
 
-const APP_BUILD = 13; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 14; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -381,14 +383,18 @@ function showOffseason(k){
   setProg(100);
 }
 function setProg(p){ $("prog").style.width = p + "%"; }
-function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); }
+function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent=t; }
 
 /* ---------- ESPN fetching ---------- */
 const API = "https://site.api.espn.com/apis/site/v2/sports/";
 async function fetchJSON(url){
-  const r = await fetch(url);
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  return r.json();
+  const ctl = new AbortController();
+  const to = setTimeout(()=>ctl.abort(), 15000);
+  try{
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    return await r.json();
+  } finally { clearTimeout(to); }
 }
 function ymd(d){ return d.toISOString().slice(0,10).replace(/-/g,""); }
 async function pool(items, limit, fn, onEach){
@@ -407,7 +413,7 @@ async function fetchEvents(cfg){
     let anchor = new Date();
     try{ const d0 = await fetchJSON(`${API}${cfg.path}/scoreboard`); const ev0 = (d0.events||[])[0]; if (ev0) anchor = new Date(ev0.date); }catch(e){}
     const seenU = new Set(); const evs = [];
-    for (let m = 0; m < 25 && evs.length < cfg.cap; m++){
+    await pool(Array.from({length: 25}, (_,i)=>i), 6, async m=>{
       const to = new Date(anchor.getTime() - m*30*86400000);
       const from = new Date(anchor.getTime() - (m+1)*30*86400000);
       const ds = ymd(from) + "-" + ymd(to);
@@ -415,27 +421,27 @@ async function fetchEvents(cfg){
         const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}`);
         for (const e of (d.events||[])) if (e && !seenU.has(e.id) && new Date(e.date).getTime() <= Date.now()){ seenU.add(e.id); evs.push(e); }
       }catch(err){}
-    }
+    });
     return evs.sort((a,b)=> new Date(b.date) - new Date(a.date)).slice(0, cfg.cap);
   }
   let events = [];
   if (cfg.weeks){ // NCAAF: ESPN ignores ?dates=, needs season/week/seasontype
     const yr = new Date().getFullYear(); const season = (new Date().getUTCMonth() >= 7) ? yr : yr - 1;
-    for (let w = 18; w >= 4 && events.length < (cfg.collectCap || cfg.cap); w--){
+    await pool(Array.from({length: 15}, (_,i)=>18-i), 6, async w=>{
       try{
         const d = await fetchJSON(`${API}${cfg.path}/scoreboard?season=${season}&week=${w}&seasontype=2${cfg.groups?`&groups=${cfg.groups}`:""}`);
         (d.events||[]).forEach(e=>events.push(e));
       }catch(e){}
-    }
+    });
   } else {
     const days = [];
     for (let i = cfg.windowDays; i >= 1; i--) days.push(ymd(new Date(Date.now() - i*86400000)));
-    for (const ds of days){
+    await pool(days, 6, async ds=>{
       try{
         const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}${cfg.groups?`&groups=${cfg.groups}`:""}`);
         (d.events||[]).forEach(e=>events.push(e));
       }catch(e){}
-    }
+    });
   }
   const now = Date.now();
   const seen = new Set();
@@ -624,7 +630,7 @@ async function fetchNextGames(key){
       const urls = [`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`];
       for (let i = 1; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
       const collected = [];
-      for (const u of urls){ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} }
+      await pool(urls, 6, async u=>{ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} });
       collected.sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
     }
   }catch(e){}
@@ -651,7 +657,7 @@ async function loadSport(force){
     setStatus(`Loading ${cfg.label}…`); setProg(8);
     events = await fetchEvents(cfg);
     if (!events.length){
-      setProg(100);
+      setProg(100); if (window.hideSplash) window.hideSplash();
       setStatus("No completed games found in the fetch window — this league may be between seasons right now.", true);
       $("coverage").textContent = "0 completed games in window. If the sport is in the off-season, check back when play resumes.";
       btn.disabled = false; return;
@@ -675,12 +681,13 @@ async function loadSport(force){
     try{ localStorage.setItem(cacheKey, JSON.stringify({ ts: Date.now(), games: gamesCache, meta })); }catch(e){}
     finishLoad(meta);
   }catch(err){
+    if (window.hideSplash) window.hideSplash(true);
     setStatus("Failed to load live data: " + err.message + ". Check your connection and tap Reload.", true);
   }
   btn.disabled = false;
 }
 function finishLoad(meta){
-  setProg(100);
+  setProg(100); if (window.hideSplash) window.hideSplash();
   buildRows();
   $("stGames").textContent = gamesCache.length;
   $("stPlayers").textContent = new Set(gamesCache.flatMap(g=>g.players.map(p=>p.id))).size;
@@ -820,7 +827,6 @@ $("reload").addEventListener("click", ()=> loadSport(true));
 buildTabs();
 fillMarkets();
 loadSport(false);
-setTimeout(function(){ if (window.hideSplash) window.hideSplash(); }, 900);
 </script>
 </body>
 </html>
