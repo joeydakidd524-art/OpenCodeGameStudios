@@ -209,7 +209,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 3; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 4; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 (function checkForUpdate(){
@@ -225,7 +225,7 @@ const APP_BUILD = 3; // bump on every remote-content update (kept in sync with u
             if (html && html.indexOf("APP_BUILD = " + m.build) > -1){
               localStorage.setItem("pb_remote_html", html);
               localStorage.setItem("pb_remote_build", String(m.build));
-              location.reload();
+              if (/app\.html($|\?)/.test(location.href)) location.replace("index.html"); else location.reload();
             }
           });
       }).catch(function(){});

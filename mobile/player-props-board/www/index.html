@@ -26,7 +26,7 @@
 <body>
 <script>
 (function(){
-  var BUNDLED_BUILD = 3;
+  var BUNDLED_BUILD = 4;
   try{
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
@@ -34,18 +34,16 @@
       document.open(); document.write(remote); document.close(); return;
     }
   }catch(e){}
-  fetch("app.html").then(function(r){ return r.text(); }).then(function(h){
-    document.open(); document.write(h); document.close();
-  }).catch(function(){
-    var el = document.getElementById("fallback"); if (el) el.style.display = "block";
-  });
+  // Bundled fallback: navigate directly. fetch() of file:// assets hangs in
+  // Android WebView (the frozen-screen bug), while navigation works reliably.
+  location.replace("app.html");
 })();
 </script>
 <div class="box">
   <div class="t">Player Props Board</div>
   <div class="s">Loading latest board &mdash; checking for updates&hellip;</div>
   <div class="bar"><i></i></div>
-  <div id="fallback">Could not load the app payload.<br>Check your connection, then reopen the app.</div>
+  <div id="fallback">Still loading? <a href="app.html" style="color:#67e8f9">Tap here to open the board</a></div>
 </div>
 </body>
 </html>
