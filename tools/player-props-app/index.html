@@ -178,12 +178,52 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @keyframes splashshim{from{transform:translateX(-30%)}to{transform:translateX(160%)}}
   .hidden{display:none!important}
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
+
+  /* === CONGO camo theme (BAPE-inspired ABC palette, original pattern) === */
+  :root{
+    --bg:#0d0f06; --panel:rgba(20,22,11,.88); --panel2:rgba(32,36,18,.80);
+    --line:rgba(190,200,130,.26); --line2:rgba(214,192,138,.38);
+    --txt:#f2ecd8; --mut:#b6bd97; --acc:#a3c14a; --vio:#d6c08a; --mag:#e07a3f;
+    --grn:#9bc53d; --red:#e86a33; --blu:#d6c08a;
+    --glow:0 0 24px rgba(163,193,74,.14), inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  body{background:linear-gradient(rgba(9,11,5,.88),rgba(9,11,5,.93)),url("camo.png");background-size:540px 540px}
+  h1{background:linear-gradient(90deg,#f2ecd8,#a3c14a 40%,#d6c08a 72%,#e07a3f);-webkit-background-clip:text;background-clip:text}
+  h1 .dot{-webkit-text-fill-color:#a3c14a;color:#a3c14a;text-shadow:0 0 14px #a3c14a}
+  .sub b{color:#cde08a}
+  .tab{background:linear-gradient(145deg,#333a1c,#14170b);border-color:rgba(214,192,138,.35);color:#f2ecd8}
+  .tab.on{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304;box-shadow:0 0 20px rgba(163,193,74,.5)}
+  .card{background:linear-gradient(rgba(18,20,10,.90),rgba(10,12,6,.92)),url("camo.png");background-size:420px 420px}
+  .stat{background:linear-gradient(145deg,rgba(163,193,74,.22),rgba(214,192,138,.12));border-color:rgba(190,200,130,.24)}
+  .stat .n{background:linear-gradient(90deg,#cde08a,#e8d9a8);-webkit-background-clip:text;background-clip:text}
+  select:focus,input[type=search]:focus{border-color:#a3c14a;box-shadow:0 0 12px rgba(163,193,74,.4)}
+  .seg button.on{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304}
+  button.act{background:linear-gradient(90deg,#8fae3f,#d6c08a);color:#191304;box-shadow:0 0 18px rgba(163,193,74,.4)}
+  .bar>i{background:linear-gradient(90deg,#8fae3f,#d6c08a,#e07a3f,#8fae3f);background-size:200% 100%;box-shadow:0 0 14px rgba(163,193,74,.65)}
+  th{color:#cde08a;background:rgba(12,14,7,.96)}
+  td.p{color:#f2ecd8}
+  .o{color:#b7e04a;text-shadow:0 0 9px rgba(155,197,61,.55)}
+  .u{color:#ff9a5c;text-shadow:0 0 9px rgba(232,106,51,.5)}
+  .pill.hot{background:linear-gradient(90deg,#9bc53d,#cde08a);color:#141a05;box-shadow:0 0 13px rgba(155,197,61,.5)}
+  .pill.cold{background:linear-gradient(90deg,#e86a33,#e8a33d);color:#241003;box-shadow:0 0 13px rgba(232,106,51,.45)}
+  .track>i{background:linear-gradient(90deg,#9bc53d,#cde08a);box-shadow:0 0 10px rgba(155,197,61,.6)}
+  .track.under>i{background:linear-gradient(90deg,#e86a33,#e8a33d);box-shadow:0 0 10px rgba(232,106,51,.55)}
+  .trade-tag{color:#ff9a5c}
+  .news-item a:hover{color:#cde08a}
+  .offseason b{color:#cde08a}
+  .count{color:#b7e04a;text-shadow:0 0 16px rgba(155,197,61,.6)}
+  footer a{color:#cde08a}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#8fae3f,#d6c08a)}
+  html{scrollbar-color:#4a5526 #0d0f06}
+  @media(max-width:760px){
+    tr{background:linear-gradient(rgba(163,193,74,.13),rgba(10,12,6,.93)),url("camo.png");background-size:380px 380px}
+  }
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#ffb300">C</span><span class="splash-letter" style="--lc:#ff8a3d">O</span><span class="splash-letter" style="--lc:#facc15">N</span><span class="splash-letter" style="--lc:#a3e635">G</span><span class="splash-letter" style="--lc:#34d399">O</span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#b7e04a">C</span><span class="splash-letter" style="--lc:#d6c08a">O</span><span class="splash-letter" style="--lc:#9bc53d">N</span><span class="splash-letter" style="--lc:#e07a3f">G</span><span class="splash-letter" style="--lc:#e8d9a8">O</span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
