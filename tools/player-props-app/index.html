@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 47;
+    var BUNDLED_BUILD = 51;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -159,7 +159,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     transition:opacity .45s ease}
   #splash.hide{opacity:0;pointer-events:none}
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
-  .splash-box{text-align:center;padding:24px}
+  .splash-box{text-align:center;padding:24px;position:relative;z-index:1}
+  .splash-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+  .splash-star{position:absolute;top:-4vh;border-radius:50%;background:#cfeeff;box-shadow:0 0 6px 1px rgba(165,243,252,.5);opacity:0;animation:splashFall linear infinite;will-change:transform,opacity}
+  @keyframes splashFall{0%{transform:translate3d(0,-4vh,0);opacity:0}14%{opacity:.7}82%{opacity:.45}100%{transform:translate3d(var(--sway,10px),106vh,0);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.splash-star{animation:none;opacity:.3}}
+  .nomeet-head{font-weight:800;letter-spacing:.08em;font-size:13px;color:#8ea6c8;margin:18px 2px 8px;text-transform:uppercase}
+
   .splash-word{position:relative;display:inline-block;font-weight:900;letter-spacing:.18em;font-size:34px;text-transform:uppercase;line-height:1.15}
   .splash-base{color:rgba(142,166,200,.30)}
   .splash-fill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:nowrap;color:transparent;
@@ -262,7 +268,29 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
+  <div class="splash-stars" id="splashStars" aria-hidden="true"></div>
 </div>
+<script>
+/* Soft slow-falling night-sky glitter behind the splash letters (generated once, CSS-animated, reduced-motion safe). */
+try{
+  var _ss = document.getElementById("splashStars");
+  if (_ss){
+    for (var _i = 0; _i < 26; _i++){
+      var _st = document.createElement("span");
+      _st.className = "splash-star";
+      var _sz = (2 + Math.random() * 3).toFixed(1);
+      _st.style.width = _sz + "px"; _st.style.height = _sz + "px";
+      _st.style.left = (Math.random() * 100).toFixed(1) + "%";
+      _st.style.animationDuration = (9 + Math.random() * 8).toFixed(1) + "s";
+      _st.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+      _st.style.setProperty("--sway", ((Math.random() * 36 - 18) | 0) + "px");
+      if (Math.random() < 0.22) _st.style.background = "#ffe9a8";
+      _ss.appendChild(_st);
+    }
+  }
+}catch(e){}
+</script>
+
 </div>
 <header>
   <h1>Congo <span class="dot">●</span> Vs Opponent Over/Under</h1>
@@ -327,11 +355,21 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     <div class="wrap">
       <table>
         <thead><tr>
-          <th>Player</th><th>Team</th><th>Market</th><th>Next game line</th>
+          <th>Player</th><th>Team</th><th>Market</th><th>Next game line</th><th>Meetings</th>
           <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Over</th><th>Under</th><th>Trend</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
+    </div>
+    <div id="noMeetSection" style="display:none">
+      <div class="nomeet-head">No meetings vs upcoming opponent (<span id="noMeetCount">0</span>)</div>
+      <div class="wrap">
+        <table>
+          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Your pick</th></tr></thead>
+          <tbody id="noMeetRows"></tbody>
+        </table>
+      </div>
+      <div class="small" style="margin:6px 2px 0">These players have no meetings vs their next opponent in the stored history, so there's no vs-opponent median to rank them by. They'll move into the main board once they face that team.</div>
     </div>
     <div class="status" id="emptyMsg"></div>
   </section>
@@ -375,7 +413,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 47; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 51; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1038,10 +1076,12 @@ async function fetchVsHistory(key, force){
   const seasons = seasonYearsFor(key);
   const byPair = new Map();
   pairKeys.forEach((ids, pk)=> byPair.set(pk, new Map()));
+  let schedOk = false;
   await pool([...teamIds.keys()], 6, async tid => {
     for (const season of seasons){
       try{
         const d = await fetchJSON(`${API}${cfg.path}/teams/${tid}/schedule?season=${season}`);
+        if (d && Array.isArray(d.events)) schedOk = true;
         for (const ev of (d.events || [])){
           const comp = ev.competitions && ev.competitions[0];
           const st = comp && comp.status && comp.status.type;
@@ -1062,7 +1102,7 @@ async function fetchVsHistory(key, force){
     [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10).forEach(ev=> evMap.set(ev.id, ev));
   });
   const evList = [...evMap.values()];
-  if (!evList.length) return;
+  if (!evList.length){ if (schedOk){ vsHistBySport[key] = {}; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: {} })); }catch(e){} } return; }
   const byPlayer = {};
   await pool(evList, 8, async ev => {
     try{
@@ -1426,6 +1466,11 @@ function render(){
   let rows = rowsCache.filter(r=> r.market===market);
   if (team) rows = rows.filter(r=> r.team===team);
   if (q) rows = rows.filter(r=> (r.name+" "+r.team).toLowerCase().includes(q));
+  let noMeetRows = [];
+  if (SPORTS[cur].custom !== "ufc" && rows.some(r=> r.histReady)){
+    noMeetRows = rows.filter(r=> r.histReady && !r.vsOppN);
+    rows = rows.filter(r=> !r.histReady || r.vsOppN);
+  }
   if (mode === "over") rows = rows.filter(r=> r.over >= minHits);
   if (mode === "under") rows = rows.filter(r=> r.under >= minHits);
   if (mode === "all" && minHits>0) rows = rows.filter(r=> Math.max(r.over, r.under) >= minHits);
@@ -1462,16 +1507,30 @@ function render(){
       <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Next game line"><b>${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
+      <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Your pick">${pickCellHTML(r)}</td>`;
     tbody.appendChild(tr);
   });
   if (hiddenCount){
     const trAll = document.createElement("tr");
-    trAll.innerHTML = `<td colspan="8"><button class="act" id="showAllBtn" style="width:100%">Show all ${hiddenCount + rows.length} players</button></td>`;
+    trAll.innerHTML = `<td colspan="9"><button class="act" id="showAllBtn" style="width:100%">Show all ${hiddenCount + rows.length} players</button></td>`;
     tbody.appendChild(trAll);
     const bAll = document.getElementById("showAllBtn");
     if (bAll) bAll.onclick = ()=>{ showAllRows = true; render(); };
+  }
+  const nmSec = $("noMeetSection"), nmBody = $("noMeetRows");
+  if (nmBody){
+    if (noMeetRows.length){
+      nmSec.style.display = "";
+      $("noMeetCount").textContent = noMeetRows.length;
+      nmBody.innerHTML = "";
+      [...noMeetRows].sort((a,b)=> a.name.localeCompare(b.name)).forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td><td data-label="Your pick">${pickCellHTML(r)}</td>`;
+        nmBody.appendChild(tr);
+      });
+    } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }
   }
   $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
   $("emptyMsg").textContent = rows.length ? "" : "No players match — try lower Min hits or switch Over/Under.";

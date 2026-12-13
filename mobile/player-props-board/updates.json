@@ -1,6 +1,6 @@
 {
-  "build": 47,
+  "build": 51,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 47: PERFORMANCE - legacy caches cleared on boot, games cache 20min->6h, windows shrunk, background prefetch off, vs-history targeted to last-10 per upcoming matchup (compact v2 cache). Overall last-5 display/projection removed internally: list, median line, hits and picks are vs upcoming opponent only (loading/no-meetings placeholders, never overall last-5)."
+  "notes": "Build 51: no-meeting players moved to own section + Meetings column; soft falling-glitter splash; history-ready empty state only when ESPN schedule data returned and next matchups exist."
 }
