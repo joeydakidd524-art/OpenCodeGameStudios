@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 31;
+    var BUNDLED_BUILD = 32;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -223,6 +223,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .chatfoot input{min-height:48px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
+  body{padding-top:env(safe-area-inset-top)}
 </style>
 </head>
 <body>
@@ -319,7 +320,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 31; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 32; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

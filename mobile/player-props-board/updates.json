@@ -1,6 +1,6 @@
 {
-  "build": 31,
+  "build": 32,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 31: per-player Over/Under picks (saved, auto-graded vs next game) + local comments/chat sheets per player and per sport, likes."
+  "notes": "Build 32: no immersive fullscreen; system status/nav bars visible, app content below them (no overlap)."
 }
