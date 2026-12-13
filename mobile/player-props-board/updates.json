@@ -1,6 +1,6 @@
 {
-  "build": 29,
+  "build": 30,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 29: smooth rounded edges on sport tabs/buttons/cards (no chamfered clip-paths), larger touch padding."
+  "notes": "Build 30: sport categories are emoji touch tiles (big emoji + label, sport-tinted, press pop)."
 }

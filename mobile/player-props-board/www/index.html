@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 29;
+    var BUNDLED_BUILD = 30;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -193,6 +193,15 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   select,input[type=search]{border-radius:14px}
   .seg{border-radius:999px}
   @media(max-width:760px){ tr{border-radius:20px} }
+  /* === Emoji sport tiles === */
+  #tabs{gap:10px}
+  .tab{flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:84px;min-height:68px;
+    padding:10px 12px;border-radius:24px;border:1.5px solid var(--line2);
+    background:linear-gradient(180deg,var(--tint,transparent),rgba(13,20,36,.92));transition:transform .12s ease}
+  .tab:active{transform:scale(.94)}
+  .tab-emoji{font-size:30px;line-height:1.1;filter:drop-shadow(0 4px 8px rgba(0,0,0,.45));transition:transform .15s ease}
+  .tab.on .tab-emoji{transform:scale(1.18)}
+  .tab .off{font-size:9.5px;letter-spacing:.1em;opacity:.75}
 </style>
 </head>
 <body>
@@ -281,7 +290,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 29; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 30; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -330,7 +339,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
 
 /* ---------- sport config ---------- */
 const SPORTS = {
-  nba:{ label:"NBA 🏀", path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
+  nba:{ label:"NBA", emoji:"🏀", tint:"rgba(234,88,12,.22)", path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -339,21 +348,21 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nfl:{ label:"NFL 🏈", path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rush Yards",get:s=>gVal(s,"rushing","YDS")},
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaaf:{ label:"NCAAF 🎓🏈", path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  ncaaf:{ label:"NCAAF", emoji:"🎓🏈", tint:"rgba(59,90,246,.20)", path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rushing Yards",get:s=>gVal(s,"rushing","YDS")},
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaab:{ label:"NCAAB 🎓🏀", path:"basketball/mens-college-basketball", windowDays:21, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
+  ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", path:"basketball/mens-college-basketball", windowDays:21, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -362,20 +371,20 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nhl:{ label:"NHL 🏒", path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
+  nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
     markets:[
       {key:"points",label:"Points (G+A)",get:s=>sumVals(s,["G","A"])},
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
       {key:"assists",label:"Assists",get:s=>anyVal(s,"A")},
       {key:"sog",label:"Shots on Goal",get:s=>anyVal(s,"SOG")} ] },
-  ufc:{ label:"UFC 🥊", path:"mma/ufc", custom:"ufc", cap:120, minBaseline:1,
+  ufc:{ label:"UFC", emoji:"🥊", tint:"rgba(220,38,38,.20)", path:"mma/ufc", custom:"ufc", cap:120, minBaseline:1,
     markets:[
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
       {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
       {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")} ] },
-  wnba:{ label:"WNBA", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
+  wnba:{ label:"WNBA", emoji:"🏀", tint:"rgba(249,115,22,.18)", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
-  mlb:{ label:"MLB", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
+  mlb:{ label:"MLB", emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" }
 };
 const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
@@ -388,7 +397,8 @@ function buildTabs(){
     const cfg = SPORTS[k];
     const b = document.createElement("button");
     b.className = "tab" + (k===cur ? " on" : "");
-    b.innerHTML = esc(cfg.label) + (cfg.offseason ? ' <span class="off">offseason</span>' : "");
+    b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + (cfg.offseason ? '<span class="off">OFFSEASON</span>' : "");
+    if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
     b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason) showOffseason(k); else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); loadSport(false); } };
     nav.appendChild(b);
   });
