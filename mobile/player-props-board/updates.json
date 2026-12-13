@@ -1,6 +1,6 @@
 {
-  "build": 26,
+  "build": 27,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 26: revert theme to 2029 futuristic (dark neon cyan/violet); fix invisible stat numbers + literal dash in Live Wire heading. Data logic unchanged."
+  "notes": "Build 27: secret vault + hidden gems cover (icon/splash/feature), original artwork, no trademarks."
 }
