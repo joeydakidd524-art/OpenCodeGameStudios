@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 34;
+    var BUNDLED_BUILD = 35;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -325,7 +325,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 34; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 35; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -374,7 +374,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
 
 /* ---------- sport config ---------- */
 const SPORTS = {
-  nba:{ label:"NBA", emoji:"🏀", tint:"rgba(234,88,12,.22)", logo:{league:"nba", key:"abbr"}, path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
+  nba:{ label:"NBA", emoji:"🏀", tint:"rgba(234,88,12,.22)", roster:true, logo:{league:"nba", key:"abbr"}, path:"basketball/nba", windowDays:28, cap:600, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -383,7 +383,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:63, cap:400, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rush Yards",get:s=>gVal(s,"rushing","YDS")},
@@ -406,7 +406,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", logo:{league:"nhl", key:"abbr"}, path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
+  nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", roster:true, logo:{league:"nhl", key:"abbr"}, path:"hockey/nhl", windowDays:35, cap:500, keep:["G","A","SOG"],
     markets:[
       {key:"points",label:"Points (G+A)",get:s=>sumVals(s,["G","A"])},
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
@@ -417,9 +417,9 @@ const SPORTS = {
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
       {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
       {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")} ] },
-  wnba:{ label:"WNBA", emoji:"🏀", tint:"rgba(249,115,22,.18)", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
+  wnba:{ label:"WNBA", logo:{league:"wnba", key:"abbr"}, roster:true, emoji:"🏀", tint:"rgba(249,115,22,.18)", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
-  mlb:{ label:"MLB", emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
+  mlb:{ label:"MLB", logo:{league:"mlb", key:"abbr"}, roster:true, emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" }
 };
 const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
@@ -634,7 +634,13 @@ function playerFlag(name){
   const n = normName(name);
   for (let i = 0; i < _flagTexts.length; i++){
     const txt = _flagTexts[i];
-    if (!txt.includes(n)) continue;
+    if (!txt.includes(n)){
+      const parts = n.split(" ").filter(w => !["jr", "sr", "ii", "iii", "iv"].includes(w));
+      const last = parts[parts.length - 1] || n;
+      const init = parts[0] ? parts[0][0] : "";
+      const re = new RegExp("(^|[^a-z])" + init + "\\.?\\s+" + last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)");
+      if (!re.test(txt)) continue;
+    }
     if (/traded|trade|acquired|acquire/.test(txt)) return "🔁 TRADED";
     if (/released|waived/.test(txt)) return "\u2702 RELEASED";
     if (/signs|signed|signing/.test(txt)) return "\u270d SIGNED";
@@ -770,12 +776,122 @@ function schedulePrefetch(){
   };
   setTimeout(next, 6000);
 }
+const txBySport = {}, txTs = {}, rosterBySport = {}, rosterTs = {}, rosterTeamsBySport = {};
+function parseTxNameList(text){
+  const POS = /^(F|G|C|QB|RB|WR|TE|LB|CB|S|DE|DT|K|P|OL|OT|OG|NT|MLB|OLB|SS|FS|DB|D|RHP|LHP|1B|2B|3B|OF|DH|IF)$/i;
+  const parts = String(text || "").split(",").flatMap(s => s.split(/\s+and\s+/));
+  const names = [];
+  for (let part of parts){
+    part = part.trim().replace(/\.$/, "");
+    if (!part || /draft|pick|cash|consideration|future|conditional|undisclosed/i.test(part)) continue;
+    let toks = part.split(/\s+/);
+    while (toks.length && POS.test(toks[0].replace(/s$/i, ""))) toks.shift();
+    while (toks.length && /^(the|a|an|free|agent)$/i.test(toks[0])) toks.shift();
+    if (toks.length >= 2 && toks.length <= 4 && toks.every(w => /^[A-Z][A-Za-z.'-]*$/.test(w))) names.push(toks.join(" "));
+  }
+  return names;
+}
+async function fetchTransactions(key, force){
+  const cfg = SPORTS[key];
+  if (!cfg || !cfg.path) return;
+  if (!force && txBySport[key] && Date.now() - txTs[key] < 15*60000) return;
+  const ck = "propsTx.v1." + key;
+  if (!force){
+    try{
+      const c = JSON.parse(localStorage.getItem(ck) || "null");
+      if (c && Date.now() - c.ts < 15*60000){ txBySport[key] = c.data; txTs[key] = c.ts; return; }
+    }catch(e){}
+  }
+  const byId = {}, byName = {};
+  try{
+    for (let pg = 1; pg <= 3; pg++){
+      const d = await fetchJSON(`${API}${cfg.path}/transactions?pageIndex=${pg}&pageSize=25`);
+      const list = d.transactions || [];
+      if (!list.length) break;
+      for (const tx of list){
+        const when = new Date(tx.date).getTime();
+        if (!isFinite(when) || Date.now() - when > 60*86400000) continue;
+        const teamObj = tx.team || {};
+        const desc = tx.description || "";
+        const addMove = (names, entry) => {
+          for (const nm of names){
+            const nn = normName(nm);
+            if (nn && !byName[nn]) byName[nn] = entry;
+          }
+        };
+        let m;
+        if ((m = desc.match(/acquired (.+?) from\s+([A-Za-z .]+?)(?: in exchange| with |\.|$)/i))){
+          const entry = { team: teamObj.displayName || "", abbr: teamObj.abbreviation || "", id: String(teamObj.id || ""), kind: "🔁 TRADED", date: tx.date };
+          addMove(parseTxNameList(m[1]), entry);
+          const exch = desc.match(/in exchange for (.+?)(?:\.|$)/i);
+          if (exch){
+            const fromName = normName(m[2] || "");
+            const teamsMap = rosterTeamsBySport[key] || {};
+            let other = null;
+            for (const tn in teamsMap){ if (tn.includes(fromName) || fromName.includes(tn)) { other = teamsMap[tn]; break; } }
+            if (other) addMove(parseTxNameList(exch[1]), { team: other.displayName || "", abbr: other.abbreviation || "", id: String(other.id || ""), kind: "🔁 TRADED", date: tx.date });
+          }
+        }
+        if ((m = desc.match(/traded for (.+?)(?: from |\.|$)/i)))
+          addMove(parseTxNameList(m[1]), { team: teamObj.displayName || "", abbr: teamObj.abbreviation || "", id: String(teamObj.id || ""), kind: "🔁 TRADED", date: tx.date });
+        if ((m = desc.match(/(?:^|\.\s*)(?:signed|re-signed|agreed to terms with)\s+(?:free agent\s+)?(.+?)(?:\s+to\s+|\s+on\s+|\s+for\s+|\.|$)/i)))
+          addMove(parseTxNameList(m[1]), { team: teamObj.displayName || "", abbr: teamObj.abbreviation || "", id: String(teamObj.id || ""), kind: "✍ SIGNED", date: tx.date });
+        if ((m = desc.match(/(?:^|\.\s*)(?:released|waived|cut)\s+(.+?)(?:\.|$)/i)))
+          addMove(parseTxNameList(m[1]), { team: null, abbr: "", id: "", kind: "✂ RELEASED", date: tx.date });
+      }
+    }
+  }catch(e){}
+  txBySport[key] = { byId, byName };
+  txTs[key] = Date.now();
+  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: txBySport[key] })); }catch(e){}
+}
+async function fetchRosters(key, force){
+  const cfg = SPORTS[key];
+  if (!cfg || !cfg.roster) return;
+  if (!force && rosterBySport[key] && Date.now() - rosterTs[key] < 15*60000) return;
+  const map = {};
+  const teamsByName = {};
+  try{
+    const d = await fetchJSON(`${API}${cfg.path}/teams`);
+    const leagues = ((d.sports || [])[0] || {}).leagues || [];
+    const teams = ((leagues[0] || {}).teams) || [];
+    const teamObjs = teams.map(x => x.team).filter(Boolean);
+    teamObjs.forEach(tm => { teamsByName[normName(tm.displayName)] = tm; });
+    rosterTeamsBySport[key] = teamsByName;
+    await pool(teamObjs, 10, async tm => {
+      try{
+        const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
+        for (const a of (r.athletes || [])){
+          const aid = String(a.id || "");
+          if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || "") };
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+  rosterBySport[key] = map;
+  rosterTs[key] = Date.now();
+}
+function resolveTeam(player){
+  const txm = txBySport[cur];
+  const tx = txm && (txm.byId[String(player.id)] || txm.byName[normName(player.name)]);
+  if (tx && tx.team) return tx;
+  const ros = rosterBySport[cur] && rosterBySport[cur][String(player.id)];
+  if (ros) return ros;
+  return { team: player.team, abbr: player.teamAbbr || "", id: player.teamId || "" };
+}
+function txFlagFor(player){
+  const txm = txBySport[cur];
+  const tx = txm && (txm.byId[String(player.id)] || txm.byName[normName(player.name)]);
+  return tx ? tx.kind : null;
+}
 async function loadSport(force){
   const cfg = SPORTS[cur];
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
   fetchNews(cur).then(()=>{ renderNews(); scheduleRebuild(); });
   fetchNextGames(cur).then(()=>{ scheduleRebuild(); });
+  fetchTransactions(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
+  fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
   showAllRows = false;
   const cacheKey = "propsApp.v2." + cur;
@@ -854,8 +970,10 @@ function buildRows(){
   rowsCache = [];
   byPlayer.forEach(player=>{
     player.games.sort((a,b)=> new Date(a.date)-new Date(b.date));
-    const _flag = playerFlag(player.name);
-    const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1;
+    const _corr = resolveTeam(player);
+    const _effTeam = _corr.team || player.team;
+    const _flag = txFlagFor(player) || playerFlag(player.name);
+    const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1 || _effTeam !== player.team;
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
@@ -875,7 +993,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
       });
       for (let i=last5.length-1;i>=0;i--){ if(!seenOver && marks[i]==="o") streakOver++; else seenOver=true; if(!seenUnder && marks[i]==="u") streakUnder++; else seenUnder=true; }
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
-      const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(player.team)])) || null;
+      const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       const _nextLine = m.rawLine ? Math.round(_l5avg*100) : Math.round(_l5avg*2)/2;
       const _pick = loadPicks()[cur + "|" + player.id + "|" + m.key] || null;
       let _pickResult = null, _pickVal = null;
@@ -883,11 +1001,11 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         const _pi = seq.findIndex(x => x.date >= _pick.nextDate);
         if (_pi >= 0){ _pickVal = seq[_pi].v; _pickResult = _pickVal === _pick.line ? "push" : ((_pick.choice === "over") ? (_pickVal > _pick.line ? "hit" : "miss") : (_pickVal < _pick.line ? "hit" : "miss")); }
       }
-      rowsCache.push({ name:player.name, team:player.team, market:m.key, marketLabel:m.label, line,
+      rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line,
         baselineN: baseline.length, windowN: seq.length,
         values: last5.map(x=>x.v), dates: last5.map(x=>x.date), opps: last5.map(x=>x.opp),
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, player.teamAbbr, player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal });
     }
   });
   $("stRows").textContent = rowsCache.length;
