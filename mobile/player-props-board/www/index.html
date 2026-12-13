@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 23;
+    var BUNDLED_BUILD = 24;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -179,57 +179,77 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .hidden{display:none!important}
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
 
-    /* === CONGO 2032 blackest futuristic === */
+      /* === Warm Easy-Read theme (senior-friendly, WCAG AAA-targeted) === */
   :root{
-    --bg:#000000; --panel:rgba(10,12,18,.88); --panel2:rgba(16,20,30,.80);
-    --line:rgba(148,197,255,.14); --line2:rgba(148,197,255,.24);
-    --txt:#f5f8ff; --mut:#9aa7bd; --acc:#67e8f9; --vio:#a5b4fc; --mag:#e879f9;
-    --grn:#2ee6a8; --red:#fb7185; --blu:#a5b4fc;
-    --glow:0 0 0 1px rgba(148,197,255,.06), 0 10px 34px rgba(0,0,0,.55);
+    --bg:#faf6ec; --panel:#ffffff; --panel2:#f3eee0;
+    --line:#d8cfb8; --line2:#b8ab8a;
+    --txt:#1f2937; --mut:#4b5563; --acc:#0f766e; --vio:#b45309; --mag:#c2410c;
+    --grn:#047857; --red:#b91c1c; --blu:#0f766e;
+    --glow:none;
   }
-  body{background:radial-gradient(1000px 520px at 50% -12%, rgba(34,211,238,.10), transparent 60%), #000}
-  h1{background:linear-gradient(90deg,#ffffff,#67e8f9 45%,#a5b4fc);-webkit-background-clip:text;background-clip:text}
-  h1 .dot{-webkit-text-fill-color:#67e8f9;color:#67e8f9;text-shadow:0 0 12px rgba(103,232,249,.8)}
-  .sub b{color:#a5f3fc}
-  .tab{background:rgba(255,255,255,.05);border:1px solid rgba(148,197,255,.20);border-radius:999px;color:#dbeafe;
-    clip-path:none;letter-spacing:.08em}
-  .tab.on{background:#e8f6ff;color:#000;border-color:transparent;box-shadow:0 0 22px rgba(103,232,249,.35)}
-  .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--panel);
-    border:1px solid rgba(148,197,255,.14);box-shadow:var(--glow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
-  .stat{background:rgba(255,255,255,.04);border:1px solid rgba(148,197,255,.14);clip-path:none}
-  .stat .n{background:linear-gradient(90deg,#ffffff,#67e8f9);-webkit-background-clip:text;background-clip:text}
-  select:focus,input[type=search]:focus{border-color:#67e8f9;box-shadow:0 0 0 3px rgba(103,232,249,.18)}
-  .seg button.on{background:#e8f6ff;color:#000}
-  button.act{background:linear-gradient(90deg,#67e8f9,#a5b4fc);color:#000;clip-path:none;border-radius:10px;
-    box-shadow:0 0 20px rgba(103,232,249,.28)}
-  .bar>i{background:linear-gradient(90deg,#67e8f9,#818cf8,#67e8f9);box-shadow:0 0 12px rgba(103,232,249,.5)}
-  th{color:#a5f3fc;background:rgba(0,0,0,.96)}
-  td.p{color:#ffffff}
-  .o{color:#2ee6a8;text-shadow:0 0 7px rgba(46,230,168,.35)}
-  .u{color:#fb7185;text-shadow:0 0 7px rgba(251,113,133,.32)}
-  .pill.hot{background:linear-gradient(90deg,#2ee6a8,#67e8f9);color:#02120c;box-shadow:0 0 12px rgba(46,230,168,.35)}
-  .pill.cold{background:linear-gradient(90deg,#fb7185,#f9a8d4);color:#1c040c;box-shadow:0 0 12px rgba(251,113,133,.32)}
-  .track>i{background:linear-gradient(90deg,#2ee6a8,#67e8f9);box-shadow:0 0 9px rgba(46,230,168,.4)}
-  .track.under>i{background:linear-gradient(90deg,#fb7185,#f9a8d4);box-shadow:0 0 9px rgba(251,113,133,.38)}
-  .trade-tag{color:#f9a8d4}
-  .news-item a:hover{color:#a5f3fc}
-  .offseason b{color:#a5f3fc}
-  .count{color:#67e8f9;text-shadow:0 0 14px rgba(103,232,249,.45)}
-  footer a{color:#a5f3fc}
-  .offseason h2{background:linear-gradient(90deg,#ffffff,#67e8f9,#a5b4fc);-webkit-background-clip:text;background-clip:text}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#164e63,#312e81)}
-  html{scrollbar-color:#164e63 #000}
+  body{background:#faf6ec;font-size:17px;line-height:1.55}
+  h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#1f2937}
+  h1 .dot{-webkit-text-fill-color:#0f766e;color:#0f766e;text-shadow:none}
+  .sub{color:#4b5563;font-size:15px}
+  .sub b{color:#1f2937}
+  .tab{background:#ffffff;border:1.5px solid #cbbf9f;border-radius:999px;color:#1f2937;
+    clip-path:none;min-height:48px;padding:12px 18px;font-size:14px}
+  .tab.on{background:#0f766e;color:#ffffff;border-color:#0f766e;box-shadow:none}
+  .card{background:#ffffff;border:1.5px solid #ddd3ba;box-shadow:0 2px 10px rgba(84,66,20,.07);
+    backdrop-filter:none;-webkit-backdrop-filter:none}
+  .stat{background:#f3eee0;border:1.5px solid #ddd3ba;clip-path:none}
+  .stat .n{background:none;-webkit-background-clip:initial;background-clip:initial;color:#0f766e;font-size:25px}
+  .stat .l{color:#4b5563;font-size:12.5px}
+  .controls label{color:#4b5563;font-size:13px}
+  select,input[type=search]{background:#ffffff;color:#1f2937;border:1.5px solid #b8ab8a;min-height:48px;
+    padding:12px 14px;font-size:16px}
+  select:focus,input[type=search]:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.25);outline:none}
+  .seg button{min-height:48px;padding:12px 16px;font-size:14px;background:#ffffff;color:#1f2937}
+  .seg button.on{background:#0f766e;color:#ffffff}
+  button.act{background:#0f766e;color:#ffffff;clip-path:none;border-radius:12px;min-height:48px;
+    padding:12px 20px;font-size:15px;box-shadow:none}
+  .bar{background:#e7dfc8;border-color:#ddd3ba}
+  .bar>i{background:#0f766e;box-shadow:none}
+  .status{color:#4b5563;font-size:14.5px}
+  .status.err{color:#b91c1c}
+  table{font-size:16px}
+  th{color:#374151;background:#f3eee0;font-size:12.5px}
+  td.p{color:#111827}
+  .small{font-size:13.5px;color:#4b5563}
+  .l5{font-size:16.5px}
+  .o{color:#047857;text-shadow:none}
+  .u{color:#b91c1c;text-shadow:none}
+  .pill{border-color:#cbbf9f;background:#f3eee0;color:#1f2937;font-size:13px;padding:5px 12px}
+  .pill.hot{background:#d1fae5;color:#065f46;border-color:#6ee7b7;box-shadow:none}
+  .pill.cold{background:#fee2e2;color:#991b1b;border-color:#fca5a5;box-shadow:none}
+  .track{background:#e7dfc8;border-color:#ddd3ba}
+  .track>i{background:#059669;box-shadow:none}
+  .track.under>i{background:#dc2626;box-shadow:none}
+  .trade-tag{color:#b45309}
+  .news-item a{color:#0f766e;text-decoration:underline;text-underline-offset:3px}
+  .news-item a:hover{color:#115e59}
+  .offseason b{color:#1f2937}
+  .offseason h2{background:none;-webkit-background-clip:initial;background-clip:initial;color:#1f2937}
+  .count{color:#b45309;text-shadow:none}
+  footer{color:#4b5563}
+  footer a{color:#0f766e}
+  .splash-letter{opacity:.5}
+  .splash-letter.on{opacity:1}
+  .splash-s{color:#1f2937;background:rgba(255,255,255,.85);padding:7px 16px;border-radius:999px;font-size:14px}
+  ::-webkit-scrollbar-thumb{background:#b8ab8a}
+  html{scrollbar-color:#b8ab8a #faf6ec}
   @media(max-width:760px){
-    tr{background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015)),var(--panel2);
-      border-color:rgba(148,197,255,.16);box-shadow:0 10px 30px rgba(0,0,0,.5)}
-    td::before{color:#67e8f9}
+    tr{background:#ffffff;border:1.5px solid #ddd3ba;box-shadow:0 2px 10px rgba(84,66,20,.08)}
+    td::before{color:#0f766e;font-size:12px}
+    td.p{font-size:19px}
+    .l5{font-size:17px}
   }
 </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#b45309">C</span><span class="splash-letter" style="--lc:#c2410c">O</span><span class="splash-letter" style="--lc:#15803d">N</span><span class="splash-letter" style="--lc:#0f766e">G</span><span class="splash-letter" style="--lc:#991b1b">O</span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
@@ -318,7 +338,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 23; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 24; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
