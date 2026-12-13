@@ -1,6 +1,6 @@
 {
-  "build": 37,
+  "build": 38,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 35: Kalshi next-game implied lines (keyless) + optional Odds API key for FanDuel/DraftKings/Bally/Caesars historical last-5 book grading."
+  "notes": "Build 38: grading vs real book lines only (Polymarket next implied; Odds API historical via owner key slot, no paste UI). Prior-avg/proj removed. Wire top-3 + fullscreen chat."
 }

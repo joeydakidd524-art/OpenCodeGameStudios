@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 37;
+    var BUNDLED_BUILD = 38;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -231,6 +231,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .teamemoji{display:inline-block;font-size:22px;margin-right:8px;vertical-align:-4px}
   .bookline{color:var(--acc);font-weight:700}
   #bookSettings summary{cursor:pointer;color:var(--mut);font-size:13px;padding:8px 0}
+  /* === Full-screen chat + compact wire === */
+  #chatSheet{top:0;height:100dvh;border-radius:0;border-top:none}
+  #chatMsgs .msg{font-size:16px;line-height:1.5}
+  .news-item{padding:5px 0;font-size:15px}
 </style>
 </head>
 <body>
@@ -252,7 +256,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     <div class="statbar"><span><b id="stGames">—</b> games</span><span><b id="stPlayers">—</b> players</span><span><b id="stRows">—</b> shown</span><span><b id="stPicks">0</b> my picks</span><span>updated <span id="stUpdated">—</span></span></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="status" id="status">Pick a sport above. In-season boards load automatically.</div>
-    <details id="bookSettings"><summary>📚 Book lines (FanDuel / DraftKings / Bally / Caesars)</summary><div class="status">Paste a free Odds API key to grade the last 5 vs real bookmaker lines. Stored only on this device; each historical pull uses quota. <input id="oddsKeyInput" type="password" placeholder="Odds API key" style="width:100%;margin-top:6px"> <button id="oddsKeySave" class="act" style="min-height:44px;margin-top:6px">Save key</button> <span id="oddsKeyState" class="small"></span></div></details>
   </section>
 
   <section class="card hidden" id="offseasonCard">
@@ -306,7 +309,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     <div class="wrap">
       <table>
         <thead><tr>
-          <th>Player</th><th>Team</th><th>Market</th><th>Line<br><span style="text-transform:none;font-weight:400">prior avg</span></th>
+          <th>Player</th><th>Team</th><th>Market</th><th>Book line</th>
           <th>Last 5 games <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Over</th><th>Under</th><th>Trend</th>
         </tr></thead>
         <tbody id="rows"></tbody>
@@ -328,7 +331,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 37; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 38; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -663,7 +666,7 @@ function renderNews(){
     return;
   }
   document.getElementById("newsUpdated").textContent = "Updated " + timeAgo(arts[0].published) + " \u2022 ESPN";
-  list.innerHTML = arts.slice(0, 8).map(a=>{
+  list.innerHTML = arts.slice(0, 3).map(a=>{
     const txt = normName(a.headline + " " + a.description);
     const tag = /traded|trade|acquired/.test(txt) ? ' <span class="trade-tag">🔁 TRADE NEWS</span>'
       : /released|waived/.test(txt) ? ' <span class="trade-tag">\u2702 ROSTER MOVE</span>' : "";
@@ -677,7 +680,7 @@ const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
-  const ck = "propsNext.v1." + key;
+  const ck = "propsNext.v2." + key;
   if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 60*60000) return nextBySport[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -695,7 +698,7 @@ async function fetchNextGames(key){
       const opp = comps[1-i].team && comps[1-i].team.displayName;
       if (!team) continue;
       const k = normName(team);
-      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", date: ev.date, name: ev.name || "" };
+      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", oppAbbr: (comps[1-i].team && comps[1-i].team.abbreviation) || "", teamAbbr: (comps[i].team && comps[i].team.abbreviation) || "", date: ev.date, name: ev.name || "" };
     }
   };
   try{
@@ -887,70 +890,89 @@ function txFlagFor(player){
   const tx = txm && (txm.byId[String(player.id)] || txm.byName[normName(player.name)]);
   return tx ? tx.kind : null;
 }
-const kalshiBySport = {}, kalshiTs = {}, oddsBySport = {};
+const oddsBySport = {};
 const ODDS_SPORT = { nba: "basketball_nba", nfl: "americanfootball_nfl", ncaaf: "americanfootball_ncaaf", ncaab: "basketball_ncaab", nhl: "icehockey_nhl", mlb: "baseball_mlb", wnba: "basketball_wnba" };
+const ODDS_DEV_KEY = ""; // OWNER: paste Odds API key here (build-time) to enable FD/DK/Bally/Caesars historical lines for all users
 const ODDS_MARKET = { PTS: "player_points", REB: "player_rebounds", AST: "player_assists", STL: "player_steals", BLK: "player_blocks", passYds: "player_pass_yards", rushYds: "player_rushing_yards", recYds: "player_receiving_yards", rec: "player_receptions", points: "player_points", assists: "player_assists" };
-async function fetchKalshiLines(key, force){
+const polyNextBySport = {}, polyNextTs = {};
+const POLY_TYPE = { PTS: "points", REB: "rebounds", AST: "assists", STL: "steals", BLK: "blocks", PRA: "points_rebounds_assists", passYds: "passing_yards", rushYds: "rushing_yards", recYds: "receiving_yards", rec: "receptions", points: "points", assists: "assists" };
+const POLY_PREFIX = { nba: "nba", nfl: "nfl", nhl: "nhl", wnba: "wnba", mlb: "mlb", ncaaf: "ncaaf", ncaab: "ncaab" };
+async function fetchPolymarketLines(key, force){
   const cfg = SPORTS[key];
-  if (!cfg || !cfg.kalshi) return;
-  if (!force && kalshiBySport[key] && Date.now() - kalshiTs[key] < 15*60000) return;
-  const ck = "propsKalshi.v1." + key;
+  const prefix = POLY_PREFIX[key];
+  if (!cfg || !prefix) return;
+  if (!force && polyNextBySport[key] && Date.now() - polyNextTs[key] < 15*60000) return;
+  const ck = "propsPoly.v1." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
-      if (c && Date.now() - c.ts < 15*60000){ kalshiBySport[key] = c.map; kalshiTs[key] = c.ts; return; }
+      if (c && Date.now() - c.ts < 15*60000){ polyNextBySport[key] = c.map; polyNextTs[key] = c.ts; return; }
     }catch(e){}
   }
-  const map = {};
-  const entries = Object.entries(cfg.kalshi);
-  await pool(entries, 4, async ([mk, series])=>{
-    const groups = {};
-    let cursor = null;
-    for (let pg = 0; pg < 3; pg++){
-      try{
-        const u = `https://external-api.kalshi.com/trade-api/v2/markets?series_ticker=${series}&status=open&limit=200` + (cursor ? `&cursor=${encodeURIComponent(cursor)}` : "");
-        const d = await fetchJSON(u);
-        for (const m of (d.markets || [])){
-          const mm = (m.title || "").match(/^(.+?): (\d+(?:\.\d+)?)\+ /);
-          if (!mm) continue;
-          const line = (m.floor_strike != null && m.floor_strike !== "") ? Number(m.floor_strike) : Number(mm[2]) - 0.5;
-          const yb = parseFloat(m.yes_bid_dollars || 0), ya = parseFloat(m.yes_ask_dollars || 0);
-          const price = (yb + (ya > 0 ? ya : yb)) / 2;
-          if (!(price > 0) || !isFinite(line)) continue;
-          const nn = normName(mm[1]);
-          (groups[nn] = groups[nn] || []).push([line, price]);
-        }
-        cursor = d.cursor;
-        if (!cursor) break;
-      }catch(e){ break; }
-    }
-    for (const nn in groups){
-      const rows = groups[nn].sort((a,b)=>a[0]-b[0]);
-      let imp = null;
-      for (let i = 0; i < rows.length - 1; i++){
-        const s1 = rows[i][0], p1 = rows[i][1], s2 = rows[i+1][0], p2 = rows[i+1][1];
-        if (p1 >= 0.5 && p2 <= 0.5 && p1 !== p2){ imp = s1 + (p1 - 0.5) / (p1 - p2) * (s2 - s1); break; }
+  const nextMap = nextBySport[key];
+  if (!nextMap || !nextMap.byTeam) return;
+  const slugSet = new Set();
+  for (const tk in nextMap.byTeam){
+    const e = nextMap.byTeam[tk];
+    if (!e.teamAbbr || !e.oppAbbr || !e.date) continue;
+    const day = String(e.date).slice(0, 10);
+    slugSet.add(prefix + "-" + e.teamAbbr.toLowerCase() + "-" + e.oppAbbr.toLowerCase() + "-" + day);
+    slugSet.add(prefix + "-" + e.oppAbbr.toLowerCase() + "-" + e.teamAbbr.toLowerCase() + "-" + day);
+  }
+  const slugs = [...slugSet].slice(0, 16);
+  if (!slugs.length) return;
+  const groups = {};
+  await pool(slugs, 4, async slug => {
+    try{
+      const d = await fetchJSON(`https://gamma-api.polymarket.com/events?slug=${encodeURIComponent(slug)}`);
+      const evs = Array.isArray(d) ? d : (d.events || []);
+      if (!evs.length) return;
+      for (const m of (evs[0].markets || [])){
+        const type = m.sportsMarketType || "";
+        if (!type) continue;
+        const q = m.question || m.groupItemTitle || "";
+        const mm = q.match(/^(.+?): .*O\/U (\d+(?:\.\d+)?)/) || q.match(/^(.+?): (\d+(?:\.\d+)?)\+/);
+        if (!mm) continue;
+        let prices = [];
+        try{ prices = JSON.parse(m.outcomePrices || "[]"); }catch(e){}
+        const yp = parseFloat(prices[0]);
+        const line = Number(m.line != null ? m.line : mm[2]);
+        if (!isFinite(yp) || !isFinite(line)) continue;
+        const kk = normName(mm[1]) + "|" + type;
+        (groups[kk] = groups[kk] || []).push([line, yp]);
       }
-      if (imp == null && rows.length){
-        const diffs = [];
-        for (let i = 1; i < rows.length; i++) diffs.push(rows[i][0] - rows[i-1][0]);
-        diffs.sort((a,b)=>a-b);
-        const step = diffs.length ? diffs[Math.floor(diffs.length/2)] : 1;
-        imp = rows[0][1] > 0.5 ? rows[rows.length-1][0] + step/2 : rows[0][0] - step/2;
-      }
-      if (imp != null && isFinite(imp)){
-        map[nn] = map[nn] || {};
-        map[nn][mk] = Math.round(imp * 2) / 2;
-      }
-    }
+    }catch(e){}
   });
-  kalshiBySport[key] = map;
-  kalshiTs[key] = Date.now();
+  const map = {};
+  for (const kk in groups){
+    const sep = kk.lastIndexOf("|");
+    const nn = kk.slice(0, sep), type = kk.slice(sep + 1);
+    const rows = groups[kk].filter(r => r[1] > 0.02 && r[1] < 0.98).sort((a,b)=>a[0]-b[0]);
+    if (!rows.length) continue;
+    let imp = null;
+    for (let i = 0; i < rows.length - 1; i++){
+      const s1 = rows[i][0], p1 = rows[i][1], s2 = rows[i+1][0], p2 = rows[i+1][1];
+      if (p1 >= 0.5 && p2 <= 0.5 && p1 !== p2) imp = s1 + (p1 - 0.5) / (p1 - p2) * (s2 - s1);
+    }
+    if (imp == null){
+      const diffs = [];
+      for (let i = 1; i < rows.length; i++) diffs.push(rows[i][0] - rows[i-1][0]);
+      diffs.sort((a,b)=>a-b);
+      const step = diffs.length ? diffs[Math.floor(diffs.length/2)] : 1;
+      imp = rows[0][1] > 0.5 ? rows[rows.length-1][0] + step/2 : rows[0][0] - step/2;
+    }
+    if (imp != null && isFinite(imp)){
+      map[nn] = map[nn] || {};
+      map[nn][type] = Math.round(imp * 2) / 2;
+    }
+  }
+  polyNextBySport[key] = map;
+  polyNextTs[key] = Date.now();
   try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), map })); }catch(e){}
 }
 async function fetchOddsBookLines(key, force){
   try{
-    const apiKey = (localStorage.getItem("pb_odds_key") || "").trim();
+    const apiKey = (((localStorage.getItem("pb_odds_key") || "") || ODDS_DEV_KEY) || "").trim();
     if (!apiKey) return;
     const cfg = SPORTS[key];
     const sportKey = ODDS_SPORT[key];
@@ -1002,10 +1024,9 @@ async function loadSport(force){
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
   fetchNews(cur).then(()=>{ renderNews(); scheduleRebuild(); });
-  fetchNextGames(cur).then(()=>{ scheduleRebuild(); });
+  fetchNextGames(cur).then(()=>{ if (rowsCache.length) scheduleRebuild(); return fetchPolymarketLines(cur, force); }).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchTransactions(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
-  fetchKalshiLines(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
   showAllRows = false;
   const cacheKey = "propsApp.v2." + cur;
@@ -1092,21 +1113,19 @@ function buildRows(){
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
-const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
-      if (seq.length < 5 + needBase) continue;
+if (seq.length < 5) continue;
       const last5 = seq.slice(-5);
-      const baseline = seq.slice(-15, -5);
-      if (baseline.length < needBase) continue;
-      const avg = baseline.reduce((t,x)=>t+x.v,0)/baseline.length;
-      const line = m.binary ? 0.5 : (m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2);
-      if (!(line > 0)) continue;
-      let over=0, under=0, push=0, streakOver=0, streakUnder=0, seenOver=false, seenUnder=false;
-      const marks = last5.map(x=>{
-        if (x.v > line){ over++; if(!seenUnder){} return "o"; }
-        if (x.v < line){ under++; return "u"; }
+      const _oddsMap0 = (oddsBySport[cur + "|" + m.key] || {}).byPD || {};
+      const _bookLineVals = last5.map(x => _oddsMap0[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null);
+      let over = 0, under = 0, push = 0, streakOver = 0, streakUnder = 0, seenOver = false, seenUnder = false;
+      const marks = last5.map((x, _bi) => {
+        const bl = _bookLineVals[_bi];
+        if (bl == null) return "-";
+        if (x.v > bl){ over++; return "o"; }
+        if (x.v < bl){ under++; return "u"; }
         push++; return "p";
       });
-      for (let i=last5.length-1;i>=0;i--){ if(!seenOver && marks[i]==="o") streakOver++; else seenOver=true; if(!seenUnder && marks[i]==="u") streakUnder++; else seenUnder=true; }
+      for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
       const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       const _nextLine = m.rawLine ? Math.round(_l5avg*100) : Math.round(_l5avg*2)/2;
@@ -1116,18 +1135,15 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         const _pi = seq.findIndex(x => x.date >= _pick.nextDate);
         if (_pi >= 0){ _pickVal = seq[_pi].v; _pickResult = _pickVal === _pick.line ? "push" : ((_pick.choice === "over") ? (_pickVal > _pick.line ? "hit" : "miss") : (_pickVal < _pick.line ? "hit" : "miss")); }
       }
-      const _oddsMap = (oddsBySport[cur + "|" + m.key] || {}).byPD || {};
-      const _bookLineVals = last5.map(x => _oddsMap[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null);
-      let _bookOver = 0;
-      const _bookMarks = _bookLineVals.map((bl, _bi) => { if (bl == null) return null; if (last5[_bi].v > bl){ _bookOver++; return "o"; } if (last5[_bi].v < bl) return "u"; return "p"; });
-      const _bookN = _bookMarks.filter(x => x !== null).length;
-      const _bookNextLine = _ng ? (_oddsMap[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
-      const _kalshiNextLine = (kalshiBySport[cur] && kalshiBySport[cur][normName(player.name)] && kalshiBySport[cur][normName(player.name)][m.key] != null) ? kalshiBySport[cur][normName(player.name)][m.key] : null;
-      rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line,
-        baselineN: baseline.length, windowN: seq.length,
+      const _bookOver = over;
+      const _bookN = over + under + push;
+      const _bookNextLine = _ng ? (_oddsMap0[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
+      const _polyNextLine = (polyNextBySport[cur] && POLY_TYPE[m.key] && polyNextBySport[cur][normName(player.name)] && polyNextBySport[cur][normName(player.name)][POLY_TYPE[m.key]] != null) ? polyNextBySport[cur][normName(player.name)][POLY_TYPE[m.key]] : null;
+      rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label,
+        baselineN: 0, windowN: seq.length,
         values: last5.map(x=>x.v), dates: last5.map(x=>x.date), opps: last5.map(x=>x.opp),
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal, bookLineVals: _bookLineVals, bookOver: _bookOver, bookN: _bookN, bookNextLine: _bookNextLine, kalshiNextLine: _kalshiNextLine });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _nextLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal, bookLineVals: _bookLineVals, bookOver: _bookOver, bookN: _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1268,7 +1284,7 @@ function render(){
       const cls = r.marks[i]==="o" ? "o" : r.marks[i]==="u" ? "u" : "p";
       const sym = r.marks[i]==="o" ? "▲" : r.marks[i]==="u" ? "▼" : "■";
       const disp = (SPORTS[cur].custom === "ufc" && r.market === "win") ? (v ? "W" : "L") : v;
-      return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp} ${sym}</span>`;
+      return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     const lastMark = r.marks[4];
     let trend, pillCls = "pill";
@@ -1276,15 +1292,15 @@ function render(){
     else if (r.streakUnder>=2){ trend = r.streakUnder + " straight unders"; pillCls = "pill cold"; }
     else if (lastMark==="o") trend = "Last game \u25B2 OVER";
     else if (lastMark==="u") trend = "Last game \u25BC UNDER";
-    else trend = "Last game \u25A0 PUSH";
+    else if (lastMark === "-") trend = "No book lines yet";
+    else trend = "Last game ■ PUSH";
     tr.innerHTML = `
       <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${SPORTS[cur].custom === "ufc" && r.market === "win" ? "last5 win% " + Math.round(r.l5avg*100) + "%" : "last5 avg " + (r.l5avg % 1 ? r.l5avg.toFixed(1) : r.l5avg)} \u00b7 ${r.windowN} ${SPORTS[cur].custom === "ufc" ? "fights tracked" : "games tracked"}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Grading line (prior avg)"><b>${r.line}</b><div class="small">${r.market === "win" && SPORTS[cur].custom === "ufc" ? "win = over \u00b7 loss = under" : r.baselineN + "-game prior avg"}</div></td>
-      <td data-label="Next game line"><b>${r.market === "win" ? r.nextLine + "% win proj." : r.nextLine + " proj."}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">from last-5 form</div>${r.kalshiNextLine != null ? `<div class="small bookline">📚 Kalshi next: <b>${r.kalshiNextLine}</b></div>` : ""}${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: <b>${r.bookNextLine}</b></div>` : ""}</td>
+      <td data-label="Next game line"><b>${r.bookNextLine != null ? r.bookNextLine + " book" : r.polyNextLine != null ? r.polyNextLine + " Polymarket" : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div>${r.bookNextLine != null && r.polyNextLine != null ? `<div class="small bookline">Polymarket: ${r.polyNextLine}</div>` : ""}</td>
       <td class="l5" data-label="Last 5 games">${l5}<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[4]))}</div>${r.bookN ? `<div class="small">📚 Books ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}${SPORTS[cur].custom === "ufc" ? `<div class="small">vs ${r.opps.map(o=>esc(String(o||"?").split(" ").slice(-1)[0])).join(" \u00b7 ")}</div>` : ""}</td>
-      <td data-label="Over hits"><span class="${r.over>=4?"pill hot":"pill"}">${r.over}/5</span><div class="track"><i style="width:${r.over*20}%"></i></div></td>
-      <td data-label="Under hits"><span class="${r.under>=4?"pill cold":"pill"}">${r.under}/5</span><div class="track under"><i style="width:${r.under*20}%"></i></div></td>
+      <td data-label="Over hits"><span class="${r.over>=4?"pill hot":"pill"}">${r.bookN ? r.over + "/" + r.bookN : "—"}</span><div class="track"><i style="width:${r.over*20}%"></i></div></td>
+      <td data-label="Under hits"><span class="${r.under>=4?"pill cold":"pill"}">${r.bookN ? r.under + "/" + r.bookN : "—"}</span><div class="track under"><i style="width:${r.under*20}%"></i></div></td>
       <td data-label="Trend"><span class="${pillCls}">${trend}</span><div class="small">last game: ${SPORTS[cur].custom === "ufc" && r.market === "win" ? (lastVal ? "W" : "L") : lastVal}</div></td>
       <td data-label="Your pick">${pickCellHTML(r)}</td>`;
     tbody.appendChild(tr);
@@ -1359,24 +1375,6 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 updatePicksCount();
-
-(function(){
-  const inp = document.getElementById("oddsKeyInput");
-  const stateEl = document.getElementById("oddsKeyState");
-  try{
-    const saved = localStorage.getItem("pb_odds_key") || "";
-    if (inp) inp.value = saved;
-    if (stateEl) stateEl.textContent = saved ? "Key saved ✓ (this device only)" : "";
-  }catch(e){}
-  const btn = document.getElementById("oddsKeySave");
-  if (btn) btn.onclick = () => {
-    const v = (inp.value || "").trim();
-    try{ if (v) localStorage.setItem("pb_odds_key", v); else localStorage.removeItem("pb_odds_key"); }catch(e){}
-    for (const k in oddsBySport) delete oddsBySport[k];
-    if (stateEl) stateEl.textContent = v ? "Key saved ✓ — fetching book lines…" : "Key cleared";
-    fetchOddsBookLines(cur, true).then(()=>{ if (stateEl) stateEl.textContent = v ? "Book lines loaded ✓" : ""; scheduleRebuild(); });
-  };
-})();
 
 buildTabs();
 fillMarkets();
