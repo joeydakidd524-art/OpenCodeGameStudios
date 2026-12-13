@@ -1,6 +1,6 @@
 {
-  "build": 25,
+  "build": 26,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 25: baby gorilla + sports toys cover (white bg, graffiti CONGO) for icon/splash/feature; senior easy-read theme unchanged."
+  "notes": "Build 26: revert theme to 2029 futuristic (dark neon cyan/violet); fix invisible stat numbers + literal dash in Live Wire heading. Data logic unchanged."
 }

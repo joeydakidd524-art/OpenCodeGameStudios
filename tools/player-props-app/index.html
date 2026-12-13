@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 25;
+    var BUNDLED_BUILD = 26;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -179,77 +179,12 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .hidden{display:none!important}
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
 
-      /* === Warm Easy-Read theme (senior-friendly, WCAG AAA-targeted) === */
-  :root{
-    --bg:#faf6ec; --panel:#ffffff; --panel2:#f3eee0;
-    --line:#d8cfb8; --line2:#b8ab8a;
-    --txt:#1f2937; --mut:#4b5563; --acc:#0f766e; --vio:#b45309; --mag:#c2410c;
-    --grn:#047857; --red:#b91c1c; --blu:#0f766e;
-    --glow:none;
-  }
-  body{background:#faf6ec;font-size:17px;line-height:1.55}
-  h1{background:none;-webkit-background-clip:initial;background-clip:initial;color:#1f2937}
-  h1 .dot{-webkit-text-fill-color:#0f766e;color:#0f766e;text-shadow:none}
-  .sub{color:#4b5563;font-size:15px}
-  .sub b{color:#1f2937}
-  .tab{background:#ffffff;border:1.5px solid #cbbf9f;border-radius:999px;color:#1f2937;
-    clip-path:none;min-height:48px;padding:12px 18px;font-size:14px}
-  .tab.on{background:#0f766e;color:#ffffff;border-color:#0f766e;box-shadow:none}
-  .card{background:#ffffff;border:1.5px solid #ddd3ba;box-shadow:0 2px 10px rgba(84,66,20,.07);
-    backdrop-filter:none;-webkit-backdrop-filter:none}
-  .stat{background:#f3eee0;border:1.5px solid #ddd3ba;clip-path:none}
-  .stat .n{background:none;-webkit-background-clip:initial;background-clip:initial;color:#0f766e;font-size:25px}
-  .stat .l{color:#4b5563;font-size:12.5px}
-  .controls label{color:#4b5563;font-size:13px}
-  select,input[type=search]{background:#ffffff;color:#1f2937;border:1.5px solid #b8ab8a;min-height:48px;
-    padding:12px 14px;font-size:16px}
-  select:focus,input[type=search]:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(15,118,110,.25);outline:none}
-  .seg button{min-height:48px;padding:12px 16px;font-size:14px;background:#ffffff;color:#1f2937}
-  .seg button.on{background:#0f766e;color:#ffffff}
-  button.act{background:#0f766e;color:#ffffff;clip-path:none;border-radius:12px;min-height:48px;
-    padding:12px 20px;font-size:15px;box-shadow:none}
-  .bar{background:#e7dfc8;border-color:#ddd3ba}
-  .bar>i{background:#0f766e;box-shadow:none}
-  .status{color:#4b5563;font-size:14.5px}
-  .status.err{color:#b91c1c}
-  table{font-size:16px}
-  th{color:#374151;background:#f3eee0;font-size:12.5px}
-  td.p{color:#111827}
-  .small{font-size:13.5px;color:#4b5563}
-  .l5{font-size:16.5px}
-  .o{color:#047857;text-shadow:none}
-  .u{color:#b91c1c;text-shadow:none}
-  .pill{border-color:#cbbf9f;background:#f3eee0;color:#1f2937;font-size:13px;padding:5px 12px}
-  .pill.hot{background:#d1fae5;color:#065f46;border-color:#6ee7b7;box-shadow:none}
-  .pill.cold{background:#fee2e2;color:#991b1b;border-color:#fca5a5;box-shadow:none}
-  .track{background:#e7dfc8;border-color:#ddd3ba}
-  .track>i{background:#059669;box-shadow:none}
-  .track.under>i{background:#dc2626;box-shadow:none}
-  .trade-tag{color:#b45309}
-  .news-item a{color:#0f766e;text-decoration:underline;text-underline-offset:3px}
-  .news-item a:hover{color:#115e59}
-  .offseason b{color:#1f2937}
-  .offseason h2{background:none;-webkit-background-clip:initial;background-clip:initial;color:#1f2937}
-  .count{color:#b45309;text-shadow:none}
-  footer{color:#4b5563}
-  footer a{color:#0f766e}
-  .splash-letter{opacity:.5}
-  .splash-letter.on{opacity:1}
-  .splash-s{color:#1f2937;background:rgba(255,255,255,.85);padding:7px 16px;border-radius:999px;font-size:14px}
-  ::-webkit-scrollbar-thumb{background:#b8ab8a}
-  html{scrollbar-color:#b8ab8a #faf6ec}
-  @media(max-width:760px){
-    tr{background:#ffffff;border:1.5px solid #ddd3ba;box-shadow:0 2px 10px rgba(84,66,20,.08)}
-    td::before{color:#0f766e;font-size:12px}
-    td.p{font-size:19px}
-    .l5{font-size:17px}
-  }
-</style>
+      </style>
 </head>
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#b45309">C</span><span class="splash-letter" style="--lc:#c2410c">O</span><span class="splash-letter" style="--lc:#15803d">N</span><span class="splash-letter" style="--lc:#0f766e">G</span><span class="splash-letter" style="--lc:#991b1b">O</span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
@@ -283,7 +218,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   <section class="card" id="newsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE \u2014 <span id="newsSport"></span></h3>
+      <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE — <span id="newsSport"></span></h3>
       <span class="small" id="newsUpdated"></span>
     </div>
     <div id="newsList" class="status">Loading headlines\u2026</div>
@@ -338,7 +273,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 25; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 26; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
