@@ -2,5 +2,5 @@
   "build": 27,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 27: secret vault + hidden gems cover (icon/splash/feature), original artwork, no trademarks."
+  "notes": "Build 27: lag fixes \u2014 prefetch dedupe+gentler pacing, coalesced rebuilds, 120-row render cap + Show all, debounced search, no backdrop blur, content-visibility."
 }
