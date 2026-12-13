@@ -1,6 +1,6 @@
 {
-  "build": 33,
+  "build": 34,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 33: player names bolder/larger (900 weight, 22px mobile) with subtle cyan glow; hierarchy without overwhelm."
+  "notes": "Build 34: current ESPN team logos next to player names (NBA/NFL/NCAA/NHL by abbr/id; UFC emoji fallback). Cache v2."
 }
