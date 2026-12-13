@@ -1,6 +1,6 @@
 {
-  "build": 54,
+  "build": 57,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 54: vs-opponent history now scoped to board teams + parallel schedule fetches + team-ID matching (fixes college boards stuck on loading), history kicks off after board games load; plus friendlier 3s splash with smooth finish."
+  "notes": "Build 57: career vs-opponent history for ALL players (ESPN game logs vs upcoming opponent across every former team, to last-10, progressive publish), cache v3; UFC fighters get a deepened ~4-year cards window for rematch history (UFC game-log endpoint is broken upstream)."
 }

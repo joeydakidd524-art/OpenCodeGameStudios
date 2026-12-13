@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 54;
+    var BUNDLED_BUILD = 57;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -424,7 +424,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 54; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 57; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -477,15 +477,15 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
    so bloated stale caches cannot slow launches or exhaust quota. User data (name/picks/chat/rewards) is preserved. */
 (function cleanLegacyCaches(){
   try{
-    if (localStorage.getItem("pb_cacheclean_v4")) return;
+    if (localStorage.getItem("pb_cacheclean_v5")) return;
     const dropPrefixes = ["propsApp.", "propsVsHist.", "propsNews.", "propsNext.", "propsTx.", "propsRoster."];
     const keys = [];
     for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k) keys.push(k); }
     keys.forEach(k => {
-      if (k.startsWith("propsApp.v4.") || k.startsWith("propsVsHist.v2.")) return;
+      if (k.startsWith("propsApp.v4.") || k.startsWith("propsVsHist.v3.")) return;
       if (dropPrefixes.some(p => k.startsWith(p))){ try{ localStorage.removeItem(k); }catch(e){} }
     });
-    localStorage.setItem("pb_cacheclean_v4", "1");
+    localStorage.setItem("pb_cacheclean_v5", "1");
   }catch(e){}
 })();
 const SPORTS = {
@@ -527,7 +527,7 @@ const SPORTS = {
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
       {key:"assists",label:"Assists",get:s=>anyVal(s,"A")},
       {key:"sog",label:"Shots on Goal",get:s=>anyVal(s,"SOG")} ] },
-  ufc:{ label:"UFC", emoji:"🥊", tint:"rgba(220,38,38,.20)", path:"mma/ufc", custom:"ufc", cap:120, minBaseline:1,
+  ufc:{ label:"UFC", emoji:"🥊", tint:"rgba(220,38,38,.20)", path:"mma/ufc", custom:"ufc", cap:200, minBaseline:1,
     markets:[
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
       {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
@@ -598,7 +598,7 @@ async function fetchEvents(cfg){
     let anchor = new Date();
     try{ const d0 = await fetchJSON(`${API}${cfg.path}/scoreboard`); const ev0 = (d0.events||[])[0]; if (ev0) anchor = new Date(ev0.date); }catch(e){}
     const seenU = new Set(); const evs = [];
-    await pool(Array.from({length: 25}, (_,i)=>i), 10, async m=>{
+    await pool(Array.from({length: 48}, (_,i)=>i), 10, async m=>{
       const to = new Date(anchor.getTime() - m*30*86400000);
       const from = new Date(anchor.getTime() - (m+1)*30*86400000);
       const ds = ymd(from) + "-" + ymd(to);
@@ -1061,11 +1061,119 @@ function seasonYearsFor(key){
   const start = key === "nba" ? (now.getMonth() >= 9 ? y + 1 : y) : (now.getMonth() >= 7 ? y : y - 1);
   return [start, start - 1, start - 2, start - 3];
 }
+const GL_API = "https://site.web.api.espn.com/apis/common/v3/sports/";
+function gamelogStartLabel(key){
+  const now = new Date(); const y = now.getFullYear();
+  if (key === "nfl" || key === "ncaaf") return now.getMonth() >= 7 ? y : y - 1;
+  return now.getMonth() >= 9 ? y + 1 : y;
+}
+function glNum(v){
+  if (v == null || v === "") return null;
+  const s = String(v);
+  const n = parseFloat(s.includes("-") ? s.split("-")[0] : s);
+  return isNaN(n) ? null : n;
+}
+function glStatsToBox(names, arr){
+  const stats = {};
+  const set = (k, v) => { if (v != null) stats[k] = v; };
+  (names || []).forEach((nm, i) => {
+    const n = glNum(arr ? arr[i] : null);
+    if (n == null) return;
+    set(nm, n);
+    const L = String(nm).toLowerCase();
+    if (L === "points") set("PTS", n);
+    else if (L === "totalrebounds" || L === "rebounds") set("REB", n);
+    else if (L === "assists"){ set("AST", n); set("A", n); }
+    else if (L === "blocks") set("BLK", n);
+    else if (L === "steals") set("STL", n);
+    else if (L === "minutes") set("MIN", n);
+    else if (L === "turnovers") set("TO", n);
+    else if (L === "fouls") set("PF", n);
+    else if (L.startsWith("fieldgoalsmade")) set("FG", n);
+    else if (L.startsWith("threepointfieldgoalsmade")) set("3PT", n);
+    else if (L.startsWith("freethrowsmade")) set("FT", n);
+    else if (L.includes("passing") && L.includes("yards")) set("passing:YDS", n);
+    else if (L.includes("rushing") && L.includes("yards")) set("rushing:YDS", n);
+    else if (L.includes("receiving") && L.includes("yards")) set("receiving:YDS", n);
+    else if (L === "receptions" || L.includes("totalreceptions")) set("receiving:REC", n);
+    else if (L.includes("rushing") && L.includes("touchdown")) set("rushing:TD", n);
+    else if (L.includes("receiving") && L.includes("touchdown")) set("receiving:TD", n);
+    else if (L === "goals") set("G", n);
+    else if (L.includes("shotstotal") || L === "shots") set("SOG", n);
+  });
+  return stats;
+}
+function parseGamelogVs(gl, oppId){
+  if (!gl || !gl.events || !gl.names) return null;
+  const statsByEv = {};
+  for (const st of (gl.seasonTypes || [])) for (const cat of (st.categories || [])){
+    if (cat.type && cat.type !== "event") continue;
+    for (const ce of (cat.events || [])){ if (!(ce.eventId in statsByEv)) statsByEv[ce.eventId] = ce.stats || []; }
+  }
+  const out = [];
+  for (const eid in gl.events){
+    const ev = gl.events[eid];
+    const opp = (ev && ev.opponent) || {};
+    if (String(opp.id || "") !== String(oppId)) continue;
+    const arr = statsByEv[eid];
+    if (!arr) continue;
+    out.push({ date: ev.gameDate, opp: opp.displayName || "", oppId: String(opp.id || ""), stats: glStatsToBox(gl.names, arr) });
+  }
+  return out;
+}
+/* Career vs-opponent enrichment: players whose current-team pair history is short
+   (traded/new) get their per-player ESPN game log vs the upcoming opponent, across
+   every team they've played for, season by season until 10 meetings are found. */
+async function enrichVsHistory(key, cfg, byPlayer){
+  if (!cfg || cfg.custom === "ufc") return;
+  const nextMap = nextBySport[key];
+  if (!nextMap || !nextMap.byTeam) return;
+  const prof = new Map();
+  for (const g of (gamesCache || [])) for (const pl of (g.players || [])){
+    const id = String(pl.id);
+    const curProf = prof.get(id) || { id, name: pl.name, team: pl.team, n: 0 };
+    curProf.n++; prof.set(id, curProf);
+  }
+  const cands = [];
+  prof.forEach(pr => {
+    const ng = nextMap.byTeam[normName(pr.team || "")];
+    if (!ng || !ng.oppId) return;
+    const rec = byPlayer[pr.id];
+    const vs = (rec && rec.vs) || {};
+    const have = ((vs["id:" + ng.oppId] || []).length) || ((vs[normName(ng.opp || "")] || []).length) || 0;
+    if (have < 10) cands.push({ ...pr, oppId: String(ng.oppId), oppName: ng.opp, have });
+  });
+  cands.sort((a,b)=> (b.n - a.n) || a.name.localeCompare(b.name));
+  const budget = cands;
+  if (!budget.length) return;
+  const startLabel = gamelogStartLabel(key);
+  const emptySeasons = new Set();
+  await pool(budget, 8, async pr => {
+    let found = [];
+    for (let s = 0; s < 12 && (found.length + pr.have) < 10; s++){
+      const season = startLabel - s;
+      if (emptySeasons.has(season)) continue;
+      let gl = null;
+      try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pr.id}/gamelog?season=${season}`); }catch(e){ break; }
+      const got = parseGamelogVs(gl, pr.oppId);
+      if (!got) break;
+      if (gl.events && !Object.keys(gl.events).length) emptySeasons.add(season);
+      found = found.concat(got);
+    }
+    if (!found.length) return;
+    const rec = byPlayer[pr.id] = byPlayer[pr.id] || { name: pr.name, vs: {} };
+    const k = "id:" + pr.oppId;
+    const existing = rec.vs[k] || rec.vs[normName(pr.oppName || "")] || [];
+    const byDate = new Map();
+    [...existing, ...found].forEach(gm => { if (gm && gm.date) byDate.set(String(gm.date).slice(0, 10), gm); });
+    rec.vs[k] = [...byDate.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10);
+  });
+}
 async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
   if (!cfg || cfg.custom === "ufc") return;
   if (!force && vsHistBySport[key] && Date.now() - vsHistTs[key] < 24*3600000) return;
-  const ck = "propsVsHist.v2." + key;
+  const ck = "propsVsHist.v3." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -1121,7 +1229,12 @@ async function fetchVsHistory(key, force){
     [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10).forEach(ev=> evMap.set(ev.id, ev));
   });
   const evList = [...evMap.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 300);
-  if (!evList.length){ if (schedOk){ vsHistBySport[key] = {}; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: {} })); }catch(e){} } return; }
+  if (!evList.length){
+    const emptyByPlayer = {};
+    try{ await enrichVsHistory(key, cfg, emptyByPlayer); }catch(e){}
+    if (Object.keys(emptyByPlayer).length || schedOk){ vsHistBySport[key] = emptyByPlayer; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: emptyByPlayer })); }catch(e){} }
+    return;
+  }
   const byPlayer = {};
   await pool(evList, 10, async ev => {
     try{
@@ -1136,16 +1249,12 @@ async function fetchVsHistory(key, force){
       }
     }catch(e){}
   });
-  for (const pid in byPlayer){
-    const vs = byPlayer[pid].vs;
-    for (const ok2 in vs){
-      vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date));
-      vs[ok2] = vs[ok2].slice(0, 10);
-    }
-  }
-  vsHistBySport[key] = byPlayer;
-  vsHistTs[key] = Date.now();
-  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer })); }catch(e){}
+  const trimVs = () => { for (const pid in byPlayer){ const vs = byPlayer[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } } };
+  const publishVs = () => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer })); }catch(e){} };
+  trimVs(); publishVs();
+  if (rowsCache.length) scheduleRebuild();
+  try{ await enrichVsHistory(key, cfg, byPlayer); }catch(e){}
+  trimVs(); publishVs();
 }
 function medianOf(arr){
   const s = [...arr].sort((a,b)=>a-b);
