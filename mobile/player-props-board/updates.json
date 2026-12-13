@@ -1,6 +1,6 @@
 {
-  "build": 9,
-  "version": "1.2",
+  "build": 10,
+  "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 9: Steals, Blocks and Blocks+Steals markets for NBA/NCAAB."
+  "notes": "Build 10: Steals/Blocks/Stocks (NBA/NCAAB) + explicit Most unders sort (auto-switches to Unders mode)."
 }

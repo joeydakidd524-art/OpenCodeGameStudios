@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 9;
+    var BUNDLED_BUILD = 10;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -196,6 +196,7 @@
       <label>Sort
         <select id="sort">
           <option value="hits">Most hits</option>
+          <option value="unders">Most unders</option>
           <option value="l5avg">Last-5 average</option>
           <option value="line">Highest line</option>
           <option value="name">Player A–Z</option>
@@ -221,7 +222,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 9; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 10; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -667,6 +668,7 @@ function render(){
   if (mode === "all" && minHits>0) rows = rows.filter(r=> Math.max(r.over, r.under) >= minHits);
   rows.sort((a,b)=>{
     if (sort==="l5avg") return b.l5avg - a.l5avg;
+    if (sort==="unders") return (b.under - a.under) || (b.l5avg - a.l5avg);
     if (sort==="line") return b.line - a.line;
     if (sort==="name") return a.name.localeCompare(b.name);
     const ka = mode==="under" ? b.under : b.over, kb = mode==="under" ? a.under : a.over;
@@ -703,6 +705,13 @@ function render(){
   $("emptyMsg").textContent = rows.length ? "" : "No players match — try lower Min hits or switch Over/Under.";
 }
 ["market","team","minhits","sort"].forEach(id=> $(id).addEventListener("change", render));
+$("sort").addEventListener("change", ()=>{
+  if ($("sort").value === "unders" && mode !== "under"){
+    mode = "under";
+    [...$("modeSeg").children].forEach(x=> x.classList.toggle("on", x.dataset.mode === "under"));
+  }
+  render();
+});
 $("q").addEventListener("input", render);
 $("modeSeg").addEventListener("click", e=>{
   const b = e.target.closest("button"); if(!b) return;
