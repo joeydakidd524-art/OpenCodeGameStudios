@@ -1,6 +1,6 @@
 {
-  "build": 38,
+  "build": 39,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 38: grading vs real book lines only (Polymarket next implied; Odds API historical via owner key slot, no paste UI). Prior-avg/proj removed. Wire top-3 + fullscreen chat."
+  "notes": "Build 39: Polymarket slug uses ESPN homeAway orientation, one slug per game (cap 20); clearer book coverage."
 }

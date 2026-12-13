@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 38;
+    var BUNDLED_BUILD = 39;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -331,7 +331,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 38; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 39; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -698,7 +698,7 @@ async function fetchNextGames(key){
       const opp = comps[1-i].team && comps[1-i].team.displayName;
       if (!team) continue;
       const k = normName(team);
-      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", oppAbbr: (comps[1-i].team && comps[1-i].team.abbreviation) || "", teamAbbr: (comps[i].team && comps[i].team.abbreviation) || "", date: ev.date, name: ev.name || "" };
+      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", oppAbbr: (comps[1-i].team && comps[1-i].team.abbreviation) || "", teamAbbr: (comps[i].team && comps[i].team.abbreviation) || "", away: comps[i].homeAway === "away", date: ev.date, name: ev.name || "" };
     }
   };
   try{
@@ -915,11 +915,11 @@ async function fetchPolymarketLines(key, force){
   for (const tk in nextMap.byTeam){
     const e = nextMap.byTeam[tk];
     if (!e.teamAbbr || !e.oppAbbr || !e.date) continue;
-    const day = String(e.date).slice(0, 10);
-    slugSet.add(prefix + "-" + e.teamAbbr.toLowerCase() + "-" + e.oppAbbr.toLowerCase() + "-" + day);
-    slugSet.add(prefix + "-" + e.oppAbbr.toLowerCase() + "-" + e.teamAbbr.toLowerCase() + "-" + day);
+    const awayAbbr = e.away ? e.teamAbbr : e.oppAbbr;
+    const homeAbbr = e.away ? e.oppAbbr : e.teamAbbr;
+    slugSet.add(prefix + "-" + awayAbbr.toLowerCase() + "-" + homeAbbr.toLowerCase() + "-" + String(e.date).slice(0, 10));
   }
-  const slugs = [...slugSet].slice(0, 16);
+  const slugs = [...slugSet].slice(0, 20);
   if (!slugs.length) return;
   const groups = {};
   await pool(slugs, 4, async slug => {
