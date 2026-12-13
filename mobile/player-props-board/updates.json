@@ -1,6 +1,6 @@
 {
-  "build": 12,
+  "build": 13,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 12: UFC Win graded vs fixed 0.5 (no more push-everything), W/L + opponent surnames in last 5."
+  "notes": "Build 13: splash pre-loading screen restored as in-file overlay with 4s failsafe hide; loads straight into app."
 }
