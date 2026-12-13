@@ -1,6 +1,6 @@
 {
-  "build": 4,
+  "build": 5,
   "version": "1.2",
-  "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/app.html",
-  "notes": "Build 4: bootstrapper navigates to bundled payload instead of fetch() (fixes frozen loading screen in Android WebView)."
+  "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
+  "notes": "Build 5: single-file app (no boot navigation). Remote updates cached and applied via Blob URL; bundled file always works offline."
 }

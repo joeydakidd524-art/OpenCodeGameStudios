@@ -9,7 +9,7 @@ trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
 mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/classes" "$WORK/dex"
-cp "$ROOT/www/index.html" "$ROOT/www/app.html" "$WORK/assets/"
+cp "$ROOT"/www/*.html "$WORK/assets/"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">Player Props Board</string></resources>' > "$WORK/res/values/strings.xml"
 for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
   mkdir -p "$WORK/res/mipmap-$d"
@@ -54,6 +54,16 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(false);
         getWindow().setStatusBarColor(0xFF04050D);
         getWindow().setNavigationBarColor(0xFF04050D);
+        web.setWebContentsDebuggingEnabled(true);
+        web.setWebViewClient(new android.webkit.WebViewClient(){
+            public boolean onConsoleMessage(android.webkit.ConsoleMessage m){
+                android.util.Log.e("PBWEB", m.message() + " @" + m.sourceId() + ":" + m.lineNumber());
+                return true;
+            }
+            public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e){
+                android.util.Log.e("PBWEB", "ERR " + r.getUrl() + " " + e.getDescription());
+            }
+        });
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
     }
@@ -69,7 +79,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 5 --version-name 1.4 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 6 --version-name 1.5 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

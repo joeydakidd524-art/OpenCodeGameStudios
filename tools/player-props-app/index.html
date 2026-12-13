@@ -2,6 +2,25 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script>
+/* Remote-payload gate (build 5): if a newer payload was cached by a previous
+   session, swap to it via Blob URL before anything renders. Bundled path
+   (fresh install / any failure) renders this file directly - proven path. */
+(function(){
+  try{
+    var BUNDLED_BUILD = 5;
+    var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
+    var remote = localStorage.getItem("pb_remote_html");
+    if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
+        && typeof URL !== "undefined" && URL.createObjectURL
+        && !sessionStorage.getItem("pb_blob_tried")){
+      sessionStorage.setItem("pb_blob_tried", "1");
+      location.replace(URL.createObjectURL(new Blob([remote], {type:"text/html"})));
+    }
+  }catch(e){}
+})();
+</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04050d">
 <meta name="description" content="Last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
@@ -209,9 +228,19 @@
 <script>
 "use strict";
 
-const APP_BUILD = 4; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 5; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
+function replaceWithRemote(html){
+  try{
+    if (typeof URL !== "undefined" && URL.createObjectURL){
+      var u = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+      location.replace(u);
+      return true;
+    }
+  }catch(e){}
+  return false;
+}
 (function checkForUpdate(){
   try{
     var MANIFEST_URL = "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/updates.json";
@@ -225,7 +254,7 @@ const APP_BUILD = 4; // bump on every remote-content update (kept in sync with u
             if (html && html.indexOf("APP_BUILD = " + m.build) > -1){
               localStorage.setItem("pb_remote_html", html);
               localStorage.setItem("pb_remote_build", String(m.build));
-              if (/app\.html($|\?)/.test(location.href)) location.replace("index.html"); else location.reload();
+              replaceWithRemote(html);
             }
           });
       }).catch(function(){});
