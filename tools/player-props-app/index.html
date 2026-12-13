@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 6;
+    var BUNDLED_BUILD = 7;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -141,11 +141,7 @@
 <body>
 <header>
   <h1>Player Props Board <span class="dot">●</span> Last-5 Over/Under</h1>
-  <p class="sub">Live from ESPN's public APIs (no key needed) — every completed game in the window is pulled,
-  boxscores are aggregated per player, and each player's <b>last 5 games</b> are scored against their
-  <b>own prior average</b> (the average of their games before those last 5, snapped to the nearest 0.5).
-  That is a <b>proxy line, not a sportsbook line</b> — no free, keyless source publishes historical prop lines.
-  Hitting “over” 5/5 means the player beat their own prior baseline in all five recent games: a hot streak, not a guarantee.</p>
+  <p class="sub">Last-5 over/under hit rates vs. each player's own prior average. Proxy line — not sportsbook odds.</p>
 </header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
@@ -220,27 +216,12 @@
     <div class="status" id="emptyMsg"></div>
   </section>
 </main>
-<footer>
-  <p><b>Sources &amp; freshness:</b> ESPN public scoreboard + summary (boxscore) APIs, fetched fresh in your browser on every
-  load (cached 20 min in this browser). Windows: NBA/NCAAB ≈ last 4 weeks, NHL ≈ 5 weeks, NFL ≈ 9 weeks, NCAAF = last
-  ~10 regular-season weeks. NCAA boards are capped (newest games first) because FBS/D1 schedules run to hundreds of games a
-  day — the coverage note under the filters always states exactly how many games were processed.
-  UFC board uses ~2 years of ESPN cards (judge scores/rounds/wins). Live Wire headlines come from ESPN News; TRADED/RELEASED/SIGNED badges flag matching recent headlines, and a team/division change inside the window is flagged too. NCAA boards cover Top-25 programs only (full D1/FBS boxscore pulls would be thousands of games); pro leagues cover every completed game in-window.
-  Offseason dates: MLB Opening Night Mar 24, 2027 / Opening Day Mar 25, 2027 (MLB announced schedule, Jul 2026);
-  WNBA expected May 7, 2027 (reported by ESPN from league meetings, Nov 2026 — full schedule not yet officially released).</p>
-  <p><b>Installable analytics code</b> (for a Python pipeline with real sportsbook lines via your own paid/free-key provider):
-  <a href="https://github.com/roclark/sportsipy">sportsipy</a> (NBA/NFL/MLB/NHL/NCAA from Sports-Reference, ★578, stale since Jan 2025 — use carefully),
-  <a href="https://github.com/SportsGameOdds/player-props-analyzer">SportsGameOdds/player-props-analyzer</a>,
-  NFLverse (`nflverse` R/Python data), `nba_api` (stats.nba.com), and the official
-  <a href="https://github.com/MLB-Baseball">MLB Stats API</a> / NHL stats API. This app deliberately uses ESPN instead: keyless, CORS-open, and current to the last completed game.</p>
-  <p>Educational tool only. Proxy lines ≠ odds. Nothing here is betting advice, and this app does not offer, place, or link to any betting.</p>
-  <p><b>18+.</b> If gambling stops being fun, help is free and confidential: US call/text <b>1-800-GAMBLER</b>, or find international lines at findahelpline.org.</p>
-</footer>
+<footer><p>Data: ESPN &bull; Live Wire + trade flags from ESPN News &bull; 18+ educational stats only — no betting offered. US help: call/text 1-800-GAMBLER.</p></footer>
 
 <script>
 "use strict";
 
-const APP_BUILD = 6; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 7; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -321,11 +302,11 @@ const SPORTS = {
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
       {key:"assists",label:"Assists",get:s=>anyVal(s,"A")},
       {key:"sog",label:"Shots on Goal",get:s=>anyVal(s,"SOG")} ] },
-  ufc:{ label:"UFC 🥊", path:"mma/ufc", custom:"ufc", cap:120,
+  ufc:{ label:"UFC 🥊", path:"mma/ufc", custom:"ufc", cap:120, minBaseline:1,
     markets:[
+      {key:"win",label:"Win (1/0)",rawLine:true,get:s=>anyVal(s,"win")},
       {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
-      {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")},
-      {key:"win",label:"Win (1/0)",rawLine:true,get:s=>anyVal(s,"win")} ] },
+      {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")} ] },
   wnba:{ label:"WNBA", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
   mlb:{ label:"MLB", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
@@ -487,6 +468,7 @@ function parseUfcEvent(detail, event){
       const stats = {};
       if (judge != null) stats.judge = judge;
       if (subs.length) stats.rounds = subs.length;
+      else { const rc = (c.details || []).filter(x=>x.type && x.type.text === "Round Start").length; if (rc) stats.rounds = rc; }
       stats.win = comp.winner ? 1 : 0;
       out.push({ id, name: ath.displayName || "Unknown", team: div, opp, stats, date: event.date });
     });
@@ -567,7 +549,7 @@ async function loadSport(force){
     }catch(e){}
   }
   try{
-    setStatus(`Fetching recent ${cfg.label} scoreboards from ESPN…`); setProg(8);
+    setStatus(`Loading ${cfg.label}…`); setProg(8);
     events = await fetchEvents(cfg);
     if (!events.length){
       setProg(100);
@@ -575,7 +557,7 @@ async function loadSport(force){
       $("coverage").textContent = "0 completed games in window. If the sport is in the off-season, check back when play resumes.";
       btn.disabled = false; return;
     }
-    setStatus(`Found ${events.length} completed games. Pulling boxscores (newest first, capped at ${cfg.cap})…`);
+    setStatus(`${events.length} games — loading…`);
     const games = [];
     await pool(events, 6, async ev=>{
       if (cfg.custom === "ufc"){
@@ -604,9 +586,9 @@ function finishLoad(meta){
   $("stGames").textContent = gamesCache.length;
   $("stPlayers").textContent = new Set(gamesCache.flatMap(g=>g.players.map(p=>p.id))).size;
   $("stUpdated").textContent = meta && meta.fetchedAt ? new Date(meta.fetchedAt).toLocaleTimeString() : "—";
-  setStatus(`Loaded ${gamesCache.length} games${meta && meta.from ? ` (${fmtDate(meta.from)} – ${fmtDate(meta.to)})` : ""}. Lines = each player's prior-game average (before their last 5), snapped to nearest 0.5.`);
+  setStatus(`Loaded ${gamesCache.length} games.`);
   const cfgNow = SPORTS[cur];
-  $("coverage").textContent = `Coverage: ${gamesCache.length} completed games processed${meta && meta.events ? ` of ${meta.events} found in window (cap ${cfgNow.cap}, newest first)` : ""}${cfgNow.rankedOnly ? ` — NCAA sample = AP/CFP Top 25 programs (${cfgNow._ranked || "?"} ranked teams) across the full window; all other D1/FBS teams are excluded for feasibility` : ""}. Players need ≥5 recent games + ≥2 prior games to get a line; others are hidden until they qualify.${cfgNow.custom === "ufc" ? " UFC: markets are judge score, rounds fought and win rate from ~2 years of ESPN cards; fighters need 7+ fights in that span to appear." : ""}`;
+  $("coverage").textContent = gamesCache.length + " games processed";
   fillTeams(); renderNews(); render();
 }
 function buildRows(){
@@ -628,10 +610,11 @@ function buildRows(){
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
-      if (seq.length < 7) continue; // need last5 + at least 2 baseline
+const needBase = cfg.minBaseline || 2;
+      if (seq.length < 5 + needBase) continue;
       const last5 = seq.slice(-5);
       const baseline = seq.slice(-15, -5);
-      if (baseline.length < 2) continue;
+      if (baseline.length < needBase) continue;
       const avg = baseline.reduce((t,x)=>t+x.v,0)/baseline.length;
       const line = m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2;
       if (!(line > 0)) continue;
@@ -710,8 +693,7 @@ function render(){
     tbody.appendChild(tr);
   });
   $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
-  $("emptyMsg").textContent = rows.length ? "" :
-    "No players match these filters. Try lowering Min hits, clearing the search, or switching Over/Under. (Players also need ≥5 recent games + ≥2 prior games in the window to appear.)";
+  $("emptyMsg").textContent = rows.length ? "" : "No players match — try lower Min hits or switch Over/Under.";
 }
 ["market","team","minhits","sort"].forEach(id=> $(id).addEventListener("change", render));
 $("q").addEventListener("input", render);
