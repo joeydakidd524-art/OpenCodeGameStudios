@@ -8,8 +8,8 @@ the change lands in the installed phone app with **no APK reinstall**.
    `localStorage` for a cached remote payload (`pb_remote_html` /
    `pb_remote_build`). If that build is newer than the bundled build, it
    `document.write`s the cached payload; otherwise it writes the bundled
-   `www/app.html`.
-2. `www/app.html` (the full app) carries `const APP_BUILD = N;` and, on load,
+   `www/index.html`.
+2. `www/index.html` (the full app) carries `const APP_BUILD = N;` and, on load,
    fetches the manifest at
    `https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/updates.json`.
    If `manifest.build > APP_BUILD`, it downloads `manifest.url`, verifies the
@@ -20,11 +20,11 @@ the change lands in the installed phone app with **no APK reinstall**.
    permissions) changes. All HTML/CSS/JS/theme/content updates flow remotely.
 
 ## Publishing an update (agent workflow, from chat)
-1. Edit `www/app.html` (the payload — NOT `www/index.html`, and not the
+1. Edit `www/index.html` (the payload — NOT `www/index.html`, and not the
    standalone snapshot in `tools/player-props-app/`).
-2. Bump `APP_BUILD` in `app.html` **and** `build` in `updates.json` to the
+2. Bump `APP_BUILD` in `index.html` **and** `build` in `updates.json` to the
    same new integer. Optionally update `version`/`notes`.
-3. `git add www/app.html updates.json && git commit && git push`.
+3. `git add www/index.html updates.json && git commit && git push`.
 4. Verify: `curl https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/updates.json`
 5. Tell the user: "open the app — it will update itself on launch."
    (No APK, no tap-Install. If the app is already open, force-close/reopen.)
@@ -48,5 +48,5 @@ its bundled payload, so nothing breaks.
 For a Play submission, consider shipping with remote payload fetching
 disabled (the downloadable-code policy is aimed at executable code; JS/CSS
 payloads serviced from your own repo are the usual gray zone — talk to the
-Play policy text at submission time). The bundled `app.html` keeps the app
+Play policy text at submission time). The bundled `index.html` keeps the app
 fully functional offline either way.

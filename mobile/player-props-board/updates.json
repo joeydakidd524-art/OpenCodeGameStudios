@@ -1,6 +1,6 @@
 {
-  "build": 5,
+  "build": 6,
   "version": "1.2",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 5: single-file app (no boot navigation). Remote updates cached and applied via Blob URL; bundled file always works offline."
+  "notes": "Build 6: UFC tab (judge score/rounds/win over ~2y of cards) + ESPN Live Wire news with TRADED/RELEASED/SIGNED and team-change badges."
 }

@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 5;
+    var BUNDLED_BUILD = 6;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -130,6 +130,10 @@
   .count{font-size:23px;font-weight:900;color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12px;line-height:1.65}
   footer a{color:#67e8f9}
+  .news-item{padding:7px 0;border-bottom:1px solid rgba(103,210,255,.10)}
+  .news-item a{color:var(--txt);text-decoration:none}
+  .news-item a:hover{color:#67e8f9}
+  .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
   .hidden{display:none!important}
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
 </style>
@@ -163,6 +167,14 @@
       <p><span class="count" id="offDays"></span> <span id="offWhen"></span></p>
       <p id="offBody"></p>
     </div>
+  </section>
+
+  <section class="card" id="newsCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+      <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE \u2014 <span id="newsSport"></span></h3>
+      <span class="small" id="newsUpdated"></span>
+    </div>
+    <div id="newsList" class="status">Loading headlines\u2026</div>
   </section>
 
   <section class="card" id="boardCard">
@@ -213,7 +225,7 @@
   load (cached 20 min in this browser). Windows: NBA/NCAAB ≈ last 4 weeks, NHL ≈ 5 weeks, NFL ≈ 9 weeks, NCAAF = last
   ~10 regular-season weeks. NCAA boards are capped (newest games first) because FBS/D1 schedules run to hundreds of games a
   day — the coverage note under the filters always states exactly how many games were processed.
-  NCAA boards cover Top-25 programs only (full D1/FBS boxscore pulls would be thousands of games); pro leagues cover every completed game in-window.
+  UFC board uses ~2 years of ESPN cards (judge scores/rounds/wins). Live Wire headlines come from ESPN News; TRADED/RELEASED/SIGNED badges flag matching recent headlines, and a team/division change inside the window is flagged too. NCAA boards cover Top-25 programs only (full D1/FBS boxscore pulls would be thousands of games); pro leagues cover every completed game in-window.
   Offseason dates: MLB Opening Night Mar 24, 2027 / Opening Day Mar 25, 2027 (MLB announced schedule, Jul 2026);
   WNBA expected May 7, 2027 (reported by ESPN from league meetings, Nov 2026 — full schedule not yet officially released).</p>
   <p><b>Installable analytics code</b> (for a Python pipeline with real sportsbook lines via your own paid/free-key provider):
@@ -228,7 +240,7 @@
 <script>
 "use strict";
 
-const APP_BUILD = 5; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 6; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -309,12 +321,17 @@ const SPORTS = {
       {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
       {key:"assists",label:"Assists",get:s=>anyVal(s,"A")},
       {key:"sog",label:"Shots on Goal",get:s=>anyVal(s,"SOG")} ] },
+  ufc:{ label:"UFC 🥊", path:"mma/ufc", custom:"ufc", cap:120,
+    markets:[
+      {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
+      {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")},
+      {key:"win",label:"Win (1/0)",rawLine:true,get:s=>anyVal(s,"win")} ] },
   wnba:{ label:"WNBA", offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
   mlb:{ label:"MLB", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" }
 };
-const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","wnba","mlb"];
+const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
 let cur = "nba", rowsCache = [], gamesCache = [], mode = "over";
 
 /* ---------- tabs ---------- */
@@ -340,6 +357,7 @@ function showOffseason(k){
   $("offBody").innerHTML = cfg.body;
   $("stGames").textContent = "0"; $("stPlayers").textContent = "—"; $("stRows").textContent = "0"; $("stUpdated").textContent = "—";
   $("status").textContent = "Offseason — no live board. See heading above for when the season starts again.";
+  renderNews(); fetchNews(k).then(renderNews);
   setProg(100);
 }
 function setProg(p){ $("prog").style.width = p + "%"; }
@@ -365,6 +383,21 @@ async function pool(items, limit, fn, onEach){
   await Promise.all(Array.from({length: Math.min(limit, items.length || 1)}, worker));
 }
 async function fetchEvents(cfg){
+  if (cfg.custom === "ufc"){
+    let anchor = new Date();
+    try{ const d0 = await fetchJSON(`${API}${cfg.path}/scoreboard`); const ev0 = (d0.events||[])[0]; if (ev0) anchor = new Date(ev0.date); }catch(e){}
+    const seenU = new Set(); const evs = [];
+    for (let m = 0; m < 25 && evs.length < cfg.cap; m++){
+      const to = new Date(anchor.getTime() - m*30*86400000);
+      const from = new Date(anchor.getTime() - (m+1)*30*86400000);
+      const ds = ymd(from) + "-" + ymd(to);
+      try{
+        const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}`);
+        for (const e of (d.events||[])) if (e && !seenU.has(e.id) && new Date(e.date).getTime() <= Date.now()){ seenU.add(e.id); evs.push(e); }
+      }catch(err){}
+    }
+    return evs.sort((a,b)=> new Date(b.date) - new Date(a.date)).slice(0, cfg.cap);
+  }
   let events = [];
   if (cfg.weeks){ // NCAAF: ESPN ignores ?dates=, needs season/week/seasontype
     const yr = new Date().getFullYear(); const season = (new Date().getUTCMonth() >= 7) ? yr : yr - 1;
@@ -435,10 +468,95 @@ function parseBoxscore(summary, event){
   }
   return out;
 }
+function parseUfcEvent(detail, event){
+  const out = [];
+  for (const c of (detail.competitions || [])){
+    const st = c.status && c.status.type;
+    if (!st || !st.completed) continue;
+    const comps = c.competitors || [];
+    if (comps.length < 2) continue;
+    const div = (c.type && c.type.abbreviation) || "UFC";
+    comps.forEach((comp, idx)=>{
+      const ath = comp.athlete || {};
+      const id = String(comp.id || ath.displayName || "");
+      if (!id) return;
+      const opp = ((comps[1-idx] || {}).athlete || {}).displayName || "";
+      const ls = (comp.linescores && comp.linescores[0]) || {};
+      const subs = Array.isArray(ls.linescores) ? ls.linescores : [];
+      const judge = ls.value != null ? ls.value : (subs.length ? subs.reduce((tt,x)=>tt+(x.value||0),0) : null);
+      const stats = {};
+      if (judge != null) stats.judge = judge;
+      if (subs.length) stats.rounds = subs.length;
+      stats.win = comp.winner ? 1 : 0;
+      out.push({ id, name: ath.displayName || "Unknown", team: div, opp, stats, date: event.date });
+    });
+  }
+  return out;
+}
+let newsCache = {};
+const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+async function fetchNews(key){
+  const cfg = SPORTS[key];
+  if (!cfg || !cfg.path) return [];
+  const ck = "propsNews.v1." + key;
+  try{
+    const c = JSON.parse(localStorage.getItem(ck) || "null");
+    if (c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; return c.articles; }
+  }catch(e){}
+  try{
+    const d = await fetchJSON(`${API}${cfg.path}/news?limit=60`);
+    const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
+      published: a.published || "", url: (a.links && a.links.web && a.links.web.href) || "" })).filter(a=>a.headline);
+    newsCache[key] = arts;
+    try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
+    return arts;
+  }catch(e){ return newsCache[key] || []; }
+}
+function timeAgo(iso){
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (!isFinite(s) || s < 0) return "";
+  if (s < 3600) return Math.max(1, Math.round(s/60)) + "m ago";
+  if (s < 86400) return Math.round(s/3600) + "h ago";
+  return Math.round(s/86400) + "d ago";
+}
+function playerFlag(name){
+  const arts = newsCache[cur] || [];
+  const n = normName(name);
+  for (const a of arts){
+    const txt = normName(a.headline + " " + a.description);
+    if (!txt.includes(n)) continue;
+    if (/traded|trade|acquired|acquire/.test(txt)) return "🔁 TRADED";
+    if (/released|waived/.test(txt)) return "\u2702 RELEASED";
+    if (/signs|signed|signing/.test(txt)) return "\u270d SIGNED";
+  }
+  return null;
+}
+function renderNews(){
+  const cfg = SPORTS[cur];
+  const arts = newsCache[cur] || [];
+  const titleEl = document.getElementById("newsSport");
+  if (!titleEl) return;
+  titleEl.textContent = (cfg.label || cur).toUpperCase();
+  const list = document.getElementById("newsList");
+  if (!arts.length){
+    list.textContent = "No recent ESPN headlines for this league right now \u2014 check back before the next games.";
+    document.getElementById("newsUpdated").textContent = "";
+    return;
+  }
+  document.getElementById("newsUpdated").textContent = "Updated " + timeAgo(arts[0].published) + " \u2022 ESPN";
+  list.innerHTML = arts.slice(0, 8).map(a=>{
+    const txt = normName(a.headline + " " + a.description);
+    const tag = /traded|trade|acquired/.test(txt) ? ' <span class="trade-tag">🔁 TRADE NEWS</span>'
+      : /released|waived/.test(txt) ? ' <span class="trade-tag">\u2702 ROSTER MOVE</span>' : "";
+    const inner = esc(a.headline) + tag + ` <span class="small">${esc(timeAgo(a.published))}</span>`;
+    return `<div class="news-item">${a.url ? `<a href="${esc(a.url)}" target="_blank" rel="noopener">${inner}</a>` : inner}</div>`;
+  }).join("");
+}
 async function loadSport(force){
   const cfg = SPORTS[cur];
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
+  fetchNews(cur).then(()=>{ renderNews(); if (rowsCache.length){ buildRows(); fillTeams(); render(); } });
   rowsCache = []; gamesCache = [];
   const cacheKey = "propsApp.v1." + cur;
   let events = null;
@@ -460,6 +578,12 @@ async function loadSport(force){
     setStatus(`Found ${events.length} completed games. Pulling boxscores (newest first, capped at ${cfg.cap})…`);
     const games = [];
     await pool(events, 6, async ev=>{
+      if (cfg.custom === "ufc"){
+        const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
+        const players = parseUfcEvent(det, ev);
+        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        return;
+      }
       const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
       const players = parseBoxscore(s, ev);
       if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
@@ -482,8 +606,8 @@ function finishLoad(meta){
   $("stUpdated").textContent = meta && meta.fetchedAt ? new Date(meta.fetchedAt).toLocaleTimeString() : "—";
   setStatus(`Loaded ${gamesCache.length} games${meta && meta.from ? ` (${fmtDate(meta.from)} – ${fmtDate(meta.to)})` : ""}. Lines = each player's prior-game average (before their last 5), snapped to nearest 0.5.`);
   const cfgNow = SPORTS[cur];
-  $("coverage").textContent = `Coverage: ${gamesCache.length} completed games processed${meta && meta.events ? ` of ${meta.events} found in window (cap ${cfgNow.cap}, newest first)` : ""}${cfgNow.rankedOnly ? ` — NCAA sample = AP/CFP Top 25 programs (${cfgNow._ranked || "?"} ranked teams) across the full window; all other D1/FBS teams are excluded for feasibility` : ""}. Players need ≥5 recent games + ≥2 prior games to get a line; others are hidden until they qualify.`;
-  fillTeams(); render();
+  $("coverage").textContent = `Coverage: ${gamesCache.length} completed games processed${meta && meta.events ? ` of ${meta.events} found in window (cap ${cfgNow.cap}, newest first)` : ""}${cfgNow.rankedOnly ? ` — NCAA sample = AP/CFP Top 25 programs (${cfgNow._ranked || "?"} ranked teams) across the full window; all other D1/FBS teams are excluded for feasibility` : ""}. Players need ≥5 recent games + ≥2 prior games to get a line; others are hidden until they qualify.${cfgNow.custom === "ufc" ? " UFC: markets are judge score, rounds fought and win rate from ~2 years of ESPN cards; fighters need 7+ fights in that span to appear." : ""}`;
+  fillTeams(); renderNews(); render();
 }
 function buildRows(){
   const cfg = SPORTS[cur];
@@ -499,6 +623,8 @@ function buildRows(){
   rowsCache = [];
   byPlayer.forEach(player=>{
     player.games.sort((a,b)=> new Date(a.date)-new Date(b.date));
+    const _flag = playerFlag(player.name);
+    const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1;
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
@@ -507,7 +633,7 @@ function buildRows(){
       const baseline = seq.slice(-15, -5);
       if (baseline.length < 2) continue;
       const avg = baseline.reduce((t,x)=>t+x.v,0)/baseline.length;
-      const line = Math.round(avg*2)/2;
+      const line = m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2;
       if (!(line > 0)) continue;
       let over=0, under=0, push=0, streakOver=0, streakUnder=0, seenOver=false, seenUnder=false;
       const marks = last5.map(x=>{
@@ -519,7 +645,7 @@ function buildRows(){
       rowsCache.push({ name:player.name, team:player.team, market:m.key, marketLabel:m.label, line,
         baselineN: baseline.length, windowN: seq.length,
         values: last5.map(x=>x.v), dates: last5.map(x=>x.date), opps: last5.map(x=>x.opp),
-        over, under, push, marks, streakOver, streakUnder,
+        over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
         l5avg: last5.reduce((t,x)=>t+x.v,0)/5 });
     }
   });
@@ -574,7 +700,7 @@ function render(){
     else if (lastMark==="u") trend = "Last game \u25BC UNDER";
     else trend = "Last game \u25A0 PUSH";
     tr.innerHTML = `
-      <td class="p">${esc(r.name)}<div class="small">last5 avg ${r.l5avg % 1 ? r.l5avg.toFixed(1) : r.l5avg} · ${r.windowN} gms tracked</div></td>
+      <td class="p">${esc(r.name)}<div class="small">last5 avg ${r.l5avg % 1 ? r.l5avg.toFixed(1) : r.l5avg} \u00b7 ${r.windowN} gms tracked</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Line (prior avg)"><b>${r.line}</b><div class="small">${r.baselineN}-game prior avg</div></td>
       <td class="l5" data-label="Last 5 games">${l5}<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[4]))}</div></td>
