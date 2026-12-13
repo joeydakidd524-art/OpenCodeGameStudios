@@ -1,0 +1,6 @@
+{
+  "build": 3,
+  "version": "1.2",
+  "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/app.html",
+  "notes": "Bundled-equivalent baseline (futuristic theme + mobile cards). Bump build and url together on every remote update."
+}

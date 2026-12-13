@@ -1,0 +1,84 @@
+#!/bin/sh
+# Build a sideloadable debug APK on this Android device (Termux has aapt2/d8/zipalign/apksigner).
+# This APK is for installing/testing on THIS device only - it is NOT the Play Store .aab
+# (Play uploads must be built with Android Studio/Gradle per docs/PLAY_STORE_PUBLISHING.md).
+set -eu
+ROOT="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
+WORK="$(mktemp -d)"
+trap 'rm -rf "$WORK"' EXIT
+ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
+OUT_DIR="$ROOT/build-local"
+mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/classes" "$WORK/dex"
+cp "$ROOT/www/index.html" "$ROOT/www/app.html" "$WORK/assets/"
+printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">Player Props Board</string></resources>' > "$WORK/res/values/strings.xml"
+for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+  mkdir -p "$WORK/res/mipmap-$d"
+  cp "$ROOT/android/app/src/main/res/mipmap-$d/ic_launcher.png" "$WORK/res/mipmap-$d/ic_launcher.png"
+done
+cat > "$WORK/AndroidManifest.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.playerpropsboard.app">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
+        android:theme="@android:style/Theme.Material.NoActionBar" android:allowBackup="false">
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboardHidden">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+</manifest>
+EOF
+cat > "$WORK/src/com/playerpropsboard/app/MainActivity.java" <<'EOF'
+package com.playerpropsboard.app;
+import android.app.Activity;
+import android.os.Bundle;
+import android.view.View;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+public class MainActivity extends Activity {
+    private WebView web;
+    @Override protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        web = new WebView(this);
+        web.setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setLoadWithOverviewMode(false);
+        s.setUseWideViewPort(false);
+        getWindow().setStatusBarColor(0xFF04050D);
+        getWindow().setNavigationBarColor(0xFF04050D);
+        web.loadUrl("file:///android_asset/index.html");
+        setContentView(web);
+    }
+    @Override public void onBackPressed() {
+        if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+    @Override protected void onDestroy() {
+        if (web != null) { web.destroy(); }
+        super.onDestroy();
+    }
+}
+EOF
+javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java"
+d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
+aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 4 --version-name 1.3 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+  -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
+(cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
+KS="$OUT_DIR/debug.keystore"
+if [ ! -f "$KS" ]; then
+  keytool -genkeypair -keystore "$KS" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+    -storepass android -keypass android -dname "CN=Android Debug,O=Player Props Board,C=US" >/dev/null 2>&1
+fi
+zipalign -f -p 4 "$WORK/app-unsigned.apk" "$WORK/app-aligned.apk"
+apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \
+  --out "$OUT_DIR/PlayerPropsBoard-debug.apk" "$WORK/app-aligned.apk"
+apksigner verify --print-certs "$OUT_DIR/PlayerPropsBoard-debug.apk" | head -3
+echo "Built: $OUT_DIR/PlayerPropsBoard-debug.apk"
