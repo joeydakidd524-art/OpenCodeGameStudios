@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 15;
+    var BUNDLED_BUILD = 16;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -27,7 +27,8 @@ window.hideSplash = function(force){
   if (!el || el.classList.contains("hide")) return;
   var remain = 900 - (Date.now() - window.__splashT0);
   if (!force && remain > 0){ setTimeout(function(){ window.hideSplash(true); }, remain); return; }
-  el.classList.add("hide");
+  var _f = document.getElementById("splashFill"); if (_f) _f.style.width = "100%";
+  setTimeout(function(){ el.classList.add("hide"); }, 180);
   setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 550);
 };
 setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000);
@@ -35,8 +36,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#04050d">
-<meta name="description" content="Last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
-<title>Player Props — Last 5 Games Over/Under Board</title>
+<meta name="description" content="Live-data last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
+<title>LIVE DATA — Last 5 Games Over/Under Board</title>
 <style>
   :root{
     --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
@@ -152,6 +153,11 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     transition:opacity .45s ease}
   #splash.hide{opacity:0;pointer-events:none}
   .splash-box{text-align:center;padding:24px}
+  .splash-word{position:relative;display:inline-block;font-weight:900;letter-spacing:.18em;font-size:34px;text-transform:uppercase;line-height:1.15}
+  .splash-base{color:rgba(142,166,200,.30)}
+  .splash-fill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:nowrap;color:transparent;
+    background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;
+    transition:width .25s ease}
   .splash-t{font-weight:900;letter-spacing:.14em;font-size:21px;text-transform:uppercase;
     background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .splash-s{color:#8ea6c8;font-size:13px;margin-top:10px;letter-spacing:.04em}
@@ -168,13 +174,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-t">Player Props Board</div>
+    <div class="splash-word"><span class="splash-base">LIVE DATA</span><span class="splash-fill" id="splashFill">LIVE DATA</span></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
-    <div class="splash-bar"><i></i></div>
   </div>
 </div>
+</div>
 <header>
-  <h1>Player Props Board <span class="dot">●</span> Last-5 Over/Under</h1>
+  <h1>Live Data <span class="dot">●</span> Last-5 Over/Under</h1>
   <p class="sub">Last-5 over/under hit rates vs. each player's own prior average, plus a projected next-game line from last-5 form. Proxy — not sportsbook odds.</p>
 </header>
 <main>
@@ -256,7 +262,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <script>
 "use strict";
 
-const APP_BUILD = 15; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 16; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -382,7 +388,7 @@ function showOffseason(k){
   renderNews(); fetchNews(k).then(renderNews);
   setProg(100);
 }
-function setProg(p){ $("prog").style.width = p + "%"; }
+function setProg(p){ $("prog").style.width = p + "%"; const sf = document.getElementById("splashFill"); if (sf) sf.style.width = p + "%"; }
 function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent=t; }
 
 /* ---------- ESPN fetching ---------- */

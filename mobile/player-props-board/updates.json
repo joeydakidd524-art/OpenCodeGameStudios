@@ -1,6 +1,6 @@
 {
-  "build": 15,
+  "build": 16,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 15: games/fights tracked unit is per-sport (NCAAF/NBA/etc say games again)."
+  "notes": "Build 16: app renamed LIVE DATA; splash word fills like a loading bar (progress-synced), completes then fades."
 }
