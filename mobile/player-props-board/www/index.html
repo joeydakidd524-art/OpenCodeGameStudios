@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 51;
+    var BUNDLED_BUILD = 52;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -43,7 +43,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#04050d">
 <meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
-<title>CONGO — Vs Opponent Over/Under Board</title>
+<title>CONGO — Vs Opponent Median Board</title>
 <style>
   :root{
     --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
@@ -293,13 +293,13 @@ try{
 
 </div>
 <header>
-  <h1>Congo <span class="dot">●</span> Vs Opponent Over/Under</h1>
+  <h1>Congo <span class="dot">●</span> Vs Opponent Median Board</h1>
 </header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
 
   <section class="card">
-    <div class="statbar"><span><b id="stGames">—</b> games</span><span><b id="stPlayers">—</b> players</span><span><b id="stRows">—</b> shown</span><span><b id="stPicks">0</b> my picks</span><span>updated <span id="stUpdated">—</span></span></div>
+    <div class="statbar"><span><b id="stGames">—</b> games</span><span><b id="stPlayers">—</b> players</span><span><b id="stRows">—</b> shown</span><span>updated <span id="stUpdated">—</span></span></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="status" id="status">Pick a sport above. In-season boards load automatically.</div>
   </section>
@@ -329,23 +329,11 @@ try{
       <label>Team
         <select id="team"><option value="">All teams</option></select>
       </label>
-      <label>Min hits
-        <select id="minhits">
-          <option value="0">Any (0/5+)</option>
-          <option value="3">3+/5</option>
-          <option value="4">4+/5</option>
-          <option value="5">5/5 only</option>
-        </select>
-      </label>
-      <span class="seg" id="modeSeg" role="group" aria-label="Over or under">
-        <button data-mode="over" class="on">Overs</button><button data-mode="under">Unders</button><button data-mode="all">Both</button>
-      </span>
       <label>Sort
         <select id="sort">
-          <option value="hits">Most hits</option>
-          <option value="unders">Most unders</option>
-          <option value="l5avg">Highest vs-opp median</option>
+          <option value="median">Highest vs-opp median</option>
           <option value="line">Highest line</option>
+          <option value="meetings">Most meetings</option>
           <option value="name">Player A–Z</option>
         </select>
       </label>
@@ -356,7 +344,7 @@ try{
       <table>
         <thead><tr>
           <th>Player</th><th>Team</th><th>Market</th><th>Next game line</th><th>Meetings</th>
-          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Over</th><th>Under</th><th>Trend</th>
+          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Chat</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -365,7 +353,7 @@ try{
       <div class="nomeet-head">No meetings vs upcoming opponent (<span id="noMeetCount">0</span>)</div>
       <div class="wrap">
         <table>
-          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Your pick</th></tr></thead>
+          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Chat</th></tr></thead>
           <tbody id="noMeetRows"></tbody>
         </table>
       </div>
@@ -413,7 +401,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 51; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 52; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -527,7 +515,7 @@ const SPORTS = {
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" }
 };
 const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
-let cur = "nba", rowsCache = [], gamesCache = [], mode = "over";
+let cur = "nba", rowsCache = [], gamesCache = [];
 
 /* ---------- tabs ---------- */
 function buildTabs(){
@@ -1266,12 +1254,6 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
       const _bookValsVs = _dispMeetings.map(x => _oddsMapVs[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null);
       const _bookOverVs = _bookValsVs.filter((bl, _bi) => bl != null && _dispMeetings[_bi].v > bl).length;
       const _bookNVs = _bookValsVs.filter(v => v != null).length;
-      const _pick = loadPicks()[cur + "|" + player.id + "|" + m.key] || null;
-      let _pickResult = null, _pickVal = null;
-      if (_pick && _pick.nextDate){
-        const _pi = seq.findIndex(x => x.date >= _pick.nextDate);
-        if (_pi >= 0){ _pickVal = seq[_pi].v; _pickResult = _pickVal === _pick.line ? "push" : ((_pick.choice === "over") ? (_pickVal > _pick.line ? "hit" : "miss") : (_pickVal < _pick.line ? "hit" : "miss")); if (_pickResult === "hit" && !_pick.awarded){ _pick.awarded = true; savePicks(); awardXP(25); } }
-      }
       const _bookOver = _bookLineVals.filter((bl, _bi) => bl != null && last5[_bi].v > bl).length;
       const _bookN = _bookLineVals.filter(v => v != null).length;
       const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
@@ -1280,7 +1262,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), pick: _pick, pickResult: _pickResult, pickVal: _pickVal, bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1297,13 +1279,6 @@ function fillTeams(){
   sel.innerHTML = '<option value="">All teams</option>' + teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   sel.value = curV;
 }
-let picksCache = null;
-function loadPicks(){
-  if (picksCache) return picksCache;
-  try{ picksCache = JSON.parse(localStorage.getItem("pb_picks_v1") || "{}"); }catch(e){ picksCache = {}; }
-  return picksCache;
-}
-function savePicks(){ try{ localStorage.setItem("pb_picks_v1", JSON.stringify(picksCache || {})); }catch(e){} }
 let commentsCache = null;
 function loadComments(){
   if (commentsCache) return commentsCache;
@@ -1319,31 +1294,8 @@ function deviceId(){
   return id;
 }
 function commentCount(key){ return (loadComments()[key] || []).length; }
-function gradePickFromRow(r, pick){
-  if (!pick || !pick.nextDate) return { result: null, val: null };
-  const idx = r.dates.findIndex(d => d >= pick.nextDate);
-  if (idx < 0) return { result: null, val: null };
-  const v = r.values[idx];
-  if (v === pick.line) return { result: "push", val: v };
-  const hit = pick.choice === "over" ? v > pick.line : v < pick.line;
-  return { result: hit ? "hit" : "miss", val: v };
-}
 function pickCellHTML(r){
-  const pick = r.pick || null;
-  const selO = pick && pick.choice === "over" ? " sel" : "";
-  const selU = pick && pick.choice === "under" ? " sel" : "";
-  let status = "";
-  if (pick){
-    if (r.pickResult === "hit") status = `<div class="small pickres hit">✓ HIT — ${r.pickVal} vs ${pick.line} line</div>`;
-    else if (r.pickResult === "miss") status = `<div class="small pickres miss">✗ MISS — ${r.pickVal} vs ${pick.line} line</div>`;
-    else if (r.pickResult === "push") status = `<div class="small">■ PUSH — ${r.pickVal} vs ${pick.line}</div>`;
-    else status = `<div class="small pickres">⏳ Awaiting ${pick.nextDate ? fmtDate(pick.nextDate) : "next game"}${pick.nextOpp ? " vs " + esc(pick.nextOpp) : ""} — your call: ${pick.choice.toUpperCase()}</div>`;
-  }
-  return `<div class="pickrow"><button class="pickbtn over${selO}"${r.vsOppLine == null && !pick ? " disabled" : ""} data-pick="over" data-pid="${esc(r.id)}" data-market="${esc(r.market)}">▲ OVER</button><button class="pickbtn under${selU}"${r.vsOppLine == null && !pick ? " disabled" : ""} data-pick="under" data-pid="${esc(r.id)}" data-market="${esc(r.market)}">▼ UNDER</button><button class="chatbtn" data-chatkey="${cur}|${esc(r.id)}" data-chattitle="${esc(r.name)}">💬 ${commentCount(cur + "|" + r.id)}</button></div>${status}`;
-}
-function updatePicksCount(){
-  const el = document.getElementById("stPicks");
-  if (el) el.textContent = Object.keys(loadPicks()).length;
+  return `<button class="chatbtn" data-chatkey="${cur}|${esc(r.id)}" data-chattitle="${esc(r.name)}">💬 ${commentCount(cur + "|" + r.id)}</button>`;
 }
 let chatKeyNow = null;
 function openChat(key, title){
@@ -1461,7 +1413,6 @@ function render(){
   const market = $("market").value;
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
-  const minHits = parseInt($("minhits").value || "0", 10);
   const sort = $("sort").value;
   let rows = rowsCache.filter(r=> r.market===market);
   if (team) rows = rows.filter(r=> r.team===team);
@@ -1471,23 +1422,17 @@ function render(){
     noMeetRows = rows.filter(r=> r.histReady && !r.vsOppN);
     rows = rows.filter(r=> !r.histReady || r.vsOppN);
   }
-  if (mode === "over") rows = rows.filter(r=> r.over >= minHits);
-  if (mode === "under") rows = rows.filter(r=> r.under >= minHits);
-  if (mode === "all" && minHits>0) rows = rows.filter(r=> Math.max(r.over, r.under) >= minHits);
   rows.sort((a,b)=>{
-    if (sort==="l5avg") return (b.vsOppAvg || 0) - (a.vsOppAvg || 0);
-    if (sort==="unders") return (b.under - a.under) || ((b.vsOppAvg || 0) - (a.vsOppAvg || 0));
     if (sort==="line") return b.line - a.line;
+    if (sort==="meetings") return (b.vsOppN || 0) - (a.vsOppN || 0) || ((b.vsOppAvg || 0) - (a.vsOppAvg || 0));
     if (sort==="name") return a.name.localeCompare(b.name);
-    const ka = mode==="under" ? b.under : b.over, kb = mode==="under" ? a.under : a.over;
-    return (ka-kb) || ((b.vsOppAvg || 0) - (a.vsOppAvg || 0));
+    return (b.vsOppAvg || 0) - (a.vsOppAvg || 0);
   });
   let hiddenCount = 0;
   if (!showAllRows && rows.length > 120){ hiddenCount = rows.length - 120; rows = rows.slice(0, 120); }
   const tbody = $("rows"); tbody.innerHTML = "";
   rows.forEach(r=>{
     const tr = document.createElement("tr");
-    const hits = mode==="under" ? r.under : r.over;
     const lastVal = r.values[r.values.length-1];
     const l5 = r.values.map((v,i)=>{
       const cls = r.vsList ? "" : (r.marks[i]==="o" ? "o" : r.marks[i]==="u" ? "u" : "p");
@@ -1495,21 +1440,13 @@ function render(){
       const disp = (SPORTS[cur].custom === "ufc" && r.market === "win") ? (v ? "W" : "L") : v;
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
-    const lastMark = r.marks[4];
-    let trend, pillCls = "pill";
-    if (r.streakOver>=2 && r.streakOver>=r.streakUnder){ trend = r.streakOver + " straight overs"; pillCls = "pill hot"; }
-    else if (r.streakUnder>=2){ trend = r.streakUnder + " straight unders"; pillCls = "pill cold"; }
-    else if (lastMark==="o") trend = "Last game \u25B2 OVER";
-    else if (lastMark==="u") trend = "Last game \u25BC UNDER";
-    else if (lastMark === "-") trend = "No book lines yet";
-    else trend = "Last game ■ PUSH";
     tr.innerHTML = `
       <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Next game line"><b>${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
-      <td data-label="Your pick">${pickCellHTML(r)}</td>`;
+      <td data-label="Chat">${pickCellHTML(r)}</td>`;
     tbody.appendChild(tr);
   });
   if (hiddenCount){
@@ -1527,53 +1464,21 @@ function render(){
       nmBody.innerHTML = "";
       [...noMeetRows].sort((a,b)=> a.name.localeCompare(b.name)).forEach(r=>{
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td><td data-label="Your pick">${pickCellHTML(r)}</td>`;
+        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td><td data-label="Chat">${pickCellHTML(r)}</td>`;
         nmBody.appendChild(tr);
       });
     } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }
   }
   $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
-  $("emptyMsg").textContent = rows.length ? "" : "No players match — try lower Min hits or switch Over/Under.";
+  $("emptyMsg").textContent = rows.length ? "" : "No players match — try another team or search.";
 }
-["market","team","minhits","sort"].forEach(id=> $(id).addEventListener("change", render));
+["market","team","sort"].forEach(id=> $(id).addEventListener("change", render));
 $("market").addEventListener("change", ()=>{ fetchOddsBookLines(cur, false).then(()=> scheduleRebuild()); });
-$("sort").addEventListener("change", ()=>{
-  if ($("sort").value === "unders" && mode !== "under"){
-    mode = "under";
-    [...$("modeSeg").children].forEach(x=> x.classList.toggle("on", x.dataset.mode === "under"));
-  }
-  render();
-});
 let _qTimer = null;
 $("q").addEventListener("input", ()=>{ clearTimeout(_qTimer); _qTimer = setTimeout(render, 200); });
-$("modeSeg").addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
-  mode = b.dataset.mode;
-  [...$("modeSeg").children].forEach(x=> x.classList.toggle("on", x===b));
-  render();
-});
 $("reload").addEventListener("click", ()=> loadSport(true));
 
-document.getElementById("rows").addEventListener("click", e=>{
-  const pb = e.target.closest("[data-pick]");
-  if (pb){
-    const row = rowsCache.find(r => String(r.id) === pb.dataset.pid && r.market === pb.dataset.market);
-    if (!row) return;
-    const picks = loadPicks();
-    const key = cur + "|" + row.id + "|" + row.market;
-    if (picks[key] && picks[key].choice === pb.dataset.pick) delete picks[key];
-    else if (row.vsOppLine == null){ /* no vs-opponent median yet: picks need a projected line vs this opponent */ }
-    else picks[key] = { choice: pb.dataset.pick, line: row.nextLine, nextOpp: row.nextGame ? row.nextGame.opp : null, nextDate: row.nextGame ? row.nextGame.date : null, ts: Date.now() };
-    savePicks();
-    row.pick = picks[key] || null;
-    const g = gradePickFromRow(row, row.pick);
-    row.pickResult = row.pick ? g.result : null;
-    row.pickVal = g.val;
-    const td = pb.closest("td[data-label='Your pick']");
-    if (td) td.innerHTML = pickCellHTML(row);
-    updatePicksCount();
-    return;
-  }
+document.addEventListener("click", e=>{
   const cb = e.target.closest("[data-chatkey]");
   if (cb) openChat(cb.dataset.chatkey, cb.dataset.chattitle);
 });
@@ -1595,7 +1500,6 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
 });
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
-updatePicksCount();
 
 document.getElementById("nameReroll").addEventListener("click", showNamePicker);
 document.getElementById("nameGo").addEventListener("click", ()=> chooseName(document.getElementById("nameCustom").value));

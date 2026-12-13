@@ -1,6 +1,6 @@
 {
-  "build": 51,
+  "build": 52,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 51: no-meeting players moved to own section + Meetings column; soft falling-glitter splash; history-ready empty state only when ESPN schedule data returned and next matchups exist."
+  "notes": "Build 52: Over/Under pick system removed entirely (per-player OVER/UNDER buttons, Overs/Unders/Both tabs, Min Hits, hit sorting). Cleaner board: median line + meetings + last-5 vs opponent + chat only. Chat now works in both main and no-meetings sections."
 }
