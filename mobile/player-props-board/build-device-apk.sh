@@ -22,6 +22,8 @@ cat > "$WORK/res/values/themes.xml" <<'EOF'
     <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar">
         <item name="android:windowBackground">@drawable/window_bg</item>
         <item name="android:statusBarColor">#04050d</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
         <item name="android:navigationBarColor">#04050d</item>
     </style>
 </resources>
