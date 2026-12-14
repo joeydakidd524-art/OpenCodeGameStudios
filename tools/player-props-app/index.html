@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 103;
+    var BUNDLED_BUILD = 104;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -530,6 +530,26 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .fd-actions button{width:100%}
   .fd-points{margin:15px 0 0;padding-left:19px;color:#8ea6c8;font-size:13px;line-height:1.55}
   .fd-points li{margin-bottom:4px}
+
+  /* === Compact bookmaker list (Games tab, 8 books) === */
+  .books-note{margin-top:14px;line-height:1.5}
+  #bookList{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+  .book-row{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;overflow:hidden}
+  .book-row.open{border-color:rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.18)}
+  .book-main{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#eaf6ff;padding:13px 14px;cursor:pointer;font:inherit}
+  .book-ic{font-size:21px;line-height:1;flex:0 0 auto}
+  .book-name{font-weight:900;font-size:16.5px;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .book-user{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8ea6c8}
+  .book-chev{color:#67e8f9;font-weight:900;flex:0 0 auto;transition:transform .15s ease}
+  .book-row.open .book-chev{transform:rotate(90deg)}
+  .book-body{padding:2px 14px 15px}
+  .book-body.hidden{display:none}
+  .book-input{margin-top:8px;min-height:46px}
+  .book-actions{display:flex;gap:8px;margin-top:10px}
+  .book-actions .act{flex:1.25}
+  .book-actions .pickbtn{flex:1}
+  .book-actions .logout-btn{flex:1}
+  .book-msg{margin-top:8px;min-height:16px}
 </style>
 </head>
 <body>
@@ -686,28 +706,9 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title" style="font-size:17px">🏟️ Games</div>
-    <div class="fd-card">
-      <div class="fd-head">
-        <div class="fd-title">💰 FanDuel</div>
-        <span id="fdPill" class="fd-pill">Not linked</span>
-      </div>
-      <div class="small" style="margin-top:8px;line-height:1.5">Link your FanDuel account to CONGO for one-tap access from the Games tab. Sign-in always happens on FanDuel’s own secure page — <b>never enter your FanDuel password in CONGO</b>; we don’t ask for it and never store it.</div>
-      <div id="fdStatus" class="small" style="margin-top:12px;font-weight:700;color:#eaf6ff">No FanDuel account linked yet.</div>
-      <input id="fdUser" class="fd-input" type="text" placeholder="Your FanDuel username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
-      <div id="fdMsg" class="small" style="margin-top:8px;min-height:16px"></div>
-      <div class="fd-actions">
-        <button id="fdLink" class="act">🔗 Link FanDuel account</button>
-        <button id="fdOpen" class="pickbtn" style="padding:0 16px">🏟️ Open FanDuel Sportsbook ↗</button>
-        <button id="fdUnlink" class="logout-btn" hidden>Unlink FanDuel</button>
-      </div>
-      <ul class="fd-points">
-        <li>🔒 Your password is never seen or saved by CONGO — linking only remembers your FanDuel username on this device.</li>
-        <li>⚡ One tap from Games opens FanDuel Sportsbook / secure sign-in in your browser or the FanDuel app.</li>
-        <li>🚫 CONGO never places bets, moves money, or holds a balance — it’s a stats app. Wagering happens only on FanDuel.</li>
-        <li>↩️ Unlink anytime with the red button — it deletes the saved username instantly.</li>
-      </ul>
-    </div>
-    <div class="small" style="margin-top:18px;text-align:center">21+ · Gambling problem? Call 1-800-GAMBLER</div>
+    <div class="small books-note">Link your sportsbooks for one-tap access — sign-in always happens on the book’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. Tap a book to link it.</div>
+    <div id="bookList"></div>
+    <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -784,7 +785,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 103; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 104; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1249,38 +1250,115 @@ function wireImgFor(a, cls){
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
-const FD_LOGIN_URL = "https://www.fanduel.com/login";
-const FD_HOME_URL = "https://sportsbook.fanduel.com/";
-function loadFanDuelLink(){ try{ return JSON.parse(localStorage.getItem("pb_fanduel_link") || "null"); }catch(e){ return null; } }
-function saveFanDuelLink(user){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify({ user, ts: Date.now() })); }catch(e){} }
-function openFanDuelURL(url){
+const BOOKMAKERS = [
+  { id: "fanduel", name: "FanDuel", icon: "💰", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/" },
+  { id: "draftkings", name: "DraftKings", icon: "👑", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/" },
+  { id: "betmgm", name: "BetMGM", icon: "🦁", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/" },
+  { id: "caesars", name: "Caesars", icon: "🏛️", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/" },
+  { id: "bet365", name: "bet365", icon: "🌐", login: "https://www.bet365.com/", home: "https://www.bet365.com/" },
+  { id: "fanatics", name: "Fanatics", icon: "🚩", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
+  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
+  { id: "betparx", name: "betPARX", icon: "⭐", login: "https://www.betparx.com/", home: "https://www.betparx.com/" }
+];
+function loadBooksLinks(){
+  let map = {};
+  try{ map = JSON.parse(localStorage.getItem("pb_books_v1") || "{}") || {}; }catch(e){ map = {}; }
+  if (!map.fanduel){
+    try{
+      const old = JSON.parse(localStorage.getItem("pb_fanduel_link") || "null");
+      if (old && old.user){ map.fanduel = old; saveBooksLinks(map); }
+    }catch(e){}
+  }
+  return map;
+}
+function saveBooksLinks(map){ try{ localStorage.setItem("pb_books_v1", JSON.stringify(map)); }catch(e){} }
+function openBookURL(url){
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
   window.open(url, "_blank");
 }
-function renderFanDuelLink(){
-  const pill = document.getElementById("fdPill");
-  const status = document.getElementById("fdStatus");
-  const inp = document.getElementById("fdUser");
-  const linkBtn = document.getElementById("fdLink");
-  const unlinkBtn = document.getElementById("fdUnlink");
-  if (!pill || !status) return;
-  const link = loadFanDuelLink();
-  if (link && link.user){
-    pill.textContent = "● LINKED";
-    pill.classList.add("linked");
-    status.innerHTML = "✅ Linked as <b>" + esc(link.user) + "</b>" + (link.ts ? " · since " + esc(fmtDate(new Date(link.ts).toISOString())) : "");
-    if (inp && document.activeElement !== inp) inp.value = link.user;
-    if (linkBtn) linkBtn.textContent = "🔗 Update FanDuel link";
-    if (unlinkBtn) unlinkBtn.hidden = false;
-  } else {
-    pill.textContent = "Not linked";
-    pill.classList.remove("linked");
-    status.textContent = "No FanDuel account linked yet.";
-    if (linkBtn) linkBtn.textContent = "🔗 Link FanDuel account";
-    if (unlinkBtn) unlinkBtn.hidden = true;
-  }
+let _bookExpanded = null;
+function renderBooks(){
+  const list = document.getElementById("bookList");
+  if (!list) return;
+  const links = loadBooksLinks();
+  list.innerHTML = BOOKMAKERS.map(bk => {
+    const lk = links[bk.id];
+    const linked = !!(lk && lk.user);
+    const open = _bookExpanded === bk.id;
+    return `<div class="book-row${open ? " open" : ""}" data-book="${esc(bk.id)}">
+      <button type="button" class="book-main" data-action="toggle">
+        <span class="book-ic">${esc(bk.icon)}</span>
+        <span class="book-name">${esc(bk.name)}</span>
+        ${linked ? `<span class="book-user">${esc(lk.user)}</span>` : `<span class="book-user"></span>`}
+        <span class="fd-pill${linked ? " linked" : ""}">${linked ? "● LINKED" : "Link"}</span>
+        <span class="book-chev">▸</span>
+      </button>
+      <div class="book-body${open ? "" : " hidden"}">
+        <div class="small book-status">${linked ? "✅ Linked as <b>" + esc(lk.user) + "</b>" + (lk.ts ? " · since " + esc(fmtDate(new Date(lk.ts).toISOString())) : "") : "Not linked yet — enter your " + esc(bk.name) + " username/email, then tap Link to sign in securely on " + esc(bk.name) + "’s page."}</div>
+        <input class="fd-input book-input" type="text" placeholder="${esc(bk.name)} username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" value="${linked ? esc(lk.user) : ""}">
+        <div class="small book-msg"></div>
+        <div class="book-actions">
+          <button type="button" class="act" data-action="link">🔗 ${linked ? "Update link" : "Link account"}</button>
+          <button type="button" class="pickbtn" data-action="open" style="padding:0 12px">Open ${esc(bk.name)} ↗</button>
+          ${linked ? `<button type="button" class="logout-btn" data-action="unlink">Unlink</button>` : ""}
+        </div>
+      </div>
+    </div>`;
+  }).join("");
 }
+document.getElementById("bookList")?.addEventListener("click", (e) => {
+  const btn = e.target.closest && e.target.closest("[data-action]");
+  if (!btn) return;
+  const row = e.target.closest("[data-book]");
+  if (!row) return;
+  const bk = BOOKMAKERS.find(x => x.id === row.dataset.book);
+  if (!bk) return;
+  const action = btn.dataset.action;
+  const msg = row.querySelector(".book-msg");
+  if (action === "toggle"){
+    _bookExpanded = _bookExpanded === bk.id ? null : bk.id;
+    renderBooks();
+    return;
+  }
+  if (action === "open"){ openBookURL(bk.home); return; }
+  if (action === "unlink"){
+    const links = loadBooksLinks();
+    delete links[bk.id];
+    saveBooksLinks(links);
+    if (bk.id === "fanduel"){ try{ localStorage.removeItem("pb_fanduel_link"); }catch(err){} }
+    renderBooks();
+    return;
+  }
+  if (action === "link"){
+    const inp = row.querySelector(".book-input");
+    const user = ((inp && inp.value) || "").trim();
+    if (user.length < 3 || /\s/.test(user)){
+      if (msg) msg.textContent = "Enter your " + bk.name + " username or email, then tap Link — you’ll sign in securely on " + bk.name + "’s page. Never type a book password into CONGO.";
+      if (inp) inp.focus();
+      return;
+    }
+    const links = loadBooksLinks();
+    links[bk.id] = { user, ts: Date.now() };
+    saveBooksLinks(links);
+    if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(links[bk.id])); }catch(err){} }
+    _bookExpanded = bk.id;
+    renderBooks();
+    const row2 = document.querySelector('[data-book="' + bk.id + '"]');
+    const msg2 = row2 && row2.querySelector(".book-msg");
+    if (msg2) msg2.textContent = "Opening " + bk.name + " secure sign-in… sign in there, then come back. CONGO never sees your password.";
+    openBookURL(bk.login);
+  }
+});
+document.getElementById("bookList")?.addEventListener("keydown", (e) => {
+  if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("book-input")) return;
+  const row = e.target.closest("[data-book]");
+  const btn = row && row.querySelector('[data-action="link"]');
+  if (btn) btn.click();
+});
+document.getElementById("bookList")?.addEventListener("pointerdown", (e) => {
+  if (e.target.classList && e.target.classList.contains("book-input")) e.target.focus();
+});
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
@@ -2544,7 +2622,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = "Erase local profile completely"; }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -3123,7 +3201,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
   document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
-  if (tnav === "games") renderFanDuelLink();
+  if (tnav === "games") renderBooks();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "profile") showProfile();
@@ -3194,29 +3272,7 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow());
-document.getElementById("fdLink")?.addEventListener("click", () => {
-  const inp = document.getElementById("fdUser");
-  const msg = document.getElementById("fdMsg");
-  const user = ((inp && inp.value) || "").trim();
-  if (user.length < 3 || /\s/.test(user)){
-    if (msg) msg.textContent = "Enter your FanDuel username or email, then tap Link — you’ll sign in securely on FanDuel’s page. Never type your FanDuel password into CONGO.";
-    if (inp) inp.focus();
-    return;
-  }
-  saveFanDuelLink(user);
-  renderFanDuelLink();
-  if (msg) msg.textContent = "Opening FanDuel secure sign-in… sign in there, then come back. CONGO never sees your password.";
-  openFanDuelURL(FD_LOGIN_URL);
-});
-document.getElementById("fdOpen")?.addEventListener("click", () => openFanDuelURL(FD_HOME_URL));
-document.getElementById("fdUnlink")?.addEventListener("click", () => {
-  try{ localStorage.removeItem("pb_fanduel_link"); }catch(e){}
-  const inp = document.getElementById("fdUser"); if (inp) inp.value = "";
-  renderFanDuelLink();
-  const msg = document.getElementById("fdMsg"); if (msg) msg.textContent = "FanDuel unlinked — saved username deleted from this device.";
-});
-document.getElementById("fdUser")?.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("fdLink")?.click(); });
-document.getElementById("fdUser")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); });
+
 document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer);

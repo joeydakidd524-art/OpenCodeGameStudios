@@ -1,6 +1,6 @@
 {
-  "build": 103,
+  "build": 104,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 103: Games tab now has FanDuel account linking - enter your FanDuel username/email, tap Link, and sign in securely on FanDuel's own page (CONGO never asks for, sees, or stores your FanDuel password; only the username is saved on-device). Linked state with one-tap Sportsbook access, update and unlink included."
+  "notes": "Build 104: Games tab compressed into 8 compact bookmaker rows (FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock Bet, betPARX) - tap a row to expand its link form; each book links the same secure way (username saved on-device only, sign-in on the book's own page, one-tap open, unlink). Existing FanDuel link carries over automatically."
 }
