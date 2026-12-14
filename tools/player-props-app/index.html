@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 89;
+    var BUNDLED_BUILD = 90;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -22,7 +22,7 @@
 </script>
 <script>
 window.__splashT0 = Date.now();
-try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = window.__needName || !(localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){ window.__needName = false; window.__needAuth = false; }
+try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = true; }catch(e){ window.__needName = false; window.__needAuth = false; }
 window.__splashMinMs = 3000;
 window.__splashP = 0;
 window.__splashDone = false;
@@ -33,7 +33,7 @@ window.setSplashProgress = function(p){
   var els = document.querySelectorAll(".splash-letter"); els.forEach(function(el, i){ el.classList.toggle("on", disp >= (i/Math.max(1, els.length))*100); });
   var bf = document.getElementById("splashBarFill"); if (bf) bf.style.width = disp + "%";
 };
-document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgress(1); });
+document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); window.setSplashProgress(1); });
 window.hideSplash = function(force){
   if ((window.__needName || window.__needAuth) && !force) return;
   var el = document.getElementById("splash");
@@ -42,7 +42,7 @@ window.hideSplash = function(force){
     window.__splashDone = true; window.__splashHiding = true;
     window.setSplashProgress(100);
     setTimeout(function(){ el.classList.add("hide"); }, 150);
-    setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); }, 750);
+    setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); if (!window.__needAuth) document.body.classList.remove("nav-locked"); }, 750);
   };
   if (force){ finishNow(); return; }
   var remain = window.__splashMinMs - (Date.now() - window.__splashT0);
@@ -316,6 +316,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  body.nav-locked .bottomnav{display:none}
+  .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
+  .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
@@ -635,6 +638,7 @@ try{
       <div class="small" id="authRecoverHint" style="margin-top:6px;text-align:left"></div>
       <button id="authErase" type="button">Erase local profile completely</button>
     </div>
+    <label class="auth-remember"><input type="checkbox" id="authRemember"> Save my username &amp; password on this device (skip typing next time)</label>
     <button id="authGo" class="act" style="width:100%;margin-top:16px">Create account</button>
     <div class="small" style="margin-top:10px">🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — CONGO is a stats app only. <a href="#" class="terms-open" data-sec="privacy">How your data stays private</a></div>
     <div class="small" style="margin-top:12px">By continuing you agree to the <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></div>
@@ -662,7 +666,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 89; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 90; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -956,14 +960,14 @@ function parseUfcEvent(detail, event){
 let newsCache = {};
 const newsTs = {};
 const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-async function fetchNews(key){
+async function fetchNews(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return [];
   const ck = "propsNews.v2." + key;
-  if (newsCache[key] && Date.now() - (newsTs[key] || 0) < 2*3600000) return newsCache[key];
+  if (!force && newsCache[key] && Date.now() - (newsTs[key] || 0) < 15*60000) return newsCache[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
-    if (c && Date.now() - c.ts < 2*3600000){ newsCache[key] = c.articles; newsTs[key] = c.ts; return c.articles; }
+    if (!force && c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; newsTs[key] = c.ts; return c.articles; }
   }catch(e){}
   try{
     const d = await fetchJSON(`${API}${cfg.path}/news?limit=60`);
@@ -1003,10 +1007,21 @@ function playerFlag(name){
   return null;
 }
 const wireScoresBySport = {}, wireScoresTs = {};
-async function fetchWireScores(key){
+let _wireAutoTimer = null;
+function refreshWireNow(){
+  fetchNews(cur, true).then(() => renderNews());
+  fetchWireScores(cur, true).then(() => renderWireScores());
+}
+function startWireAutoRefresh(){
+  stopWireAutoRefresh();
+  _wireAutoTimer = setInterval(() => { if (document.body.classList.contains("wire-open")) refreshWireNow(); }, 5*60000);
+}
+function stopWireAutoRefresh(){ if (_wireAutoTimer){ clearInterval(_wireAutoTimer); _wireAutoTimer = null; } }
+document.addEventListener("visibilitychange", () => { if (!document.hidden && document.body.classList.contains("wire-open")) refreshWireNow(); });
+async function fetchWireScores(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return;
-  if (wireScoresBySport[key] && Date.now() - wireScoresTs[key] < 10*60000) return;
+  if (!force && wireScoresBySport[key] && Date.now() - wireScoresTs[key] < 10*60000) return;
   if (cfg.custom === "ufc"){ wireScoresBySport[key] = []; wireScoresTs[key] = Date.now(); return; }
   const seen = new Set(); const out = [];
   const days = [0, -1].map(o => ymd(new Date(Date.now() + o*86400000)));
@@ -2227,9 +2242,23 @@ function eraseLocalProfile(btn){
   try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
+async function initAuth(){
+  try{
+    const tok = localStorage.getItem("pb_token") || "";
+    const th = localStorage.getItem("pb_token_hash") || "";
+    const nm = (localStorage.getItem("pb_name") || "").trim();
+    if (tok && th && nm && (await hashPassword("tok:" + tok)) === th){
+      return finishAuth(nm);
+    }
+  }catch(e){}
+  showAuthGate();
+}
 function showAuthGate(){
   const picker = document.getElementById("namePicker");
   if (!picker) return;
+  document.body.classList.add("nav-locked");
+  const rem0 = document.getElementById("authRemember");
+  if (rem0) rem0.checked = false;
   const existing = authExistingName();
   let hasHash = "";
   try{ hasHash = (localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){}
@@ -2270,6 +2299,22 @@ function showAuthGate(){
 async function finishAuth(name){
   window.__needName = false;
   window.__needAuth = false;
+  document.body.classList.remove("nav-locked");
+  if (window.__authManual){
+    window.__authManual = false;
+    try{
+      const rem = document.getElementById("authRemember");
+      if (rem && rem.checked){
+        let tok = "";
+        try{ tok = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""); }catch(e){ tok = "tok" + Date.now().toString(36) + Math.random().toString(36).slice(2); }
+        localStorage.setItem("pb_token", tok);
+        localStorage.setItem("pb_token_hash", await hashPassword("tok:" + tok));
+      } else {
+        localStorage.removeItem("pb_token");
+        localStorage.removeItem("pb_token_hash");
+      }
+    }catch(e){}
+  }
   const picker = document.getElementById("namePicker");
   if (picker) picker.classList.add("hidden");
   const cnt = document.getElementById("chatNameText");
@@ -2279,6 +2324,7 @@ async function finishAuth(name){
 }
 async function submitAuth(){
   const mode = window.__authMode || "create";
+  window.__authManual = true;
   const userEl = document.getElementById("authUser");
   const pwEl = document.getElementById("authPw");
   const pw2El = document.getElementById("authPw2");
@@ -2694,8 +2740,10 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   const tnav = b.dataset.nav;
   closeProfile();
   document.getElementById("termsSheet")?.classList.add("hidden");
+  if (tnav !== "news") stopWireAutoRefresh();
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
+  if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "profile") showProfile();
   else if (tnav === "games") window.scrollTo({ top: 0, behavior: "smooth" });
@@ -2742,12 +2790,13 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
   btn.classList.remove("armed");
   closeProfile();
   document.body.classList.remove("wire-open");
+  try{ localStorage.removeItem("pb_token"); localStorage.removeItem("pb_token_hash"); }catch(e){}
   window.__needAuth = true;
   showAuthGate();
 });
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
-document.getElementById("wireClose")?.addEventListener("click", ()=>{ document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "games")); });
+document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "games")); });
 document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a");
   if (!link) return;
@@ -2780,7 +2829,7 @@ document.getElementById("chatEmojis").addEventListener("click", e=>{
   inp.value += b.dataset.emoji;
   inp.focus();
 });
-if (window.__needAuth || window.__needName) showAuthGate();
+if (window.__needAuth || window.__needName) initAuth();
 
 buildTabs();
 fillMarkets();

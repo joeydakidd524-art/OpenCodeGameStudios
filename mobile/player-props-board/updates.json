@@ -1,6 +1,6 @@
 {
-  "build": 89,
+  "build": 90,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 89: chat self-trims to the most recent 50 messages per room (sliding window on send/receive/open) - bounded DOM + storage per room so chat stays fast; relay-side copies expire on their own."
+  "notes": "Build 90: Live Wire auto-refreshes (force-refresh on open + every 5 min while open + on visibility return, news cache 15min); bottom nav hidden during splash/login; save-credentials opt-in - auto-login only via saved token the user chose, logout clears it, otherwise password required every launch."
 }
