@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 72;
+    var BUNDLED_BUILD = 73;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -340,6 +340,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .wire-story{display:flex;gap:12px;align-items:center;text-decoration:none;color:#eaf6ff;background:#141a29;border:1px solid rgba(103,210,255,.12);border-radius:14px;padding:10px;margin-bottom:10px}
   .wire-thumb{width:76px;height:58px;object-fit:cover;border-radius:10px;background:#0d1220;flex:0 0 auto}
   .wire-thumb-ph{display:flex;align-items:center;justify-content:center;font-size:24px}
+  .wire-fallback-img{object-fit:contain !important;padding:14px;background:#141a29}
   .wire-story-title{font-size:15px;font-weight:800;line-height:1.35}
   .wire-story-meta{font-size:12px;color:#8ea6c8;margin-top:4px}
   /* === Search suggestions dropdown === */
@@ -529,7 +530,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 72; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 73; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -826,7 +827,7 @@ const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\
 async function fetchNews(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return [];
-  const ck = "propsNews.v1." + key;
+  const ck = "propsNews.v2." + key;
   if (newsCache[key] && Date.now() - (newsTs[key] || 0) < 2*3600000) return newsCache[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -919,7 +920,70 @@ function renderWireScores(){
   const logo = (abbr, id) => id ? `<img class="ws-logo" src="${esc(teamLogoURL(cfg, abbr, id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
   box.innerHTML = list.map(g => `<div class="wire-score"><span class="ws-team">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b><i>${esc(g.awayScore)}</i></span><span class="ws-mid">${esc(g.status || "")}</span><span class="ws-team">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b><i>${esc(g.homeScore)}</i></span></div>`).join("");
 }
+let _wireTeamMap = new Map(), _wirePlayers = [], _wireSurname = new Map();
+function buildWireLookup(){
+  _wireTeamMap = new Map(); _wirePlayers = []; _wireSurname = new Map();
+  const cfg = SPORTS[cur];
+  const addTeam = (name, abbr, id) => {
+    const k = normName(name || "");
+    if (k && !_wireTeamMap.has(k)) _wireTeamMap.set(k, { name: name || "", abbr: abbr || "", id: id || "" });
+  };
+  const nm = nextBySport[cur];
+  if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; addTeam(tk, e.teamAbbr, e.teamId); addTeam(e.opp, e.oppAbbr, e.oppId); }
+  const seenP = new Set();
+  for (const g of (gamesCache || [])) for (const pl of (g.players || [])){
+    addTeam(pl.team, pl.teamAbbr, pl.teamId);
+    const pid = String(pl.id);
+    if (pid && !seenP.has(pid)){ seenP.add(pid); _wirePlayers.push({ id: pid, name: pl.name, team: pl.team }); }
+  }
+  _wirePlayers.sort((a,b) => b.name.length - a.name.length);
+  const surCount = new Map();
+  for (const pl of _wirePlayers){
+    const parts = normName(pl.name).split(" ").filter(w => w && !["jr", "sr", "ii", "iii", "iv"].includes(w));
+    const sur = parts[parts.length - 1] || "";
+    if (sur) surCount.set(sur, (surCount.get(sur) || 0) + 1);
+  }
+  for (const pl of _wirePlayers){
+    const parts = normName(pl.name).split(" ").filter(w => w && !["jr", "sr", "ii", "iii", "iv"].includes(w));
+    const sur = parts[parts.length - 1] || "";
+    if (sur && surCount.get(sur) === 1) _wireSurname.set(sur, pl);
+  }
+}
+function wireFallbackFor(a){
+  const cfg = SPORTS[cur];
+  const rawText = (a.headline || "") + " " + (a.description || "");
+  const text = normName(rawText);
+  let player = null;
+  for (const pl of _wirePlayers){ if (text.includes(normName(pl.name))){ player = pl; break; } }
+  if (!player){
+    const surnames = [..._wireSurname.keys()].sort((x,y) => y.length - x.length);
+    for (const sur of surnames){ if (new RegExp("(^|[^a-z])" + sur.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)").test(text)){ player = _wireSurname.get(sur); break; } }
+  }
+  const teamOf = (t) => t && t.id ? teamLogoURL(cfg, t.abbr, t.id) : "";
+  if (player){
+    const t = _wireTeamMap.get(normName(player.team || ""));
+    const url = teamOf(t);
+    if (url) return { url, logo: true };
+  }
+  const teamsSorted = [..._wireTeamMap.entries()].sort((x,y) => y[0].length - x[0].length);
+  for (const [k, t] of teamsSorted){
+    if (text.includes(k)) return { url: teamOf(t), logo: true };
+  }
+  const upper = rawText.toUpperCase();
+  for (const [k, t] of teamsSorted){
+    if (t.abbr && new RegExp("\\b" + t.abbr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(upper)) return { url: teamOf(t), logo: true };
+  }
+  return null;
+}
+function wireImgFor(a, cls){
+  const fb = wireFallbackFor(a);
+  const primary = a.image || (fb ? fb.url : "");
+  if (!primary) return `<div class="${cls} wire-thumb-ph">${SPORTS[cur].emoji || "📰"}</div>`;
+  const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
+  return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
+}
 function renderNews(){
+  buildWireLookup();
   const cfg = SPORTS[cur];
   const arts = newsCache[cur] || [];
   const titleEl = document.getElementById("newsSport");
@@ -942,8 +1006,8 @@ function renderNews(){
   };
   const hero = arts[0];
   list.innerHTML =
-    `<a class="wire-hero" href="${esc(hero.url)}"${tgt}>${hero.image ? `<img class="wire-hero-img" src="${esc(hero.image)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a>` +
-    arts.slice(1, 12).map(a => `<a class="wire-story" href="${esc(a.url)}"${tgt}>${a.image ? `<img class="wire-thumb" src="${esc(a.image)}" alt="" loading="lazy" onerror="this.style.display='none'">` : '<div class="wire-thumb wire-thumb-ph">📰</div>'}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a>`).join("");
+    `<a class="wire-hero" href="${esc(hero.url)}"${tgt}>${wireImgFor(hero, "wire-hero-img")}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a>` +
+    arts.slice(1, 12).map(a => `<a class="wire-story" href="${esc(a.url)}"${tgt}>${wireImgFor(a, "wire-thumb")}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a>`).join("");
 }
 let nextBySport = {};
 const nextTs = {};
