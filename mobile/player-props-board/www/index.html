@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 81;
+    var BUNDLED_BUILD = 82;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -413,6 +413,11 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   .auth-shake{animation:authShake .4s ease}
   @keyframes authShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+  /* === Terms sheet always on top + solid; recovery panel === */
+  #termsSheet{z-index:1300;background:#0a0e1a}
+  #authRecoverWrap{margin-top:4px}
+  #authErase{display:block;background:none;border:0;color:#fb7185;font-size:12px;margin:12px auto 0;cursor:pointer;text-decoration:underline}
+
 
   header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
@@ -595,9 +600,16 @@ try{
       <label class="auth-label" for="authPw2">Confirm password</label>
       <div class="chatrow"><input id="authPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat password"><button type="button" class="pickbtn auth-eye" data-eye="authPw2" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
     </div>
+    <div id="authRecoverWrap" hidden>
+      <label class="auth-label" for="authRecovery" id="authRecoveryLabel">Recovery email or phone (optional)</label>
+      <input id="authRecovery" type="text" placeholder="you@email.com or phone number" autocomplete="off">
+      <div class="small" id="authRecoverHint" style="margin-top:6px;text-align:left"></div>
+      <button id="authErase" type="button">Erase local profile completely</button>
+    </div>
     <button id="authGo" class="act" style="width:100%;margin-top:16px">Create account</button>
+    <div class="small" style="margin-top:10px">🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — CONGO is a stats app only. <a href="#" class="terms-open" data-sec="privacy">How your data stays private</a></div>
     <div class="small" style="margin-top:12px">By continuing you agree to the <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></div>
-    <button id="authReset" type="button" class="auth-reset">Forgot password? Reset local profile</button>
+    <button id="authReset" type="button" class="auth-reset">Forgot password?</button>
   </div>
 </div>
 <div id="termsSheet" class="hidden">
@@ -610,7 +622,7 @@ try{
     <p>Rewards (XP, levels, badges) are virtual recognition inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
-    <p>CONGO collects no personal data. There are no accounts, ads, analytics, or trackers. Your display name, picks, comments, and rewards are stored only in this app's local storage on your device (WebView localStorage) and are never transmitted to the developer. Deleting the app or clearing its storage deletes that data. Article links open ESPN in your browser.</p>
+    <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, XP and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
     <p>Questions: contact the app developer via the store listing.</p>
   </div>
 </div>
@@ -620,7 +632,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 81; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 82; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2111,6 +2123,44 @@ function authError(msg){
   const card = document.querySelector(".auth-card");
   if (card){ card.classList.remove("auth-shake"); void card.offsetWidth; card.classList.add("auth-shake"); }
 }
+function validContact(v){
+  const s = String(v || "").trim();
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s)) return true;
+  const digits = s.replace(/\D/g, "");
+  return digits.length >= 7 && digits.length <= 15;
+}
+function startRecovery(){
+  window.__authMode = "recover";
+  const wrap = document.getElementById("authRecoverWrap");
+  if (wrap) wrap.hidden = false;
+  const cw = document.getElementById("authConfirmWrap");
+  if (cw) cw.style.display = "";
+  const pl = document.getElementById("authPwLabel");
+  if (pl) pl.textContent = "New password";
+  const go = document.getElementById("authGo");
+  if (go) go.textContent = "Reset password & enter";
+  const sub = document.getElementById("authSub");
+  if (sub) sub.textContent = "Forgot it? Enter the recovery email/phone saved on this device (or a new one if you never saved one), then set a new password.";
+  let saved = "";
+  try{ saved = (localStorage.getItem("pb_recovery") || "").trim(); }catch(e){}
+  const hint = document.getElementById("authRecoverHint");
+  if (hint) hint.textContent = saved ? "Recovery contact on file: " + saved : "No recovery contact saved yet — enter one now and it will be saved on this device only.";
+  const rec = document.getElementById("authRecovery");
+  if (rec && saved) rec.value = saved;
+  const err = document.getElementById("authError");
+  if (err) err.hidden = true;
+}
+let _eraseArmed = false;
+function eraseLocalProfile(btn){
+  if (!_eraseArmed){
+    _eraseArmed = true;
+    if (btn) btn.textContent = "Tap again to erase everything on this device";
+    setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = "Erase local profile completely"; }, 4000);
+    return;
+  }
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ location.reload(); }catch(e){}
+}
 function showAuthGate(){
   const picker = document.getElementById("namePicker");
   if (!picker) return;
@@ -2133,6 +2183,10 @@ function showAuthGate(){
   if (pwLabel) pwLabel.textContent = mode === "login" ? "Password" : "Create password";
   if (confirmWrap) confirmWrap.style.display = mode === "login" ? "none" : "";
   if (suggestBtn) suggestBtn.style.display = mode === "create" ? "" : "none";
+  const recoverWrap = document.getElementById("authRecoverWrap");
+  if (recoverWrap) recoverWrap.hidden = (mode === "login");
+  const recLabel = document.getElementById("authRecoveryLabel");
+  if (recLabel) recLabel.textContent = "Recovery email or phone (optional)";
   if (resetBtn) resetBtn.style.display = mode === "create" ? "none" : "";
   if (userEl){
     userEl.value = existing || "";
@@ -2167,10 +2221,13 @@ async function submitAuth(){
     if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const recVal = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (recVal && !validContact(recVal)) return authError("Recovery contact must look like an email or phone number — or leave it blank.");
     const hash = await hashPassword(pw);
     try{
       localStorage.setItem("pb_name", user);
       localStorage.setItem("pb_pw_hash", hash);
+      if (recVal) localStorage.setItem("pb_recovery", recVal);
       if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString());
     }catch(e){}
     return finishAuth(user);
@@ -2179,9 +2236,25 @@ async function submitAuth(){
     if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const recVal2 = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (recVal2 && !validContact(recVal2)) return authError("Recovery contact must look like an email or phone number — or leave it blank.");
     const hash = await hashPassword(pw);
-    try{ localStorage.setItem("pb_name", user); localStorage.setItem("pb_pw_hash", hash); }catch(e){}
+    try{ localStorage.setItem("pb_name", user); localStorage.setItem("pb_pw_hash", hash); if (recVal2) localStorage.setItem("pb_recovery", recVal2); }catch(e){}
     return finishAuth(user);
+  }
+  if (mode === "recover"){
+    const contact = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (!validContact(contact)) return authError("Enter the recovery email or phone you saved on this device (or a new one if you never saved one).");
+    let savedRec = "";
+    try{ savedRec = (localStorage.getItem("pb_recovery") || "").trim(); }catch(e){}
+    const digitsOf = s => String(s || "").replace(/\D/g, "");
+    const matchesSaved = !savedRec || normName(contact) === normName(savedRec) || (digitsOf(contact).length >= 7 && digitsOf(contact) === digitsOf(savedRec));
+    if (!matchesSaved) return authError("That doesn't match the recovery contact saved on this device.");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const hash = await hashPassword(pw);
+    try{ localStorage.setItem("pb_recovery", contact); localStorage.setItem("pb_pw_hash", hash); }catch(e){}
+    return finishAuth(authExistingName() || user);
   }
   const existing = authExistingName();
   if (normName(user) !== normName(existing)) return authError("That username doesn't match this device's profile.");
@@ -2191,13 +2264,7 @@ async function submitAuth(){
   if (!stored || hash !== stored) return authError("Incorrect password — try again.");
   return finishAuth(existing);
 }
-function resetAuthProfile(){
-  let ok = false;
-  try{ ok = confirm("Reset this device profile? Your username, password, favorites and XP on this device will be cleared and you'll create a fresh profile."); }catch(e){ ok = false; }
-  if (!ok) return;
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards"].forEach(k => localStorage.removeItem(k)); }catch(e){}
-  try{ location.reload(); }catch(e){}
-}
+function resetAuthProfile(){ startRecovery(); }
 function openTerms(sec){
   const sh = document.getElementById("termsSheet");
   sh.classList.remove("hidden");
@@ -2539,6 +2606,7 @@ document.getElementById("authUser")?.addEventListener("keydown", e=>{ if (e.key 
 ["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); }));
 document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; }));
 document.getElementById("authReset")?.addEventListener("click", resetAuthProfile);
+document.getElementById("authErase")?.addEventListener("click", (e) => eraseLocalProfile(e.currentTarget));
 document.querySelectorAll(".auth-card input").forEach(el => el.addEventListener("pointerdown", () => { if (!el.disabled) el.focus(); }));
 document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden"));
 document.addEventListener("click", e=>{

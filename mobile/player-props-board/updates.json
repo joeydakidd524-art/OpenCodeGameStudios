@@ -1,6 +1,6 @@
 {
-  "build": 81,
+  "build": 82,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 81: username field at the account gate is editable in every mode (create / set-password / login) so the keyboard opens on tap; changing it in set-password mode updates the locked chat identity to the new username."
+  "notes": "Build 82: Terms & Privacy now open as a solid topmost sheet above every screen (incl. the auth gate); Forgot password is a working recovery flow (optional recovery email/phone saved on-device only, verify-to-reset), plus a double-tap erase fallback; encryption/no-tracking assurances on the gate and in Privacy."
 }
