@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 97;
+    var BUNDLED_BUILD = 98;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -704,7 +704,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 97; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 98; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1008,7 +1008,7 @@ async function fetchNews(key, force){
     if (!force && c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; newsTs[key] = c.ts; return c.articles; }
   }catch(e){}
   try{
-    const d = await fetchJSON(`${API}${cfg.path}/news?limit=60`);
+    const d = await fetchJSON(`${API}${cfg.path}/news?limit=60${force ? `&_=${Date.now()}` : ""}`);
     const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
       published: a.published || "", image: (((a.images || [])[0] || {}).url || ""), url: (((a.links && a.links.web && a.links.web.href) || "").replace(/^http:/, "https:")) })).filter(a=>a.headline);
     newsCache[key] = arts; newsTs[key] = Date.now();
@@ -1065,7 +1065,7 @@ async function fetchWireScores(key, force){
   const days = [0, -1].map(o => ymd(new Date(Date.now() + o*86400000)));
   await pool(days, 2, async ds => {
     try{
-      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
+      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}${cfg.groups ? `&groups=${cfg.groups}` : ""}${force ? `&_=${Date.now()}` : ""}`);
       for (const e of (d.events || [])){
         if (!e || seen.has(e.id)) continue;
         seen.add(e.id);
@@ -1183,7 +1183,7 @@ function renderNews(){
     if (upd) upd.textContent = "";
     return;
   }
-  if (upd) upd.textContent = "Updated " + timeAgo(arts[0].published) + " \u2022 ESPN";
+  if (upd) upd.textContent = "Updated " + (newsTs[cur] ? new Date(newsTs[cur]).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) : timeAgo(arts[0].published)) + " \u2022 ESPN";
   const tgt = /Android/i.test(navigator.userAgent) ? "" : ' target="_blank" rel="noopener"';
   const tagFor = (a) => {
     const txt = normName(a.headline + " " + a.description);

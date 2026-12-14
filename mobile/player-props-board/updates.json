@@ -1,6 +1,6 @@
 {
-  "build": 97,
+  "build": 98,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 97: center C orb is now the dedicated Home tab keeping the full board exactly as-is; the \ud83c\udfdf\ufe0f Games tab opens a brand-new clean full-screen Games page (empty placeholder ready for the next feature), fully separated from the board."
+  "notes": "Build 98: Live Wire freshness made visible + real - header shows last-refresh clock time (not oldest-article age), forced refreshes (on open / every 5 min / on return) now cache-bust news + scores URLs so no stale WebView/CDN response can be served."
 }
