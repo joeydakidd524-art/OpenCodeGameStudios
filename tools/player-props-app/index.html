@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 123;
+    var BUNDLED_BUILD = 124;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -795,7 +795,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 123; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 124; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -876,14 +876,14 @@ const SPORTS = {
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaaf:{ label:"NCAAF", emoji:"🎓🏈", tint:"rgba(59,90,246,.20)", logo:{league:"ncaa", key:"id"}, path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  ncaaf:{ label:"NCAAF", emoji:"🎓🏈", tint:"rgba(59,90,246,.20)", roster:true, rosterTrackedOnly:true, logo:{league:"ncaa", key:"id"}, path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rushing Yards",get:s=>gVal(s,"rushing","YDS")},
       {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
       {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
       {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
-  ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", logo:{league:"ncaa", key:"id"}, path:"basketball/mens-college-basketball", windowDays:28, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
+  ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", roster:true, rosterTrackedOnly:true, logo:{league:"ncaa", key:"id"}, path:"basketball/mens-college-basketball", windowDays:28, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
       {key:"REB",label:"Rebounds",get:s=>anyVal(s,"REB")},
@@ -1780,7 +1780,7 @@ async function fetchRosters(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.roster) return;
   if (!force && rosterBySport[key] && Date.now() - rosterTs[key] < 2*3600000) return;
-  const rck = "propsRoster.v1." + key;
+  const rck = "propsRoster.v2." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(rck) || "null");
@@ -1793,7 +1793,16 @@ async function fetchRosters(key, force){
     const d = await fetchJSON(`${API}${cfg.path}/teams`);
     const leagues = ((d.sports || [])[0] || {}).leagues || [];
     const teams = ((leagues[0] || {}).teams) || [];
-    const teamObjs = teams.map(x => x.team).filter(Boolean);
+    let teamObjs = teams.map(x => x.team).filter(Boolean);
+    if (cfg.rosterTrackedOnly){
+      try{ if (!nextBySport[key]) await fetchNextGames(key); }catch(e){}
+      const nm2 = nextBySport[key];
+      if (nm2 && nm2.byTeam){
+        const keepNames = new Set();
+        for (const tk2 in nm2.byTeam){ keepNames.add(tk2); const e2 = nm2.byTeam[tk2]; if (e2.opp) keepNames.add(normName(e2.opp)); }
+        teamObjs = teamObjs.filter(tm => keepNames.has(normName(tm.displayName)));
+      }
+    }
     teamObjs.forEach(tm => { teamsByName[normName(tm.displayName)] = tm; });
     rosterTeamsBySport[key] = teamsByName;
     await pool(teamObjs, 10, async tm => {
@@ -1801,7 +1810,7 @@ async function fetchRosters(key, force){
         const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
         for (const a of (r.athletes || [])){
           const aid = String(a.id || "");
-          if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || "") };
+          if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || ""), name: a.displayName || "", status: (a.status && (a.status.abbreviation || a.status.name)) || "" };
         }
       }catch(e){}
     });
@@ -1943,6 +1952,23 @@ function parseGamelogVs(gl, oppId){
   }
   return out;
 }
+function parseGamelogAll(gl){
+  if (!gl || !gl.events || !gl.names) return null;
+  const statsByEv = {};
+  for (const st of (gl.seasonTypes || [])) for (const cat of (st.categories || [])){
+    if (cat.type && cat.type !== "event") continue;
+    for (const ce of (cat.events || [])){ if (!(ce.eventId in statsByEv)) statsByEv[ce.eventId] = ce.stats || []; }
+  }
+  const out = [];
+  for (const eid in gl.events){
+    const ev = gl.events[eid];
+    const opp = (ev && ev.opponent) || {};
+    const arr = statsByEv[eid];
+    if (!arr) continue;
+    out.push({ date: ev.gameDate, opp: opp.displayName || "", oppId: String(opp.id || ""), stats: glStatsToBox(gl.names, arr) });
+  }
+  return out;
+}
 /* Career vs-opponent enrichment: players whose current-team pair history is short
    (traded/new) get their per-player ESPN game log vs the upcoming opponent, across
    every team they've played for, season by season until 10 meetings are found. */
@@ -1960,15 +1986,23 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   if (poorConnection()) return false;
   const nextMap = nextBySport[key];
   if (!nextMap || !nextMap.byTeam) return;
+  if (cfg.roster && !rosterBySport[key]){ try{ await fetchRosters(key, false); }catch(e){} }
   const prof = new Map();
   for (const g of (gamesCache || [])) for (const pl of (g.players || [])){
     const id = String(pl.id);
     const curProf = prof.get(id) || { id, name: pl.name, team: pl.team, n: 0 };
     curProf.n++; prof.set(id, curProf);
   }
+  const rosMapSeed = rosterBySport[key] || {};
+  Object.keys(rosMapSeed).forEach(aid => {
+    if (prof.has(aid)) return;
+    const r = rosMapSeed[aid];
+    if (!r || !r.name) return;
+    prof.set(aid, { id: aid, name: r.name, team: r.team, n: 0, rosterOnly: true });
+  });
   const cands = [];
   prof.forEach(pr => {
-    if (pr.n < 3) return;
+    if (pr.n < 3 && !pr.rosterOnly) return;
     const ng = nextMap.byTeam[normName(pr.team || "")];
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
@@ -1977,7 +2011,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
     [...(vs["id:" + ng.oppId] || []), ...(vs[normName(ng.opp || "")] || [])].forEach(gm => { if (gm && gm.date) haveDates.add(String(gm.date).slice(0, 10)); });
     cands.push({ ...pr, oppId: String(ng.oppId), oppName: ng.opp, have: haveDates.size, haveDates });
   });
-  cands.sort((a,b)=> (a.have - b.have) || (b.n - a.n) || a.name.localeCompare(b.name));
+  cands.sort((a,b)=> ((a.rosterOnly?1:0)-(b.rosterOnly?1:0)) || (a.have - b.have) || (b.n - a.n) || a.name.localeCompare(b.name));
   const budget = cands;
   if (!budget.length) return false;
   const startLabel = gamelogStartLabel(key);
@@ -2002,6 +2036,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
       try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pr.id}/gamelog?season=${season}`, 30000); }catch(e){ break; }
       const got = parseGamelogVs(gl, pr.oppId);
       if (!got) break;
+      if (pr.rosterOnly && fetchedSeasons === 0 && !pr._allGames){ try{ pr._allGames = parseGamelogAll(gl) || []; }catch(e){ pr._allGames = []; } }
       anyOk = true;
       fetchedSeasons++;
       if (gl.events && !Object.keys(gl.events).length) emptySeasons.add(season);
@@ -2010,8 +2045,11 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
       if (got.length) dryStreak = 0; else dryStreak++;
       found = found.concat(got);
     }
-    if (!found.length) return;
+    const seedGames = (pr.rosterOnly && pr._allGames && pr._allGames.length) ? pr._allGames.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 40) : null;
+    if (!found.length && !seedGames) return;
     const rec = byPlayer[pr.id] = byPlayer[pr.id] || { name: pr.name, vs: {} };
+    if (seedGames) rec.recent = seedGames;
+    if (!found.length) return;
     const k = "id:" + pr.oppId;
     const existing = [...(rec.vs[k] || []), ...(rec.vs[normName(pr.oppName || "")] || [])];
     const byDate = new Map();
@@ -2303,6 +2341,15 @@ function buildRows(){
       rec.team = p.team; rec.teamAbbr = p.teamAbbr || rec.teamAbbr; rec.teamId = p.teamId || rec.teamId;
       rec.games.push({ date:g.date, opp:p.opp, stats:p.stats });
     }
+  }
+  const _seedSrc = vsHistBySport[cur] || {};
+  const _rosMapNow = rosterBySport[cur] || {};
+  for (const pid in _seedSrc){
+    if (byPlayer.has(pid)) continue;
+    const recS = _seedSrc[pid];
+    const rosS = _rosMapNow[pid];
+    if (!rosS || !rosS.name || !Array.isArray(recS.recent) || recS.recent.length < 3) continue;
+    byPlayer.set(pid, { id: pid, name: rosS.name, team: rosS.team, teamAbbr: rosS.abbr, teamId: rosS.id, games: recS.recent.map(gm => ({ date: gm.date, opp: gm.opp, stats: gm.stats })) });
   }
   rowsCache = [];
   byPlayer.forEach(player=>{
