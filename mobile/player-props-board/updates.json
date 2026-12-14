@@ -1,6 +1,6 @@
 {
-  "build": 92,
+  "build": 94,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 92: favorite slots - 5-box areas for favorite players (ESPN headshot faces from boxscores, initials fallback) and up to 5 favorite teams (logo boxes), tap \u2715 to remove, empty slots dashed; headshots captured at parse time (games cache v5)."
+  "notes": "Build 94: Profile simplified - Your Activity stats and Quick Actions sections removed (space cleared for a future feature); profile now ends with a bottom row of Terms & Conditions \u00b7 Privacy \u00b7 Log out only. (Includes the performance sweep.)"
 }

@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 92;
+    var BUNDLED_BUILD = 94;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -406,6 +406,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  .profile-bottom-actions{display:flex;gap:8px;margin-top:26px}
   /* === Favorite slots (5-box areas) === */
   .fav-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
   .fav-slot{position:relative;background:#141a29;border:1.5px solid rgba(103,210,255,.22);border-radius:14px;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 7px;text-align:center;overflow:hidden}
@@ -623,21 +624,11 @@ try{
         <div id="favTeamList" class="fav-grid"></div>
       </div>
     </div>
-    <div class="profile-sec">
-      <div class="profile-sec-title">📊 Your activity</div>
-      <div id="profileStats" class="profile-stats"></div>
+    <div class="profile-bottom-actions">
+      <button id="profTerms" class="pickbtn" style="flex:1;padding:0 14px">Terms & Conditions</button>
+      <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px">Privacy</button>
+      <button id="profLogout" class="logout-btn" style="flex:1">🚪 Log out</button>
     </div>
-    <div class="profile-sec">
-      <div class="profile-sec-title">⚡ Quick actions</div>
-      <div class="profile-actions">
-        <button id="profViewTeam" class="act">🏟️ View favorite team</button>
-        <button id="profViewPlayer" class="act">⭐ View favorite player</button>
-        <button id="profLogout" class="logout-btn">🚪 Log out</button>
-        <button id="profTerms" class="pickbtn" style="flex:0 0 auto;padding:0 18px">Terms</button>
-        <button id="profPrivacy" class="pickbtn" style="flex:0 0 auto;padding:0 18px">Privacy</button>
-      </div>
-    </div>
-    <div class="small" style="margin-top:18px">Your chat name is set when you first join and can't be changed. Favorites and activity live only on this device.</div>
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
@@ -696,7 +687,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 92; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 94; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1236,7 +1227,7 @@ async function fetchNextGames(key){
       (d.events || []).sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
     } else {
       const urls = [`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`];
-      for (let i = 0; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
+      for (let i = 0; i <= 7; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
       const collected = [];
       await pool(urls, 10, async u=>{ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} });
       collected.sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
@@ -1366,6 +1357,13 @@ async function fetchRosters(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.roster) return;
   if (!force && rosterBySport[key] && Date.now() - rosterTs[key] < 2*3600000) return;
+  const rck = "propsRoster.v1." + key;
+  if (!force){
+    try{
+      const c = JSON.parse(localStorage.getItem(rck) || "null");
+      if (c && Date.now() - c.ts < 12*3600000 && c.map){ rosterBySport[key] = c.map; rosterTs[key] = c.ts; if (c.teams) rosterTeamsBySport[key] = c.teams; return; }
+    }catch(e){}
+  }
   const map = {};
   const teamsByName = {};
   try{
@@ -1387,6 +1385,7 @@ async function fetchRosters(key, force){
   }catch(e){}
   rosterBySport[key] = map;
   rosterTs[key] = Date.now();
+  try{ localStorage.setItem(rck, JSON.stringify({ ts: Date.now(), map, teams: teamsByName })); }catch(e){}
 }
 function resolveTeam(player){
   const txm = txBySport[cur];
@@ -1546,6 +1545,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   }
   const cands = [];
   prof.forEach(pr => {
+    if (pr.n < 7) return;
     const ng = nextMap.byTeam[normName(pr.team || "")];
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
@@ -2423,12 +2423,16 @@ let _scrollIdleTimer = null;
 window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true });
 window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
+let _lastRebuildAt = 0;
 function scheduleRebuild(){
   if (_rebuildQueued) return;
   _rebuildQueued = true;
   requestAnimationFrame(()=>{
     if (window.__userHold){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 450); return; }
+    const sinceLast = Date.now() - _lastRebuildAt;
+    if (_lastRebuildAt && sinceLast < 2500){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 2500 - sinceLast); return; }
     _rebuildQueued = false;
+    _lastRebuildAt = Date.now();
     if (rowsCache.length){ buildRows(); fillTeams(); render(); }
   });
 }
@@ -2728,21 +2732,6 @@ function renderProfileFavs(){
   renderFavPlayers((document.getElementById("favPlayerSearch") || {}).value || "");
   renderFavTeams(profSport);
 }
-function renderProfileStats(){
-  const box = document.getElementById("profileStats");
-  if (!box) return;
-  const r = loadRewards();
-  let myName = "";
-  try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
-  const did = deviceId();
-  let msgs = 0, received = 0, given = 0;
-  const all = loadComments();
-  for (const k in all) for (const m of (all[k] || [])){
-    if (myName && m.name === myName){ msgs++; received += (m.likes || []).length; }
-    if (did && (m.likes || []).includes(did)) given++;
-  }
-  box.innerHTML = `<div class="pstat"><b>${r.xp}</b><span>XP</span></div><div class="pstat"><b>${msgs}</b><span>Messages</span></div><div class="pstat"><b>${received}</b><span>❤️ Received</span></div>`;
-}
 function closeProfile(){
   const ps = document.getElementById("profileSheet");
   if (ps) ps.classList.add("hidden");
@@ -2832,7 +2821,6 @@ function showProfile(){
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = "🔍 Find favorite players";
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = "🏟️ Choose favorite team";
   renderProfileFavs();
-  renderProfileStats();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
 }
 
