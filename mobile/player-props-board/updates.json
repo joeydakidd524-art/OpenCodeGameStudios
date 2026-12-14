@@ -1,6 +1,6 @@
 {
-  "build": 105,
+  "build": 106,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 105: Games link list updated - betPARX replaced by Kalshi and Polymarket added (9 linkable services: FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock Bet, Kalshi, Polymarket). Same secure username-only linking; no projection/market data feeds - link access only."
+  "notes": "Build 106: bookmaker emojis replaced with real logos - each Games row now shows the actual brand mark (FanDuel shield, DraftKings crown, BetMGM lion, Caesars laurel, bet365 tile, Fanatics flag, Hard Rock HR, Kalshi K, Polymarket) on a clean white icon tile, with the emoji kept only as an offline fallback."
 }
