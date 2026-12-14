@@ -1,6 +1,6 @@
 {
-  "build": 82,
+  "build": 83,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 82: Terms & Privacy now open as a solid topmost sheet above every screen (incl. the auth gate); Forgot password is a working recovery flow (optional recovery email/phone saved on-device only, verify-to-reset), plus a double-tap erase fallback; encryption/no-tracking assurances on the gate and in Privacy."
+  "notes": "Build 83: profile picture - tap the avatar circle to open the system photo/camera chooser, on-device safety filter (type/size, profane filename, skin-tone/blank analysis) blocks inappropriate images with a bomb notice, accepted photos are center-cropped to 256px and stored only on-device; shown in profile and your chat bubbles."
 }

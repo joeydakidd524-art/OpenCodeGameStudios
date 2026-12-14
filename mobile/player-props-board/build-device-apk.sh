@@ -60,6 +60,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 public class MainActivity extends Activity {
     private WebView web;
+    private android.webkit.ValueCallback<android.net.Uri[]> mFilePathCallback;
+    private final int REQUEST_FILE = 4242;
+    private android.net.Uri mCameraUri = null;
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
@@ -94,6 +97,34 @@ public class MainActivity extends Activity {
                 android.util.Log.e("PBWEB", "ERR " + r.getUrl() + " " + e.getDescription());
             }
         });
+        web.setWebChromeClient(new android.webkit.WebChromeClient(){
+            @Override public boolean onShowFileChooser(android.webkit.WebView v, android.webkit.ValueCallback<android.net.Uri[]> cb, android.webkit.WebChromeClient.FileChooserParams params){
+                if (mFilePathCallback != null) mFilePathCallback.onReceiveValue(null);
+                mFilePathCallback = cb;
+                try{
+                    android.content.Intent gallery = new android.content.Intent(android.content.Intent.ACTION_PICK, android.media.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                    gallery.setType("image/*");
+                    android.content.Intent chooser = new android.content.Intent(android.content.Intent.ACTION_CHOOSER);
+                    chooser.putExtra(android.content.Intent.EXTRA_TITLE, "Profile photo");
+                    chooser.putExtra(android.content.Intent.EXTRA_INTENT, gallery);
+                    try{
+                        android.content.Intent camera = new android.content.Intent(android.media.MediaStore.ACTION_IMAGE_CAPTURE);
+                        android.content.ContentValues cv = new android.content.ContentValues();
+                        cv.put(android.media.MediaStore.Images.Media.DISPLAY_NAME, "congo_avatar.jpg");
+                        cv.put(android.media.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        if (android.os.Build.VERSION.SDK_INT >= 29) cv.put(android.media.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CONGO");
+                        mCameraUri = getContentResolver().insert(android.media.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                        if (mCameraUri != null) camera.putExtra(android.media.MediaStore.EXTRA_OUTPUT, mCameraUri);
+                        chooser.putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, new android.content.Intent[]{camera});
+                    }catch(Exception ignored){ mCameraUri = null; }
+                    startActivityForResult(chooser, REQUEST_FILE);
+                }catch(Exception e){
+                    mFilePathCallback = null;
+                    return false;
+                }
+                return true;
+            }
+        });
         web.setBackgroundColor(0xFF04050D);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
@@ -111,6 +142,36 @@ public class MainActivity extends Activity {
         web.getSettings().setTextZoom(100);
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+    }
+    @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != REQUEST_FILE) return;
+        android.net.Uri[] results = null;
+        try {
+            if (resultCode == RESULT_OK) {
+                if (data != null && data.getData() != null) {
+                    results = new android.net.Uri[]{ data.getData() };
+                } else if (data != null && data.getClipData() != null) {
+                    int n = data.getClipData().getItemCount();
+                    results = new android.net.Uri[n];
+                    for (int i = 0; i < n; i++) results[i] = data.getClipData().getItemAt(i).getUri();
+                } else if (mCameraUri != null) {
+                    results = new android.net.Uri[]{ mCameraUri };
+                } else if (data != null && data.getExtras() != null && data.getExtras().get("data") instanceof android.graphics.Bitmap) {
+                    android.graphics.Bitmap bmp = (android.graphics.Bitmap) data.getExtras().get("data");
+                    java.io.File f = new java.io.File(getCacheDir(), "avatar_tmp.jpg");
+                    java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+                    bmp.compress(android.graphics.Bitmap.CompressFormat.JPEG, 90, fos);
+                    fos.close();
+                    results = new android.net.Uri[]{ android.net.Uri.fromFile(f) };
+                }
+            }
+        } catch (Exception ignored) { results = null; }
+        if (mFilePathCallback != null) {
+            try { mFilePathCallback.onReceiveValue(results); } catch (Exception ignored) {}
+            mFilePathCallback = null;
+        }
+        mCameraUri = null;
     }
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
@@ -265,7 +326,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 83 --version-name 3.63 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 84 --version-name 3.64 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

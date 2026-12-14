@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 82;
+    var BUNDLED_BUILD = 83;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -403,6 +403,12 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  .profile-avatar{border:0;padding:0;overflow:hidden;cursor:pointer;font:inherit}
+  .avatar-img{width:100%;height:100%;object-fit:cover;display:block}
+  #chatMsgs .avatar{overflow:hidden}
+  #chatMsgs .avatar img{width:100%;height:100%;object-fit:cover}
+  .avatar-msg-bomb{display:inline-block;animation:bombPop 1.15s ease}
+
   /* === Account gate (username + password) === */
   .auth-label{display:block;text-align:left;font-size:12px;font-weight:800;color:#8ea6c8;margin:12px 2px 5px;text-transform:uppercase;letter-spacing:.06em}
   .auth-error{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px;text-align:left}
@@ -540,7 +546,7 @@ try{
 <div id="profileSheet" class="hidden">
   <div class="profile-page">
     <div class="profile-head">
-      <div class="profile-avatar">👤</div>
+      <button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><input type="file" id="avatarInput" accept="image/*" hidden>
       <div style="flex:1;min-width:0">
         <div id="profileName" class="profile-name">Fan</div>
         <div id="profileLevel" class="small"></div>
@@ -549,6 +555,7 @@ try{
       </div>
       <button id="profileClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
     </div>
+    <div id="avatarMsg" class="small" style="margin-top:8px">Tap your picture to change it 📷</div>
     <div class="profile-sec">
       <div class="profile-sec-title">⭐ Favorite player</div>
       <div id="favPlayerCurrent" class="small" style="margin-bottom:8px"></div>
@@ -622,7 +629,7 @@ try{
     <p>Rewards (XP, levels, badges) are virtual recognition inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
-    <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, XP and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
+    <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, XP and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
     <p>Questions: contact the app developer via the store listing.</p>
   </div>
 </div>
@@ -632,7 +639,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 82; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 83; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2038,9 +2045,11 @@ function renderMsgs(){
   box.innerHTML = msgs.length ? msgs.map(m=>{
     const liked = (m.likes || []).includes(did);
     const mine = did && m.device ? m.device === did : (myName && m.name === myName);
+    let avatarData = "";
+    try{ avatarData = mine ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
     const initial = esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
     const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${esc(m.text)}</div>`;
-    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}<button class="likebtn${liked ? " liked" : ""}" data-like="${esc(m.id)}">❤️ ${m.likes ? m.likes.length : 0}</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}<button class="likebtn${liked ? " liked" : ""}" data-like="${esc(m.id)}">❤️ ${m.likes ? m.likes.length : 0}</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -2529,11 +2538,72 @@ function closeProfile(){
   const ps = document.getElementById("profileSheet");
   if (ps) ps.classList.add("hidden");
 }
+function applyAvatar(){
+  let data = "";
+  try{ data = localStorage.getItem("pb_avatar") || ""; }catch(e){}
+  const img = document.getElementById("profileAvatarImg");
+  const icon = document.getElementById("profileAvatarIcon");
+  if (img){
+    if (data){ img.src = data; img.hidden = false; }
+    else { img.hidden = true; img.removeAttribute("src"); }
+  }
+  if (icon) icon.style.display = data ? "none" : "";
+}
+async function handleAvatarFile(file){
+  const msgEl = document.getElementById("avatarMsg");
+  const fail = (m, bomb) => { if (msgEl) msgEl.innerHTML = bomb ? '<span class="avatar-msg-bomb">💣</span> <b>' + esc(m) + '</b>' : esc(m); };
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) return fail("That doesn't look like an image file.", false);
+  if (file.size > 8 * 1024 * 1024) return fail("Photo is too large (max 8 MB).", false);
+  if (isBlockedText(file.name || "")) return fail("That photo was blocked by the safety filter.", true);
+  let bmp = null, objUrl = null;
+  try{
+    if (window.createImageBitmap){ bmp = await createImageBitmap(file); }
+    else {
+      objUrl = URL.createObjectURL(file);
+      bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = objUrl; });
+    }
+  }catch(e){ return fail("Couldn't read that photo — try another one.", false); }
+  const w = bmp.width || bmp.naturalWidth || 0, h = bmp.height || bmp.naturalHeight || 0;
+  if (w < 64 || h < 64) return fail("Photo is too small (min 64×64).", false);
+  let skinRatio = 0, avgLum = 128;
+  try{
+    const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, 64, 64);
+    const px = ctx.getImageData(0, 0, 64, 64).data;
+    let skin = 0, lumSum = 0;
+    const n = 64 * 64;
+    for (let i = 0; i < px.length; i += 4){
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      lumSum += 0.299 * r + 0.587 * g + 0.114 * b;
+      const cr = 128 + 0.5 * r - 0.419 * g - 0.081 * b;
+      const cb = 128 - 0.168 * r - 0.331 * g + 0.5 * b;
+      if (r > 95 && g > 40 && b > 20 && r > g && r > b && (r - Math.min(r, g, b)) > 15 && cr > 133 && cr < 173 && cb > 77 && cb < 127) skin++;
+    }
+    skinRatio = skin / n; avgLum = lumSum / n;
+  }catch(e){}
+  if (objUrl){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }
+  if (skinRatio > 0.60 || avgLum < 12 || avgLum > 243) return fail("That photo was blocked by the safety filter.", true);
+  try{
+    const c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+    const x2 = c2.getContext("2d");
+    const side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
+    x2.drawImage(bmp, sx, sy, side, side, 0, 0, 256, 256);
+    const data = c2.toDataURL("image/jpeg", 0.85);
+    try{ localStorage.setItem("pb_avatar", data); }
+    catch(e){ return fail("Photo too large to save on this device.", false); }
+    applyAvatar();
+    if (msgEl) msgEl.innerHTML = "✅ Profile picture updated";
+    if (chatKeyNow) renderMsgs();
+  }catch(e){ return fail("Couldn't process that photo — try another one.", false); }
+}
 function showProfile(){
   profSport = cur;
   let nm = "Fan";
   try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
   const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
+  applyAvatar();
   const r = loadRewards(); const lv = levelFor(r.xp);
   const pl = document.getElementById("profileLevel");
   if (pl) pl.textContent = "\u2b50 Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP" + (lv.n < 4 ? " \u00b7 " + Math.max(0, [50, 150, 400][lv.n - 1] - r.xp) + " to Lv" + (lv.n + 1) : " \u00b7 max level");
@@ -2562,6 +2632,8 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
 }));
 document.getElementById("profileClose")?.addEventListener("click", ()=> document.getElementById("profileSheet")?.classList.add("hidden"));
+document.getElementById("profileAvatarBtn")?.addEventListener("click", ()=> document.getElementById("avatarInput")?.click());
+document.getElementById("avatarInput")?.addEventListener("change", (e)=>{ const f = e.target.files && e.target.files[0]; handleAvatarFile(f); e.target.value = ""; });
 document.getElementById("favPlayerSearch")?.addEventListener("input", (e)=> renderFavPlayers(e.target.value));
 document.getElementById("profViewTeam")?.addEventListener("click", () => {
   const favs = loadFavs();
