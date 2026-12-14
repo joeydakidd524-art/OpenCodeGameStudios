@@ -1,6 +1,6 @@
 {
-  "build": 117,
+  "build": 118,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 117: smoother book transitions without changing the working dashboard flow - branded Opening splash that fades into the book page (no black flash), cache-first loading for repeat book opens (instant shell, live session/data), and exact fit-to-screen scaling for wide book layouts."
+  "notes": "Build 118: Games tab scrolling fixed - the sheet now scrolls on its own GPU layer with contained overscroll, the hidden board underneath is not painted (no backdrop-blur repaints), background board rebuilds defer while Games is being scrolled (including momentum), and book logos decode lazily off the scroll path."
 }

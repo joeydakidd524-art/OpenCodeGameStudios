@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 117;
+    var BUNDLED_BUILD = 118;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -555,6 +555,12 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .book-logo{display:block;width:31px;height:31px;object-fit:contain}
 
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
+
+  /* === Smooth Games scrolling === */
+  #gamesSheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateZ(0)}
+  body.games-open main,body.games-open header{visibility:hidden}
+  body.games-open .card{backdrop-filter:none;-webkit-backdrop-filter:none}
+  body.games-open .bar>i{animation-play-state:paused}
 </style>
 </head>
 <body>
@@ -790,7 +796,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 117; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 118; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1325,7 +1331,7 @@ function renderBooks(){
     const open = _bookExpanded === bk.id;
     return `<div class="book-row${open ? " open" : ""}" data-book="${esc(bk.id)}">
       <button type="button" class="book-main" data-action="toggle">
-        <span class="book-ic"><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo"></span>
+        <span class="book-ic"><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo" loading="lazy" decoding="async"></span>
         <span class="book-name">${esc(bk.name)}</span>
         ${pending ? `<span class="book-user">${esc(lk.user)}</span>` : `<span class="book-user"></span>`}
         <span class="fd-pill${linked ? " linked" : (pending ? " pending" : "")}">${linked ? "● LINKED" : "Not linked"}</span>
@@ -2833,6 +2839,7 @@ let _scrollIdleTimer = null;
 window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true });
 window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
+document.getElementById("gamesSheet")?.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 let _lastRebuildAt = 0;
 let _rosterRefreshInFlight = false;
 async function refreshRostersEtc(force){
@@ -3258,6 +3265,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
   document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
+  document.body.classList.toggle("games-open", tnav === "games");
   if (tnav === "games") renderBooks();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
