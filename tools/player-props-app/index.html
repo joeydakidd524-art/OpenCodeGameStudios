@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 107;
+    var BUNDLED_BUILD = 108;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -788,7 +788,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 107; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 108; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1262,7 +1262,8 @@ const BOOKMAKERS = [
   { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
   { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
   { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/" },
-  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/" }
+  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/" },
+  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://underdogfantasy.com/login", home: "https://underdogfantasy.com/" }
 ];
 function loadBooksLinks(){
   let map = {};

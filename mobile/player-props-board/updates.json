@@ -1,6 +1,6 @@
 {
-  "build": 107,
+  "build": 108,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 107: real bookmaker logos now bundled inside the app (local PNGs matched per book: FanDuel shield, DraftKings crown, BetMGM lion, Caesars laurel, bet365 tile, Fanatics flag, Hard Rock HR, Kalshi K, Polymarket mark). Emoji fallbacks removed entirely - logos load from the app itself, online or off."
+  "notes": "Build 108: Underdog added to the Games bookmaker list with its real bundled logo (navy dog-in-sunglasses mark), same secure username-only linking as the other 9 books."
 }
