@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 78;
+    var BUNDLED_BUILD = 79;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -22,7 +22,7 @@
 </script>
 <script>
 window.__splashT0 = Date.now();
-try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); }catch(e){ window.__needName = false; }
+try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = window.__needName || !(localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){ window.__needName = false; window.__needAuth = false; }
 window.__splashMinMs = 3000;
 window.__splashP = 0;
 window.__splashDone = false;
@@ -35,7 +35,7 @@ window.setSplashProgress = function(p){
 };
 document.addEventListener("DOMContentLoaded", function(){ window.setSplashProgress(1); });
 window.hideSplash = function(force){
-  if (window.__needName && !force) return;
+  if ((window.__needName || window.__needAuth) && !force) return;
   var el = document.getElementById("splash");
   if (!el || el.classList.contains("hide") || window.__splashHiding) return;
   var finishNow = function(){
@@ -403,6 +403,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  /* === Account gate (username + password) === */
+  .auth-label{display:block;text-align:left;font-size:12px;font-weight:800;color:#8ea6c8;margin:12px 2px 5px;text-transform:uppercase;letter-spacing:.06em}
+  .auth-error{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px;text-align:left}
+  .auth-reset{background:none;border:0;color:#8ea6c8;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline}
+  .auth-shake{animation:authShake .4s ease}
+  @keyframes authShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
+
   header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;box-shadow:0 0 16px rgba(34,211,238,.10);padding:13px 15px}
@@ -572,14 +579,21 @@ try{
   </div>
 </div>
 <div id="namePicker" class="hidden">
-  <div class="name-card">
-    <div class="name-title">Pick your chat name</div>
-    <div class="small" style="margin-bottom:12px">Choose 1 of 3 — this is who you are in the chat.</div>
-    <div id="nameChoices"></div>
-    <button id="nameReroll" class="pickbtn" style="margin-top:10px">🎲 Reroll words</button>
-    <div class="small" style="margin:14px 0 6px">or type your own</div>
-    <div class="chatrow"><input id="nameCustom" type="text" placeholder="Your name" maxlength="24" autocomplete="off"><button id="nameGo" class="act">Go</button></div>
+  <div class="name-card auth-card">
+    <div class="name-title" id="authTitle">🔐 Create your CONGO profile</div>
+    <div class="small" id="authSub" style="margin-bottom:6px">Pick a username and password — this username is your locked chat identity on this device.</div>
+    <div id="authError" class="auth-error" hidden></div>
+    <label class="auth-label" for="authUser">Username</label>
+    <div class="chatrow"><input id="authUser" type="text" maxlength="24" autocomplete="username" placeholder="e.g. GoldenTiger21"><button id="authSuggest" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px" title="Suggest a name">🎲</button></div>
+    <label class="auth-label" for="authPw" id="authPwLabel">Password</label>
+    <div class="chatrow"><input id="authPw" type="password" maxlength="64" autocomplete="new-password" placeholder="Min. 6 characters"><button type="button" class="pickbtn auth-eye" data-eye="authPw" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
+    <div id="authConfirmWrap">
+      <label class="auth-label" for="authPw2">Confirm password</label>
+      <div class="chatrow"><input id="authPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat password"><button type="button" class="pickbtn auth-eye" data-eye="authPw2" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
+    </div>
+    <button id="authGo" class="act" style="width:100%;margin-top:16px">Create account</button>
     <div class="small" style="margin-top:12px">By continuing you agree to the <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></div>
+    <button id="authReset" type="button" class="auth-reset">Forgot password? Reset local profile</button>
   </div>
 </div>
 <div id="termsSheet" class="hidden">
@@ -602,7 +616,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 78; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 79; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2066,31 +2080,117 @@ function randomNames(){
   while (s.size < 3) s.add(pickw(NAME_A) + pickw(NAME_B) + Math.floor(Math.random() * 90 + 10));
   return [...s];
 }
-function showNamePicker(){
-  const box = document.getElementById("nameChoices");
-  if (!box) return;
-  box.innerHTML = "";
-  randomNames().forEach(nm => {
-    const b = document.createElement("button");
-    b.className = "name-choice act";
-    b.textContent = nm;
-    b.onclick = () => chooseName(nm);
-    box.appendChild(b);
-  });
-  document.getElementById("namePicker").classList.remove("hidden");
+function authExistingName(){ try{ return (localStorage.getItem("pb_name") || "").trim(); }catch(e){ return ""; } }
+function authSalt(){
+  let s = "";
+  try{ s = localStorage.getItem("pb_pw_salt") || ""; }catch(e){}
+  if (!s){
+    try{ s = [...crypto.getRandomValues(new Uint8Array(8))].map(b => b.toString(16).padStart(2, "0")).join(""); }catch(e){ s = "salt" + Date.now().toString(36); }
+    try{ localStorage.setItem("pb_pw_salt", s); }catch(e){}
+  }
+  return s;
 }
-function chooseName(nm){
-  nm = (nm || "").trim().slice(0, 24);
-  if (!nm) return;
-  try{ if (!window.__needName && (localStorage.getItem("pb_name") || "").trim()) return; }catch(e){}
-  try{ localStorage.setItem("pb_name", nm); }catch(e){}
-  try{ if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString()); }catch(e){}
+async function hashPassword(pw){
+  const salt = authSalt();
+  try{
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pw));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }catch(e){
+    let h = 5381; const str = salt + ":" + pw;
+    for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
+    return "dj" + h.toString(16);
+  }
+}
+function authError(msg){
+  const el = document.getElementById("authError");
+  if (el){ el.textContent = msg; el.hidden = false; }
+  const card = document.querySelector(".auth-card");
+  if (card){ card.classList.remove("auth-shake"); void card.offsetWidth; card.classList.add("auth-shake"); }
+}
+function showAuthGate(){
+  const picker = document.getElementById("namePicker");
+  if (!picker) return;
+  const existing = authExistingName();
+  let hasHash = "";
+  try{ hasHash = (localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){}
+  const mode = !existing ? "create" : (!hasHash ? "setpw" : "login");
+  window.__authMode = mode;
+  const title = document.getElementById("authTitle");
+  const sub = document.getElementById("authSub");
+  const go = document.getElementById("authGo");
+  const userEl = document.getElementById("authUser");
+  const pwLabel = document.getElementById("authPwLabel");
+  const confirmWrap = document.getElementById("authConfirmWrap");
+  const suggestBtn = document.getElementById("authSuggest");
+  const resetBtn = document.getElementById("authReset");
+  if (title) title.textContent = mode === "create" ? "🔐 Create your CONGO profile" : (mode === "setpw" ? "🔐 Set your password" : "🔐 Welcome back");
+  if (sub) sub.textContent = mode === "create" ? "Pick a username and password — this username is your locked chat identity on this device." : (mode === "setpw" ? "Your username is already set — choose a password to secure it." : "Log in with your username and password to enter CONGO.");
+  if (go) go.textContent = mode === "create" ? "Create account" : (mode === "setpw" ? "Save password & enter" : "Log in");
+  if (pwLabel) pwLabel.textContent = mode === "login" ? "Password" : "Create password";
+  if (confirmWrap) confirmWrap.style.display = mode === "login" ? "none" : "";
+  if (suggestBtn) suggestBtn.style.display = mode === "create" ? "" : "none";
+  if (resetBtn) resetBtn.style.display = mode === "create" ? "none" : "";
+  if (userEl){
+    userEl.value = existing || "";
+    if (mode === "setpw"){ userEl.readOnly = true; } else { userEl.readOnly = false; }
+  }
+  const err = document.getElementById("authError");
+  if (err){ err.hidden = true; err.textContent = ""; }
+  ["authPw", "authPw2"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  picker.classList.remove("hidden");
+  setTimeout(() => { const t = document.getElementById(mode === "create" ? "authUser" : "authPw"); if (t && t.focus) t.focus(); }, 80);
+}
+async function finishAuth(name){
   window.__needName = false;
-  document.getElementById("namePicker").classList.add("hidden");
+  window.__needAuth = false;
+  const picker = document.getElementById("namePicker");
+  if (picker) picker.classList.add("hidden");
   const cnt = document.getElementById("chatNameText");
-  if (cnt) cnt.textContent = nm;
+  if (cnt) cnt.textContent = name;
   awardXP(5, "welcome");
   if (window.hideSplash) window.hideSplash();
+}
+async function submitAuth(){
+  const mode = window.__authMode || "create";
+  const userEl = document.getElementById("authUser");
+  const pwEl = document.getElementById("authPw");
+  const pw2El = document.getElementById("authPw2");
+  if (!userEl || !pwEl) return;
+  const user = (userEl.value || "").trim();
+  const pw = pwEl.value || "";
+  if (mode === "create"){
+    if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const hash = await hashPassword(pw);
+    try{
+      localStorage.setItem("pb_name", user);
+      localStorage.setItem("pb_pw_hash", hash);
+      if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString());
+    }catch(e){}
+    return finishAuth(user);
+  }
+  if (mode === "setpw"){
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const hash = await hashPassword(pw);
+    try{ localStorage.setItem("pb_pw_hash", hash); }catch(e){}
+    return finishAuth(authExistingName() || user);
+  }
+  const existing = authExistingName();
+  if (normName(user) !== normName(existing)) return authError("That username doesn't match this device's profile.");
+  let stored = "";
+  try{ stored = (localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){}
+  const hash = await hashPassword(pw);
+  if (!stored || hash !== stored) return authError("Incorrect password — try again.");
+  return finishAuth(existing);
+}
+function resetAuthProfile(){
+  let ok = false;
+  try{ ok = confirm("Reset this device profile? Your username, password, favorites and XP on this device will be cleared and you'll create a fresh profile."); }catch(e){ ok = false; }
+  if (!ok) return;
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ location.reload(); }catch(e){}
 }
 function openTerms(sec){
   const sh = document.getElementById("termsSheet");
@@ -2427,9 +2527,12 @@ document.addEventListener("click", (e) => {
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
-document.getElementById("nameReroll").addEventListener("click", showNamePicker);
-document.getElementById("nameGo").addEventListener("click", ()=> chooseName(document.getElementById("nameCustom").value));
-document.getElementById("nameCustom").addEventListener("keydown", e=>{ if (e.key === "Enter") chooseName(e.target.value); });
+document.getElementById("authSuggest")?.addEventListener("click", ()=>{ const el = document.getElementById("authUser"); if (el){ el.value = randomNames()[0] || ""; el.focus(); } });
+document.getElementById("authGo")?.addEventListener("click", ()=>{ submitAuth(); });
+document.getElementById("authUser")?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); });
+["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); }));
+document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; }));
+document.getElementById("authReset")?.addEventListener("click", resetAuthProfile);
 document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden"));
 document.addEventListener("click", e=>{
   const a = e.target.closest(".terms-open");
@@ -2442,7 +2545,7 @@ document.getElementById("chatEmojis").addEventListener("click", e=>{
   inp.value += b.dataset.emoji;
   inp.focus();
 });
-if (window.__needName) showNamePicker();
+if (window.__needAuth || window.__needName) showAuthGate();
 
 buildTabs();
 fillMarkets();
