@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 68;
+    var BUNDLED_BUILD = 69;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -211,8 +211,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @media(max-width:640px){th,td{padding:7px 6px;font-size:13px}h1{font-size:19px}}
 
         .card{backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 12px rgba(0,0,0,.35)}
-  #rows{overflow-anchor:none}
-  body{overscroll-behavior-y:contain}
+  /* free native scrolling: no scroll-snap, no anchoring fights */
   header{padding:12px 16px 0}
   h1{font-size:19px;margin:0}
   .statbar{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mut);align-items:baseline}
@@ -490,7 +489,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 68; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 69; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1217,7 +1216,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   const emptySeasons = new Set();
   let anyOk = false;
   for (let ci = 0; ci < budget.length; ci += 120){
-   await pool(budget.slice(ci, ci + 120), 8, async pr => {
+   await pool(budget.slice(ci, ci + 120), 4, async pr => {
     let found = [];
     const seenDates = new Set(pr.haveDates || []);
     let newFound = 0;
@@ -1731,14 +1730,21 @@ function openTerms(sec){
   }
 }
 let _rebuildQueued = false;
+let _scrollIdleTimer = null;
+window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
+window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true });
+window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 function scheduleRebuild(){
   if (_rebuildQueued) return;
   _rebuildQueued = true;
-  requestAnimationFrame(()=>{ _rebuildQueued = false; if (rowsCache.length){ window.__preserveScroll = true; buildRows(); fillTeams(); render(); } });
+  requestAnimationFrame(()=>{
+    if (window.__userHold){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 450); return; }
+    _rebuildQueued = false;
+    if (rowsCache.length){ buildRows(); fillTeams(); render(); }
+  });
 }
 let showAllRows = false;
 function render(){
-  const _sy = window.__preserveScroll ? window.scrollY : null;
   const market = $("market").value;
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
@@ -1802,7 +1808,6 @@ function render(){
   }
   $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
   $("emptyMsg").textContent = rows.length ? "" : "No players match — try another team or search.";
-  if (_sy != null){ window.scrollTo(0, _sy); window.__preserveScroll = false; }
 }
 ["market","team","sort"].forEach(id=> $(id).addEventListener("change", render));
 $("market").addEventListener("change", ()=>{ fetchOddsBookLines(cur, false).then(()=> scheduleRebuild()); });
