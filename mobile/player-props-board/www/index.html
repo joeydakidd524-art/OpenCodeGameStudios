@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 66;
+    var BUNDLED_BUILD = 67;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -316,6 +316,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  /* === Injury status pills === */
+  .pill.inj-out{background:linear-gradient(90deg,#fb7185,#f43f5e);color:#fff;border-color:transparent;box-shadow:0 0 12px rgba(251,113,133,.5)}
+  .pill.inj-gtd{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#241300;border-color:transparent;box-shadow:0 0 12px rgba(251,191,36,.45)}
+
   #chatNameLabel{padding:2px 2px 0}
   #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   #profileSheet.hidden{display:none}
@@ -485,7 +489,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 66; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 67; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1243,6 +1247,91 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   }
   return anyOk;
 }
+const injuriesBySport = {}, injuriesTs = {};
+function classifyInjury(inj){
+  const status = String(inj.status || "");
+  const st = status.toLowerCase();
+  const fsRaw = (inj.details && inj.details.fantasyStatus) || {};
+  const fs = String(fsRaw.description || fsRaw.abbreviation || "").toLowerCase();
+  const ret = inj.details && inj.details.returnDate ? String(inj.details.returnDate).slice(0, 10) : "";
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const type = (inj.details && inj.details.type) || "";
+  const det = (inj.details && inj.details.detail) || "";
+  const detail = [type, det && det !== "Not Specified" ? det : ""].filter(Boolean).join(" \u00b7 ");
+  const title = ([status, detail, inj.date ? fmtDate(inj.date) : ""].filter(Boolean).join(" \u00b7 ") + (inj.shortComment ? " \u2014 " + inj.shortComment : "")).slice(0, 220);
+  let cls = null;
+  const isOutStatus = st === "out" || st.includes("injured reserve") || st === "ineligible" || st.startsWith("il");
+  const isGtdFs = fs === "gtd" || fs === "questionable";
+  if (isGtdFs && (!isOutStatus || ret === todayStr)) cls = "gtd";
+  else if (isOutStatus || fs === "out" || fs === "ir" || fs === "ir-r") cls = "out";
+  else if (st === "questionable" || st === "doubtful" || st === "day-to-day" || st === "day to day") cls = "gtd";
+  if (!cls) return null;
+  return { cls, status, detail, title };
+}
+function injuryFresh(inj){
+  const ret = inj.details && inj.details.returnDate ? String(inj.details.returnDate).slice(0, 10) : "";
+  const todayStr = new Date().toISOString().slice(0, 10);
+  if (ret && ret >= todayStr) return true;
+  const t = new Date(inj.date || "").getTime();
+  return isFinite(t) && (Date.now() - t) < 120*86400000;
+}
+async function fetchInjuries(key, force){
+  const cfg = SPORTS[key];
+  if (!cfg || !cfg.path) return;
+  if (!force && injuriesBySport[key] && Date.now() - injuriesTs[key] < 30*60000) return;
+  const ck = "propsInjuries.v1." + key;
+  if (!force){
+    try{
+      const c = JSON.parse(localStorage.getItem(ck) || "null");
+      if (c && Date.now() - c.ts < 30*60000){ injuriesBySport[key] = c.data; injuriesTs[key] = c.ts; return; }
+    }catch(e){}
+  }
+  const map = {};
+  try{
+    const d = await fetchJSON(`${API}${cfg.path}/injuries`, 30000);
+    for (const team of (d.injuries || [])){
+      for (const inj of (team.injuries || [])){
+        const rec = classifyInjury(inj);
+        if (!rec || !injuryFresh(inj)) continue;
+        const ath = inj.athlete || {};
+        const entry = { ...rec, team: team.displayName || "" };
+        const addKey = (nm) => {
+          const k = normName(nm || "");
+          if (!k) return;
+          if (!map[k]) map[k] = entry;
+          else if (Array.isArray(map[k])) map[k].push(entry);
+          else map[k] = [map[k], entry];
+        };
+        addKey(ath.displayName);
+        if (ath.shortName && ath.shortName !== ath.displayName) addKey(ath.shortName);
+      }
+    }
+  }catch(e){ return; }
+  injuriesBySport[key] = map; injuriesTs[key] = Date.now();
+  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: map })); }catch(e){}
+}
+function injuryFor(player, effTeam){
+  const m = injuriesBySport[cur];
+  if (!m) return null;
+  const pick = (arr) => {
+    if (!arr) return null;
+    const list = Array.isArray(arr) ? arr : [arr];
+    return list.find(x => normName(x.team || "") === normName(effTeam || "") || normName(x.team || "") === normName(player.team || "")) || list[0] || null;
+  };
+  const direct = pick(m[normName(player.name || "")]);
+  if (direct) return direct;
+  const parts = normName(player.name || "").split(" ").filter(w => w && !["jr", "sr", "ii", "iii", "iv"].includes(w));
+  if (parts.length >= 2){
+    const viaShort = pick(m[parts[0][0] + ". " + parts[parts.length - 1]]);
+    if (viaShort) return viaShort;
+  }
+  return null;
+}
+function injuryPillHTML(r){
+  if (!r.injury) return "";
+  const isOut = r.injury.cls === "out";
+  return `<div><span class="pill ${isOut ? "inj-out" : "inj-gtd"}" title="${esc(r.injury.title || "")}">${isOut ? "🚑 OUT" : "🟡 GTD"}${r.injury.detail ? " · " + esc(r.injury.detail) : ""}</span></div>`;
+}
 async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
   if (!cfg || cfg.custom === "ufc") return;
@@ -1357,6 +1446,7 @@ async function loadSport(force){
   fetchNews(cur).then(()=>{ renderNews(); scheduleRebuild(); });
   fetchNextGames(cur).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchTransactions(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
+  fetchInjuries(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
   showAllRows = false;
@@ -1441,6 +1531,7 @@ function buildRows(){
     const _corr = resolveTeam(player);
     const _effTeam = _corr.team || player.team;
     const _flag = txFlagFor(player) || playerFlag(player.name);
+    const _injury = injuryFor(player, _effTeam);
     const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1 || _effTeam !== player.team;
     for (const m of cfg.markets){
       const seq = [];
@@ -1498,7 +1589,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1678,7 +1769,7 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
+      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
@@ -1702,7 +1793,7 @@ function render(){
       nmBody.innerHTML = "";
       [...noMeetRows].sort((a,b)=> a.name.localeCompare(b.name)).forEach(r=>{
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td>`;
+        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}${injuryPillHTML(r)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td>`;
         nmBody.appendChild(tr);
       });
     } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }

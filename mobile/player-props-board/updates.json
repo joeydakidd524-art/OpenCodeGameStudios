@@ -1,6 +1,6 @@
 {
-  "build": 66,
+  "build": 67,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 66: career vs-opponent game logs for ALL tracked players (not only short history), merged chronologically across every former team to last-10; short-history players prioritized for fast flips; progressive publishing and cache self-heal retained."
+  "notes": "Build 67: ESPN injury indications on every player card - red OUT pill for ruled-out/IR players, amber GTD pill for questionable/doubtful/day-to-day (with body-part detail + tooltip), 30-min cached league injury feed matched by name/team across sports."
 }
