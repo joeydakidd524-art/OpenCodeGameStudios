@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 71;
+    var BUNDLED_BUILD = 72;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -342,6 +342,16 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .wire-thumb-ph{display:flex;align-items:center;justify-content:center;font-size:24px}
   .wire-story-title{font-size:15px;font-weight:800;line-height:1.35}
   .wire-story-meta{font-size:12px;color:#8ea6c8;margin-top:4px}
+  /* === Search suggestions dropdown === */
+  .search-wrap{position:relative;flex:1 1 220px;min-width:175px}
+  .search-wrap input{width:100%}
+  .search-suggest{position:absolute;top:calc(100% + 6px);left:0;right:0;z-index:800;background:#141a29;border:1px solid rgba(103,210,255,.28);border-radius:14px;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.55)}
+  .suggest-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:#eaf6ff;padding:11px 14px;font:inherit;font-size:14px;cursor:pointer;min-height:46px}
+  .suggest-item:last-child{border-bottom:0}
+  .suggest-item:active{background:rgba(34,211,238,.16)}
+  .suggest-item .sg-team{color:#8ea6c8;font-size:12px}
+  .suggest-item .sg-kind{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#67e8f9;border:1px solid rgba(103,210,255,.3);border-radius:999px;padding:2px 8px}
+
 
 
   /* === Injury status pills === */
@@ -439,7 +449,7 @@ try{
           <option value="name">Player A–Z</option>
         </select>
       </label>
-      <input type="search" id="q" placeholder="Search player or team…" aria-label="Search player or team">
+      <div class="search-wrap"><input type="search" id="q" placeholder="Search player or team…" aria-label="Search player or team" autocomplete="off"><div id="searchSuggest" class="search-suggest" hidden></div></div>
     </div>
     <div class="status" id="coverage"></div>
     <div class="wrap">
@@ -519,7 +529,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 71; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 72; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1524,6 +1534,7 @@ function medianOf(arr){
 }
 async function loadSport(force){
   window.__loadForce = !!force;
+  hideSearchSuggest();
   const cfg = SPORTS[cur];
   if (cfg.offseason) return;
   const btn = $("reload"); btn.disabled = true;
@@ -1829,6 +1840,37 @@ function scheduleRebuild(){
   });
 }
 let showAllRows = false;
+function hideSearchSuggest(){
+  const b = $("searchSuggest");
+  if (b){ b.hidden = true; b.innerHTML = ""; }
+}
+function searchSuggestions(){
+  const box = $("searchSuggest"); const inp = $("q");
+  if (!box || !inp) return;
+  const q = inp.value.trim().toLowerCase();
+  if (q.length < 1 || !rowsCache.length){ hideSearchSuggest(); return; }
+  const players = new Map(), teams = new Map();
+  for (const r of rowsCache){
+    if (!players.has(r.name) && (normName(r.name).includes(q) || normName(r.team).includes(q))) players.set(r.name, r);
+    if (!teams.has(r.team) && normName(r.team).includes(q)) teams.set(r.team, r);
+  }
+  const starts = s => normName(s).startsWith(q) ? 0 : 1;
+  const items = [
+    ...[...players.values()].map(r => ({ kind: "PLAYER", label: r.name, sub: r.team, val: r.name, logo: r.logo, s: starts(r.name) * 2 + starts(r.team) })),
+    ...[...teams.values()].map(r => ({ kind: "TEAM", label: r.team, sub: "all players", val: r.team, logo: r.logo, s: starts(r.team) }))
+  ].sort((a,b) => (a.s - b.s) || a.label.localeCompare(b.label)).slice(0, 8);
+  if (!items.length){ hideSearchSuggest(); return; }
+  box.innerHTML = items.map(it => `<button type="button" class="suggest-item" data-sg="${esc(it.val)}">${it.logo ? `<img class="ws-logo" src="${esc(it.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span><b>${esc(it.label)}</b> <span class="sg-team">${esc(it.sub)}</span></span><span class="sg-kind">${it.kind}</span></button>`).join("");
+  box.hidden = false;
+  box.querySelectorAll("[data-sg]").forEach(b => b.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    inp.value = b.dataset.sg;
+    hideSearchSuggest();
+    inp.blur();
+    clearTimeout(_qTimer);
+    render();
+  }));
+}
 function render(){
   const market = $("market").value;
   const team = $("team").value;
@@ -1893,11 +1935,14 @@ function render(){
   }
   $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
   $("emptyMsg").textContent = rows.length ? "" : "No players match — try another team or search.";
+  if (document.activeElement === $("q")) searchSuggestions();
 }
 ["market","team","sort"].forEach(id=> $(id).addEventListener("change", render));
 $("market").addEventListener("change", ()=>{ fetchOddsBookLines(cur, false).then(()=> scheduleRebuild()); });
 let _qTimer = null;
-$("q").addEventListener("input", ()=>{ clearTimeout(_qTimer); _qTimer = setTimeout(render, 200); });
+$("q").addEventListener("input", ()=>{ clearTimeout(_qTimer); _qTimer = setTimeout(render, 200); searchSuggestions(); });
+$("q").addEventListener("blur", ()=>{ setTimeout(hideSearchSuggest, 180); });
+$("q").addEventListener("keydown", (e)=>{ if (e.key === "Escape") hideSearchSuggest(); });
 $("reload").addEventListener("click", ()=> loadSport(true));
 
 document.getElementById("chatSend").addEventListener("click", sendChat);

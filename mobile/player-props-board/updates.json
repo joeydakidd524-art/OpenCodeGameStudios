@@ -1,6 +1,6 @@
 {
-  "build": 71,
+  "build": 72,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 71: Live Wire rebuilt as a solid ESPN-style home tab - sport shortcut chips, latest-scores strip (logos/scores/status), hero story with photo + headline, thumbnail story rows with timestamps; solid deep-navy background, no transparency."
+  "notes": "Build 72: search suggestions - typing in the search box shows matching players/teams dropdown (start-of-name ranked, logos, PLAYER/TEAM tags); one tap fills the full name, filters instantly, and closes the keyboard."
 }
