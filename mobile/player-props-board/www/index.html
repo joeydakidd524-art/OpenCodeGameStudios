@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 101;
+    var BUNDLED_BUILD = 102;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -505,6 +505,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .reactbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;min-height:28px;line-height:1}
   .reactbtn.on{background:rgba(34,211,238,.18);border-color:#22d3ee;color:#a5f3fc}
+
+  .gp-player-btn{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+  .gp-player-btn:active{transform:scale(.99)}
+  .gp-rank{color:#67e8f9;font-weight:900;min-width:24px;text-align:center}
+  .gp-chip-best{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5);color:#fde68a}
+  #playerDetail{position:fixed;inset:0;z-index:960;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #playerDetail.hidden{display:none}
+  .pd-head{display:flex;gap:14px;align-items:center;margin-top:16px}
+  .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
+  .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
+  .pd-values{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .pd-val{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:9px;padding:4px 10px;font-weight:800;font-size:13px;color:#eaf6ff}
 </style>
 </head>
 <body>
@@ -677,6 +689,15 @@ try{
     <div id="gamePreviewBody"><div class="small" style="margin-top:16px">Loading preview…</div></div>
   </div>
 </div>
+<div id="playerDetail" class="hidden">
+  <div class="games-page">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button id="playerDetailBack" class="pickbtn" style="flex:0 0 auto;padding:0 16px">← Back</button>
+      <div class="profile-sec-title" id="playerDetailTitle" style="margin:0">⭐ PLAYER</div>
+    </div>
+    <div id="playerDetailBody"><div class="small" style="margin-top:16px">Loading…</div></div>
+  </div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><b id="chatTitle">Chat</b><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
@@ -733,7 +754,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 101; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 102; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1198,6 +1219,65 @@ function wireImgFor(a, cls){
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
+async function openPlayerDetail(name){
+  const sheet = document.getElementById("playerDetail");
+  const body = document.getElementById("playerDetailBody");
+  if (!sheet || !body || !name) return;
+  const cfg = SPORTS[cur];
+  const rows = rowsCache.filter(r => normName(r.name) === normName(name));
+  const base = rows[0] || null;
+  let headshot = "", teamName = base ? base.team : "", pid = base ? String(base.id) : "";
+  let pgames = [];
+  outerPD:
+  for (const g of (gamesCache || [])) for (const pl of (g.players || [])){
+    if (normName(pl.name) === normName(name)){
+      if (!headshot) headshot = pl.headshot || "";
+      teamName = pl.team || teamName;
+      pid = String(pl.id);
+      pgames.push(pl);
+      if (headshot && pgames.length >= 5) break outerPD;
+    }
+  }
+  const titleEl = document.getElementById("playerDetailTitle");
+  if (titleEl) titleEl.textContent = "⭐ " + String(name).toUpperCase();
+  sheet.classList.remove("hidden");
+  sheet.scrollTop = 0;
+  const inj = base ? base.injury : injuryFor({ name, team: teamName }, teamName);
+  const face = headshot ? `<img class="pd-face" src="${esc(headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pd-initials">${esc((name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
+  const headerHtml = `<div class="pd-head">${face}<div style="min-width:0"><div style="font-size:23px;font-weight:900;line-height:1.15">${esc(name)}</div><div class="small" style="margin-top:3px">${esc(teamName)}</div>${inj ? `<div style="margin-top:6px">${injuryPillHTML({ injury: inj })}</div>` : ""}</div></div>`;
+  const ng = base ? base.nextGame : null;
+  const histRec = pid && vsHistBySport[cur] ? vsHistBySport[cur][pid] : null;
+  let vsList = [];
+  if (histRec && ng){
+    const vsObj = histRec.vs || {};
+    const recs = (ng.oppId ? vsObj["id:" + ng.oppId] : null) || vsObj[normName(ng.opp)] || [];
+    vsList = recs.slice(0, 10);
+  }
+  const vsSection = vsList.length ? cfg.markets.map(mm => {
+    const vals = vsList.map(gm => gm.vals ? gm.vals[mm.key] : mm.get(gm.stats)).filter(v => v != null);
+    if (!vals.length) return "";
+    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${medianOf(vals.slice(0, 10))}</div><div class="pd-values">${vals.slice(0, 10).map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
+  }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
+  const byDate = new Map();
+  pgames.forEach(pl => { const k = String(pl.date || "").slice(0, 10) + "|" + normName(pl.opp || ""); if (!byDate.has(k)) byDate.set(k, pl); });
+  const recent = [...byDate.values()].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  let formHtml = "";
+  if (recent.length){
+    formHtml = `<div class="profile-sec"><div class="profile-sec-title">📈 Recent form (last ${recent.length} games)</div>` + recent.map(pl => {
+      const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
+      return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(pl.date))} vs ${esc(pl.opp || "")}</span><span class="gp-chips">${chips}</span></div>`;
+    }).join("") + `</div>`;
+  }
+  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + formHtml;
+  if (ng && !vsList.length && !window.__pdRefreshing){
+    window.__pdRefreshing = true;
+    if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
+    enrichVsHistory(cur, cfg, vsHistBySport[cur], null).then(() => {
+      window.__pdRefreshing = false;
+      if (!sheet.classList.contains("hidden")) openPlayerDetail(name);
+    }).catch(() => { window.__pdRefreshing = false; });
+  }
+}
 async function openGamePreview(g){
   const sheet = document.getElementById("gamePreview");
   const body = document.getElementById("gamePreviewBody");
@@ -1237,9 +1317,9 @@ async function openGamePreview(g){
       const teamBlock = (teamName) => {
         const list = (byTeam[teamName] || []).slice().sort((a,b) => ((cfg.markets[0].get(b.stats) || 0) - (cfg.markets[0].get(a.stats) || 0))).slice(0, 5);
         if (!list.length) return "";
-        return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map(pl => {
+        return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map((pl, pi) => {
           const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
-          return `<div class="gp-player"><span class="gp-pname">${esc(pl.name)}</span><span class="gp-chips">${chips}</span></div>`;
+          return `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(pl.name)}"><span class="gp-rank">#${pi + 1}</span><span class="gp-pname">${esc(pl.name)}</span><span class="gp-chips">${chips}</span></button>`;
         }).join("");
       };
       const inner = teamBlock(g.awayName) + teamBlock(g.homeName);
@@ -1248,10 +1328,42 @@ async function openGamePreview(g){
   }
   if (!playersHtml){
     const mk = cfg.markets[0].key;
+    const leagueMedByMarket = {};
+    cfg.markets.forEach(mm => {
+      const vals = rowsCache.filter(r => r.market === mm.key && r.vsOppAvg != null).map(r => r.vsOppAvg).sort((a,b) => a - b);
+      leagueMedByMarket[mm.key] = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
+    });
     const side = (teamName) => {
-      const list = rowsCache.filter(r => r.market === mk && normName(r.team) === normName(teamName || "")).sort((a,b) => (b.vsOppAvg || 0) - (a.vsOppAvg || 0)).slice(0, 5);
-      if (!list.length) return "";
-      return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map(r => `<div class="gp-player"><span class="gp-pname">${esc(r.name)}</span><span class="gp-chips"><span class="gp-chip">${esc(r.marketLabel)} ${r.vsOppLine != null ? r.vsOppLine : "—"} vs opp</span></span></div>`).join("");
+      const byPlayer = new Map();
+      rowsCache.filter(r => normName(r.team) === normName(teamName || "")).forEach(r => { if (!byPlayer.has(r.id)) byPlayer.set(r.id, r); });
+      const players = [...byPlayer.values()];
+      const medsOf = (r) => r.vsMarketMedians && r.vsMarketMedians.length ? r.vsMarketMedians : (r.vsOppAvg != null ? [{ key: r.market, label: r.marketLabel, med: r.vsOppAvg }] : []);
+      const isPrimary = (mm) => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary && !(mm.label || "").includes("+") && !(mm.label || "").includes("(G+A)"); };
+      const leaders = [];
+      const usedCats = new Set();
+      const usedPlayers = new Set();
+      const collect = (filterFn) => {
+        const cand = [];
+        players.forEach(r => {
+          medsOf(r).filter(filterFn).forEach(mm => {
+            const base = leagueMedByMarket[mm.key] || 0;
+            cand.push({ row: r, label: mm.label, med: mm.med, key: mm.key, ratio: base > 0 ? mm.med / base : mm.med });
+          });
+        });
+        const byCat = new Map();
+        cand.forEach(c => { const ex = byCat.get(c.key); if (!ex || c.med > ex.med) byCat.set(c.key, c); });
+        [...byCat.values()].filter(c => c.med > 0 && !usedCats.has(c.key)).sort((a,b) => b.ratio - a.ratio).forEach(c => {
+          if (usedPlayers.has(c.row.id)) return;
+          usedCats.add(c.key);
+          usedPlayers.add(c.row.id);
+          leaders.push(c);
+        });
+      };
+      collect(isPrimary);
+      if (leaders.length < 3) collect(mm => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary; });
+      const top = leaders.sort((a,b) => b.ratio - a.ratio).slice(0, 5);
+      if (!top.length) return "";
+      return `<div class="gp-sec-title">${esc(teamName)}</div>` + top.map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.row.name)}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.row.name)}</span><span class="gp-chips"><span class="gp-chip gp-chip-best">🏆 ${esc(x.label)} ${x.med % 1 ? x.med.toFixed(1) : x.med} vs opp</span></span></button>`).join("");
     };
     const inner2 = side(g.awayName) + side(g.homeName);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
@@ -2943,6 +3055,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   const tnav = b.dataset.nav;
   closeProfile();
   document.getElementById("gamePreview")?.classList.add("hidden");
+  document.getElementById("playerDetail")?.classList.add("hidden");
   document.getElementById("termsSheet")?.classList.add("hidden");
   if (tnav !== "news") stopWireAutoRefresh();
   if (tnav !== "chat") closeChat();
@@ -3018,6 +3131,11 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow());
+document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-preview-player]");
+  if (b) openPlayerDetail(b.dataset.previewPlayer);
+});
+document.getElementById("playerDetailBack")?.addEventListener("click", () => document.getElementById("playerDetail")?.classList.add("hidden"));
 document.getElementById("wireScores")?.addEventListener("click", (e) => {
   const card = e.target.closest && e.target.closest("[data-gameidx]");
   if (!card) return;

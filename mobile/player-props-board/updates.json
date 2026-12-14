@@ -1,6 +1,6 @@
 {
-  "build": 101,
+  "build": 102,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 101: Live Wire score cards are tappable - opens an in-app game preview (matchup banner with logos/scores, last-5 meetings between the teams, top performers for finals or players-to-watch with vs-opponent lines for upcoming games); back button/tab taps return cleanly."
+  "notes": "Build 102: Players to Watch ranking by each player's most valuable category vs the opponent (best median vs league median per market, ranked #1-5 per team, gold \ud83c\udfc6 category chip instead of generic Points); every preview player row (watch list + top performers) is tappable into a full-stat player page (headshot, injury tag, career vs-opponent medians + last-10 values per category, recent form)."
 }
