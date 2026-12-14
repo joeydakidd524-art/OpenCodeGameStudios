@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 111;
+    var BUNDLED_BUILD = 112;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -790,7 +790,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 111; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 112; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1256,16 +1256,16 @@ function wireImgFor(a, cls){
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
 const BOOKMAKERS = [
-  { id: "fanduel", name: "FanDuel", icon: "💰", logo: "book-fanduel.png", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/" },
-  { id: "draftkings", name: "DraftKings", icon: "👑", logo: "book-draftkings.png", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/" },
-  { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "book-betmgm.png", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/" },
-  { id: "caesars", name: "Caesars", icon: "🏛️", logo: "book-caesars.png", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/" },
-  { id: "bet365", name: "bet365", icon: "🌐", logo: "book-bet365.png", login: "https://www.bet365.com/", home: "https://www.bet365.com/" },
-  { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
-  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
-  { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/" },
-  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/" },
-  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://underdogfantasy.com/login", home: "https://underdogfantasy.com/" }
+  { id: "fanduel", name: "FanDuel", icon: "💰", logo: "book-fanduel.png", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/", dash: "https://sportsbook.fanduel.com/" },
+  { id: "draftkings", name: "DraftKings", icon: "👑", logo: "book-draftkings.png", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/", dash: "https://sportsbook.draftkings.com/" },
+  { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "book-betmgm.png", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/", dash: "https://sports.betmgm.com/en/sports" },
+  { id: "caesars", name: "Caesars", icon: "🏛️", logo: "book-caesars.png", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/", dash: "https://sportsbook.caesars.com/sportsbook" },
+  { id: "bet365", name: "bet365", icon: "🌐", logo: "book-bet365.png", login: "https://www.bet365.com/", home: "https://www.bet365.com/", dash: "https://www.bet365.com/" },
+  { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/", dash: "https://sportsbook.fanatics.com/" },
+  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/", dash: "https://www.hardrock.bet/sportsbook" },
+  { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/", dash: "https://kalshi.com/markets" },
+  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/", dash: "https://polymarket.com/portfolio" },
+  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://app.underdogfantasy.com/login", home: "https://underdogfantasy.com/", dash: "https://app.underdogsports.com/" }
 ];
 function loadBooksLinks(){
   let map = {};
@@ -1279,9 +1279,8 @@ function loadBooksLinks(){
   return map;
 }
 function saveBooksLinks(map){ try{ localStorage.setItem("pb_books_v1", JSON.stringify(map)); }catch(e){} }
-function openBookURL(url, label){
-  if (window.CongoNative && window.CongoNative.openBook && arguments[2]){ try{ window.CongoNative.openBook(url, label || "", arguments[2]); return; }catch(err){} }
-  if (window.CongoNative && window.CongoNative.openBook){ try{ window.CongoNative.openBook(url, label || "", ""); return; }catch(err){} }
+function openBookURL(url, label, bookId, dash){
+  if (window.CongoNative && window.CongoNative.openBook){ try{ window.CongoNative.openBook(url, label || "", bookId || "", dash || ""); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
   window.open(url, "_blank");
@@ -1360,7 +1359,7 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
     renderBooks();
     return;
   }
-  if (action === "open"){ openBookURL(bk.home, bk.name, bk.id); return; }
+  if (action === "open"){ const lkO = loadBooksLinks()[bk.id]; openBookURL(bookIsVerified(lkO) ? bk.dash : bk.home, bk.name, bk.id, bk.dash); return; }
   if (action === "verify"){
     const linksV = loadBooksLinks();
     const lkV = linksV[bk.id];
@@ -1405,7 +1404,7 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
     const row2 = document.querySelector('[data-book="' + bk.id + '"]');
     const msg2 = row2 && row2.querySelector(".book-msg");
     if (msg2) msg2.textContent = keepVerified ? ("Opening " + bk.name + " inside CONGO — you’re already linked.") : ("Opening " + bk.name + " sign-in inside CONGO… enter your password there, then come back and tap “✅ I logged in — verify”. Until then you are NOT linked. CONGO never sees your password.");
-    openBookURL(bk.login, bk.name, bk.id);
+    openBookURL(keepVerified ? bk.dash : bk.login, bk.name, bk.id, bk.dash);
   }
 });
 document.getElementById("bookList")?.addEventListener("keydown", (e) => {

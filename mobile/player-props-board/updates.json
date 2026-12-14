@@ -1,6 +1,6 @@
 {
-  "build": 111,
+  "build": 112,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 111: in-app bookmaker browser now presents the mobile app-style view (wide mobile viewport + overview scaling + pinch zoom) and keeps you signed in - cookies/site storage persist in CONGO's browser across visits, and book app deep-links no longer bounce you out of CONGO (web fallback used instead)."
+  "notes": "Build 112: verified bookmakers now send you straight to their logged-in dashboard (each book's real account/app home - e.g. Underdog app at app.underdogsports.com) inside CONGO, and the in-app browser auto-redirects to the dashboard the moment your sign-in is detected. Underdog sign-in now uses the real app login."
 }

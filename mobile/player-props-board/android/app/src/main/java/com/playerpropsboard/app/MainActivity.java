@@ -37,13 +37,14 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
                 @android.webkit.JavascriptInterface
-                public void openBook(String url, String title, String bookId) {
+                public void openBook(String url, String title, String bookId, String dashboard) {
                     try {
                         android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                         i.putExtra("url", url);
                         i.putExtra("mode", "book");
                         i.putExtra("title", title);
                         i.putExtra("bookId", bookId);
+                        i.putExtra("dashboard", dashboard);
                         startActivity(i);
                     } catch (Exception ignored) {}
                 }

@@ -36,6 +36,8 @@ public class ArticleActivity extends Activity {
     public static boolean bookResultLoggedIn = false;
     private boolean sawLoginPage = false;
     private String bookIdExtra = "";
+    private String dashboardExtra = "";
+    private boolean redirectedDash = false;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -60,6 +62,7 @@ public class ArticleActivity extends Activity {
         String mode = getIntent().getStringExtra("mode");
         String bookTitle = getIntent().getStringExtra("title");
         bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
+        dashboardExtra = getIntent().getStringExtra("dashboard") != null ? getIntent().getStringExtra("dashboard") : "";
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -160,6 +163,11 @@ public class ArticleActivity extends Activity {
                     bookResultId = bookIdExtra;
                     bookResultUrl = u;
                     if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                    if (bookResultLoggedIn && !redirectedDash && dashboardExtra != null && !dashboardExtra.isEmpty() && !u.equals(dashboardExtra)){
+                        redirectedDash = true;
+                        final String dashUrl = dashboardExtra;
+                        v.post(() -> v.loadUrl(dashUrl));
+                    }
                 }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {

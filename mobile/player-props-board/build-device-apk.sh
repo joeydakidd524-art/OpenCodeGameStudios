@@ -149,13 +149,14 @@ public class MainActivity extends Activity {
                     }catch(Exception ignored2){}
                 }
             }
-            @android.webkit.JavascriptInterface public void openBook(String url, String title, String bookId){
+            @android.webkit.JavascriptInterface public void openBook(String url, String title, String bookId, String dashboard){
                 try{
                     android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                     i.putExtra("url", url);
                     i.putExtra("mode", "book");
                     i.putExtra("title", title);
                     i.putExtra("bookId", bookId);
+                    i.putExtra("dashboard", dashboard);
                     startActivity(i);
                 }catch(Exception ignored){}
             }
@@ -258,6 +259,8 @@ public class ArticleActivity extends Activity {
     public static boolean bookResultLoggedIn = false;
     private boolean sawLoginPage = false;
     private String bookIdExtra = "";
+    private String dashboardExtra = "";
+    private boolean redirectedDash = false;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -282,6 +285,7 @@ public class ArticleActivity extends Activity {
         String mode = getIntent().getStringExtra("mode");
         String bookTitle = getIntent().getStringExtra("title");
         bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
+        dashboardExtra = getIntent().getStringExtra("dashboard") != null ? getIntent().getStringExtra("dashboard") : "";
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -382,6 +386,11 @@ public class ArticleActivity extends Activity {
                     bookResultId = bookIdExtra;
                     bookResultUrl = u;
                     if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                    if (bookResultLoggedIn && !redirectedDash && dashboardExtra != null && !dashboardExtra.isEmpty() && !u.equals(dashboardExtra)){
+                        redirectedDash = true;
+                        final String dashUrl = dashboardExtra;
+                        v.post(() -> v.loadUrl(dashUrl));
+                    }
                 }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
@@ -418,7 +427,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 112 --version-name 3.92 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 113 --version-name 3.93 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
