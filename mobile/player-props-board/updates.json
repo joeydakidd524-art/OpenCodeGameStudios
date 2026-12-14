@@ -1,6 +1,6 @@
 {
-  "build": 113,
+  "build": 114,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 113: bookmaker location checks fixed - opening a book inside CONGO now requests location permission (book view only) and automatically grants the book's origin once allowed, so its legal-location verification can complete and wagers aren't blocked for a missing location signal."
+  "notes": "Build 114: faster bookmaker location verification - the in-app browser primes the device location fix and hands the book's verifier the real last-known position instantly (falling back to live GPS), and drops the spoofed browser identity that triggered slow extra checks. Underdog now opens in a wide desktop-browser view (its drafting app is desktop-web only; mobile web is disabled by Underdog) while other books keep the mobile app view."
 }

@@ -41,6 +41,10 @@ public class ArticleActivity extends Activity {
     private android.webkit.GeolocationPermissions.Callback pendingGeoCallback;
     private String pendingGeoOrigin;
     private static final int GEO_REQUEST = 4711;
+    private android.location.LocationManager locMgr;
+    private android.location.LocationListener locListener;
+    private volatile android.location.Location lastFix;
+    private String geoShim = null;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -114,8 +118,13 @@ public class ArticleActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
+        if ("underdog".equals(bookIdExtra)) {
+            // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
+            // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
+            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+            s.setLoadWithOverviewMode(false);
+        }
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
-        s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36");
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         try{
             android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
@@ -167,6 +176,9 @@ public class ArticleActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
             }
+            @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
+                if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
+            }
             @Override public void onPageFinished(WebView v, String u) {
                 v.animate().alpha(1f).setDuration(250).start();
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
@@ -201,6 +213,46 @@ public class ArticleActivity extends Activity {
         setContentView(root);
         String url = getIntent().getStringExtra("url");
         if (url == null || url.isEmpty()) { finish(); return; }
+        if (isBook) {
+            try{
+                locMgr = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+                if (locMgr != null) {
+                    String[] providers = new String[]{android.location.LocationManager.GPS_PROVIDER, android.location.LocationManager.NETWORK_PROVIDER, android.location.LocationManager.PASSIVE_PROVIDER};
+                    for (String prov : providers) {
+                        try{
+                            android.location.Location l = locMgr.getLastKnownLocation(prov);
+                            if (l != null && (lastFix == null || l.getTime() > lastFix.getTime())) lastFix = l;
+                        }catch(Exception ignored){}
+                    }
+                    locListener = new android.location.LocationListener() {
+                        @Override public void onLocationChanged(android.location.Location loc) { lastFix = loc; }
+                        @Override public void onStatusChanged(String provider, int status, android.os.Bundle extras) {}
+                        @Override public void onProviderEnabled(String provider) {}
+                        @Override public void onProviderDisabled(String provider) {}
+                    };
+                    for (String prov : providers) {
+                        try{ locMgr.requestLocationUpdates(prov, 1000, 1, locListener); }catch(Exception ignored){}
+                    }
+                }
+            }catch(Exception ignored){}
+            try{
+                web.addJavascriptInterface(new Object(){
+                    @android.webkit.JavascriptInterface public String getLastFix(){
+                        try{
+                            android.location.Location l = lastFix;
+                            if (l == null) return "";
+                            if (System.currentTimeMillis() - l.getTime() > 180000) return "";
+                            if (l.getAccuracy() > 800) return "";
+                            return l.getLatitude() + "," + l.getLongitude() + "," + l.getAccuracy() + "," + l.getTime();
+                        }catch(Exception e){ return ""; }
+                    }
+                }, "__congoGeoFix");
+            }catch(Exception ignored){}
+            try{
+                String shim = "(function(){try{var nf=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);var nw=navigator.geolocation.watchPosition.bind(navigator.geolocation);function fix(){try{var r=window.__congoGeoFix&&window.__congoGeoFix.getLastFix();if(!r)return null;var p=r.split(',');return {coords:{latitude:parseFloat(p[0]),longitude:parseFloat(p[1]),accuracy:parseFloat(p[2])||65,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:parseInt(p[3]||'0')||Date.now()};}catch(e){return null;}}navigator.geolocation.getCurrentPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return;}return nf(s,e,o);};navigator.geolocation.watchPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return 1;}return nw(s,e,o);};}catch(e){}})();";
+                geoShim = shim;
+            }catch(Exception ignored){}
+        }
         if (isBook && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
         }
@@ -227,6 +279,7 @@ public class ArticleActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try{ if (locMgr != null && locListener != null) locMgr.removeUpdates(locListener); }catch(Exception ignored){}
         try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
         if (web != null) web.destroy();
         super.onDestroy();
