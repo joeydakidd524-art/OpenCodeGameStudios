@@ -1,6 +1,6 @@
 {
-  "build": 62,
+  "build": 63,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 62: adds Lowest line sort (ascending vs-opponent median line) under Highest line; includes per-player chat removal, single Past Matchups stats section, and cache-poison fix."
+  "notes": "Build 63: chat username locked - chatbox name field is read-only, messages send under the first-join localStorage name only, and Profile now opens a read-only profile sheet (name/level/XP) instead of the name picker. Name picker only appears on first join."
 }

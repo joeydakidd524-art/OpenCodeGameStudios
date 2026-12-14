@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 62;
+    var BUNDLED_BUILD = 63;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -316,6 +316,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  #chatName{opacity:.7;border-style:dashed}
+  #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;box-shadow:0 0 16px rgba(34,211,238,.10);padding:13px 15px}
@@ -432,11 +434,20 @@ try{
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="news"><span class="bic">📰</span>Wire</button>
 </nav>
+<div id="profileSheet" class="hidden">
+  <div class="name-card">
+    <div class="name-title">👤 Your profile</div>
+    <div class="small" style="margin-bottom:10px">Your chat name is set when you first join and can't be changed.</div>
+    <div id="profileName" style="font-size:22px;font-weight:900;margin:6px 0 10px"></div>
+    <div id="profileLevel" class="small" style="margin-bottom:16px"></div>
+    <button id="profileClose" class="act" style="width:100%">Close</button>
+  </div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><b id="chatTitle">Chat</b><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
-    <input id="chatName" type="text" placeholder="Your display name" maxlength="24" autocomplete="off">
+    <input id="chatName" type="text" placeholder="Your display name" maxlength="24" autocomplete="off" readonly aria-readonly="true" title="Your chat name is set when you first join and cannot be changed">
     <div class="chatrow" id="chatEmojis"><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🔥">🔥</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🎯">🎯</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👀">👀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="💰">💰</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🚀">🚀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👑">👑</button></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
@@ -472,7 +483,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 62; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 63; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1519,8 +1530,8 @@ function sendChat(){
   const inp = document.getElementById("chatInput");
   const text = inp.value.trim();
   if (!text || !chatKeyNow) return;
-  const name = (document.getElementById("chatName").value || "").trim() || "Fan";
-  try{ localStorage.setItem("pb_name", name); }catch(e){}
+  let name = "Fan";
+  try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
   thread.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, text: text.slice(0, 500), ts: Date.now(), likes: [] });
@@ -1691,13 +1702,22 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
   saveComments(all);
   renderMsgs();
 });
+function showProfile(){
+  let nm = "Fan";
+  try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
+  const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
+  const r = loadRewards(); const lv = levelFor(r.xp);
+  const pl = document.getElementById("profileLevel"); if (pl) pl.textContent = "\u2b50 Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP";
+  const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
+}
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   const tnav = b.dataset.nav;
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "news"){ const nc = document.getElementById("newsCard"); if (nc) nc.scrollIntoView({ behavior: "smooth" }); }
-  else if (tnav === "profile") showNamePicker();
+  else if (tnav === "profile") showProfile();
   else window.scrollTo({ top: 0, behavior: "smooth" });
 }));
+document.getElementById("profileClose")?.addEventListener("click", ()=> document.getElementById("profileSheet")?.classList.add("hidden"));
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
