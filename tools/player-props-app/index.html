@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 76;
+    var BUNDLED_BUILD = 77;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -584,7 +584,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 76; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 77; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2292,6 +2292,14 @@ document.getElementById("profChat")?.addEventListener("click", () => { closeProf
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireClose")?.addEventListener("click", ()=>{ document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "games")); });
+document.addEventListener("click", (e) => {
+  const link = e.target.closest && e.target.closest("#newsList a");
+  if (!link) return;
+  e.preventDefault();
+  const url = link.href;
+  if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
+  window.open(url, "_blank");
+});
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
