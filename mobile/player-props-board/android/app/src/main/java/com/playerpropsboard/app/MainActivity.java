@@ -37,14 +37,25 @@ public class MainActivity extends BridgeActivity {
                     }
                 }
                 @android.webkit.JavascriptInterface
-                public void openBook(String url, String title) {
+                public void openBook(String url, String title, String bookId) {
                     try {
                         android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                         i.putExtra("url", url);
                         i.putExtra("mode", "book");
                         i.putExtra("title", title);
+                        i.putExtra("bookId", bookId);
                         startActivity(i);
                     } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
+                public String takeBookResult() {
+                    try {
+                        String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl;
+                        ArticleActivity.bookResultId = "";
+                        ArticleActivity.bookResultUrl = "";
+                        ArticleActivity.bookResultLoggedIn = false;
+                        return r;
+                    } catch (Exception e) { return ""; }
                 }
             }, "CongoNative");
         } catch (Exception ignored) {}

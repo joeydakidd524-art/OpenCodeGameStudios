@@ -149,14 +149,24 @@ public class MainActivity extends Activity {
                     }catch(Exception ignored2){}
                 }
             }
-            @android.webkit.JavascriptInterface public void openBook(String url, String title){
+            @android.webkit.JavascriptInterface public void openBook(String url, String title, String bookId){
                 try{
                     android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                     i.putExtra("url", url);
                     i.putExtra("mode", "book");
                     i.putExtra("title", title);
+                    i.putExtra("bookId", bookId);
                     startActivity(i);
                 }catch(Exception ignored){}
+            }
+            @android.webkit.JavascriptInterface public String takeBookResult(){
+                try{
+                    String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl;
+                    ArticleActivity.bookResultId = "";
+                    ArticleActivity.bookResultUrl = "";
+                    ArticleActivity.bookResultLoggedIn = false;
+                    return r;
+                }catch(Exception e){ return ""; }
             }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
@@ -238,6 +248,11 @@ public class ArticleActivity extends Activity {
     private WebView web;
     private ProgressBar bar;
     private TextView titleView;
+    public static String bookResultId = "";
+    public static String bookResultUrl = "";
+    public static boolean bookResultLoggedIn = false;
+    private boolean sawLoginPage = false;
+    private String bookIdExtra = "";
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -261,6 +276,7 @@ public class ArticleActivity extends Activity {
 
         String mode = getIntent().getStringExtra("mode");
         String bookTitle = getIntent().getStringExtra("title");
+        bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -337,6 +353,14 @@ public class ArticleActivity extends Activity {
             @Override public void onPageFinished(WebView v, String u) {
                 v.animate().alpha(1f).setDuration(250).start();
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
+                if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
+                    String low = u.toLowerCase();
+                    boolean loginish = low.contains("login") || low.contains("log-in") || low.contains("sign-in") || low.contains("signin") || low.contains("sign-up") || low.contains("signup") || low.contains("register") || low.contains("/auth");
+                    if (loginish) sawLoginPage = true;
+                    bookResultId = bookIdExtra;
+                    bookResultUrl = u;
+                    if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 android.util.Log.e("PBWEB", "ARTICLE ERR " + r.getUrl() + " " + e.getDescription());
@@ -372,7 +396,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 110 --version-name 3.90 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 111 --version-name 3.91 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

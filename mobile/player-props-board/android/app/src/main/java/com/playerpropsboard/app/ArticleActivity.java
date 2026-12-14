@@ -31,6 +31,11 @@ public class ArticleActivity extends Activity {
     private WebView web;
     private ProgressBar bar;
     private TextView titleView;
+    public static String bookResultId = "";
+    public static String bookResultUrl = "";
+    public static boolean bookResultLoggedIn = false;
+    private boolean sawLoginPage = false;
+    private String bookIdExtra = "";
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -54,6 +59,7 @@ public class ArticleActivity extends Activity {
 
         String mode = getIntent().getStringExtra("mode");
         String bookTitle = getIntent().getStringExtra("title");
+        bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -130,6 +136,14 @@ public class ArticleActivity extends Activity {
             @Override public void onPageFinished(WebView v, String u) {
                 v.animate().alpha(1f).setDuration(250).start();
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
+                if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
+                    String low = u.toLowerCase();
+                    boolean loginish = low.contains("login") || low.contains("log-in") || low.contains("sign-in") || low.contains("signin") || low.contains("sign-up") || low.contains("signup") || low.contains("register") || low.contains("/auth");
+                    if (loginish) sawLoginPage = true;
+                    bookResultId = bookIdExtra;
+                    bookResultUrl = u;
+                    if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                }
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 android.util.Log.e("PBWEB", "ARTICLE ERR " + r.getUrl() + " " + e.getDescription());
