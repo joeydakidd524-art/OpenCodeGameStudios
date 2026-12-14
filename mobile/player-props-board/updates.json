@@ -1,6 +1,6 @@
 {
-  "build": 108,
+  "build": 109,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 108: Underdog added to the Games bookmaker list with its real bundled logo (navy dog-in-sunglasses mark), same secure username-only linking as the other 9 books."
+  "notes": "Build 109: bookmaker sign-in now stays inside CONGO - Link/Open taps open the book in CONGO's own in-app browser sheet (login-ready: cookies/storage enabled, modern browser identity, loading bar and fade-in, book name in the toolbar, tap back-arrow or the CONGO button to return instantly). No external browser/app handoff for bookmaker logins."
 }

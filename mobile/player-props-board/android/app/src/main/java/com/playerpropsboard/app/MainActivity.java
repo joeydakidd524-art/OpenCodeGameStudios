@@ -36,6 +36,16 @@ public class MainActivity extends BridgeActivity {
                         } catch (Exception ignored2) {}
                     }
                 }
+                @android.webkit.JavascriptInterface
+                public void openBook(String url, String title) {
+                    try {
+                        android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
+                        i.putExtra("url", url);
+                        i.putExtra("mode", "book");
+                        i.putExtra("title", title);
+                        startActivity(i);
+                    } catch (Exception ignored) {}
+                }
             }, "CongoNative");
         } catch (Exception ignored) {}
     }

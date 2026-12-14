@@ -149,6 +149,15 @@ public class MainActivity extends Activity {
                     }catch(Exception ignored2){}
                 }
             }
+            @android.webkit.JavascriptInterface public void openBook(String url, String title){
+                try{
+                    android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
+                    i.putExtra("url", url);
+                    i.putExtra("mode", "book");
+                    i.putExtra("title", title);
+                    startActivity(i);
+                }catch(Exception ignored){}
+            }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
         web.getSettings().setDisplayZoomControls(false);
@@ -228,6 +237,7 @@ import android.widget.TextView;
 public class ArticleActivity extends Activity {
     private WebView web;
     private ProgressBar bar;
+    private TextView titleView;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -249,8 +259,11 @@ public class ArticleActivity extends Activity {
         toolbar.setBackgroundColor(0xFF0A0E1A);
         toolbar.setPadding(dp(8), dp(10), dp(8), dp(10));
 
+        String mode = getIntent().getStringExtra("mode");
+        String bookTitle = getIntent().getStringExtra("title");
+        boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
-        backBtn.setText("← Live Wire");
+        backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
         backBtn.setTextColor(Color.WHITE);
         backBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         backBtn.setAllCaps(false);
@@ -259,7 +272,8 @@ public class ArticleActivity extends Activity {
         toolbar.addView(backBtn);
 
         TextView title = new TextView(this);
-        title.setText("📰 LIVE WIRE");
+        title.setText(bookTitle != null && !bookTitle.isEmpty() ? bookTitle : "📰 LIVE WIRE");
+        titleView = title;
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
         title.setTypeface(title.getTypeface(), android.graphics.Typeface.BOLD);
@@ -291,11 +305,25 @@ public class ArticleActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
+        s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36");
+        s.setJavaScriptCanOpenWindowsAutomatically(true);
+        try{
+            android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+            cm.setAcceptCookie(true);
+            cm.setAcceptThirdPartyCookies(web, true);
+        }catch(Exception ignored){}
+        bar.setIndeterminate(true);
+        bar.setVisibility(View.VISIBLE);
+        web.setAlpha(0f);
         web.setBackgroundColor(0xFF0A0E1A);
         web.setWebChromeClient(new WebChromeClient() {
             @Override public void onProgressChanged(WebView v, int p) {
+                bar.setIndeterminate(false);
                 bar.setProgress(p);
                 bar.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
+            }
+            @Override public void onReceivedTitle(WebView v, String t) {
+                if (titleView != null && t != null && !t.isEmpty()) titleView.setText(t);
             }
         });
         web.setWebViewClient(new WebViewClient() {
@@ -305,6 +333,10 @@ public class ArticleActivity extends Activity {
                 if ("http".equals(scheme) || "https".equals(scheme)) return false;
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
+            }
+            @Override public void onPageFinished(WebView v, String u) {
+                v.animate().alpha(1f).setDuration(250).start();
+                try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 android.util.Log.e("PBWEB", "ARTICLE ERR " + r.getUrl() + " " + e.getDescription());
@@ -331,6 +363,7 @@ public class ArticleActivity extends Activity {
     }
 
     @Override protected void onDestroy() {
+        try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
         if (web != null) web.destroy();
         super.onDestroy();
     }
@@ -339,7 +372,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 109 --version-name 3.89 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 110 --version-name 3.90 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

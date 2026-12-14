@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 108;
+    var BUNDLED_BUILD = 109;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -788,7 +788,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 108; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 109; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1277,9 +1277,10 @@ function loadBooksLinks(){
   return map;
 }
 function saveBooksLinks(map){ try{ localStorage.setItem("pb_books_v1", JSON.stringify(map)); }catch(e){} }
-function openBookURL(url){
-  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
+function openBookURL(url, label){
+  if (window.CongoNative && window.CongoNative.openBook){ try{ window.CongoNative.openBook(url, label || ""); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
+  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
   window.open(url, "_blank");
 }
 let _bookExpanded = null;
@@ -1326,7 +1327,7 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
     renderBooks();
     return;
   }
-  if (action === "open"){ openBookURL(bk.home); return; }
+  if (action === "open"){ openBookURL(bk.home, bk.name); return; }
   if (action === "unlink"){
     const links = loadBooksLinks();
     delete links[bk.id];
@@ -1351,8 +1352,8 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
     renderBooks();
     const row2 = document.querySelector('[data-book="' + bk.id + '"]');
     const msg2 = row2 && row2.querySelector(".book-msg");
-    if (msg2) msg2.textContent = "Opening " + bk.name + " secure sign-in… sign in there, then come back. CONGO never sees your password.";
-    openBookURL(bk.login);
+    if (msg2) msg2.textContent = "Opening " + bk.name + " sign-in inside CONGO… sign in there, then tap ← CONGO to return. CONGO never sees your password.";
+    openBookURL(bk.login, bk.name);
   }
 });
 document.getElementById("bookList")?.addEventListener("keydown", (e) => {
