@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 94;
+    var BUNDLED_BUILD = 95;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -687,7 +687,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 94; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 95; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1968,14 +1968,7 @@ function fillTeams(){
   const teams = [...new Set(rowsCache.map(r=>r.team))].sort();
   sel.innerHTML = '<option value="">All teams</option>' + teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   sel.value = curV;
-  const favs = loadFavs();
-  const wantFav = (window.__favTeamPending && window.__favTeamPending.sport === cur) ? window.__favTeamPending : (favTeamsOf(favs).find(ft => ft.sport === cur) || null);
-  const curValid = sel.value && [...sel.options].some(o => o.value === sel.value);
-  if (wantFav && !curValid){
-    const opt = [...sel.options].find(o => normName(o.value) === normName(wantFav.name));
-    if (opt) sel.value = opt.value;
-  }
-  if (window.__favTeamPending && window.__favTeamPending.sport === cur) window.__favTeamPending = null;
+  /* Favorites never auto-apply to filters/search — the Team filter only changes when the user picks it. */
 }
 let commentsCache = null;
 const CHAT_CAP = 50;

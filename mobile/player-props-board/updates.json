@@ -1,6 +1,6 @@
 {
-  "build": 94,
+  "build": 95,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 94: Profile simplified - Your Activity stats and Quick Actions sections removed (space cleared for a future feature); profile now ends with a bottom row of Terms & Conditions \u00b7 Privacy \u00b7 Log out only. (Includes the performance sweep.)"
+  "notes": "Build 95: favorites no longer auto-apply anywhere - Team filter always starts unfiltered (All teams) and the search box is never prefilled from favorites; \u2b50 badges on cards remain informational only."
 }
