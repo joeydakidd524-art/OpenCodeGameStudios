@@ -1,6 +1,6 @@
 {
-  "build": 80,
+  "build": 81,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 80: auth keyboard fix - no programmatic autofocus (Android raises IME only on tap), locked username disabled instead of readonly-focused, tap-to-focus on auth inputs, dark password/username inputs (no white boxes), focusable WebView."
+  "notes": "Build 81: username field at the account gate is editable in every mode (create / set-password / login) so the keyboard opens on tap; changing it in set-password mode updates the locked chat identity to the new username."
 }

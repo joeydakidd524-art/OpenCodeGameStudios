@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 80;
+    var BUNDLED_BUILD = 81;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -620,7 +620,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 80; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 81; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2128,7 +2128,7 @@ function showAuthGate(){
   const suggestBtn = document.getElementById("authSuggest");
   const resetBtn = document.getElementById("authReset");
   if (title) title.textContent = mode === "create" ? "🔐 Create your CONGO profile" : (mode === "setpw" ? "🔐 Set your password" : "🔐 Welcome back");
-  if (sub) sub.textContent = mode === "create" ? "Pick a username and password — this username is your locked chat identity on this device." : (mode === "setpw" ? "Your username is already set — choose a password to secure it." : "Log in with your username and password to enter CONGO.");
+  if (sub) sub.textContent = mode === "create" ? "Pick a username and password — this username is your locked chat identity on this device." : (mode === "setpw" ? "Review or change your username below, then choose a password to secure it." : "Log in with your username and password to enter CONGO.");
   if (go) go.textContent = mode === "create" ? "Create account" : (mode === "setpw" ? "Save password & enter" : "Log in");
   if (pwLabel) pwLabel.textContent = mode === "login" ? "Password" : "Create password";
   if (confirmWrap) confirmWrap.style.display = mode === "login" ? "none" : "";
@@ -2136,7 +2136,7 @@ function showAuthGate(){
   if (resetBtn) resetBtn.style.display = mode === "create" ? "none" : "";
   if (userEl){
     userEl.value = existing || "";
-    userEl.disabled = (mode === "setpw");
+    userEl.disabled = false;
     userEl.readOnly = false;
   }
   const err = document.getElementById("authError");
@@ -2176,11 +2176,12 @@ async function submitAuth(){
     return finishAuth(user);
   }
   if (mode === "setpw"){
+    if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
     const hash = await hashPassword(pw);
-    try{ localStorage.setItem("pb_pw_hash", hash); }catch(e){}
-    return finishAuth(authExistingName() || user);
+    try{ localStorage.setItem("pb_name", user); localStorage.setItem("pb_pw_hash", hash); }catch(e){}
+    return finishAuth(user);
   }
   const existing = authExistingName();
   if (normName(user) !== normName(existing)) return authError("That username doesn't match this device's profile.");
