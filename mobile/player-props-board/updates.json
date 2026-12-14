@@ -1,6 +1,6 @@
 {
-  "build": 121,
+  "build": 122,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 121: bookmaker pages easier to read on mobile - wide book layouts start at a larger readable zoom (main board first; pinch or toolbar zoom out/in for the full layout) instead of microscopic fit-all scaling, with on-toolbar zoom buttons in the in-app book browser. Dashboard routing, layout-width presentation, and diagnostic layout logging unchanged."
+  "notes": "Build 122: active players with 3+ recent games now appear on the board (was 5+) - returning players like Kevin Porter Jr. (Orlando, 4 December games) are no longer filtered out; career vs-opponent enrichment covers them too. Rosters/transactions/injuries continue refreshing every 5 minutes per sport."
 }

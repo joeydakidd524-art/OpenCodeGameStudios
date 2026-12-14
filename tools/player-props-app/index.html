@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 121;
+    var BUNDLED_BUILD = 122;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -795,7 +795,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 121; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 122; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1968,7 +1968,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   }
   const cands = [];
   prof.forEach(pr => {
-    if (pr.n < 5) return;
+    if (pr.n < 3) return;
     const ng = nextMap.byTeam[normName(pr.team || "")];
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
@@ -2327,7 +2327,7 @@ function buildRows(){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
 const needBase = 0;
-      if (seq.length < 5 + needBase) continue;
+      if (seq.length < 3 + needBase) continue;
       const last5 = seq.slice(-5);
       const baseline = seq.slice(-15, -5);
       const avg = baseline.length ? baseline.reduce((tt,x)=>tt+x.v,0)/baseline.length : seq.reduce((tt,x)=>tt+x.v,0)/seq.length;
