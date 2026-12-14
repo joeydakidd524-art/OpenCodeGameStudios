@@ -1,6 +1,6 @@
 {
-  "build": 104,
+  "build": 105,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 104: Games tab compressed into 8 compact bookmaker rows (FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock Bet, betPARX) - tap a row to expand its link form; each book links the same secure way (username saved on-device only, sign-in on the book's own page, one-tap open, unlink). Existing FanDuel link carries over automatically."
+  "notes": "Build 105: Games link list updated - betPARX replaced by Kalshi and Polymarket added (9 linkable services: FanDuel, DraftKings, BetMGM, Caesars, bet365, Fanatics, Hard Rock Bet, Kalshi, Polymarket). Same secure username-only linking; no projection/market data feeds - link access only."
 }

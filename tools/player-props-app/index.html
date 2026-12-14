@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 104;
+    var BUNDLED_BUILD = 105;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -706,7 +706,7 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title" style="font-size:17px">🏟️ Games</div>
-    <div class="small books-note">Link your sportsbooks for one-tap access — sign-in always happens on the book’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. Tap a book to link it.</div>
+    <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. Tap a book to link it.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
   </div>
@@ -785,7 +785,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 104; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 105; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1258,7 +1258,8 @@ const BOOKMAKERS = [
   { id: "bet365", name: "bet365", icon: "🌐", login: "https://www.bet365.com/", home: "https://www.bet365.com/" },
   { id: "fanatics", name: "Fanatics", icon: "🚩", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
   { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
-  { id: "betparx", name: "betPARX", icon: "⭐", login: "https://www.betparx.com/", home: "https://www.betparx.com/" }
+  { id: "kalshi", name: "Kalshi", icon: "📈", login: "https://kalshi.com/login", home: "https://kalshi.com/" },
+  { id: "polymarket", name: "Polymarket", icon: "🔮", login: "https://polymarket.com/", home: "https://polymarket.com/" }
 ];
 function loadBooksLinks(){
   let map = {};
