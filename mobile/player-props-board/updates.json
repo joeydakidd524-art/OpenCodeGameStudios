@@ -1,6 +1,6 @@
 {
-  "build": 84,
+  "build": 85,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 84: Profile Close button moved below the header row (long usernames can't overlap it) with name ellipsis; usernames capped at 15 characters everywhere they're created (input maxlength, validation, name suggestions), existing longer names still log in fine."
+  "notes": "Build 85: 'Tap to change' hint raised under the avatar itself (avatar column), feedback messages sit under the picture; Profile Sport chat button replaced with a clean red double-tap Log out that locks back to the login gate (credentials stay on-device)."
 }
