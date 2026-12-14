@@ -137,6 +137,18 @@ public class MainActivity extends Activity {
                     startActivity(i);
                 }catch(Exception ignored){}
             }
+            @android.webkit.JavascriptInterface public void openExternal(String url){
+                try{
+                    android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                    startActivity(i);
+                }catch(Exception ignored){
+                    try{
+                        android.content.Intent i2 = new android.content.Intent(MainActivity.this, ArticleActivity.class);
+                        i2.putExtra("url", url);
+                        startActivity(i2);
+                    }catch(Exception ignored2){}
+                }
+            }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
         web.getSettings().setDisplayZoomControls(false);
@@ -327,7 +339,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 103 --version-name 3.83 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 104 --version-name 3.84 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

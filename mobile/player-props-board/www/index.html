@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 102;
+    var BUNDLED_BUILD = 103;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -517,6 +517,19 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
   .pd-values{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
   .pd-val{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:9px;padding:4px 10px;font-weight:800;font-size:13px;color:#eaf6ff}
+
+  /* === FanDuel link card (Games tab) === */
+  .fd-card{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:20px;padding:20px 16px;margin-top:18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
+  .fd-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .fd-title{font-size:20px;font-weight:900}
+  .fd-pill{font-size:11px;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:4px 12px;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.4);color:#cbd5e1;white-space:nowrap}
+  .fd-pill.linked{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.55);color:#86efac}
+  .fd-input{width:100%;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:50px;padding:10px 14px;font-size:16px;margin-top:14px}
+  .fd-input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .fd-actions{display:flex;flex-direction:column;gap:9px;margin-top:13px}
+  .fd-actions button{width:100%}
+  .fd-points{margin:15px 0 0;padding-left:19px;color:#8ea6c8;font-size:13px;line-height:1.55}
+  .fd-points li{margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -673,11 +686,28 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title" style="font-size:17px">🏟️ Games</div>
-    <div class="games-empty">
-      <div class="ge-icon">🏟️</div>
-      <div style="font-size:19px;font-weight:900;margin-top:10px">Games</div>
-      <div class="small" style="margin-top:6px">A fresh space — coming soon.<br>Your next idea starts here.</div>
+    <div class="fd-card">
+      <div class="fd-head">
+        <div class="fd-title">💰 FanDuel</div>
+        <span id="fdPill" class="fd-pill">Not linked</span>
+      </div>
+      <div class="small" style="margin-top:8px;line-height:1.5">Link your FanDuel account to CONGO for one-tap access from the Games tab. Sign-in always happens on FanDuel’s own secure page — <b>never enter your FanDuel password in CONGO</b>; we don’t ask for it and never store it.</div>
+      <div id="fdStatus" class="small" style="margin-top:12px;font-weight:700;color:#eaf6ff">No FanDuel account linked yet.</div>
+      <input id="fdUser" class="fd-input" type="text" placeholder="Your FanDuel username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false">
+      <div id="fdMsg" class="small" style="margin-top:8px;min-height:16px"></div>
+      <div class="fd-actions">
+        <button id="fdLink" class="act">🔗 Link FanDuel account</button>
+        <button id="fdOpen" class="pickbtn" style="padding:0 16px">🏟️ Open FanDuel Sportsbook ↗</button>
+        <button id="fdUnlink" class="logout-btn" hidden>Unlink FanDuel</button>
+      </div>
+      <ul class="fd-points">
+        <li>🔒 Your password is never seen or saved by CONGO — linking only remembers your FanDuel username on this device.</li>
+        <li>⚡ One tap from Games opens FanDuel Sportsbook / secure sign-in in your browser or the FanDuel app.</li>
+        <li>🚫 CONGO never places bets, moves money, or holds a balance — it’s a stats app. Wagering happens only on FanDuel.</li>
+        <li>↩️ Unlink anytime with the red button — it deletes the saved username instantly.</li>
+      </ul>
     </div>
+    <div class="small" style="margin-top:18px;text-align:center">21+ · Gambling problem? Call 1-800-GAMBLER</div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -754,7 +784,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 102; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 103; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1218,6 +1248,38 @@ function wireImgFor(a, cls){
   if (!primary) return `<div class="${cls} wire-thumb-ph">${SPORTS[cur].emoji || "📰"}</div>`;
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
+}
+const FD_LOGIN_URL = "https://www.fanduel.com/login";
+const FD_HOME_URL = "https://sportsbook.fanduel.com/";
+function loadFanDuelLink(){ try{ return JSON.parse(localStorage.getItem("pb_fanduel_link") || "null"); }catch(e){ return null; } }
+function saveFanDuelLink(user){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify({ user, ts: Date.now() })); }catch(e){} }
+function openFanDuelURL(url){
+  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
+  if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
+  window.open(url, "_blank");
+}
+function renderFanDuelLink(){
+  const pill = document.getElementById("fdPill");
+  const status = document.getElementById("fdStatus");
+  const inp = document.getElementById("fdUser");
+  const linkBtn = document.getElementById("fdLink");
+  const unlinkBtn = document.getElementById("fdUnlink");
+  if (!pill || !status) return;
+  const link = loadFanDuelLink();
+  if (link && link.user){
+    pill.textContent = "● LINKED";
+    pill.classList.add("linked");
+    status.innerHTML = "✅ Linked as <b>" + esc(link.user) + "</b>" + (link.ts ? " · since " + esc(fmtDate(new Date(link.ts).toISOString())) : "");
+    if (inp && document.activeElement !== inp) inp.value = link.user;
+    if (linkBtn) linkBtn.textContent = "🔗 Update FanDuel link";
+    if (unlinkBtn) unlinkBtn.hidden = false;
+  } else {
+    pill.textContent = "Not linked";
+    pill.classList.remove("linked");
+    status.textContent = "No FanDuel account linked yet.";
+    if (linkBtn) linkBtn.textContent = "🔗 Link FanDuel account";
+    if (unlinkBtn) unlinkBtn.hidden = true;
+  }
 }
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
@@ -2482,7 +2544,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = "Erase local profile completely"; }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -3061,6 +3123,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
   document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
+  if (tnav === "games") renderFanDuelLink();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "profile") showProfile();
@@ -3131,6 +3194,29 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow());
+document.getElementById("fdLink")?.addEventListener("click", () => {
+  const inp = document.getElementById("fdUser");
+  const msg = document.getElementById("fdMsg");
+  const user = ((inp && inp.value) || "").trim();
+  if (user.length < 3 || /\s/.test(user)){
+    if (msg) msg.textContent = "Enter your FanDuel username or email, then tap Link — you’ll sign in securely on FanDuel’s page. Never type your FanDuel password into CONGO.";
+    if (inp) inp.focus();
+    return;
+  }
+  saveFanDuelLink(user);
+  renderFanDuelLink();
+  if (msg) msg.textContent = "Opening FanDuel secure sign-in… sign in there, then come back. CONGO never sees your password.";
+  openFanDuelURL(FD_LOGIN_URL);
+});
+document.getElementById("fdOpen")?.addEventListener("click", () => openFanDuelURL(FD_HOME_URL));
+document.getElementById("fdUnlink")?.addEventListener("click", () => {
+  try{ localStorage.removeItem("pb_fanduel_link"); }catch(e){}
+  const inp = document.getElementById("fdUser"); if (inp) inp.value = "";
+  renderFanDuelLink();
+  const msg = document.getElementById("fdMsg"); if (msg) msg.textContent = "FanDuel unlinked — saved username deleted from this device.";
+});
+document.getElementById("fdUser")?.addEventListener("keydown", (e) => { if (e.key === "Enter") document.getElementById("fdLink")?.click(); });
+document.getElementById("fdUser")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); });
 document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer);

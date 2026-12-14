@@ -23,6 +23,19 @@ public class MainActivity extends BridgeActivity {
                         startActivity(i);
                     } catch (Exception ignored) {}
                 }
+                @android.webkit.JavascriptInterface
+                public void openExternal(String url) {
+                    try {
+                        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
+                        startActivity(i);
+                    } catch (Exception ignored) {
+                        try {
+                            android.content.Intent i2 = new android.content.Intent(MainActivity.this, ArticleActivity.class);
+                            i2.putExtra("url", url);
+                            startActivity(i2);
+                        } catch (Exception ignored2) {}
+                    }
+                }
             }, "CongoNative");
         } catch (Exception ignored) {}
     }
