@@ -118,12 +118,6 @@ public class ArticleActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
-        if ("underdog".equals(bookIdExtra)) {
-            // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
-            // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
-            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
-            s.setLoadWithOverviewMode(false);
-        }
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         try{

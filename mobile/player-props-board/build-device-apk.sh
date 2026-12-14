@@ -343,12 +343,6 @@ public class ArticleActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
-        if ("underdog".equals(bookIdExtra)) {
-            // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
-            // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
-            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
-            s.setLoadWithOverviewMode(false);
-        }
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         try{
@@ -509,7 +503,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 115 --version-name 3.95 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 116 --version-name 3.96 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

@@ -1,6 +1,6 @@
 {
-  "build": 114,
+  "build": 115,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 114: faster bookmaker location verification - the in-app browser primes the device location fix and hands the book's verifier the real last-known position instantly (falling back to live GPS), and drops the spoofed browser identity that triggered slow extra checks. Underdog now opens in a wide desktop-browser view (its drafting app is desktop-web only; mobile web is disabled by Underdog) while other books keep the mobile app view."
+  "notes": "Build 115: Underdog verified landing now goes to its mobile-responsive Sportsbook dashboard (same account) instead of the Pick'em mobile-web block page that Underdog serves to all mobile browsers; desktop-browser experiment removed, other books unchanged."
 }
