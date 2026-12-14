@@ -1,6 +1,6 @@
 {
-  "build": 91,
+  "build": 92,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 91: up to 5 favorite players (toggle chips with remove, max-5 note, legacy single favorite migrates); player & team pickers collapsed by default behind Find/Choose toggles - lists scroll only inside their box when opened, keeping Profile compact."
+  "notes": "Build 92: favorite slots - 5-box areas for favorite players (ESPN headshot faces from boxscores, initials fallback) and up to 5 favorite teams (logo boxes), tap \u2715 to remove, empty slots dashed; headshots captured at parse time (games cache v5)."
 }

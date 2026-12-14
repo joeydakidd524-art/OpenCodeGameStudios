@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 91;
+    var BUNDLED_BUILD = 92;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -406,6 +406,20 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  /* === Favorite slots (5-box areas) === */
+  .fav-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .fav-slot{position:relative;background:#141a29;border:1.5px solid rgba(103,210,255,.22);border-radius:14px;min-height:94px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 4px 7px;text-align:center;overflow:hidden}
+  .fav-slot.empty{border-style:dashed;border-color:rgba(255,255,255,.18)}
+  .slot-plus{font-size:22px;line-height:1;color:#8ea6c8}
+  .slot-label{font-size:9.5px;color:#8ea6c8;font-weight:700}
+  .slot-face{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#0d1220;border:2px solid rgba(34,211,238,.45)}
+  .slot-initials{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:16px;border:2px solid rgba(34,211,238,.45)}
+  .slot-logo{width:40px;height:40px;object-fit:contain}
+  .slot-name{font-size:10.5px;font-weight:800;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .slot-team{font-size:9px;color:#8ea6c8;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .slot-remove{position:absolute;top:3px;right:3px;background:rgba(244,63,94,.9);border:0;color:#fff;border-radius:999px;width:20px;height:20px;font-size:11px;line-height:1;cursor:pointer;padding:0}
+  .fav-team-note{color:#fda4af;min-height:16px;font-size:12px;margin:4px 0 0}
+
   /* === Favorite chips + collapsed pickers === */
   .fav-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .fav-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);color:#eaf6ff;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:800}
@@ -591,7 +605,7 @@ try{
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
     <div class="profile-sec">
       <div class="profile-sec-title">⭐ Favorite player</div>
-      <div id="favPlayerCurrent" class="fav-chips" style="margin-bottom:8px"></div>
+      <div id="favPlayerCurrent" class="fav-slots" style="margin-bottom:8px"></div>
       <div id="favPlayerNote" class="small" style="color:#fda4af;min-height:16px"></div>
       <button type="button" id="favPlayerToggle" class="pickbtn" style="width:100%">🔍 Find favorite players</button>
       <div id="favPlayerPicker" class="fav-picker" hidden>
@@ -601,7 +615,8 @@ try{
     </div>
     <div class="profile-sec">
       <div class="profile-sec-title">🏟️ Favorite team</div>
-      <div id="favTeamCurrent" class="small" style="margin:2px 0 8px"></div>
+      <div id="favTeamCurrent" class="fav-slots" style="margin:2px 0 8px"></div>
+      <div id="favTeamNote" class="fav-team-note"></div>
       <button type="button" id="favTeamToggle" class="pickbtn" style="width:100%">🏟️ Choose favorite team</button>
       <div id="favTeamPicker" class="fav-picker" hidden>
         <div id="favTeamSports" class="wire-sports" style="padding-top:8px"></div>
@@ -681,7 +696,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 91; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 92; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -739,7 +754,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
     const keys = [];
     for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k) keys.push(k); }
     keys.forEach(k => {
-      if (k.startsWith("propsApp.v4.") || k.startsWith("propsVsHist.v4.")) return;
+      if (k.startsWith("propsApp.v5.") || k.startsWith("propsVsHist.v4.")) return;
       if (dropPrefixes.some(p => k.startsWith(p))){ try{ localStorage.removeItem(k); }catch(e){} }
     });
     localStorage.setItem("pb_cacheclean_v6", "1");
@@ -930,7 +945,7 @@ function parseBoxscore(summary, event, cfg2){
         const ath = a.athlete || {};
         const id = String(ath.id || ath.displayName || "");
         if (!id || a.didNotPlay) continue;
-        if (!byId.has(id)) byId.set(id, { id, name: ath.displayName || "Unknown", team: teamName, teamAbbr: (t.team && t.team.abbreviation) || "", teamId: (t.team && t.team.id) || "", stats:{} });
+        if (!byId.has(id)) byId.set(id, { id, name: ath.displayName || "Unknown", team: teamName, teamAbbr: (t.team && t.team.abbreviation) || "", teamId: (t.team && t.team.id) || "", headshot: (ath.headshot && ath.headshot.href) || "", stats:{} });
         const p = byId.get(id);
         (a.stats || []).forEach((v, idx)=>{
           const lab = labels[idx]; if (!lab) return;
@@ -967,7 +982,7 @@ function parseUfcEvent(detail, event){
       if (subs.length) stats.rounds = subs.length;
       else { const rc = (c.details || []).filter(x=>x.type && x.type.text === "Round Start").length; if (rc) stats.rounds = rc; }
       stats.win = comp.winner ? 1 : 0;
-      out.push({ id, name: ath.displayName || "Unknown", team: div, opp, stats, date: event.date });
+      out.push({ id, name: ath.displayName || "Unknown", team: div, opp, stats, date: event.date, headshot: (ath.headshot && ath.headshot.href) || "" });
     });
   }
   return out;
@@ -1240,7 +1255,7 @@ async function prefetchSport(key){
   const fresh = sportMem[key] && Date.now() - sportMem[key].ts < 6*3600000;
   if (fresh) return;
   try{
-    const c = JSON.parse(localStorage.getItem("propsApp.v4." + key) || "null");
+    const c = JSON.parse(localStorage.getItem("propsApp.v5." + key) || "null");
     if (c && Date.now() - c.ts < 6*3600000){ sportMem[key] = { ts: c.ts, games: c.games, meta: c.meta }; return; }
   }catch(e){}
   try{
@@ -1262,7 +1277,7 @@ async function prefetchSport(key){
     const meta = { events: events.length, fetchedAt: new Date().toISOString(),
       from: games.length ? games[0].date : null, to: games.length ? games[games.length-1].date : null };
     sportMem[key] = { ts: Date.now(), games, meta };
-    try{ localStorage.setItem("propsApp.v4." + key, JSON.stringify({ ts: Date.now(), games, meta })); }catch(e){}
+    try{ localStorage.setItem("propsApp.v5." + key, JSON.stringify({ ts: Date.now(), games, meta })); }catch(e){}
   }catch(e){}
   delete sportPromises[key];
 }
@@ -1791,7 +1806,7 @@ async function loadSport(force){
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
   showAllRows = false;
-  const cacheKey = "propsApp.v4." + cur;
+  const cacheKey = "propsApp.v5." + cur;
   let events = null;
   if (!force){
     const mem = sportMem[cur];
@@ -1875,7 +1890,7 @@ function buildRows(){
     const _injury = injuryFor(player, _effTeam);
     const _favsNow = loadFavs();
     const _isFavPlayer = favPlayersOf(_favsNow).some(fp => normName(fp.name || "") === normName(player.name));
-    const _isFavTeam = !!(_favsNow.team && _favsNow.team.sport === cur && normName(_favsNow.team.name || "") === normName(_effTeam || ""));
+    const _isFavTeam = favTeamsOf(_favsNow).some(ft => ft.sport === cur && normName(ft.name || "") === normName(_effTeam || ""));
     const _ng0 = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
     const _histRec0 = _ng0 && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
     const _histVs0 = _histRec0 ? ((_ng0.oppId ? _histRec0.vs["id:" + _ng0.oppId] : null) || _histRec0.vs[normName(_ng0.opp)] || null) : null;
@@ -1954,7 +1969,7 @@ function fillTeams(){
   sel.innerHTML = '<option value="">All teams</option>' + teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   sel.value = curV;
   const favs = loadFavs();
-  const wantFav = (window.__favTeamPending && window.__favTeamPending.sport === cur) ? window.__favTeamPending : (favs.team && favs.team.sport === cur ? favs.team : null);
+  const wantFav = (window.__favTeamPending && window.__favTeamPending.sport === cur) ? window.__favTeamPending : (favTeamsOf(favs).find(ft => ft.sport === cur) || null);
   const curValid = sel.value && [...sel.options].some(o => o.value === sel.value);
   if (wantFav && !curValid){
     const opt = [...sel.options].find(o => normName(o.value) === normName(wantFav.name));
@@ -2547,8 +2562,9 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
   publishChatMsg(chatKeyNow, { kind: "react", mid: m.id, emoji: emo, device: did, on });
   renderMsgs();
 });;
-function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); if (f && typeof f === "object"){ if (!Array.isArray(f.players) && f.player) f.players = [f.player]; return f; } }catch(e){} return {}; }
+function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); if (f && typeof f === "object"){ if (!Array.isArray(f.players) && f.player) f.players = [f.player]; if (!Array.isArray(f.teams) && f.team) f.teams = [f.team]; return f; } }catch(e){} return {}; }
 function favPlayersOf(favs){ return (favs && Array.isArray(favs.players) && favs.players.length) ? favs.players : (favs && favs.player ? [favs.player] : []); }
+function favTeamsOf(favs){ return (favs && Array.isArray(favs.teams) && favs.teams.length) ? favs.teams : (favs && favs.team ? [favs.team] : []); }
 function saveFavs(f){ try{ localStorage.setItem("pb_favs", JSON.stringify(f)); }catch(e){} }
 let profSport = "nba";
 const profTeamsCache = {};
@@ -2577,7 +2593,7 @@ function profilePlayersFor(key){
   const src = (key === cur) ? (gamesCache || []) : ((sportMem[key] && sportMem[key].games) || []);
   for (const g of src) for (const pl of (g.players || [])){
     const id = String(pl.id);
-    if (!seen.has(id)) seen.set(id, { id, name: pl.name, team: pl.team || "" });
+    if (!seen.has(id)) seen.set(id, { id, name: pl.name, team: pl.team || "", headshot: pl.headshot || "" });
   }
   return [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
 }
@@ -2589,7 +2605,7 @@ function renderFavPlayers(filter){
   const matches = q ? all.filter(pl => normName(pl.name).includes(q) || normName(pl.team).includes(q)) : all;
   const favs = loadFavs();
   const favNames = new Set(favPlayersOf(favs).map(x => normName(x.name || "")));
-  let html = matches.slice(0, 30).map(pl => `<button type="button" class="fav-item" data-favplayer="${esc(pl.name)}" data-favteam="${esc(pl.team)}">${favNames.has(normName(pl.name)) ? "⭐ " : ""}<span><b>${esc(pl.name)}</b> <span class="sg-team">${esc(pl.team)}</span></span></button>`).join("");
+  let html = matches.slice(0, 30).map(pl => `<button type="button" class="fav-item" data-favplayer="${esc(pl.name)}" data-favteam="${esc(pl.team)}" data-favid="${esc(pl.id || "")}" data-favheadshot="${esc(pl.headshot || "")}">${favNames.has(normName(pl.name)) ? "⭐ " : ""}<span><b>${esc(pl.name)}</b> <span class="sg-team">${esc(pl.team)}</span></span></button>`).join("");
   const typed = (filter || "").trim();
   if (typed && !matches.some(pl => normName(pl.name) === normName(typed))){
     html += `<button type="button" class="fav-item" data-favplayer="${esc(typed)}" data-favteam="">➕ Use “${esc(typed)}” as favorite</button>`;
@@ -2607,7 +2623,7 @@ function renderFavPlayers(filter){
       if (note) note.textContent = "Maximum 5 favorite players — remove one to add another.";
       return;
     } else {
-      plist.push({ name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: profSport });
+      plist.push({ name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: profSport, id: b.dataset.favid || "", headshot: b.dataset.favheadshot || "" });
       if (note) note.textContent = "";
     }
     f.players = plist;
@@ -2631,18 +2647,29 @@ async function renderFavTeams(key){
   const favs = loadFavs();
   const teams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
   box.innerHTML = teams.length ? teams.map(tm => {
-    const on = favs.team && favs.team.sport === key && normName(favs.team.name) === normName(tm.name);
+    const on = favTeamsOf(favs).some(ft => ft.sport === key && normName(ft.name || "") === normName(tm.name));
     return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
   }).join("") : '<div class="small">No teams found for this sport right now.</div>';
   box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
     const f = loadFavs();
-    f.team = { sport: key, name: b.dataset.favteamname, abbr: b.dataset.favteamabbr, id: b.dataset.favteamid };
+    const tl = favTeamsOf(f).slice();
+    const nm = normName(b.dataset.favteamname);
+    const idx = tl.findIndex(x => x.sport === key && normName(x.name || "") === nm);
+    const note = document.getElementById("favTeamNote");
+    if (idx >= 0){
+      tl.splice(idx, 1);
+    } else if (tl.length >= 5){
+      if (note) note.textContent = "Maximum 5 favorite teams — remove one to add another.";
+      return;
+    } else {
+      tl.push({ sport: key, name: b.dataset.favteamname, abbr: b.dataset.favteamabbr, id: b.dataset.favteamid });
+      if (note) note.textContent = "";
+    }
+    f.teams = tl;
+    f.team = tl[0] || null;
     saveFavs(f);
-    const pk = document.getElementById("favTeamPicker");
-    if (pk) pk.hidden = true;
-    const tb = document.getElementById("favTeamToggle");
-    if (tb) tb.textContent = "🏟️ Choose favorite team";
     renderProfileFavs();
+    renderFavTeams(key);
   }));
 }
 function renderProfileFavs(){
@@ -2650,7 +2677,12 @@ function renderProfileFavs(){
   const plistNow = favPlayersOf(favs);
   const pc = document.getElementById("favPlayerCurrent");
   if (pc){
-    pc.innerHTML = plistNow.length ? plistNow.map((fp, fi) => `<span class="fav-chip">⭐ ${esc(fp.name)}<button type="button" data-unfav="${fi}" aria-label="Remove favorite">✕</button></span>`).join("") : '<span class="small">No favorite players yet — tap Find below to add up to 5.</span>';
+    pc.innerHTML = [0, 1, 2, 3, 4].map(si => {
+      const fp = plistNow[si];
+      if (!fp) return `<div class="fav-slot empty"><span class="slot-plus">＋</span><span class="slot-label">Slot ${si + 1}</span></div>`;
+      const face = fp.headshot ? `<img class="slot-face" src="${esc(fp.headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="slot-initials">${esc((fp.name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
+      return `<div class="fav-slot"><button type="button" class="slot-remove" data-unfav="${si}" aria-label="Remove favorite">✕</button>${face}<span class="slot-name">${esc(fp.name)}</span><span class="slot-team">${esc(fp.team || "")}</span></div>`;
+    }).join("");
     pc.querySelectorAll("[data-unfav]").forEach(b => b.addEventListener("click", () => {
       const f = loadFavs();
       const pl = favPlayersOf(f).slice();
@@ -2663,7 +2695,24 @@ function renderProfileFavs(){
     }));
   }
   const tc = document.getElementById("favTeamCurrent");
-  if (tc) tc.innerHTML = favs.team ? `🏟️ <b>${esc(favs.team.name)}</b> · ${esc((SPORTS[favs.team.sport] || {}).label || favs.team.sport || "")}` : "No favorite team yet — pick one below.";
+  if (tc){
+    const teamsNow = favTeamsOf(favs);
+    tc.innerHTML = [0, 1, 2, 3, 4].map(si => {
+      const ft = teamsNow[si];
+      if (!ft) return `<div class="fav-slot empty"><span class="slot-plus">＋</span><span class="slot-label">Slot ${si + 1}</span></div>`;
+      const logo = ft.id ? `<img class="slot-logo" src="${esc(teamLogoURL(SPORTS[ft.sport] || SPORTS[cur], ft.abbr || "", ft.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
+      return `<div class="fav-slot"><button type="button" class="slot-remove" data-unfavteam="${si}" aria-label="Remove favorite team">✕</button>${logo}<span class="slot-name">${esc(ft.name)}</span><span class="slot-team">${esc(ft.abbr || "")}</span></div>`;
+    }).join("");
+    tc.querySelectorAll("[data-unfavteam]").forEach(b => b.addEventListener("click", () => {
+      const f = loadFavs();
+      const tl = favTeamsOf(f).slice();
+      tl.splice(parseInt(b.dataset.unfavteam, 10), 1);
+      f.teams = tl;
+      f.team = tl[0] || null;
+      saveFavs(f);
+      renderProfileFavs();
+    }));
+  }
   const sportsBox = document.getElementById("favTeamSports");
   if (sportsBox){
     sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${SPORTS[k].offseason ? " OFFSEASON" : ""}</button>`).join("");
@@ -2673,7 +2722,7 @@ function renderProfileFavs(){
     }));
   }
   const vt = document.getElementById("profViewTeam");
-  if (vt) vt.disabled = !favs.team;
+  if (vt) vt.disabled = !favTeamsOf(favs).length;
   const vp = document.getElementById("profViewPlayer");
   if (vp) vp.disabled = !plistNow.length;
   renderFavPlayers((document.getElementById("favPlayerSearch") || {}).value || "");
@@ -2820,7 +2869,9 @@ document.getElementById("favTeamToggle")?.addEventListener("click", (e) => {
 });
 document.getElementById("profViewTeam")?.addEventListener("click", () => {
   const favs = loadFavs();
-  if (!favs.team) return;
+  const ft0 = favTeamsOf(favs)[0];
+  if (!ft0) return;
+  favs.team = ft0;
   closeProfile();
   document.body.classList.remove("wire-open");
   window.__favTeamPending = favs.team;
