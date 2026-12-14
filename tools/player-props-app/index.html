@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 64;
+    var BUNDLED_BUILD = 65;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -485,7 +485,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 64; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 65; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -852,7 +852,7 @@ const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
-  const ck = "propsNext.v2." + key;
+  const ck = "propsNext.v3." + key;
   if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 6*3600000) return nextBySport[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -897,7 +897,7 @@ async function fetchNextGames(key){
       (d.events || []).sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
     } else {
       const urls = [`${API}${cfg.path}/scoreboard${cfg.groups ? `?groups=${cfg.groups}` : ""}`];
-      for (let i = 1; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
+      for (let i = 0; i <= 14; i++) urls.push(`${API}${cfg.path}/scoreboard?dates=${ymd(new Date(Date.now() + i*86400000))}${cfg.groups ? `&groups=${cfg.groups}` : ""}`);
       const collected = [];
       await pool(urls, 10, async u=>{ try{ const d = await fetchJSON(u); (d.events || []).forEach(e=>collected.push(e)); }catch(e){} });
       collected.sort((a,b)=> new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);

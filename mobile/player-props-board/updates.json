@@ -1,6 +1,6 @@
 {
-  "build": 64,
+  "build": 65,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 64: chat username locked - editable name field removed from chat box (read-only 'Chatting as' label instead), chooseName hard-guards against re-picks, profile sheet is a styled read-only overlay."
+  "notes": "Build 65: next-games fetch now includes TODAY explicitly (was default-slate + tomorrow..+14d, missing tonight's games); next-games cache bumped to v3 so tonight's matchups appear immediately on install."
 }
