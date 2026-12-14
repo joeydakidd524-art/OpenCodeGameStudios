@@ -1,6 +1,6 @@
 {
-  "build": 99,
+  "build": 100,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 99: Live Wire gets a visible \u21bb Refresh button (spins while fetching) next to Close - manual one-tap refresh on top of the automatic 5-min/on-open/on-return refreshes; header clock time confirms freshness."
+  "notes": "Build 100: returning/traded players with 5+ recent games now appear on the board (old 7-game baseline minimum removed - e.g. LaMelo Ball on Minnesota); rosters/transactions/injuries for the current sport auto-refresh every 5 minutes (and on return to the app) via ESPN."
 }

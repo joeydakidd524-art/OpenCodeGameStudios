@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 99;
+    var BUNDLED_BUILD = 100;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -708,7 +708,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 99; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 100; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1568,7 +1568,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   }
   const cands = [];
   prof.forEach(pr => {
-    if (pr.n < 7) return;
+    if (pr.n < 5) return;
     const ng = nextMap.byTeam[normName(pr.team || "")];
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
@@ -1926,12 +1926,11 @@ function buildRows(){
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
-const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
+const needBase = 0;
       if (seq.length < 5 + needBase) continue;
       const last5 = seq.slice(-5);
       const baseline = seq.slice(-15, -5);
-      if (baseline.length < needBase) continue;
-      const avg = baseline.reduce((tt,x)=>tt+x.v,0)/baseline.length;
+      const avg = baseline.length ? baseline.reduce((tt,x)=>tt+x.v,0)/baseline.length : seq.reduce((tt,x)=>tt+x.v,0)/seq.length;
       const line = m.binary ? 0.5 : (m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2);
       if (!(line > 0)) continue;
       let over = 0, under = 0, push = 0, streakOver = 0, streakUnder = 0, seenOver = false, seenUnder = false;
@@ -2440,6 +2439,19 @@ window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout
 window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true });
 window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 let _lastRebuildAt = 0;
+let _rosterRefreshInFlight = false;
+async function refreshRostersEtc(force){
+  if (_rosterRefreshInFlight || window.__needAuth) return;
+  _rosterRefreshInFlight = true;
+  const sp = cur;
+  try{
+    await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force)]);
+    if (sp === cur && rowsCache.length) scheduleRebuild();
+  }catch(e){}
+  _rosterRefreshInFlight = false;
+}
+setInterval(() => { if (!document.hidden) refreshRostersEtc(true); }, 5*60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRostersEtc(false); });
 function scheduleRebuild(){
   if (_rebuildQueued) return;
   _rebuildQueued = true;
