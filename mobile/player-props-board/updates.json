@@ -1,6 +1,6 @@
 {
-  "build": 115,
+  "build": 116,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 115: Underdog verified landing now goes to its mobile-responsive Sportsbook dashboard (same account) instead of the Pick'em mobile-web block page that Underdog serves to all mobile browsers; desktop-browser experiment removed, other books unchanged."
+  "notes": "Build 116: Underdog now opens its real app dashboard in a forced wide desktop-browser layout inside CONGO (desktop identity + 1280px layout viewport presented at page start), so its drafting app loads smoothly on mobile instead of the mobile-web block page. Other books unchanged."
 }

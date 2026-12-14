@@ -118,6 +118,12 @@ public class ArticleActivity extends Activity {
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
         s.setGeolocationEnabled(true);
+        if ("underdog".equals(bookIdExtra)) {
+            // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
+            // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
+            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
+            s.setLoadWithOverviewMode(false);
+        }
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         try{
@@ -171,6 +177,7 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
+                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width=1280, initial-scale=0.3');}try{Object.defineProperty(window,'innerWidth',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return 1280;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})()", null); }catch(Exception ignored){} }
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
