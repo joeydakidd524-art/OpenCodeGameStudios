@@ -1,6 +1,6 @@
 {
-  "build": 77,
+  "build": 78,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 77: Live Wire stories open in an internal in-app browser (native ArticleActivity + CongoNative JS bridge) instead of leaving to ESPN; toolbar back/refresh/progress, Android back returns to the article history then the app. Web fallback opens a new tab."
+  "notes": "Build 78: LIVE worldwide chat via public relay (per-sport rooms, WebSocket + polling fallback, likes sync live), solid modern bubble UI with dark inputs (no white boxes, no transparency), futuristic emoji quick-row, and a profanity/link/spam filter that bombs blocked messages with an animated bomb before they ever send (and on receipt); literal \\u00b7 label bug fixed."
 }

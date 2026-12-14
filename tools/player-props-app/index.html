@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 77;
+    var BUNDLED_BUILD = 78;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -316,6 +316,24 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  /* === Modern solid live worldwide chat === */
+  #chatSheet{background:#0a0e1a}
+  .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
+  .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
+  .live-badge{display:inline-block;color:#34f5c5;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid rgba(52,245,197,.45);border-radius:999px;padding:3px 10px;margin-left:8px;animation:livePulse 1.8s ease-in-out infinite}
+  @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
+  #chatMsgs .msg{display:flex;gap:9px;margin:0 0 12px;align-items:flex-start}
+  #chatMsgs .msg.mine{flex-direction:row-reverse}
+  #chatMsgs .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;flex:0 0 auto;font-size:15px}
+  #chatMsgs .bubble{background:#1b2133;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:9px 13px;max-width:78%}
+  #chatMsgs .msg.mine .bubble{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
+  #chatMsgs .bubble .meta{font-size:12px;color:#9aa3b8;margin-bottom:3px}
+  #chatMsgs .msg.mine .bubble .meta{color:rgba(255,255,255,.75)}
+  #chatMsgs .bubble-text{font-size:15.5px;line-height:1.45;word-break:break-word}
+  .msg-bomb{text-align:center;padding:16px 10px}
+  .bomb-pop{font-size:46px;display:inline-block;animation:bombPop 1.15s ease forwards}
+  @keyframes bombPop{0%{transform:scale(.4) rotate(-14deg);opacity:0}22%{transform:scale(1.3) rotate(6deg);opacity:1}55%{transform:scale(1.05) rotate(-3deg);opacity:1}100%{transform:scale(1.9);opacity:0}}
+
   /* === Live Wire: dedicated full-screen view, opened only from the Wire tab === */
   #newsCard{display:none}
   body.wire-open #newsCard{display:block;position:fixed;inset:0;z-index:850;overflow-y:auto;margin:0;border-radius:0;padding-top:max(env(safe-area-inset-top),30px)}
@@ -545,11 +563,11 @@ try{
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
-  <div class="chat-head"><b id="chatTitle">Chat</b><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
+  <div class="chat-head"><b id="chatTitle">Chat</b><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
-    <div class="small" id="chatNameLabel" style="font-weight:700">Chatting as: <b id="chatNameText">Fan</b> \u00b7 name locked</div>
-    <div class="chatrow" id="chatEmojis"><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🔥">🔥</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🎯">🎯</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👀">👀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="💰">💰</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🚀">🚀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👑">👑</button></div>
+    <div class="small" id="chatNameLabel" style="font-weight:700">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
+    <div class="chatrow" id="chatEmojis"><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🚀">🚀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="⚡">⚡</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🤖">🤖</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🌌">🌌</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="💎">💎</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🏆">🏆</button></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
 </div>
@@ -570,7 +588,7 @@ try{
     <h4>Terms &amp; Conditions</h4>
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
-    <p>Chat and picks are stored on your own device. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO.</p>
+    <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO.</p>
     <p>Rewards (XP, levels, badges) are virtual recognition inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
@@ -584,7 +602,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 77; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 78; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1870,6 +1888,100 @@ function deviceId(){
 }
 function commentCount(key){ return (loadComments()[key] || []).length; }
 let chatKeyNow = null;
+const PROFANITY_WORDS = ["fuck", "shit", "bitch", "asshole", "motherfucker", "pussy", "dick", "cock", "whore", "slut", "cunt", "bastard", "nigger", "nigga", "faggot", "retard", "porn"];
+function normalizeForFilter(s){
+  return String(s || "").toLowerCase().replace(/0/g, "o").replace(/1/g, "i").replace(/3/g, "e").replace(/4/g, "a").replace(/5/g, "s").replace(/7/g, "t").replace(/\$/g, "s").replace(/@/g, "a");
+}
+function isBlockedText(s){
+  const raw = String(s || "");
+  if (/(https?:\/\/|www\.|\.(com|net|org|io|xyz|top|club)\b)/i.test(raw)) return true;
+  const t = normalizeForFilter(raw);
+  const collapsed = t.replace(/[^a-z0-9]/g, "");
+  for (const w of PROFANITY_WORDS){
+    if (collapsed.includes(w)) return true;
+    if (new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(t)) return true;
+  }
+  return false;
+}
+function chatTopic(key){ return "congo-" + String(key || "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-v1"; }
+async function publishChatMsg(key, payload){
+  try{ await fetch(`https://ntfy.sh/${chatTopic(key)}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
+}
+let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null;
+function applyRemoteChat(key, payload){
+  if (!payload || typeof payload !== "object") return;
+  const all = loadComments();
+  const thread = all[key] || (all[key] = []);
+  if (payload.kind === "like" && payload.mid){
+    const m = thread.find(x => x.id === payload.mid);
+    if (!m) return;
+    m.likes = m.likes || [];
+    const dev = String(payload.device || "");
+    if (!dev) return;
+    const i = m.likes.indexOf(dev);
+    if (payload.liked && i < 0) m.likes.push(dev);
+    if (!payload.liked && i >= 0) m.likes.splice(i, 1);
+    saveComments(all);
+    if (chatKeyNow === key) renderMsgs();
+    return;
+  }
+  if (payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
+  if (thread.some(x => x.id === payload.id)) return;
+  const blocked = isBlockedText(payload.text);
+  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [] });
+  if (thread.length > 200) thread.splice(0, thread.length - 200);
+  saveComments(all);
+  if (chatKeyNow === key) renderMsgs();
+}
+function closeChatSocket(){
+  if (_chatWS){ try{ _chatWS.onclose = null; _chatWS.close(); }catch(e){} _chatWS = null; }
+  if (_chatPollTimer){ clearInterval(_chatPollTimer); _chatPollTimer = null; }
+}
+function startChatPoll(key){
+  if (_chatPollTimer) return;
+  const poll = async () => {
+    if (_chatRoomNow !== key) return;
+    try{
+      const r = await fetch(`https://ntfy.sh/${chatTopic(key)}/json?poll=1&since=${Math.floor(Date.now()/1000) - 120}`);
+      if (r.ok){
+        const txt = await r.text();
+        for (const line of txt.split("\n")){
+          if (!line.trim()) continue;
+          try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyRemoteChat(key, JSON.parse(env.message)); }catch(e){}
+        }
+      }
+    }catch(e){}
+  };
+  poll();
+  _chatPollTimer = setInterval(poll, 25000);
+}
+function subscribeChat(key){
+  closeChatSocket();
+  _chatRoomNow = key;
+  let ws = null;
+  try{ ws = new WebSocket(`wss://ntfy.sh/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
+  if (!ws){ startChatPoll(key); return; }
+  _chatWS = ws;
+  ws.addEventListener("message", (ev) => {
+    try{
+      const env = JSON.parse(ev.data);
+      if (!env || env.event !== "message" || !env.message) return;
+      applyRemoteChat(key, JSON.parse(env.message));
+    }catch(e){}
+  });
+  ws.addEventListener("close", () => { if (_chatRoomNow === key){ _chatWS = null; startChatPoll(key); } });
+  ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+}
+function showBombBlock(){
+  const box = document.getElementById("chatMsgs");
+  if (!box) return;
+  const div = document.createElement("div");
+  div.className = "msg-bomb";
+  div.innerHTML = '<div class="bomb-pop">💣💥</div><div class="small" style="margin-top:6px;font-weight:700">Message blown up — profanity, links and spam aren\'t allowed in CONGO chat.</div>';
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  setTimeout(() => { div.remove(); }, 1700);
+}
 function openChat(key, title){
   chatKeyNow = key;
   document.getElementById("chatTitle").textContent = title;
@@ -1878,36 +1990,47 @@ function openChat(key, title){
   updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
+  subscribeChat(key);
 }
 function closeChat(){
   document.getElementById("chatSheet").classList.add("hidden");
   chatKeyNow = null;
+  closeChatSocket();
+  _chatRoomNow = null;
   render();
 }
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const msgs = loadComments()[chatKeyNow] || [];
   const did = deviceId();
+  let myName = "";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
   box.innerHTML = msgs.length ? msgs.map(m=>{
     const liked = (m.likes || []).includes(did);
-    return `<div class="msg"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div><div>${esc(m.text)}</div><button class="likebtn${liked ? " liked" : ""}" data-like="${m.id}">❤️ ${m.likes ? m.likes.length : 0}</button></div>`;
-  }).join("") : `<div class="status">No messages yet — be the first to call the game.</div>`;
+    const mine = did && m.device ? m.device === did : (myName && m.name === myName);
+    const initial = esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
+    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${esc(m.text)}</div>`;
+    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}<button class="likebtn${liked ? " liked" : ""}" data-like="${esc(m.id)}">❤️ ${m.likes ? m.likes.length : 0}</button></div></div>`;
+  }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
 function sendChat(){
   const inp = document.getElementById("chatInput");
   const text = inp.value.trim();
   if (!text || !chatKeyNow) return;
+  if (isBlockedText(text)){ inp.value = ""; showBombBlock(); return; }
   let name = "Fan";
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  thread.push({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, text: text.slice(0, 500), ts: Date.now(), likes: [] });
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [] };
+  thread.push(msg);
   awardXP(10);
   if (thread.length > 200) thread.splice(0, thread.length - 200);
   saveComments(all);
   inp.value = "";
   renderMsgs();
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts });
 }
 let rewardsCache = null;
 function loadRewards(){
@@ -2112,6 +2235,7 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
   const i = m.likes.indexOf(did);
   if (i >= 0) m.likes.splice(i, 1); else { m.likes.push(did); awardXP(2); }
   saveComments(all);
+  publishChatMsg(chatKeyNow, { kind: "like", mid: m.id, device: did, liked: i < 0 });
   renderMsgs();
 });
 function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); return (f && typeof f === "object") ? f : {}; }catch(e){ return {}; } }
