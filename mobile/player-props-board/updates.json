@@ -1,6 +1,6 @@
 {
-  "build": 116,
+  "build": 117,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 116: Underdog now opens its real app dashboard in a forced wide desktop-browser layout inside CONGO (desktop identity + 1280px layout viewport presented at page start), so its drafting app loads smoothly on mobile instead of the mobile-web block page. Other books unchanged."
+  "notes": "Build 117: smoother book transitions without changing the working dashboard flow - branded Opening splash that fades into the book page (no black flash), cache-first loading for repeat book opens (instant shell, live session/data), and exact fit-to-screen scaling for wide book layouts."
 }

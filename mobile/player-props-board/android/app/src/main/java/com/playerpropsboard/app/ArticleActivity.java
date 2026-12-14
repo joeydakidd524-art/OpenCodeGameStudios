@@ -31,6 +31,7 @@ public class ArticleActivity extends Activity {
     private WebView web;
     private ProgressBar bar;
     private TextView titleView;
+    private TextView overlayView;
     public static String bookResultId = "";
     public static String bookResultUrl = "";
     public static boolean bookResultLoggedIn = false;
@@ -56,9 +57,12 @@ public class ArticleActivity extends Activity {
         getWindow().setStatusBarColor(0xFF04050D);
         getWindow().setNavigationBarColor(0xFF04050D);
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.setBackgroundColor(0xFF0A0E1A);
+        LinearLayout rootCol = new LinearLayout(this);
+        rootCol.setOrientation(LinearLayout.VERTICAL);
+        rootCol.setBackgroundColor(0xFF0A0E1A);
+        root.addView(rootCol, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         LinearLayout toolbar = new LinearLayout(this);
         toolbar.setOrientation(LinearLayout.HORIZONTAL);
@@ -103,8 +107,8 @@ public class ArticleActivity extends Activity {
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setProgress(0);
-        root.addView(toolbar);
-        root.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
+        rootCol.addView(toolbar);
+        rootCol.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
 
         web = new WebView(this);
         WebSettings s = web.getSettings();
@@ -117,6 +121,7 @@ public class ArticleActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
+        if (isBook) { s.setCacheMode(android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK); }
         s.setGeolocationEnabled(true);
         if ("underdog".equals(bookIdExtra)) {
             // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
@@ -177,11 +182,14 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width=1280, initial-scale=0.3');}try{Object.defineProperty(window,'innerWidth',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return 1280;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})()", null); }catch(Exception ignored){} }
+                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width=1280, initial-scale='+(Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/1280)));}try{Object.defineProperty(window,'innerWidth',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return 1280;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})()", null); }catch(Exception ignored){} }
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
                 v.animate().alpha(1f).setDuration(250).start();
+                if (overlayView != null && overlayView.getVisibility() == View.VISIBLE) {
+                    overlayView.animate().alpha(0f).setDuration(300).withEndAction(() -> overlayView.setVisibility(View.GONE)).start();
+                }
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
                     String low = u.toLowerCase();
@@ -201,7 +209,7 @@ public class ArticleActivity extends Activity {
                 android.util.Log.e("PBWEB", "ARTICLE ERR " + r.getUrl() + " " + e.getDescription());
             }
         });
-        root.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
+        rootCol.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
@@ -210,6 +218,15 @@ public class ArticleActivity extends Activity {
                 return insets;
             });
         }
+
+        overlayView = new TextView(this);
+        overlayView.setText(bookTitle != null && !bookTitle.isEmpty() ? "Opening " + bookTitle + "\u2026" : "Loading\u2026");
+        overlayView.setTextColor(Color.WHITE);
+        overlayView.setTextSize(TypedValue.COMPLEX_UNIT_SP, 17);
+        overlayView.setTypeface(overlayView.getTypeface(), android.graphics.Typeface.BOLD);
+        overlayView.setGravity(Gravity.CENTER);
+        overlayView.setBackgroundColor(0xFF0A0E1A);
+        root.addView(overlayView, new android.widget.FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
         setContentView(root);
         String url = getIntent().getStringExtra("url");
