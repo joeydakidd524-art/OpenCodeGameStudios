@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 60;
+    var BUNDLED_BUILD = 61;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -407,7 +407,7 @@ try{
       <table>
         <thead><tr>
           <th>Player</th><th>Team</th><th>Market</th><th>Next game line</th><th>Meetings</th>
-          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Past matchups</th><th>Chat</th>
+          <th>Last 5 vs opponent <span style="text-transform:none;font-weight:400">(oldest → newest)</span></th><th>Past matchups</th>
         </tr></thead>
         <tbody id="rows"></tbody>
       </table>
@@ -416,7 +416,7 @@ try{
       <div class="nomeet-head">No meetings vs upcoming opponent (<span id="noMeetCount">0</span>)</div>
       <div class="wrap">
         <table>
-          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th><th>Past matchups</th><th>Chat</th></tr></thead>
+          <thead><tr><th>Player</th><th>Team</th><th>Market</th><th>Next game</th><th>Meetings</th></tr></thead>
           <tbody id="noMeetRows"></tbody>
         </table>
       </div>
@@ -471,7 +471,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 60; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 61; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -524,15 +524,15 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
    so bloated stale caches cannot slow launches or exhaust quota. User data (name/picks/chat/rewards) is preserved. */
 (function cleanLegacyCaches(){
   try{
-    if (localStorage.getItem("pb_cacheclean_v5")) return;
+    if (localStorage.getItem("pb_cacheclean_v6")) return;
     const dropPrefixes = ["propsApp.", "propsVsHist.", "propsNews.", "propsNext.", "propsTx.", "propsRoster."];
     const keys = [];
     for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k) keys.push(k); }
     keys.forEach(k => {
-      if (k.startsWith("propsApp.v4.") || k.startsWith("propsVsHist.v3.")) return;
+      if (k.startsWith("propsApp.v4.") || k.startsWith("propsVsHist.v4.")) return;
       if (dropPrefixes.some(p => k.startsWith(p))){ try{ localStorage.removeItem(k); }catch(e){} }
     });
-    localStorage.setItem("pb_cacheclean_v5", "1");
+    localStorage.setItem("pb_cacheclean_v6", "1");
   }catch(e){}
 })();
 const SPORTS = {
@@ -1220,7 +1220,7 @@ async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
   if (!cfg || cfg.custom === "ufc") return;
   if (!force && vsHistBySport[key] && Date.now() - vsHistTs[key] < 24*3600000) return;
-  const ck = "propsVsHist.v3." + key;
+  const ck = "propsVsHist.v4." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -1297,11 +1297,11 @@ async function fetchVsHistory(key, force){
     }catch(e){}
   });
   const trimVs = () => { for (const pid in byPlayer){ const vs = byPlayer[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } } };
-  const publishVs = () => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer })); }catch(e){} };
-  trimVs(); publishVs();
+  const publishVs = (shouldCache) => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); if (shouldCache){ try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer })); }catch(e){} } };
+  trimVs(); publishVs(false);
   if (rowsCache.length) scheduleRebuild();
   try{ await enrichVsHistory(key, cfg, byPlayer); }catch(e){}
-  trimVs(); publishVs();
+  trimVs(); publishVs(true);
 }
 function medianOf(arr){
   const s = [...arr].sort((a,b)=>a-b);
@@ -1489,9 +1489,6 @@ function deviceId(){
   return id;
 }
 function commentCount(key){ return (loadComments()[key] || []).length; }
-function pickCellHTML(r){
-  return `<button class="chatbtn" data-chatkey="${cur}|${esc(r.id)}" data-chattitle="${esc(r.name)}">💬 ${commentCount(cur + "|" + r.id)}</button>`;
-}
 let chatKeyNow = null;
 function openChat(key, title){
   chatKeyNow = key;
@@ -1644,7 +1641,7 @@ function render(){
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`}</td>
-      <td data-label="Past matchups">—</td><td data-label="Chat">${pickCellHTML(r)}</td>`;
+      `;
     tbody.appendChild(tr);
   });
   if (hiddenCount){
@@ -1662,7 +1659,7 @@ function render(){
       nmBody.innerHTML = "";
       [...noMeetRows].sort((a,b)=> a.name.localeCompare(b.name)).forEach(r=>{
         const tr = document.createElement("tr");
-        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td><td data-label="Chat">${pickCellHTML(r)}</td>`;
+        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td>`;
         nmBody.appendChild(tr);
       });
     } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }
@@ -1676,10 +1673,6 @@ let _qTimer = null;
 $("q").addEventListener("input", ()=>{ clearTimeout(_qTimer); _qTimer = setTimeout(render, 200); });
 $("reload").addEventListener("click", ()=> loadSport(true));
 
-document.addEventListener("click", e=>{
-  const cb = e.target.closest("[data-chatkey]");
-  if (cb) openChat(cb.dataset.chatkey, cb.dataset.chattitle);
-});
 document.getElementById("chatSend").addEventListener("click", sendChat);
 document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key === "Enter") sendChat(); });
 document.getElementById("chatClose").addEventListener("click", closeChat);

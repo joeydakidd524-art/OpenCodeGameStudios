@@ -1,6 +1,6 @@
 {
-  "build": 60,
+  "build": 61,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 60: color theme reverted to futuristic 2029 (deep navy, cyan/violet/magenta glows) with Juice-style layout kept (bottom nav, chips, Past matchups strip, HUD pill); includes safe-area sheet padding."
+  "notes": "Build 61: per-player chat buttons inside cards removed (chat lives in bottom nav + Live Wire sport chat); duplicate empty Past Matchups section removed - one stats section only on main cards, none on no-meetings rows; pre-enrichment cache poison fix (cache v4, cache written only after career enrichment completes)."
 }
