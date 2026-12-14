@@ -1,6 +1,6 @@
 {
-  "build": 63,
+  "build": 64,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 63: chat username locked - chatbox name field is read-only, messages send under the first-join localStorage name only, and Profile now opens a read-only profile sheet (name/level/XP) instead of the name picker. Name picker only appears on first join."
+  "notes": "Build 64: chat username locked - editable name field removed from chat box (read-only 'Chatting as' label instead), chooseName hard-guards against re-picks, profile sheet is a styled read-only overlay."
 }

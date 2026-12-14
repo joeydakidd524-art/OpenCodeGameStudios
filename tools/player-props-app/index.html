@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 63;
+    var BUNDLED_BUILD = 64;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -315,8 +315,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .bottomnav .nav-orb-wrap{padding:0 4px}
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
-  #chatSheet,#termsSheet{padding-top:max(env(safe-area-inset-top),30px)}
-  #chatName{opacity:.7;border-style:dashed}
+  #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  #chatNameLabel{padding:2px 2px 0}
+  #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
+  #profileSheet.hidden{display:none}
   #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
@@ -447,7 +449,7 @@ try{
   <div class="chat-head"><b id="chatTitle">Chat</b><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
-    <input id="chatName" type="text" placeholder="Your display name" maxlength="24" autocomplete="off" readonly aria-readonly="true" title="Your chat name is set when you first join and cannot be changed">
+    <div class="small" id="chatNameLabel" style="font-weight:700">Chatting as: <b id="chatNameText">Fan</b> \u00b7 name locked</div>
     <div class="chatrow" id="chatEmojis"><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🔥">🔥</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🎯">🎯</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👀">👀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="💰">💰</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🚀">🚀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="👑">👑</button></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
@@ -483,7 +485,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 63; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 64; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1505,8 +1507,8 @@ let chatKeyNow = null;
 function openChat(key, title){
   chatKeyNow = key;
   document.getElementById("chatTitle").textContent = title;
-  const nm = document.getElementById("chatName");
-  try{ nm.value = localStorage.getItem("pb_name") || ""; }catch(e){}
+  const nmt = document.getElementById("chatNameText");
+  try{ if (nmt) nmt.textContent = (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){}
   updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
@@ -1591,11 +1593,12 @@ function showNamePicker(){
 function chooseName(nm){
   nm = (nm || "").trim().slice(0, 24);
   if (!nm) return;
+  try{ if (!window.__needName && (localStorage.getItem("pb_name") || "").trim()) return; }catch(e){}
   try{ localStorage.setItem("pb_name", nm); }catch(e){}
   window.__needName = false;
   document.getElementById("namePicker").classList.add("hidden");
-  const cn = document.getElementById("chatName");
-  if (cn) cn.value = nm;
+  const cnt = document.getElementById("chatNameText");
+  if (cnt) cnt.textContent = nm;
   awardXP(5, "welcome");
   if (window.hideSplash) window.hideSplash();
 }
