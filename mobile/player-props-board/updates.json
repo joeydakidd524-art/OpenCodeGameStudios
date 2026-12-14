@@ -1,6 +1,6 @@
 {
-  "build": 75,
+  "build": 76,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 75: performance clean sweep - game-log walk stops only after 2 seasons with zero meetings vs that opponent (duplicate-only seasons don't stop the walk, so traded players still reach former-team meetings); poor-connection guards, enriched-cache flag, per-player median hoist, NBA/NHL 28d windows."
+  "notes": "Build 76: dedicated Profile page - favorite player picker (search loaded players or custom name), favorite team picker (sport chips + logo grid), level/XP progress, member-since, activity stats (XP/messages/likes), quick actions to favorite team's board / player's board / chat / terms; \u2b50 FAVORITE badges on cards and favorite team preselected in the Team filter."
 }

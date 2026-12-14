@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 75;
+    var BUNDLED_BUILD = 76;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -360,9 +360,31 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .pill.inj-gtd{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#241300;border-color:transparent;box-shadow:0 0 12px rgba(251,191,36,.45)}
 
   #chatNameLabel{padding:2px 2px 0}
-  #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
+  #profileSheet{position:fixed;inset:0;z-index:850;display:block;overflow-y:auto;background:#0a0e1a}
   #profileSheet.hidden{display:none}
-  #profileSheet{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
+  .profile-page{max-width:640px;margin:0 auto;padding:18px 16px 110px}
+  .profile-head{display:flex;gap:14px;align-items:flex-start}
+  .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
+  .profile-name{font-size:25px;font-weight:900;line-height:1.15}
+  .xp-bar{height:8px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden;margin:8px 0 6px;min-width:170px}
+  .xp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);border-radius:99px;transition:width .4s ease}
+  .profile-sec{margin-top:24px}
+  .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
+  .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:248px;overflow-y:auto}
+  .fav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(103,210,255,.16);color:#eaf6ff;border-radius:12px;padding:10px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:46px}
+  .fav-item:active{background:rgba(34,211,238,.16)}
+  .fav-item .sg-team{color:#8ea6c8;font-size:12px;font-weight:600}
+  .fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+  .fav-team-btn{background:#141a29;border:1.5px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:14px;padding:11px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px}
+  .fav-team-btn img{width:30px;height:30px;object-fit:contain}
+  .fav-team-btn.on{border-color:#22d3ee;background:rgba(34,211,238,.14);box-shadow:0 0 0 1px rgba(34,211,238,.4)}
+  .profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .pstat{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:14px;padding:12px 8px;text-align:center}
+  .pstat b{display:block;font-size:21px;color:#67e8f9}
+  .pstat span{font-size:10.5px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em}
+  .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
+  .profile-actions button:disabled{opacity:.45}
+  .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
   header{padding-top:max(env(safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;box-shadow:0 0 16px rgba(34,211,238,.10);padding:13px 15px}
@@ -482,12 +504,44 @@ try{
   <button data-nav="news"><span class="bic">📰</span>Wire</button>
 </nav>
 <div id="profileSheet" class="hidden">
-  <div class="name-card">
-    <div class="name-title">👤 Your profile</div>
-    <div class="small" style="margin-bottom:10px">Your chat name is set when you first join and can't be changed.</div>
-    <div id="profileName" style="font-size:22px;font-weight:900;margin:6px 0 10px"></div>
-    <div id="profileLevel" class="small" style="margin-bottom:16px"></div>
-    <button id="profileClose" class="act" style="width:100%">Close</button>
+  <div class="profile-page">
+    <div class="profile-head">
+      <div class="profile-avatar">👤</div>
+      <div style="flex:1;min-width:0">
+        <div id="profileName" class="profile-name">Fan</div>
+        <div id="profileLevel" class="small"></div>
+        <div class="xp-bar"><i id="profileXpFill" style="width:0%"></i></div>
+        <div id="profileSince" class="small"></div>
+      </div>
+      <button id="profileClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
+    </div>
+    <div class="profile-sec">
+      <div class="profile-sec-title">⭐ Favorite player</div>
+      <div id="favPlayerCurrent" class="small" style="margin-bottom:8px"></div>
+      <input type="search" id="favPlayerSearch" placeholder="Search players in this sport…" autocomplete="off" style="width:100%">
+      <div id="favPlayerList" class="fav-list"></div>
+    </div>
+    <div class="profile-sec">
+      <div class="profile-sec-title">🏟️ Favorite team</div>
+      <div id="favTeamSports" class="wire-sports" style="padding-top:2px"></div>
+      <div id="favTeamCurrent" class="small" style="margin:2px 0 8px"></div>
+      <div id="favTeamList" class="fav-grid"></div>
+    </div>
+    <div class="profile-sec">
+      <div class="profile-sec-title">📊 Your activity</div>
+      <div id="profileStats" class="profile-stats"></div>
+    </div>
+    <div class="profile-sec">
+      <div class="profile-sec-title">⚡ Quick actions</div>
+      <div class="profile-actions">
+        <button id="profViewTeam" class="act">🏟️ View favorite team</button>
+        <button id="profViewPlayer" class="act">⭐ View favorite player</button>
+        <button id="profChat" class="pickbtn" style="flex:0 0 auto;padding:0 18px">💬 Sport chat</button>
+        <button id="profTerms" class="pickbtn" style="flex:0 0 auto;padding:0 18px">Terms</button>
+        <button id="profPrivacy" class="pickbtn" style="flex:0 0 auto;padding:0 18px">Privacy</button>
+      </div>
+    </div>
+    <div class="small" style="margin-top:18px">Your chat name is set when you first join and can't be changed. Favorites and activity live only on this device.</div>
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
@@ -530,7 +584,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 75; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 76; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1711,6 +1765,9 @@ function buildRows(){
     const _effTeam = _corr.team || player.team;
     const _flag = txFlagFor(player) || playerFlag(player.name);
     const _injury = injuryFor(player, _effTeam);
+    const _favsNow = loadFavs();
+    const _isFavPlayer = !!(_favsNow.player && normName(_favsNow.player.name) === normName(player.name));
+    const _isFavTeam = !!(_favsNow.team && _favsNow.team.sport === cur && normName(_favsNow.team.name || "") === normName(_effTeam || ""));
     const _ng0 = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
     const _histRec0 = _ng0 && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
     const _histVs0 = _histRec0 ? ((_ng0.oppId ? _histRec0.vs["id:" + _ng0.oppId] : null) || _histRec0.vs[normName(_ng0.opp)] || null) : null;
@@ -1772,7 +1829,7 @@ const needBase = m.binary ? 0 : (cfg.minBaseline || 2);
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -1788,6 +1845,14 @@ function fillTeams(){
   const teams = [...new Set(rowsCache.map(r=>r.team))].sort();
   sel.innerHTML = '<option value="">All teams</option>' + teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   sel.value = curV;
+  const favs = loadFavs();
+  const wantFav = (window.__favTeamPending && window.__favTeamPending.sport === cur) ? window.__favTeamPending : (favs.team && favs.team.sport === cur ? favs.team : null);
+  const curValid = sel.value && [...sel.options].some(o => o.value === sel.value);
+  if (wantFav && !curValid){
+    const opt = [...sel.options].find(o => normName(o.value) === normName(wantFav.name));
+    if (opt) sel.value = opt.value;
+  }
+  if (window.__favTeamPending && window.__favTeamPending.sport === cur) window.__favTeamPending = null;
 }
 let commentsCache = null;
 function loadComments(){
@@ -1896,6 +1961,7 @@ function chooseName(nm){
   if (!nm) return;
   try{ if (!window.__needName && (localStorage.getItem("pb_name") || "").trim()) return; }catch(e){}
   try{ localStorage.setItem("pb_name", nm); }catch(e){}
+  try{ if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString()); }catch(e){}
   window.__needName = false;
   document.getElementById("namePicker").classList.add("hidden");
   const cnt = document.getElementById("chatNameText");
@@ -1991,8 +2057,8 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
-      <td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td>
+      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
+      <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
@@ -2048,14 +2114,148 @@ document.getElementById("chatMsgs").addEventListener("click", e=>{
   saveComments(all);
   renderMsgs();
 });
+function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); return (f && typeof f === "object") ? f : {}; }catch(e){ return {}; } }
+function saveFavs(f){ try{ localStorage.setItem("pb_favs", JSON.stringify(f)); }catch(e){} }
+let profSport = "nba";
+const profTeamsCache = {};
+async function ensureProfileTeams(key){
+  if (profTeamsCache[key]) return profTeamsCache[key];
+  const cfg = SPORTS[key];
+  const map = new Map();
+  profTeamsCache[key] = map;
+  if (!cfg || !cfg.path || cfg.custom === "ufc") return map;
+  const add = (name, abbr, id) => { const k = normName(name || ""); if (k && !map.has(k)) map.set(k, { name: name || "", abbr: abbr || "", id: id || "" }); };
+  const nm = nextBySport[key];
+  if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
+  if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
+  if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+  if (!map.size){
+    try{
+      const d = await fetchJSON(`${API}${cfg.path}/teams`, 30000);
+      const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
+      teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
+    }catch(e){}
+  }
+  return map;
+}
+function profilePlayersFor(key){
+  const seen = new Map();
+  const src = (key === cur) ? (gamesCache || []) : ((sportMem[key] && sportMem[key].games) || []);
+  for (const g of src) for (const pl of (g.players || [])){
+    const id = String(pl.id);
+    if (!seen.has(id)) seen.set(id, { id, name: pl.name, team: pl.team || "" });
+  }
+  return [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+}
+function renderFavPlayers(filter){
+  const box = document.getElementById("favPlayerList");
+  if (!box) return;
+  const q = normName(filter || "");
+  const all = profilePlayersFor(profSport);
+  const matches = q ? all.filter(pl => normName(pl.name).includes(q) || normName(pl.team).includes(q)) : all;
+  const favs = loadFavs();
+  let html = matches.slice(0, 30).map(pl => `<button type="button" class="fav-item" data-favplayer="${esc(pl.name)}" data-favteam="${esc(pl.team)}">${favs.player && normName(favs.player.name) === normName(pl.name) ? "⭐ " : ""}<span><b>${esc(pl.name)}</b> <span class="sg-team">${esc(pl.team)}</span></span></button>`).join("");
+  const typed = (filter || "").trim();
+  if (typed && !matches.some(pl => normName(pl.name) === normName(typed))){
+    html += `<button type="button" class="fav-item" data-favplayer="${esc(typed)}" data-favteam="">➕ Use “${esc(typed)}” as favorite</button>`;
+  }
+  box.innerHTML = html || '<div class="small">No players loaded for this sport yet — search still works: type a name above and use the ➕ option.</div>';
+  box.querySelectorAll("[data-favplayer]").forEach(b => b.addEventListener("click", () => {
+    const f = loadFavs();
+    f.player = { name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: profSport };
+    saveFavs(f);
+    renderProfileFavs();
+    if (rowsCache.length) scheduleRebuild();
+  }));
+}
+async function renderFavTeams(key){
+  const box = document.getElementById("favTeamList");
+  if (!box) return;
+  const cfg = SPORTS[key];
+  if (cfg && cfg.custom === "ufc"){
+    box.innerHTML = '<div class="small">UFC has fighters, not teams — pick a favorite fighter above.</div>';
+    return;
+  }
+  box.innerHTML = '<div class="small">Loading teams…</div>';
+  const map = await ensureProfileTeams(key);
+  if (profSport !== key) return;
+  const favs = loadFavs();
+  const teams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
+  box.innerHTML = teams.length ? teams.map(tm => {
+    const on = favs.team && favs.team.sport === key && normName(favs.team.name) === normName(tm.name);
+    return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
+  }).join("") : '<div class="small">No teams found for this sport right now.</div>';
+  box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
+    const f = loadFavs();
+    f.team = { sport: key, name: b.dataset.favteamname, abbr: b.dataset.favteamabbr, id: b.dataset.favteamid };
+    saveFavs(f);
+    renderProfileFavs();
+  }));
+}
+function renderProfileFavs(){
+  const favs = loadFavs();
+  const pc = document.getElementById("favPlayerCurrent");
+  if (pc) pc.innerHTML = favs.player ? `⭐ <b>${esc(favs.player.name)}</b>${favs.player.team ? " · " + esc(favs.player.team) : ""} · ${esc((SPORTS[favs.player.sport] || {}).label || favs.player.sport || "")}` : "No favorite player yet — search below.";
+  const tc = document.getElementById("favTeamCurrent");
+  if (tc) tc.innerHTML = favs.team ? `🏟️ <b>${esc(favs.team.name)}</b> · ${esc((SPORTS[favs.team.sport] || {}).label || favs.team.sport || "")}` : "No favorite team yet — pick one below.";
+  const sportsBox = document.getElementById("favTeamSports");
+  if (sportsBox){
+    sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${SPORTS[k].offseason ? " OFFSEASON" : ""}</button>`).join("");
+    sportsBox.querySelectorAll("[data-profsport]").forEach(b => b.addEventListener("click", () => {
+      profSport = b.dataset.profsport;
+      renderProfileFavs();
+    }));
+  }
+  const vt = document.getElementById("profViewTeam");
+  if (vt) vt.disabled = !favs.team;
+  const vp = document.getElementById("profViewPlayer");
+  if (vp) vp.disabled = !favs.player;
+  renderFavPlayers((document.getElementById("favPlayerSearch") || {}).value || "");
+  renderFavTeams(profSport);
+}
+function renderProfileStats(){
+  const box = document.getElementById("profileStats");
+  if (!box) return;
+  const r = loadRewards();
+  let myName = "";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
+  const did = deviceId();
+  let msgs = 0, received = 0, given = 0;
+  const all = loadComments();
+  for (const k in all) for (const m of (all[k] || [])){
+    if (myName && m.name === myName){ msgs++; received += (m.likes || []).length; }
+    if (did && (m.likes || []).includes(did)) given++;
+  }
+  box.innerHTML = `<div class="pstat"><b>${r.xp}</b><span>XP</span></div><div class="pstat"><b>${msgs}</b><span>Messages</span></div><div class="pstat"><b>${received}</b><span>❤️ Received</span></div>`;
+}
+function closeProfile(){
+  const ps = document.getElementById("profileSheet");
+  if (ps) ps.classList.add("hidden");
+}
 function showProfile(){
+  profSport = cur;
   let nm = "Fan";
   try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
   const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
   const r = loadRewards(); const lv = levelFor(r.xp);
-  const pl = document.getElementById("profileLevel"); if (pl) pl.textContent = "\u2b50 Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP";
+  const pl = document.getElementById("profileLevel");
+  if (pl) pl.textContent = "\u2b50 Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP" + (lv.n < 4 ? " \u00b7 " + Math.max(0, [50, 150, 400][lv.n - 1] - r.xp) + " to Lv" + (lv.n + 1) : " \u00b7 max level");
+  const bases = [0, 50, 150, 400];
+  const curBase = bases[lv.n - 1] || 0;
+  const nextBase = bases[lv.n] || curBase;
+  const fill = document.getElementById("profileXpFill");
+  if (fill) fill.style.width = (lv.n >= 4 ? 100 : Math.min(100, Math.max(0, (r.xp - curBase) / Math.max(1, nextBase - curBase) * 100))) + "%";
+  const sinceEl = document.getElementById("profileSince");
+  if (sinceEl){
+    let since = "";
+    try{ since = localStorage.getItem("pb_since") || ""; }catch(e){}
+    sinceEl.textContent = since ? "Member since " + fmtDate(since) : "";
+  }
+  renderProfileFavs();
+  renderProfileStats();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
 }
+
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   const tnav = b.dataset.nav;
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
@@ -2065,6 +2265,32 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
 }));
 document.getElementById("profileClose")?.addEventListener("click", ()=> document.getElementById("profileSheet")?.classList.add("hidden"));
+document.getElementById("favPlayerSearch")?.addEventListener("input", (e)=> renderFavPlayers(e.target.value));
+document.getElementById("profViewTeam")?.addEventListener("click", () => {
+  const favs = loadFavs();
+  if (!favs.team) return;
+  closeProfile();
+  document.body.classList.remove("wire-open");
+  window.__favTeamPending = favs.team;
+  if (cur !== favs.team.sport){ cur = favs.team.sport; buildTabs(); }
+  loadSport(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("profViewPlayer")?.addEventListener("click", () => {
+  const favs = loadFavs();
+  if (!favs.player) return;
+  closeProfile();
+  document.body.classList.remove("wire-open");
+  const qEl = document.getElementById("q");
+  if (qEl) qEl.value = favs.player.name;
+  hideSearchSuggest();
+  if (favs.player.sport && SPORTS[favs.player.sport] && !SPORTS[favs.player.sport].offseason && cur !== favs.player.sport){ cur = favs.player.sport; buildTabs(); }
+  loadSport(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
+document.getElementById("profChat")?.addEventListener("click", () => { closeProfile(); openChat(cur + "|ROOM", SPORTS[cur].label + " live chat"); });
+document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
+document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireClose")?.addEventListener("click", ()=>{ document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "games")); });
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
