@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 106;
+    var BUNDLED_BUILD = 107;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -552,10 +552,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .book-msg{margin-top:8px;min-height:16px}
 
   .book-ic{width:37px;height:37px;border-radius:11px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden}
-  .book-emoji{font-size:20px;line-height:1}
-  .book-logo{display:none;width:29px;height:29px;object-fit:contain}
-  .book-ic.has-logo .book-logo{display:block}
-  .book-ic.has-logo .book-emoji{display:none}
+  .book-logo{display:block;width:31px;height:31px;object-fit:contain}
 </style>
 </head>
 <body>
@@ -791,7 +788,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 106; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 107; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1257,15 +1254,15 @@ function wireImgFor(a, cls){
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
 const BOOKMAKERS = [
-  { id: "fanduel", name: "FanDuel", icon: "💰", logo: "https://icons.duckduckgo.com/ip3/www.fanduel.com.ico", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/" },
-  { id: "draftkings", name: "DraftKings", icon: "👑", logo: "https://icons.duckduckgo.com/ip3/www.draftkings.com.ico", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/" },
-  { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "https://icons.duckduckgo.com/ip3/sports.betmgm.com.ico", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/" },
-  { id: "caesars", name: "Caesars", icon: "🏛️", logo: "https://icons.duckduckgo.com/ip3/www.caesars.com.ico", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/" },
-  { id: "bet365", name: "bet365", icon: "🌐", logo: "https://icons.duckduckgo.com/ip3/www.bet365.com.ico", login: "https://www.bet365.com/", home: "https://www.bet365.com/" },
-  { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "https://www.fanatics.com/favicon.ico", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
-  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "https://icons.duckduckgo.com/ip3/www.hardrock.bet.ico", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
-  { id: "kalshi", name: "Kalshi", icon: "📈", logo: "https://icons.duckduckgo.com/ip3/kalshi.com.ico", login: "https://kalshi.com/login", home: "https://kalshi.com/" },
-  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "https://icons.duckduckgo.com/ip3/polymarket.com.ico", login: "https://polymarket.com/", home: "https://polymarket.com/" }
+  { id: "fanduel", name: "FanDuel", icon: "💰", logo: "book-fanduel.png", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/" },
+  { id: "draftkings", name: "DraftKings", icon: "👑", logo: "book-draftkings.png", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/" },
+  { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "book-betmgm.png", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/" },
+  { id: "caesars", name: "Caesars", icon: "🏛️", logo: "book-caesars.png", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/" },
+  { id: "bet365", name: "bet365", icon: "🌐", logo: "book-bet365.png", login: "https://www.bet365.com/", home: "https://www.bet365.com/" },
+  { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/" },
+  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/" },
+  { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/" },
+  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/" }
 ];
 function loadBooksLinks(){
   let map = {};
@@ -1295,7 +1292,7 @@ function renderBooks(){
     const open = _bookExpanded === bk.id;
     return `<div class="book-row${open ? " open" : ""}" data-book="${esc(bk.id)}">
       <button type="button" class="book-main" data-action="toggle">
-        <span class="book-ic"><span class="book-emoji">${esc(bk.icon)}</span><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo" loading="lazy" onload="this.parentNode.classList.add('has-logo')" onerror="this.remove()"></span>
+        <span class="book-ic"><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo"></span>
         <span class="book-name">${esc(bk.name)}</span>
         ${linked ? `<span class="book-user">${esc(lk.user)}</span>` : `<span class="book-user"></span>`}
         <span class="fd-pill${linked ? " linked" : ""}">${linked ? "● LINKED" : "Link"}</span>

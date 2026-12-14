@@ -1,6 +1,6 @@
 {
-  "build": 106,
+  "build": 107,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 106: bookmaker emojis replaced with real logos - each Games row now shows the actual brand mark (FanDuel shield, DraftKings crown, BetMGM lion, Caesars laurel, bet365 tile, Fanatics flag, Hard Rock HR, Kalshi K, Polymarket) on a clean white icon tile, with the emoji kept only as an offline fallback."
+  "notes": "Build 107: real bookmaker logos now bundled inside the app (local PNGs matched per book: FanDuel shield, DraftKings crown, BetMGM lion, Caesars laurel, bet365 tile, Fanatics flag, Hard Rock HR, Kalshi K, Polymarket mark). Emoji fallbacks removed entirely - logos load from the app itself, online or off."
 }
