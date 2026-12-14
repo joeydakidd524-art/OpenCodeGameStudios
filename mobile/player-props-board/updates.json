@@ -1,6 +1,6 @@
 {
-  "build": 85,
+  "build": 86,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 85: 'Tap to change' hint raised under the avatar itself (avatar column), feedback messages sit under the picture; Profile Sport chat button replaced with a clean red double-tap Log out that locks back to the login gate (credentials stay on-device)."
+  "notes": "Build 86: free tab-to-tab navigation - any bottom-nav tap dismisses other overlays (Profile/Wire/Chat/Terms) and opens the tapped view, no Close button needed; bottom nav raised above sheets (inert while the login gate is up)."
 }
