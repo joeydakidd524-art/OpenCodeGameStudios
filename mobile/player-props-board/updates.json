@@ -1,6 +1,6 @@
 {
-  "build": 67,
+  "build": 68,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 67: ESPN injury indications on every player card - red OUT pill for ruled-out/IR players, amber GTD pill for questionable/doubtful/day-to-day (with body-part detail + tooltip), 30-min cached league injury feed matched by name/team across sports."
+  "notes": "Build 68: smooth free scrolling - removed content-visibility 240px placeholder sizing that made scroll height wrong and snapped past cards, background rebuilds preserve scroll position, enrichment publishes in 120-player chunks instead of 40."
 }
