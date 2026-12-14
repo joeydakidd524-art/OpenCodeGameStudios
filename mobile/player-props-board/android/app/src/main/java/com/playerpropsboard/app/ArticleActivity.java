@@ -46,6 +46,7 @@ public class ArticleActivity extends Activity {
     private android.location.LocationListener locListener;
     private volatile android.location.Location lastFix;
     private String geoShim = null;
+    private int layoutWidth = 1280;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -74,6 +75,7 @@ public class ArticleActivity extends Activity {
         String bookTitle = getIntent().getStringExtra("title");
         bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
         dashboardExtra = getIntent().getStringExtra("dashboard") != null ? getIntent().getStringExtra("dashboard") : "";
+        try{ layoutWidth = getIntent().getIntExtra("lw", 1280); }catch(Exception ignored){}
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -103,6 +105,22 @@ public class ArticleActivity extends Activity {
         refreshBtn.setBackgroundColor(0x00000000);
         refreshBtn.setOnClickListener(v -> { if (web != null) web.reload(); });
         toolbar.addView(refreshBtn);
+        if (isBook) {
+            Button zoomOutBtn = new Button(this);
+            zoomOutBtn.setText("\u2212");
+            zoomOutBtn.setTextColor(Color.WHITE);
+            zoomOutBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            zoomOutBtn.setBackgroundColor(0x00000000);
+            zoomOutBtn.setOnClickListener(v -> { if (web != null) web.zoomOut(); });
+            toolbar.addView(zoomOutBtn);
+            Button zoomInBtn = new Button(this);
+            zoomInBtn.setText("+");
+            zoomInBtn.setTextColor(Color.WHITE);
+            zoomInBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            zoomInBtn.setBackgroundColor(0x00000000);
+            zoomInBtn.setOnClickListener(v -> { if (web != null) web.zoomIn(); });
+            toolbar.addView(zoomInBtn);
+        }
 
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
@@ -182,7 +200,7 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width=1280, initial-scale='+(Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/1280)));}try{Object.defineProperty(window,'innerWidth',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return 1280;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return 1280;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})()", null); }catch(Exception ignored){} }
+                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
@@ -191,6 +209,9 @@ public class ArticleActivity extends Activity {
                     overlayView.animate().alpha(0f).setDuration(300).withEndAction(() -> overlayView.setVisibility(View.GONE)).start();
                 }
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
+                if (isBook) {
+                    try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
+                }
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
                     String low = u.toLowerCase();
                     boolean loginish = low.contains("login") || low.contains("log-in") || low.contains("sign-in") || low.contains("signin") || low.contains("sign-up") || low.contains("signup") || low.contains("register") || low.contains("/auth");
@@ -264,6 +285,7 @@ public class ArticleActivity extends Activity {
                             return l.getLatitude() + "," + l.getLongitude() + "," + l.getAccuracy() + "," + l.getTime();
                         }catch(Exception e){ return ""; }
                     }
+                    @android.webkit.JavascriptInterface public String getLayoutWidth(){ return String.valueOf(layoutWidth); }
                 }, "__congoGeoFix");
             }catch(Exception ignored){}
             try{

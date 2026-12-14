@@ -1,6 +1,6 @@
 {
-  "build": 119,
+  "build": 121,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 119: Games blank-page regression fixed - removed the visibility/transform rules that hid content (bottom nav lives inside main); smooth scrolling kept via contained momentum scrolling on all sheets (Games, Chat, Profile, Terms, game/player previews), Games-open backdrop-blur pause, rebuild deferral during Games scroll, and lazy logo decode."
+  "notes": "Build 121: bookmaker pages easier to read on mobile - wide book layouts start at a larger readable zoom (main board first; pinch or toolbar zoom out/in for the full layout) instead of microscopic fit-all scaling, with on-toolbar zoom buttons in the in-app book browser. Dashboard routing, layout-width presentation, and diagnostic layout logging unchanged."
 }
