@@ -102,19 +102,19 @@ public class MainActivity extends Activity {
                 if (mFilePathCallback != null) mFilePathCallback.onReceiveValue(null);
                 mFilePathCallback = cb;
                 try{
-                    android.content.Intent gallery = new android.content.Intent(android.content.Intent.ACTION_PICK, android.media.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
+                    android.content.Intent gallery = new android.content.Intent(android.content.Intent.ACTION_PICK, android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
                     gallery.setType("image/*");
                     android.content.Intent chooser = new android.content.Intent(android.content.Intent.ACTION_CHOOSER);
                     chooser.putExtra(android.content.Intent.EXTRA_TITLE, "Profile photo");
                     chooser.putExtra(android.content.Intent.EXTRA_INTENT, gallery);
                     try{
-                        android.content.Intent camera = new android.content.Intent(android.media.MediaStore.ACTION_IMAGE_CAPTURE);
+                        android.content.Intent camera = new android.content.Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE);
                         android.content.ContentValues cv = new android.content.ContentValues();
-                        cv.put(android.media.MediaStore.Images.Media.DISPLAY_NAME, "congo_avatar.jpg");
-                        cv.put(android.media.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
-                        if (android.os.Build.VERSION.SDK_INT >= 29) cv.put(android.media.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CONGO");
-                        mCameraUri = getContentResolver().insert(android.media.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
-                        if (mCameraUri != null) camera.putExtra(android.media.MediaStore.EXTRA_OUTPUT, mCameraUri);
+                        cv.put(android.provider.MediaStore.Images.Media.DISPLAY_NAME, "congo_avatar.jpg");
+                        cv.put(android.provider.MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                        if (android.os.Build.VERSION.SDK_INT >= 29) cv.put(android.provider.MediaStore.Images.Media.RELATIVE_PATH, "Pictures/CONGO");
+                        mCameraUri = getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI, cv);
+                        if (mCameraUri != null) camera.putExtra(android.provider.MediaStore.EXTRA_OUTPUT, mCameraUri);
                         chooser.putExtra(android.content.Intent.EXTRA_INITIAL_INTENTS, new android.content.Intent[]{camera});
                     }catch(Exception ignored){ mCameraUri = null; }
                     startActivityForResult(chooser, REQUEST_FILE);
