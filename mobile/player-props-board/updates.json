@@ -1,6 +1,6 @@
 {
-  "build": 98,
+  "build": 99,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 98: Live Wire freshness made visible + real - header shows last-refresh clock time (not oldest-article age), forced refreshes (on open / every 5 min / on return) now cache-bust news + scores URLs so no stale WebView/CDN response can be served."
+  "notes": "Build 99: Live Wire gets a visible \u21bb Refresh button (spins while fetching) next to Close - manual one-tap refresh on top of the automatic 5-min/on-open/on-return refreshes; header clock time confirms freshness."
 }

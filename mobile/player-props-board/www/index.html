@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 98;
+    var BUNDLED_BUILD = 99;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -413,6 +413,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  .wire-refresh-icon{display:inline-block}
+  .refreshing .wire-refresh-icon{animation:wirespin .7s linear infinite}
+  @keyframes wirespin{to{transform:rotate(360deg)}}
+
   .profile-bottom-actions{display:flex;gap:8px;margin-top:26px}
   /* === Favorite slots (5-box areas) === */
   .fav-slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
@@ -542,7 +546,7 @@ try{
   <section class="card" id="newsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE — <span id="newsSport"></span></h3>
-      <span class="small" id="newsUpdated"></span><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
+      <span class="small" id="newsUpdated"></span><button id="wireRefresh" class="pickbtn" style="flex:0 0 auto;padding:0 16px"><span class="wire-refresh-icon">↻</span> Refresh</button><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
     </div>
     <div id="wireSports" class="wire-sports"></div>
     <div id="wireScores" class="wire-scores" style="display:none"></div>
@@ -704,7 +708,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 98; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 99; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1047,8 +1051,10 @@ function playerFlag(name){
 const wireScoresBySport = {}, wireScoresTs = {};
 let _wireAutoTimer = null;
 function refreshWireNow(){
-  fetchNews(cur, true).then(() => renderNews());
-  fetchWireScores(cur, true).then(() => renderWireScores());
+  const btn = document.getElementById("wireRefresh");
+  if (btn) btn.classList.add("refreshing");
+  const done = () => { if (btn) btn.classList.remove("refreshing"); };
+  Promise.allSettled([fetchNews(cur, true), fetchWireScores(cur, true)]).then(() => { renderNews(); renderWireScores(); done(); }).catch(done);
 }
 function startWireAutoRefresh(){
   stopWireAutoRefresh();
@@ -2912,6 +2918,7 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 });
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
+document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow());
 document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); });
 document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a");
