@@ -1,6 +1,6 @@
 {
-  "build": 118,
+  "build": 119,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 118: Games tab scrolling fixed - the sheet now scrolls on its own GPU layer with contained overscroll, the hidden board underneath is not painted (no backdrop-blur repaints), background board rebuilds defer while Games is being scrolled (including momentum), and book logos decode lazily off the scroll path."
+  "notes": "Build 119: Games blank-page regression fixed - removed the visibility/transform rules that hid content (bottom nav lives inside main); smooth scrolling kept via contained momentum scrolling on all sheets (Games, Chat, Profile, Terms, game/player previews), Games-open backdrop-blur pause, rebuild deferral during Games scroll, and lazy logo decode."
 }

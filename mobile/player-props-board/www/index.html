@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 118;
+    var BUNDLED_BUILD = 119;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -556,9 +556,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
 
-  /* === Smooth Games scrolling === */
-  #gamesSheet{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;transform:translateZ(0)}
-  body.games-open main,body.games-open header{visibility:hidden}
+  /* === Smooth scrolling (all sheets) === */
+  #gamesSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   body.games-open .card{backdrop-filter:none;-webkit-backdrop-filter:none}
   body.games-open .bar>i{animation-play-state:paused}
 </style>
@@ -796,7 +795,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 118; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 119; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
