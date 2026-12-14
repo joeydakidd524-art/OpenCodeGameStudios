@@ -1,6 +1,6 @@
 {
-  "build": 83,
+  "build": 84,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 83: profile picture - tap the avatar circle to open the system photo/camera chooser, on-device safety filter (type/size, profane filename, skin-tone/blank analysis) blocks inappropriate images with a bomb notice, accepted photos are center-cropped to 256px and stored only on-device; shown in profile and your chat bubbles."
+  "notes": "Build 84: Profile Close button moved below the header row (long usernames can't overlap it) with name ellipsis; usernames capped at 15 characters everywhere they're created (input maxlength, validation, name suggestions), existing longer names still log in fine."
 }

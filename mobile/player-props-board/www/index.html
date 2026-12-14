@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 83;
+    var BUNDLED_BUILD = 84;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -403,6 +403,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  .profile-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #chatMsgs .bubble .meta b{overflow-wrap:anywhere}
   .profile-avatar{border:0;padding:0;overflow:hidden;cursor:pointer;font:inherit}
   .avatar-img{width:100%;height:100%;object-fit:cover;display:block}
   #chatMsgs .avatar{overflow:hidden}
@@ -553,8 +555,8 @@ try{
         <div class="xp-bar"><i id="profileXpFill" style="width:0%"></i></div>
         <div id="profileSince" class="small"></div>
       </div>
-      <button id="profileClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
     </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="profileClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button></div>
     <div id="avatarMsg" class="small" style="margin-top:8px">Tap your picture to change it 📷</div>
     <div class="profile-sec">
       <div class="profile-sec-title">⭐ Favorite player</div>
@@ -600,7 +602,7 @@ try{
     <div class="small" id="authSub" style="margin-bottom:6px">Pick a username and password — this username is your locked chat identity on this device.</div>
     <div id="authError" class="auth-error" hidden></div>
     <label class="auth-label" for="authUser">Username</label>
-    <div class="chatrow"><input id="authUser" type="text" maxlength="24" autocomplete="username" placeholder="e.g. GoldenTiger21"><button id="authSuggest" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px" title="Suggest a name">🎲</button></div>
+    <div class="chatrow"><input id="authUser" type="text" maxlength="15" autocomplete="username" placeholder="e.g. GoldenTiger21"><button id="authSuggest" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px" title="Suggest a name">🎲</button></div>
     <label class="auth-label" for="authPw" id="authPwLabel">Password</label>
     <div class="chatrow"><input id="authPw" type="password" maxlength="64" autocomplete="new-password" placeholder="Min. 6 characters"><button type="button" class="pickbtn auth-eye" data-eye="authPw" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
     <div id="authConfirmWrap">
@@ -639,7 +641,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 83; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 84; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2102,7 +2104,7 @@ const NAME_B = ["Tiger", "Falcon", "Viper", "Lynx", "Cobra", "Panda", "Orca", "B
 function randomNames(){
   const pickw = a => a[Math.floor(Math.random() * a.length)];
   const s = new Set();
-  while (s.size < 3) s.add(pickw(NAME_A) + pickw(NAME_B) + Math.floor(Math.random() * 90 + 10));
+  while (s.size < 3){ const cand = pickw(NAME_A) + pickw(NAME_B) + Math.floor(Math.random() * 90 + 10); if (cand.length <= 15) s.add(cand); }
   return [...s];
 }
 function authExistingName(){ try{ return (localStorage.getItem("pb_name") || "").trim(); }catch(e){ return ""; } }
@@ -2227,7 +2229,7 @@ async function submitAuth(){
   const user = (userEl.value || "").trim();
   const pw = pwEl.value || "";
   if (mode === "create"){
-    if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
+    if (!/^[A-Za-z0-9_.\-]{3,15}$/.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only.");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
     const recVal = ((document.getElementById("authRecovery") || {}).value || "").trim();
@@ -2242,7 +2244,7 @@ async function submitAuth(){
     return finishAuth(user);
   }
   if (mode === "setpw"){
-    if (!/^[A-Za-z0-9_.\-]{3,24}$/.test(user)) return authError("Username must be 3–24 characters — letters, numbers, _ . - only.");
+    if (normName(user) !== normName(authExistingName()) && !/^[A-Za-z0-9_.\-]{3,15}$/.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only (or keep your current name).");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
     const recVal2 = ((document.getElementById("authRecovery") || {}).value || "").trim();
