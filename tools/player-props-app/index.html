@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 122;
+    var BUNDLED_BUILD = 123;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -795,7 +795,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 122; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 123; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2053,12 +2053,12 @@ function injuryFresh(inj){
 async function fetchInjuries(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return;
-  if (!force && injuriesBySport[key] && Date.now() - injuriesTs[key] < 30*60000) return;
+  if (!force && injuriesBySport[key] && Date.now() - injuriesTs[key] < 5*60000) return;
   const ck = "propsInjuries.v1." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
-      if (c && Date.now() - c.ts < 30*60000){ injuriesBySport[key] = c.data; injuriesTs[key] = c.ts; return; }
+      if (c && Date.now() - c.ts < 5*60000){ injuriesBySport[key] = c.data; injuriesTs[key] = c.ts; return; }
     }catch(e){}
   }
   if (poorConnection() && !injuriesBySport[key]) return;
@@ -2847,12 +2847,24 @@ async function refreshRostersEtc(force){
   const sp = cur;
   try{
     await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force)]);
+    const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !SPORTS[k].offseason);
+    for (let i = 0; i < others.length; i += 2) await Promise.allSettled(others.slice(i, i + 2).map(k => fetchInjuries(k, true)));
     if (sp === cur && rowsCache.length) scheduleRebuild();
   }catch(e){}
   _rosterRefreshInFlight = false;
 }
+let _injuryLiveInFlight = false;
+async function refreshInjuriesLive(){
+  if (_injuryLiveInFlight || window.__needAuth || document.hidden) return;
+  _injuryLiveInFlight = true;
+  const before = JSON.stringify(injuriesBySport[cur] || {});
+  try{ await fetchInjuries(cur, true); }catch(e){}
+  _injuryLiveInFlight = false;
+  if (rowsCache.length && JSON.stringify(injuriesBySport[cur] || {}) !== before) scheduleRebuild();
+}
+setInterval(() => { if (!document.hidden) refreshInjuriesLive(); }, 60000);
 setInterval(() => { if (!document.hidden) refreshRostersEtc(true); }, 5*60000);
-document.addEventListener("visibilitychange", () => { if (!document.hidden) refreshRostersEtc(false); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden){ refreshRostersEtc(false); refreshInjuriesLive(); } });
 function scheduleRebuild(){
   if (_rebuildQueued) return;
   _rebuildQueued = true;

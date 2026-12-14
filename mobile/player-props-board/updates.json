@@ -1,6 +1,6 @@
 {
-  "build": 122,
+  "build": 123,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 122: active players with 3+ recent games now appear on the board (was 5+) - returning players like Kevin Porter Jr. (Orlando, 4 December games) are no longer filtered out; career vs-opponent enrichment covers them too. Rosters/transactions/injuries continue refreshing every 5 minutes per sport."
+  "notes": "Build 123: injuries and game-time decisions now auto-update live across all sports - viewed sport polls ESPN injuries every 60 seconds (board rebuilds only when something changed), all other sports sweep every 5 minutes, immediate refresh on returning to the app, and injury cache shortened from 30 to 5 minutes."
 }
