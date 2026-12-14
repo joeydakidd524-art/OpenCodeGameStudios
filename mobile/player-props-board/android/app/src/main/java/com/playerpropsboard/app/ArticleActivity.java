@@ -38,6 +38,9 @@ public class ArticleActivity extends Activity {
     private String bookIdExtra = "";
     private String dashboardExtra = "";
     private boolean redirectedDash = false;
+    private android.webkit.GeolocationPermissions.Callback pendingGeoCallback;
+    private String pendingGeoOrigin;
+    private static final int GEO_REQUEST = 4711;
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -110,6 +113,7 @@ public class ArticleActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setDatabaseEnabled(true);
+        s.setGeolocationEnabled(true);
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36");
         s.setJavaScriptCanOpenWindowsAutomatically(true);
@@ -127,6 +131,16 @@ public class ArticleActivity extends Activity {
                 bar.setIndeterminate(false);
                 bar.setProgress(p);
                 bar.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
+            }
+            @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
+                if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                        || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                    callback.invoke(origin, true, false);
+                } else {
+                    pendingGeoCallback = callback;
+                    pendingGeoOrigin = origin;
+                    try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
+                }
             }
             @Override public void onReceivedTitle(WebView v, String t) {
                 if (titleView != null && t != null && !t.isEmpty()) titleView.setText(t);
@@ -187,7 +201,20 @@ public class ArticleActivity extends Activity {
         setContentView(root);
         String url = getIntent().getStringExtra("url");
         if (url == null || url.isEmpty()) { finish(); return; }
+        if (isBook && checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
+        }
         web.loadUrl(url);
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == GEO_REQUEST && pendingGeoCallback != null) {
+            boolean granted = grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED;
+            try{ pendingGeoCallback.invoke(pendingGeoOrigin, granted, false); }catch(Exception ignored){}
+            pendingGeoCallback = null;
+            pendingGeoOrigin = null;
+        }
     }
 
     @Override public void onBackPressed() {
