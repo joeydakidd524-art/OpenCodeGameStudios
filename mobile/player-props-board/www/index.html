@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 65;
+    var BUNDLED_BUILD = 66;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -485,7 +485,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 65; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 66; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -633,9 +633,9 @@ function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList
 
 /* ---------- ESPN fetching ---------- */
 const API = "https://site.api.espn.com/apis/site/v2/sports/";
-async function fetchJSON(url){
+async function fetchJSON(url, timeoutMs){
   const ctl = new AbortController();
-  const to = setTimeout(()=>ctl.abort(), 15000);
+  const to = setTimeout(()=>ctl.abort(), timeoutMs || 15000);
   try{
     const r = await fetch(url, { signal: ctl.signal });
     if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1185,8 +1185,8 @@ function parseGamelogVs(gl, oppId){
 /* Career vs-opponent enrichment: players whose current-team pair history is short
    (traded/new) get their per-player ESPN game log vs the upcoming opponent, across
    every team they've played for, season by season until 10 meetings are found. */
-async function enrichVsHistory(key, cfg, byPlayer){
-  if (!cfg || cfg.custom === "ufc") return;
+async function enrichVsHistory(key, cfg, byPlayer, onProgress){
+  if (!cfg || cfg.custom === "ufc" || key !== cur) return false;
   const nextMap = nextBySport[key];
   if (!nextMap || !nextMap.byTeam) return;
   const prof = new Map();
@@ -1201,34 +1201,47 @@ async function enrichVsHistory(key, cfg, byPlayer){
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
     const vs = (rec && rec.vs) || {};
-    const have = ((vs["id:" + ng.oppId] || []).length) || ((vs[normName(ng.opp || "")] || []).length) || 0;
-    if (have < 10) cands.push({ ...pr, oppId: String(ng.oppId), oppName: ng.opp, have });
+    const haveDates = new Set();
+    [...(vs["id:" + ng.oppId] || []), ...(vs[normName(ng.opp || "")] || [])].forEach(gm => { if (gm && gm.date) haveDates.add(String(gm.date).slice(0, 10)); });
+    cands.push({ ...pr, oppId: String(ng.oppId), oppName: ng.opp, have: haveDates.size, haveDates });
   });
-  cands.sort((a,b)=> (b.n - a.n) || a.name.localeCompare(b.name));
+  cands.sort((a,b)=> (a.have - b.have) || (b.n - a.n) || a.name.localeCompare(b.name));
   const budget = cands;
-  if (!budget.length) return;
+  if (!budget.length) return false;
   const startLabel = gamelogStartLabel(key);
   const emptySeasons = new Set();
-  await pool(budget, 8, async pr => {
+  let anyOk = false;
+  for (let ci = 0; ci < budget.length; ci += 40){
+   await pool(budget.slice(ci, ci + 40), 8, async pr => {
     let found = [];
-    for (let s = 0; s < 12 && (found.length + pr.have) < 10; s++){
+    const seenDates = new Set(pr.haveDates || []);
+    let newFound = 0;
+    let fetchedSeasons = 0;
+    for (let s = 0; s < 12; s++){
+      if (fetchedSeasons && (pr.have + newFound) >= 10 && (pr.have < 10 || fetchedSeasons >= 2)) break;
       const season = startLabel - s;
       if (emptySeasons.has(season)) continue;
       let gl = null;
-      try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pr.id}/gamelog?season=${season}`); }catch(e){ break; }
+      try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pr.id}/gamelog?season=${season}`, 30000); }catch(e){ break; }
       const got = parseGamelogVs(gl, pr.oppId);
       if (!got) break;
+      anyOk = true;
+      fetchedSeasons++;
       if (gl.events && !Object.keys(gl.events).length) emptySeasons.add(season);
+      got.forEach(gm => { const dk = String(gm.date || "").slice(0, 10); if (dk && !seenDates.has(dk)){ seenDates.add(dk); newFound++; } });
       found = found.concat(got);
     }
     if (!found.length) return;
     const rec = byPlayer[pr.id] = byPlayer[pr.id] || { name: pr.name, vs: {} };
     const k = "id:" + pr.oppId;
-    const existing = rec.vs[k] || rec.vs[normName(pr.oppName || "")] || [];
+    const existing = [...(rec.vs[k] || []), ...(rec.vs[normName(pr.oppName || "")] || [])];
     const byDate = new Map();
     [...existing, ...found].forEach(gm => { if (gm && gm.date) byDate.set(String(gm.date).slice(0, 10), gm); });
     rec.vs[k] = [...byDate.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10);
-  });
+   });
+   if (onProgress){ try{ onProgress(); }catch(e){} }
+  }
+  return anyOk;
 }
 async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
@@ -1238,7 +1251,20 @@ async function fetchVsHistory(key, force){
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
-      if (c && Date.now() - c.ts < 24*3600000){ vsHistBySport[key] = c.data; vsHistTs[key] = c.ts; return; }
+      if (c && Date.now() - c.ts < 24*3600000){
+        vsHistBySport[key] = c.data; vsHistTs[key] = c.ts;
+        if (!window.__histEnriching) window.__histEnriching = {};
+        if (!window.__histEnriching[key]){
+          window.__histEnriching[key] = true;
+          const bp = c.data;
+          enrichVsHistory(key, cfg, bp, () => { if (key === cur && rowsCache.length) scheduleRebuild(); }).then(ok => {
+            for (const pid in bp){ const vs = bp[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } }
+            if (ok){ vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: bp })); }catch(e){} }
+            if (key === cur && rowsCache.length) scheduleRebuild();
+          }).catch(()=>{});
+        }
+        return;
+      }
     }catch(e){}
   }
   if (!nextBySport[key]){ try{ await fetchNextGames(key); }catch(e){} }
@@ -1314,8 +1340,9 @@ async function fetchVsHistory(key, force){
   const publishVs = (shouldCache) => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); if (shouldCache){ try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer })); }catch(e){} } };
   trimVs(); publishVs(false);
   if (rowsCache.length) scheduleRebuild();
-  try{ await enrichVsHistory(key, cfg, byPlayer); }catch(e){}
-  trimVs(); publishVs(true);
+  let enrichedOk = false;
+  try{ enrichedOk = await enrichVsHistory(key, cfg, byPlayer, () => { trimVs(); publishVs(false); if (key === cur && rowsCache.length) scheduleRebuild(); }); }catch(e){}
+  trimVs(); publishVs(!!enrichedOk);
 }
 function medianOf(arr){
   const s = [...arr].sort((a,b)=>a-b);

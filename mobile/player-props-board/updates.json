@@ -1,6 +1,6 @@
 {
-  "build": 65,
+  "build": 66,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 65: next-games fetch now includes TODAY explicitly (was default-slate + tomorrow..+14d, missing tonight's games); next-games cache bumped to v3 so tonight's matchups appear immediately on install."
+  "notes": "Build 66: career vs-opponent game logs for ALL tracked players (not only short history), merged chronologically across every former team to last-10; short-history players prioritized for fast flips; progressive publishing and cache self-heal retained."
 }
