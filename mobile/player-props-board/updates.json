@@ -1,6 +1,6 @@
 {
-  "build": 87,
+  "build": 88,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 87: forgot-password mode now has a '\u2190 Back to login' button (restores the normal login form instantly) and a proper 'Forgot password?' title; no more one-way recovery screen."
+  "notes": "Build 88: chat keyboard fixed - chat footer lifted above the bottom nav (input no longer covered/tapped-through), window soft-input adjust-resize, tap-to-focus on the message box; slim futuristic bubbles + live emoji reactions (\u2764\ufe0f \ud83d\ude22 \ud83d\udd25 \ud83d\ude80 \ud83d\udc51) replacing the bulky like button."
 }

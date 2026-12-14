@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 87;
+    var BUNDLED_BUILD = 88;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -438,6 +438,20 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;box-shadow:0 0 16px rgba(34,211,238,.10);padding:13px 15px}
     td::before{color:#67e8f9}
   }
+
+  /* === Slim futuristic chat bubbles + emoji reactions; chat footer clears the bottom nav === */
+  #chatSheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  #chatMsgs{padding:12px 12px 10px}
+  #chatMsgs .msg{gap:7px;margin:0 0 8px}
+  #chatMsgs .avatar{width:28px;height:28px;font-size:13px}
+  #chatMsgs .bubble{padding:7px 11px 8px;border-radius:15px;max-width:84%}
+  #chatMsgs .msg:not(.mine) .bubble{border-top-left-radius:5px}
+  #chatMsgs .msg.mine .bubble{border-top-right-radius:5px}
+  #chatMsgs .bubble .meta{font-size:11px;margin-bottom:2px}
+  #chatMsgs .bubble-text{font-size:14.5px;line-height:1.35}
+  .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .reactbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;min-height:28px;line-height:1}
+  .reactbtn.on{background:rgba(34,211,238,.18);border-color:#22d3ee;color:#a5f3fc}
 </style>
 </head>
 <body>
@@ -648,7 +662,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 87; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 88; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1958,6 +1972,23 @@ function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;
   const all = loadComments();
   const thread = all[key] || (all[key] = []);
+  if (payload.kind === "react" && payload.mid && payload.emoji){
+    const m = thread.find(x => x.id === payload.mid);
+    if (!m) return;
+    const dev = String(payload.device || "");
+    if (!dev) return;
+    m.reactions = m.reactions || {};
+    const emo = String(payload.emoji);
+    const list = emo === "❤️" ? [...new Set([...(m.likes || []), ...(m.reactions[emo] || [])])] : (m.reactions[emo] || []);
+    const i = list.indexOf(dev);
+    if (payload.on && i < 0) list.push(dev);
+    if (!payload.on && i >= 0) list.splice(i, 1);
+    m.reactions[emo] = list;
+    if (emo === "❤️") m.likes = [...list];
+    saveComments(all);
+    if (chatKeyNow === key) renderMsgs();
+    return;
+  }
   if (payload.kind === "like" && payload.mid){
     const m = thread.find(x => x.id === payload.mid);
     if (!m) return;
@@ -1967,6 +1998,8 @@ function applyRemoteChat(key, payload){
     const i = m.likes.indexOf(dev);
     if (payload.liked && i < 0) m.likes.push(dev);
     if (!payload.liked && i >= 0) m.likes.splice(i, 1);
+    m.reactions = m.reactions || {};
+    m.reactions["❤️"] = [...m.likes];
     saveComments(all);
     if (chatKeyNow === key) renderMsgs();
     return;
@@ -2045,6 +2078,7 @@ function closeChat(){
   _chatRoomNow = null;
   render();
 }
+const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const msgs = loadComments()[chatKeyNow] || [];
@@ -2052,13 +2086,18 @@ function renderMsgs(){
   let myName = "";
   try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
   box.innerHTML = msgs.length ? msgs.map(m=>{
-    const liked = (m.likes || []).includes(did);
+
     const mine = did && m.device ? m.device === did : (myName && m.name === myName);
     let avatarData = "";
     try{ avatarData = mine ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
     const initial = esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
     const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${esc(m.text)}</div>`;
-    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}<button class="likebtn${liked ? " liked" : ""}" data-like="${esc(m.id)}">❤️ ${m.likes ? m.likes.length : 0}</button></div></div>`;
+        const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
+        const reactRow = REACTIONS.map(e => {
+          const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
+          return `<button type="button" class="reactbtn${rset.has(did) ? " on" : ""}" data-react="${e}" data-mid="${esc(m.id)}">${e}${rset.size ? " " + rset.size : ""}</button>`;
+        }).join("");
+    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}${reactRow}</div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -2421,22 +2460,29 @@ $("q").addEventListener("keydown", (e)=>{ if (e.key === "Escape") hideSearchSugg
 $("reload").addEventListener("click", ()=> loadSport(true));
 
 document.getElementById("chatSend").addEventListener("click", sendChat);
+document.getElementById("chatInput")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); });
 document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key === "Enter") sendChat(); });
 document.getElementById("chatClose").addEventListener("click", closeChat);
-document.getElementById("chatMsgs").addEventListener("click", e=>{
-  const lb = e.target.closest("[data-like]");
-  if (!lb || !chatKeyNow) return;
+document.getElementById("chatMsgs").addEventListener("click", (e) => {
+  const rb = e.target.closest && e.target.closest("[data-react]");
+  if (!rb || !chatKeyNow) return;
   const all = loadComments();
-  const m = (all[chatKeyNow] || []).find(x => x.id === lb.dataset.like);
+  const m = (all[chatKeyNow] || []).find(x => x.id === rb.dataset.mid);
   if (!m) return;
   const did = deviceId();
-  m.likes = m.likes || [];
-  const i = m.likes.indexOf(did);
-  if (i >= 0) m.likes.splice(i, 1); else { m.likes.push(did); awardXP(2); }
+  const emo = rb.dataset.react;
+  m.reactions = m.reactions || {};
+  if (emo === "❤️") m.likes = m.likes || [];
+  const list = emo === "❤️" ? [...new Set([...(m.likes || []), ...(m.reactions[emo] || [])])] : (m.reactions[emo] || []);
+  const i = list.indexOf(did);
+  let on;
+  if (i >= 0){ list.splice(i, 1); on = false; } else { list.push(did); on = true; awardXP(2); }
+  m.reactions[emo] = list;
+  if (emo === "❤️") m.likes = [...list];
   saveComments(all);
-  publishChatMsg(chatKeyNow, { kind: "like", mid: m.id, device: did, liked: i < 0 });
+  publishChatMsg(chatKeyNow, { kind: "react", mid: m.id, emoji: emo, device: did, on });
   renderMsgs();
-});
+});;
 function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); return (f && typeof f === "object") ? f : {}; }catch(e){ return {}; } }
 function saveFavs(f){ try{ localStorage.setItem("pb_favs", JSON.stringify(f)); }catch(e){} }
 let profSport = "nba";
