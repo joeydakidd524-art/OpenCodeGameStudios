@@ -1,6 +1,6 @@
 {
-  "build": 69,
+  "build": 70,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 69: scrolling fixed - removed scrollTo preservation that fought user momentum; background rebuilds now defer while the user is touching/scrolling (700ms idle), enrichment concurrency lowered to 4 to avoid parse jank. Content-visibility removal kept."
+  "notes": "Build 70: Live Wire removed from home screen - it now opens as its own full-screen view only via the Wire bottom-nav tab (Games tab or in-header Close returns to the board); sport chat remains inside the Wire view and bottom-nav Chat."
 }

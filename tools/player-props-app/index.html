@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 69;
+    var BUNDLED_BUILD = 70;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -316,6 +316,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  /* === Live Wire: dedicated full-screen view, opened only from the Wire tab === */
+  #newsCard{display:none}
+  body.wire-open #newsCard{display:block;position:fixed;inset:0;z-index:850;overflow-y:auto;margin:0;border-radius:0;padding-top:max(env(safe-area-inset-top),30px)}
+
   /* === Injury status pills === */
   .pill.inj-out{background:linear-gradient(90deg,#fb7185,#f43f5e);color:#fff;border-color:transparent;box-shadow:0 0 12px rgba(251,113,133,.5)}
   .pill.inj-gtd{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#241300;border-color:transparent;box-shadow:0 0 12px rgba(251,191,36,.45)}
@@ -386,7 +390,7 @@ try{
   <section class="card" id="newsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE — <span id="newsSport"></span></h3>
-      <span class="small" id="newsUpdated"></span><button id="sportChatBtn" class="act" style="min-height:44px">💬 Sport chat</button>
+      <span class="small" id="newsUpdated"></span><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button><button id="sportChatBtn" class="act" style="min-height:44px">💬 Sport chat</button>
     </div>
     <div id="newsList" class="status">Loading headlines\u2026</div>
   </section>
@@ -489,7 +493,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 69; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 70; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1842,11 +1846,13 @@ function showProfile(){
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   const tnav = b.dataset.nav;
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
-  else if (tnav === "news"){ const nc = document.getElementById("newsCard"); if (nc) nc.scrollIntoView({ behavior: "smooth" }); }
+  else if (tnav === "news"){ document.body.classList.add("wire-open"); }
   else if (tnav === "profile") showProfile();
-  else window.scrollTo({ top: 0, behavior: "smooth" });
+  else { document.body.classList.remove("wire-open"); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
 }));
 document.getElementById("profileClose")?.addEventListener("click", ()=> document.getElementById("profileSheet")?.classList.add("hidden"));
+document.getElementById("wireClose")?.addEventListener("click", ()=>{ document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "games")); });
 const _scb = document.getElementById("sportChatBtn");
 if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
