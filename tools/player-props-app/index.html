@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 100;
+    var BUNDLED_BUILD = 101;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -413,6 +413,22 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
   .pill.fav-pill{background:linear-gradient(90deg,#22d3ee,#a78bfa);color:#04121c;border-color:transparent;box-shadow:0 0 12px rgba(34,211,238,.45)}
+  /* === Game preview sheet (tap a score card in Live Wire) === */
+  .wire-score{cursor:pointer;transition:transform .12s ease}
+  .wire-score:active{transform:scale(.97)}
+  #gamePreview{position:fixed;inset:0;z-index:950;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #gamePreview.hidden{display:none}
+  .gp-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:18px;padding:18px 14px;margin-top:16px;text-align:center}
+  .gp-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-weight:900;min-width:0}
+  .gp-logo{width:52px;height:52px;object-fit:contain}
+  .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
+  .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+  .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
+  .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
+  .gp-pname{font-weight:800;font-size:14px;min-width:0}
+  .gp-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+  .gp-chip{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#a5f3fc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+
   .wire-refresh-icon{display:inline-block}
   .refreshing .wire-refresh-icon{animation:wirespin .7s linear infinite}
   @keyframes wirespin{to{transform:rotate(360deg)}}
@@ -652,6 +668,15 @@ try{
     </div>
   </div>
 </div>
+<div id="gamePreview" class="hidden">
+  <div class="games-page">
+    <div style="display:flex;align-items:center;gap:10px">
+      <button id="gamePreviewBack" class="pickbtn" style="flex:0 0 auto;padding:0 16px">← Back</button>
+      <div class="profile-sec-title" id="gamePreviewTitle" style="margin:0">🏀 GAME PREVIEW</div>
+    </div>
+    <div id="gamePreviewBody"><div class="small" style="margin-top:16px">Loading preview…</div></div>
+  </div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><b id="chatTitle">Chat</b><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
@@ -708,7 +733,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 100; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 101; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1083,7 +1108,7 @@ async function fetchWireScores(key, force){
         const h = byHA.home || comps[0], a = byHA.away || comps[1];
         const sc = c => { const s = c.score; if (!s) return ""; const v = (s.displayValue !== undefined ? s.displayValue : s.value); return v == null ? "" : String(v); };
         const stt = (comp.status && comp.status.type) || {};
-        out.push({ id: e.id, date: e.date, status: stt.completed ? "Final" : (stt.shortDetail || stt.detail || ""), homeAbbr: (h.team || {}).abbreviation || "", homeId: (h.team || {}).id || "", homeScore: sc(h), awayAbbr: (a.team || {}).abbreviation || "", awayId: (a.team || {}).id || "", awayScore: sc(a) });
+        out.push({ id: e.id, date: e.date, status: stt.completed ? "Final" : (stt.shortDetail || stt.detail || ""), homeName: (h.team || {}).displayName || "", homeAbbr: (h.team || {}).abbreviation || "", homeId: (h.team || {}).id || "", homeScore: sc(h), awayName: (a.team || {}).displayName || "", awayAbbr: (a.team || {}).abbreviation || "", awayId: (a.team || {}).id || "", awayScore: sc(a) });
       }
     }catch(e){}
   });
@@ -1109,7 +1134,7 @@ function renderWireScores(){
   box.style.display = "";
   const cfg = SPORTS[cur];
   const logo = (abbr, id) => id ? `<img class="ws-logo" src="${esc(teamLogoURL(cfg, abbr, id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
-  box.innerHTML = list.map(g => `<div class="wire-score"><span class="ws-team">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b><i>${esc(g.awayScore)}</i></span><span class="ws-mid">${esc(g.status || "")}</span><span class="ws-team">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b><i>${esc(g.homeScore)}</i></span></div>`).join("");
+  box.innerHTML = list.map((g, gi) => `<button type="button" class="wire-score" data-gameidx="${gi}"><span class="ws-team">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b><i>${esc(g.awayScore)}</i></span><span class="ws-mid">${esc(g.status || "")}</span><span class="ws-team">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b><i>${esc(g.homeScore)}</i></span></button>`).join("");
 }
 let _wireTeamMap = new Map(), _wirePlayers = [], _wireSurname = new Map();
 function buildWireLookup(){
@@ -1172,6 +1197,67 @@ function wireImgFor(a, cls){
   if (!primary) return `<div class="${cls} wire-thumb-ph">${SPORTS[cur].emoji || "📰"}</div>`;
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
+}
+async function openGamePreview(g){
+  const sheet = document.getElementById("gamePreview");
+  const body = document.getElementById("gamePreviewBody");
+  if (!sheet || !body || !g) return;
+  const cfg = SPORTS[cur];
+  const titleEl = document.getElementById("gamePreviewTitle");
+  if (titleEl) titleEl.textContent = (cfg.emoji || "") + " GAME PREVIEW — " + cfg.label;
+  sheet.classList.remove("hidden");
+  sheet.scrollTop = 0;
+  const logo = (abbr, id) => id ? `<img class="gp-logo" src="${esc(teamLogoURL(cfg, abbr, id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
+  const bannerHtml = `<div class="gp-banner"><div class="gp-side">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b><span class="gp-score">${esc(g.awayScore || "")}</span></div><div class="gp-mid"><div>${esc(g.status || "")}</div><div style="margin-top:4px">${esc(fmtDate(g.date))}</div></div><div class="gp-side">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b><span class="gp-score">${esc(g.homeScore || "")}</span></div></div>`;
+  body.innerHTML = bannerHtml + '<div class="small" style="margin-top:14px">Loading matchup details…</div>';
+  let meetings = [];
+  try{
+    const season = seasonYearsFor(cur)[0];
+    const d = await fetchJSON(`${API}${cfg.path}/teams/${g.awayId}/schedule?season=${season}`);
+    meetings = (d.events || []).filter(e => e.id !== g.id).map(e => {
+      const comp = e.competitions && e.competitions[0];
+      const comps = comp && comp.competitors;
+      if (!comps || comps.length < 2) return null;
+      const opp = comps.find(c => String((c.team || {}).id) === String(g.homeId));
+      const me = comps.find(c => String((c.team || {}).id) === String(g.awayId));
+      if (!opp || !me) return null;
+      const sc = c => { const s = c.score; return s ? (s.displayValue !== undefined ? s.displayValue : s.value) ?? "" : ""; };
+      const st = (comp.status && comp.status.type) || {};
+      return { date: e.date, awaySc: sc(me), homeSc: sc(opp), completed: !!st.completed };
+    }).filter(x => x && x.completed).sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+  }catch(e){}
+  const isFinal = g.status === "Final" || (g.date && new Date(g.date).getTime() < Date.now() - 7200000 && g.homeScore !== "");
+  let playersHtml = "";
+  if (isFinal && g.id){
+    try{
+      const sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);
+      const players = cfg.custom === "ufc" ? parseUfcEvent(sm, { date: g.date, id: g.id }) : parseBoxscore(sm, { date: g.date, id: g.id }, cfg);
+      const byTeam = {};
+      players.forEach(pl => { (byTeam[pl.team] = byTeam[pl.team] || []).push(pl); });
+      const teamBlock = (teamName) => {
+        const list = (byTeam[teamName] || []).slice().sort((a,b) => ((cfg.markets[0].get(b.stats) || 0) - (cfg.markets[0].get(a.stats) || 0))).slice(0, 5);
+        if (!list.length) return "";
+        return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map(pl => {
+          const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
+          return `<div class="gp-player"><span class="gp-pname">${esc(pl.name)}</span><span class="gp-chips">${chips}</span></div>`;
+        }).join("");
+      };
+      const inner = teamBlock(g.awayName) + teamBlock(g.homeName);
+      if (inner) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">📊 Top performers</div>${inner}</div>`;
+    }catch(e){}
+  }
+  if (!playersHtml){
+    const mk = cfg.markets[0].key;
+    const side = (teamName) => {
+      const list = rowsCache.filter(r => r.market === mk && normName(r.team) === normName(teamName || "")).sort((a,b) => (b.vsOppAvg || 0) - (a.vsOppAvg || 0)).slice(0, 5);
+      if (!list.length) return "";
+      return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map(r => `<div class="gp-player"><span class="gp-pname">${esc(r.name)}</span><span class="gp-chips"><span class="gp-chip">${esc(r.marketLabel)} ${r.vsOppLine != null ? r.vsOppLine : "—"} vs opp</span></span></div>`).join("");
+    };
+    const inner2 = side(g.awayName) + side(g.homeName);
+    if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
+  }
+  const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings</div>` + meetings.map(m => `<div class="gp-meeting"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(g.homeAbbr)}</b></span></div>`).join("") + `</div>` : "";
+  body.innerHTML = bannerHtml + meetHtml + playersHtml + '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>';
 }
 function renderNews(){
   buildWireLookup();
@@ -2856,6 +2942,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   if (window.__needAuth) return;
   const tnav = b.dataset.nav;
   closeProfile();
+  document.getElementById("gamePreview")?.classList.add("hidden");
   document.getElementById("termsSheet")?.classList.add("hidden");
   if (tnav !== "news") stopWireAutoRefresh();
   if (tnav !== "chat") closeChat();
@@ -2931,6 +3018,13 @@ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms"));
 document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy"));
 document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow());
+document.getElementById("wireScores")?.addEventListener("click", (e) => {
+  const card = e.target.closest && e.target.closest("[data-gameidx]");
+  if (!card) return;
+  const g = (wireScoresBySport[cur] || [])[parseInt(card.dataset.gameidx, 10)];
+  if (g) openGamePreview(g);
+});
+document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden"));
 document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); });
 document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a");
