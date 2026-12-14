@@ -104,6 +104,10 @@ public class ArticleActivity extends Activity {
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setDatabaseEnabled(true);
+        if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36");
         s.setJavaScriptCanOpenWindowsAutomatically(true);
         try{
@@ -130,6 +134,19 @@ public class ArticleActivity extends Activity {
                 Uri u = r.getUrl();
                 String scheme = u.getScheme();
                 if ("http".equals(scheme) || "https".equals(scheme)) return false;
+                if (isBook){
+                    // Stay inside CONGO: don't hand off to the book's native app via deep link.
+                    // Use the web fallback URL if the deep link carries one, otherwise swallow it.
+                    try{
+                        String us = u.toString();
+                        int fb = us.indexOf("browser_fallback_url=");
+                        if (fb >= 0){
+                            String fbv = us.substring(fb + "browser_fallback_url=".length()).split(";")[0];
+                            v.loadUrl(Uri.decode(fbv));
+                        }
+                    }catch(Exception ignored){}
+                    return true;
+                }
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
                 return true;
             }
@@ -167,6 +184,11 @@ public class ArticleActivity extends Activity {
 
     @Override public void onBackPressed() {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
+    }
+
+    @Override protected void onPause() {
+        super.onPause();
+        try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
     }
 
     @Override protected void onDestroy() {

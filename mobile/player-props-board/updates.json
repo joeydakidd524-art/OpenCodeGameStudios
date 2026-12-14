@@ -1,6 +1,6 @@
 {
-  "build": 110,
+  "build": 111,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 110: a book now counts as LINKED only after you actually sign in on the book's own page inside CONGO and tap Verify. Entering an email only saves it as pending (amber Not linked pill); the in-app browser detects sign-in navigation and prompts you to verify on return. Previously saved emails are treated as pending until verified."
+  "notes": "Build 111: in-app bookmaker browser now presents the mobile app-style view (wide mobile viewport + overview scaling + pinch zoom) and keeps you signed in - cookies/site storage persist in CONGO's browser across visits, and book app deep-links no longer bounce you out of CONGO (web fallback used instead)."
 }
