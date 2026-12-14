@@ -1,6 +1,6 @@
 {
-  "build": 73,
+  "build": 75,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 73: Live Wire article photos - fresh news cache (v2) so article images load; fallback chain article photo -> matched player/team logo (from headline/description player & team references) -> sport emoji, with on-error swap to the matched team logo."
+  "notes": "Build 75: performance clean sweep - game-log walk stops only after 2 seasons with zero meetings vs that opponent (duplicate-only seasons don't stop the walk, so traded players still reach former-team meetings); poor-connection guards, enriched-cache flag, per-player median hoist, NBA/NHL 28d windows."
 }
