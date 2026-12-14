@@ -1,6 +1,6 @@
 {
-  "build": 88,
+  "build": 89,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 88: chat keyboard fixed - chat footer lifted above the bottom nav (input no longer covered/tapped-through), window soft-input adjust-resize, tap-to-focus on the message box; slim futuristic bubbles + live emoji reactions (\u2764\ufe0f \ud83d\ude22 \ud83d\udd25 \ud83d\ude80 \ud83d\udc51) replacing the bulky like button."
+  "notes": "Build 89: chat self-trims to the most recent 50 messages per room (sliding window on send/receive/open) - bounded DOM + storage per room so chat stays fast; relay-side copies expire on their own."
 }

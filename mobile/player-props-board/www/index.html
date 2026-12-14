@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 88;
+    var BUNDLED_BUILD = 89;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -662,7 +662,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 88; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 89; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1933,6 +1933,7 @@ function fillTeams(){
   if (window.__favTeamPending && window.__favTeamPending.sport === cur) window.__favTeamPending = null;
 }
 let commentsCache = null;
+const CHAT_CAP = 50;
 function loadComments(){
   if (commentsCache) return commentsCache;
   try{ commentsCache = JSON.parse(localStorage.getItem("pb_comments_v1") || "{}"); }catch(e){ commentsCache = {}; }
@@ -2008,7 +2009,7 @@ function applyRemoteChat(key, payload){
   if (thread.some(x => x.id === payload.id)) return;
   const blocked = isBlockedText(payload.text);
   thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [] });
-  if (thread.length > 200) thread.splice(0, thread.length - 200);
+  if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   if (chatKeyNow === key) renderMsgs();
 }
@@ -2081,7 +2082,9 @@ function closeChat(){
 const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
-  const msgs = loadComments()[chatKeyNow] || [];
+  const _allMsgs = loadComments();
+  let msgs = _allMsgs[chatKeyNow] || (_allMsgs[chatKeyNow] = []);
+  if (msgs.length > CHAT_CAP){ msgs.splice(0, msgs.length - CHAT_CAP); saveComments(_allMsgs); }
   const did = deviceId();
   let myName = "";
   try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
@@ -2113,7 +2116,7 @@ function sendChat(){
   const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [] };
   thread.push(msg);
   awardXP(10);
-  if (thread.length > 200) thread.splice(0, thread.length - 200);
+  if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
