@@ -1,6 +1,6 @@
 {
-  "build": 95,
+  "build": 96,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 95: favorites no longer auto-apply anywhere - Team filter always starts unfiltered (All teams) and the search box is never prefilled from favorites; \u2b50 badges on cards remain informational only."
+  "notes": "Build 96: Sport chat button removed from the Live Wire header (and its handler) - no sport-chat option anywhere in the app UI; community live chat remains via the bottom-nav Chat tab."
 }

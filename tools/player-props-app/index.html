@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 95;
+    var BUNDLED_BUILD = 96;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -535,7 +535,7 @@ try{
   <section class="card" id="newsCard">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
       <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE — <span id="newsSport"></span></h3>
-      <span class="small" id="newsUpdated"></span><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button><button id="sportChatBtn" class="act" style="min-height:44px">💬 Sport chat</button>
+      <span class="small" id="newsUpdated"></span><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
     </div>
     <div id="wireSports" class="wire-sports"></div>
     <div id="wireScores" class="wire-scores" style="display:none"></div>
@@ -687,7 +687,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 95; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 96; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2903,8 +2903,6 @@ document.addEventListener("click", (e) => {
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
   window.open(url, "_blank");
 });
-const _scb = document.getElementById("sportChatBtn");
-if (_scb) _scb.onclick = ()=> openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
 
 document.getElementById("authSuggest")?.addEventListener("click", ()=>{ const el = document.getElementById("authUser"); if (el){ el.value = randomNames()[0] || ""; el.focus(); } });
 document.getElementById("authGo")?.addEventListener("click", ()=>{ submitAuth(); });
