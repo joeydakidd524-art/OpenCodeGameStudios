@@ -1,6 +1,6 @@
 {
-  "build": 96,
+  "build": 97,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 96: Sport chat button removed from the Live Wire header (and its handler) - no sport-chat option anywhere in the app UI; community live chat remains via the bottom-nav Chat tab."
+  "notes": "Build 97: center C orb is now the dedicated Home tab keeping the full board exactly as-is; the \ud83c\udfdf\ufe0f Games tab opens a brand-new clean full-screen Games page (empty placeholder ready for the next feature), fully separated from the board."
 }
