@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 86;
+    var BUNDLED_BUILD = 87;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -625,6 +625,7 @@ try{
     <div class="small" style="margin-top:10px">🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — CONGO is a stats app only. <a href="#" class="terms-open" data-sec="privacy">How your data stays private</a></div>
     <div class="small" style="margin-top:12px">By continuing you agree to the <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></div>
     <button id="authReset" type="button" class="auth-reset">Forgot password?</button>
+    <button id="authBack" type="button" class="auth-reset" hidden>← Back to login</button>
   </div>
 </div>
 <div id="termsSheet" class="hidden">
@@ -647,7 +648,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 86; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 87; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2148,6 +2149,12 @@ function validContact(v){
 }
 function startRecovery(){
   window.__authMode = "recover";
+  const backBtn = document.getElementById("authBack");
+  if (backBtn) backBtn.hidden = false;
+  const resetBtn0 = document.getElementById("authReset");
+  if (resetBtn0) resetBtn0.style.display = "none";
+  const title0 = document.getElementById("authTitle");
+  if (title0) title0.textContent = "🔐 Forgot password?";
   const wrap = document.getElementById("authRecoverWrap");
   if (wrap) wrap.hidden = false;
   const cw = document.getElementById("authConfirmWrap");
@@ -2200,6 +2207,8 @@ function showAuthGate(){
   if (pwLabel) pwLabel.textContent = mode === "login" ? "Password" : "Create password";
   if (confirmWrap) confirmWrap.style.display = mode === "login" ? "none" : "";
   if (suggestBtn) suggestBtn.style.display = mode === "create" ? "" : "none";
+  const backBtn0 = document.getElementById("authBack");
+  if (backBtn0) backBtn0.hidden = true;
   const recoverWrap = document.getElementById("authRecoverWrap");
   if (recoverWrap) recoverWrap.hidden = (mode === "login");
   const recLabel = document.getElementById("authRecoveryLabel");
@@ -2707,6 +2716,7 @@ document.getElementById("authUser")?.addEventListener("keydown", e=>{ if (e.key 
 ["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); }));
 document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; }));
 document.getElementById("authReset")?.addEventListener("click", resetAuthProfile);
+document.getElementById("authBack")?.addEventListener("click", () => showAuthGate());
 document.getElementById("authErase")?.addEventListener("click", (e) => eraseLocalProfile(e.currentTarget));
 document.querySelectorAll(".auth-card input").forEach(el => el.addEventListener("pointerdown", () => { if (!el.disabled) el.focus(); }));
 document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden"));

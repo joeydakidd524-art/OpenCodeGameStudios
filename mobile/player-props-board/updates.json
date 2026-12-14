@@ -1,6 +1,6 @@
 {
-  "build": 86,
+  "build": 87,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 86: free tab-to-tab navigation - any bottom-nav tap dismisses other overlays (Profile/Wire/Chat/Terms) and opens the tapped view, no Close button needed; bottom nav raised above sheets (inert while the login gate is up)."
+  "notes": "Build 87: forgot-password mode now has a '\u2190 Back to login' button (restores the normal login form instantly) and a proper 'Forgot password?' title; no more one-way recovery screen."
 }
