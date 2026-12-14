@@ -1,6 +1,6 @@
 {
-  "build": 70,
+  "build": 71,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 70: Live Wire removed from home screen - it now opens as its own full-screen view only via the Wire bottom-nav tab (Games tab or in-header Close returns to the board); sport chat remains inside the Wire view and bottom-nav Chat."
+  "notes": "Build 71: Live Wire rebuilt as a solid ESPN-style home tab - sport shortcut chips, latest-scores strip (logos/scores/status), hero story with photo + headline, thumbnail story rows with timestamps; solid deep-navy background, no transparency."
 }
