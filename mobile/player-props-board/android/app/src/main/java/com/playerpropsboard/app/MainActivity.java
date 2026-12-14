@@ -11,6 +11,8 @@ public class MainActivity extends BridgeActivity {
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
         try {
+            getBridge().getWebView().setFocusable(true);
+            getBridge().getWebView().setFocusableInTouchMode(true);
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface
                 public void openArticle(String url) {

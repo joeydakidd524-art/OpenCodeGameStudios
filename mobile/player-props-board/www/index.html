@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 79;
+    var BUNDLED_BUILD = 80;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -407,6 +407,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .auth-label{display:block;text-align:left;font-size:12px;font-weight:800;color:#8ea6c8;margin:12px 2px 5px;text-transform:uppercase;letter-spacing:.06em}
   .auth-error{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px;text-align:left}
   .auth-reset{background:none;border:0;color:#8ea6c8;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline}
+  .auth-card input[type=text],.auth-card input[type=password]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:48px;padding:10px 13px;width:100%}
+  .auth-card input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .auth-card input:disabled{opacity:.55}
+
   .auth-shake{animation:authShake .4s ease}
   @keyframes authShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}55%{transform:translateX(6px)}80%{transform:translateX(-3px)}}
 
@@ -616,7 +620,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 79; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 80; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2132,13 +2136,14 @@ function showAuthGate(){
   if (resetBtn) resetBtn.style.display = mode === "create" ? "none" : "";
   if (userEl){
     userEl.value = existing || "";
-    if (mode === "setpw"){ userEl.readOnly = true; } else { userEl.readOnly = false; }
+    userEl.disabled = (mode === "setpw");
+    userEl.readOnly = false;
   }
   const err = document.getElementById("authError");
   if (err){ err.hidden = true; err.textContent = ""; }
   ["authPw", "authPw2"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   picker.classList.remove("hidden");
-  setTimeout(() => { const t = document.getElementById(mode === "create" ? "authUser" : "authPw"); if (t && t.focus) t.focus(); }, 80);
+  /* No programmatic autofocus: Android only raises the keyboard on a real tap. */
 }
 async function finishAuth(name){
   window.__needName = false;
@@ -2533,6 +2538,7 @@ document.getElementById("authUser")?.addEventListener("keydown", e=>{ if (e.key 
 ["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); }));
 document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; }));
 document.getElementById("authReset")?.addEventListener("click", resetAuthProfile);
+document.querySelectorAll(".auth-card input").forEach(el => el.addEventListener("pointerdown", () => { if (!el.disabled) el.focus(); }));
 document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden"));
 document.addEventListener("click", e=>{
   const a = e.target.closest(".terms-open");

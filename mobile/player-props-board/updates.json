@@ -1,6 +1,6 @@
 {
-  "build": 79,
+  "build": 80,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 79: username+password account gate on the loading screen - create profile (username 3-24 + password 6+, SHA-256 salted hash, never plaintext) or log in on later launches before the splash lifts; existing users set a password once; chat identity = chosen username; local profile reset included."
+  "notes": "Build 80: auth keyboard fix - no programmatic autofocus (Android raises IME only on tap), locked username disabled instead of readonly-focused, tap-to-focus on auth inputs, dark password/username inputs (no white boxes), focusable WebView."
 }
