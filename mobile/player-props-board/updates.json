@@ -1,8 +1,8 @@
 {
-  "build": 169,
+  "build": 170,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 169: Heisman Gold slot reworked into Fire Ice Block ($2.99 consumable, pay-first) - ice-block + flaming hockey-stick art; one charge freezes any tapped comment for everyone for 30 seconds with a slow-down/blur animation and an igloo dome + countdown chip around the comment; with 3+ comments frozen at once they all thaw 2 seconds faster. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "9cde97c3eefe7a9863ff6622497f81a042a7a55c97f3bb7c1f0f1e85f8ab2870",
-  "sig": "tATG9srTDqbTbm9BbBGwhqXjJsrO3cvkERbmnR4VZ8O4lEO0OqewtKkzXZk4KPzL5C1mQ2cu6tfpN9m0b0SIsA=="
+  "notes": "Build 170: Champ Belt slot reworked into You're Out ($0.99 consumable, pay-first) - home-plate OUT art with umpire arm; one charge destroys any tapped comment for the whole room with an umpire shake/crush animation and a slamming OUT stamp; destroyed comments stay removed (no resurrection on relay redelivery). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0d1ccc3645def748d78b80de8a73d7313e007af87afa455415f9bf1ccc20bd2e",
+  "sig": "YmhSrvGTbf4EOFODFEACvnPgD2rjfDoFZHUeSdmduB+kIEwtMnmfmo7LMQyaWGsTZzP2AewGwZrUTGkcGDRwag=="
 }

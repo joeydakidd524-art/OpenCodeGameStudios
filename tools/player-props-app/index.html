@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 169;
+    var BUNDLED_BUILD = 170;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -687,6 +687,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @keyframes iglooBuild{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
   .freeze-chip{display:inline-block;background:rgba(8,47,73,.92);border:1px solid #38bdf8;color:#bae6fd;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
   @media (prefers-reduced-motion: reduce){.bubble.frozen-bubble,.igloo-dome,.bubble.frozen-bubble::after{animation-duration:.01s}}
+
+  .prem-tray-btn.armed-out{border-color:#f43f5e !important;background:rgba(244,63,94,.25) !important;color:#fecdd3;font-weight:900}
+  #outHint{background:rgba(69,10,25,.92);border:1px solid #f43f5e;color:#ffe4e6;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;margin:4px 0}
+  #outHint.hidden{display:none}
+  .bubble.out-bubble{position:relative;border:2px solid #e11d2e;background:linear-gradient(165deg,rgba(225,29,46,.20),rgba(22,8,16,.96));overflow:hidden}
+  .bubble.out-bubble.out-anim{animation:outCrush .9s ease-in both}
+  @keyframes outCrush{0%{transform:scale(1) rotate(0deg)}18%{transform:scale(1.06) rotate(-1.5deg)}34%{transform:scale(.96) rotate(1.5deg) translateX(4px)}52%{transform:scale(1.02) rotate(-1deg) translateX(-4px);filter:blur(1px)}74%{opacity:.75;transform:scale(.84,.64) translateY(4px);filter:blur(2px) saturate(.4)}100%{opacity:.95;transform:scale(.95,.88) translateY(0);filter:none}}
+  .out-stamp{position:absolute;top:40%;left:50%;transform:translate(-50%,-50%) rotate(-9deg);border:3px solid #ef4444;color:#f87171;font-weight:900;letter-spacing:.14em;padding:2px 10px;border-radius:8px;font-size:15px;background:rgba(24,0,4,.5);pointer-events:none;z-index:3}
+  .bubble.out-bubble.out-anim .out-stamp{animation:outStamp .5s .3s both}
+  @keyframes outStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(2.6)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}}
+  .out-chip{display:inline-block;background:rgba(69,10,25,.92);border:1px solid #f43f5e;color:#fecdd3;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
+  @media (prefers-reduced-motion: reduce){.bubble.out-bubble.out-anim,.bubble.out-bubble.out-anim .out-stamp{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -901,6 +913,7 @@ try{
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
     <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
+    <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
     <div id="premiumTray" class="hidden"></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
@@ -953,7 +966,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 169; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 170; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3045,6 +3058,13 @@ function applyRemoteChat(key, payload){
     applyRoomClear(key, payload);
     return;
   }
+  if (payload.kind === "out" && payload.mid){
+    if (applyOutEvent(thread, String(payload.mid).slice(0, 40), payload)){
+      saveComments(all);
+      if (chatKeyNow === key) renderMsgs();
+    }
+    return;
+  }
   if (payload.kind === "freeze" && payload.mid){
     const thawAt = isFinite(payload.thawAt) ? Number(payload.thawAt) : Date.now() + 30000;
     if (applyFreezeEvent(thread, String(payload.mid).slice(0, 40), thawAt)){
@@ -3121,6 +3141,7 @@ function openChat(key, title){
   try{ if (nmt) nmt.textContent = (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){}
   clearChatReply();
   setFreezeArmed(false);
+  setOutArmed(false);
   renderPremiumTray();
   updateRewardUI();
   renderMsgs();
@@ -3141,7 +3162,7 @@ const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$2.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
   { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "The rarest flex in chat — a gem-mint slab emote with diamond flair, glowing messages, and +50% XP." },
-  { id: "belt", name: "Champ Belt", price: "$4.99", purpose: "Carry the belt into every room: animated belt emote + golden nameplate + +50% XP." },
+  { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer, and +50% XP." },
   { id: "bolt", name: "Thunder Bolt", price: "$2.99", purpose: "Pure electric energy — animated bolt emote, charged nameplate, and +50% XP." },
   { id: "baller", name: "Flame Baller", price: "$3.99", purpose: "For hoop heads: flaming ball emote, heated nameplate, and +50% XP." },
@@ -3154,7 +3175,7 @@ function premiumSvg(id, size){
   const arts = {
     heisman: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><polygon points="7,20 24,13 34,24 31,44 9,44" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.6"/><polygon points="7,20 24,13 20,27 10,30" fill="#f0f9ff" opacity="0.9"/><polygon points="24,13 34,24 31,44 22,36 20,27" fill="#0284c7" opacity="0.75"/><path d="M13 27l5 4-3 6M26 30l4 3-2 7" stroke="#e0f7ff" stroke-width="1.3" fill="none"/><path d="M51 9 L26 37" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/><path d="M26 37 L12 41" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/><path d="M52 2 C56 7 59 10 57 15 C55.6 19 49.5 19.5 47.5 15.5 C46 12 48.5 7 52 2 Z" fill="url(#${gid}f)"/><path d="M52 8 C53.8 10.2 54.6 11.6 53.8 13.8 C53.2 15.4 51.1 15.6 50.2 14 C49.5 12.7 50.4 10.2 52 8 Z" fill="#fef08a"/>`,
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
-    belt: `<rect x="4" y="18" width="56" height="13" rx="6" fill="#292524"/><circle cx="32" cy="24.5" r="11" fill="url(#${gid})"/><circle cx="32" cy="24.5" r="6.5" fill="#fef3c7"/><path d="M32 20l1.4 2.8 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="#b45309"/><circle cx="12" cy="24.5" r="5" fill="url(#${gid})"/><circle cx="52" cy="24.5" r="5" fill="url(#${gid})"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>`,
+    belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
     crown: `<path d="M10 38V18l9 8 13-14 13 14 9-8v20z" fill="url(#${gid})"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="10" cy="15" r="3.2" fill="#fde68a"/><circle cx="32" cy="9" r="3.6" fill="#fde68a"/><circle cx="54" cy="15" r="3.2" fill="#fde68a"/><circle cx="21" cy="30" r="3" fill="#e11d2e"/><circle cx="32" cy="27" r="3.4" fill="#2563eb"/><circle cx="43" cy="30" r="3" fill="#059669"/><rect x="10" y="38" width="44" height="5" rx="2" fill="#92400e"/>`,
     bolt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M36 3L13 28h11l-4 17 23-25H32z" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.4"/>`,
     baller: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="60%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><path d="M32 3c3 7-3 9-1 14 1.6 4 6 3 6 9a10 10 0 11-20 0c0-3 1.6-5.4 3-7 1.2-1.4 3-3.4 3-6 0-1-.5-2-1.2-3.2C23.6 7 28 4 32 3z" fill="url(#${gid})"/><circle cx="32" cy="36" r="8" fill="#ea580c"/><path d="M24 36h16M32 28v16M26.5 30.5c3.5 2 7.5 2 11 0M26.5 41.5c3.5-2 7.5-2 11 0" stroke="#111827" stroke-width="1.4" fill="none"/>`,
@@ -3269,7 +3290,13 @@ document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-prem-item]");
   if (!b) return;
   if (b.dataset.premItem === "heisman"){
+    setOutArmed(false);
     setFreezeArmed(!window.__freezeArmed);
+    return;
+  }
+  if (b.dataset.premItem === "belt"){
+    setFreezeArmed(false);
+    setOutArmed(!window.__outArmed);
     return;
   }
   if (b.dataset.premItem === "venom"){
@@ -3294,7 +3321,7 @@ document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   }catch(err){ inp.value += tok; }
   inp.focus();
 });
-function isConsumablePrem(id){ return id === "venom" || id === "heisman"; }
+function isConsumablePrem(id){ return id === "venom" || id === "heisman" || id === "belt"; }
 function premStock(id){
   const e = loadPremium()[id];
   if (!e) return 0;
@@ -3370,6 +3397,50 @@ function useFreezeComment(mid){
   renderMsgs();
   ensureFreezeTicker();
 }
+function setOutArmed(on){
+  window.__outArmed = !!on;
+  const hint = document.getElementById("outHint");
+  if (hint){
+    hint.classList.toggle("hidden", !on);
+    if (on) hint.textContent = "🚫 You're Out: tap any comment to have the umpire destroy it for the whole room (" + premStock("belt") + " charge" + (premStock("belt") === 1 ? "" : "s") + " left) — tap You're Out again to cancel.";
+  }
+  document.querySelectorAll("[data-prem-item='belt']").forEach(b => b.classList.toggle("armed-out", !!on));
+}
+function applyOutEvent(thread, mid, payload){
+  const m = (thread || []).find(x => x.id === mid);
+  if (!m || m.system || m.out) return 0;
+  m.out = true;
+  m.outAt = isFinite(payload.outAt) ? Number(payload.outAt) : (isFinite(payload.ts) ? Number(payload.ts) : Date.now());
+  m.outBy = String(payload.name || "Someone").slice(0, 24);
+  m.text = "";
+  m.likes = [];
+  m.reactions = {};
+  delete m.frozenUntil;
+  return m.outAt;
+}
+function useOutComment(mid){
+  if (!chatKeyNow || !mid) return;
+  if (!premStock("belt")){ setOutArmed(false); return; }
+  const all = loadComments();
+  const thread = all[chatKeyNow] || [];
+  const m = thread.find(x => x.id === mid);
+  if (!m || m.system || m.blocked || m.out) return; /* no charge burned */
+  const prem = loadPremium();
+  const e = prem.belt || { ts: Date.now(), count: 1 };
+  e.count = Math.max(0, (typeof e.count === "number" ? e.count : 1) - 1);
+  if (!e.count) delete prem.belt; else prem.belt = e;
+  savePremium(prem);
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(err){}
+  const now = Date.now();
+  applyOutEvent(thread, mid, { outAt: now, name: myName });
+  saveComments(all);
+  publishChatMsg(chatKeyNow, { kind: "out", mid: String(mid), outAt: now, ts: now, name: myName, device: deviceId() });
+  setOutArmed(false);
+  renderPremiumShop();
+  renderPremiumTray();
+  renderMsgs();
+}
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const _allMsgs = loadComments();
@@ -3394,6 +3465,11 @@ function renderMsgs(){
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
           return `<button type="button" class="reactbtn${rset.has(did) ? " on" : ""}" data-react="${e}" data-mid="${esc(m.id)}">${e}${rset.size ? " " + rset.size : ""}</button>`;
         }).join("");
+    if (m.out){
+      const outAnim = (m.outAt && Date.now() - m.outAt < 1600) ? " out-anim" : "";
+      return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
+    }
+
     return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${flair ? premiumSvg(flair, 15) : ""}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
@@ -3918,6 +3994,10 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
   if (window.__freezeArmed){
     const fw = e.target.closest && e.target.closest("[data-mid]");
     if (fw && fw.dataset.mid){ useFreezeComment(fw.dataset.mid); e.preventDefault(); return; }
+  }
+  if (window.__outArmed){
+    const ow = e.target.closest && e.target.closest("[data-mid]");
+    if (ow && ow.dataset.mid){ useOutComment(ow.dataset.mid); e.preventDefault(); return; }
   }
   const rp = e.target.closest && e.target.closest("[data-reply]");
   if (rp && chatKeyNow){
