@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 184;
+    var BUNDLED_BUILD = 185;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1000,7 +1000,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 184; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 185; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4325,26 +4325,55 @@ async function ensureProfilePlayers(key){
         out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
       } else {
         const seen = new Map();
+        const dbgAll = window.__profDebug = window.__profDebug || {};
+        const D = dbgAll[key] = { teams: 0, tried: 0, errs: 0, err: "", via: "" };
         const rb0 = rosterBySport[key] || {};
         for (const pid in rb0){ const r = rb0[pid]; if (r && r.name) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+        if (seen.size) D.via = "rosterCache";
         if (seen.size < 300){
-          const tmap = await ensureProfileTeams(key);
-          const tracked = new Set();
-          const nm = nextBySport[key];
-          if (nm && nm.byTeam) for (const tk in nm.byTeam){ tracked.add(tk); const e = nm.byTeam[tk]; if (e && e.opp) tracked.add(normName(e.opp)); }
-          const ordered = [...tmap.values()].sort((a,b) => ((tracked.has(normName(b.name)) ? 1 : 0) - (tracked.has(normName(a.name)) ? 1 : 0)) || a.name.localeCompare(b.name));
-          for (let s0 = 0; s0 < ordered.length && seen.size < 300; s0 += 25){
-            const chunk = ordered.slice(s0, s0 + 25);
-            await pool(chunk, 8, async tm => {
-              if (!tm.id) return;
+          try{
+            const tmap = await ensureProfileTeams(key);
+            D.teams = tmap ? tmap.size : 0;
+            const tracked = new Set();
+            const nm = nextBySport[key];
+            if (nm && nm.byTeam) for (const tk in nm.byTeam){ tracked.add(tk); const e = nm.byTeam[tk]; if (e && e.opp) tracked.add(normName(e.opp)); }
+            const ordered = [...tmap.values()].sort((a,b) => ((tracked.has(normName(b.name)) ? 1 : 0) - (tracked.has(normName(a.name)) ? 1 : 0)) || a.name.localeCompare(b.name));
+            for (let s0 = 0; s0 < ordered.length && seen.size < 300; s0 += 25){
+              const chunk = ordered.slice(s0, s0 + 25);
+              await pool(chunk, 8, async tm => {
+                if (!tm.id) return;
+                D.tried++;
+                try{
+                  const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
+                  const flatAth = [];
+                  for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
+                  for (const a of flatAth){ const aid = String(a.id || ""); const nm2 = a.displayName || a.fullName || ""; if (nm2 && !seen.has(aid || normName(nm2))) seen.set(aid || normName(nm2), { id: aid, name: nm2, team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }); }
+                }catch(e){ D.errs++; if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+              });
+            }
+            if (seen.size && !D.via) D.via = "rosters";
+          }catch(e){ D.errs++; if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (!seen.size){
+          try{
+            await fetchRosters(key, true);
+            const rb2 = rosterBySport[key] || {};
+            for (const pid in rb2){ const r = rb2[pid]; if (r && r.name && !seen.has(pid)) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+            if (seen.size) D.via = "fetchRostersForce";
+          }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (!seen.size){
+          try{
+            const evs = await fetchEvents(cfg);
+            await pool((evs || []).slice(0, 40), 6, async g => {
               try{
-                const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
-                const flatAth = [];
-                for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
-                for (const a of flatAth){ const aid = String(a.id || ""); const nm2 = a.displayName || a.fullName || ""; if (nm2 && !seen.has(aid || normName(nm2))) seen.set(aid || normName(nm2), { id: aid, name: nm2, team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }); }
-              }catch(e){}
+                const sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);
+                const pp = parseBoxscore(sm, { date: g.date, id: g.id }, cfg);
+                for (const pl of (pp || [])){ const nm3 = pl.name || pl.displayName || ""; const pid3 = String(pl.id || ""); if (nm3 && !seen.has(pid3 || normName(nm3))) seen.set(pid3 || normName(nm3), { id: pid3, name: nm3, team: pl.team || pl.teamName || "", headshot: pl.headshot || "" }); }
+              }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
             });
-          }
+            if (seen.size) D.via = "summaries";
+          }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
         }
         out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
       }
@@ -4380,7 +4409,8 @@ async function renderFavPlayers(filter){
   if (typed && !matches.some(pl => normName(pl.name) === normName(typed))){
     html += `<button type="button" class="fav-item" data-favplayer="${esc(typed)}" data-favteam="">➕ Use “${esc(typed)}” as favorite</button>`;
   }
-  box.innerHTML = html || '<div class="small">No players found for this sport right now — try another sport above, or type a name and use the ➕ option.</div>';
+  const dbg = window.__profDebug && window.__profDebug[key];
+  box.innerHTML = html || `<div class="small">No players found for this sport right now — try another sport above, or type a name and use the ➕ option.${dbg ? `<br><span style="opacity:.75;font-size:11px">diag: teams=${dbg.teams || 0} tried=${dbg.tried || 0} errs=${dbg.errs || 0}${dbg.err ? " · " + esc(dbg.err) : ""}${dbg.via ? " · via " + esc(dbg.via) : ""}</span>` : ""}</div>`;
   box.querySelectorAll("[data-favplayer]").forEach(b => b.addEventListener("click", () => {
     const f = loadFavs();
     const plist = favPlayersOf(f).slice();

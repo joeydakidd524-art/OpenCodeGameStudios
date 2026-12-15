@@ -1,8 +1,8 @@
 {
-  "build": 184,
+  "build": 185,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 184: header CONGO wordmark enlarged to 1.6x the title size (attached red diamond scales with it).",
-  "sha256": "29b1eb77d9a518d0cfb70f4b8a5e9fb3fe9454a99124fdfaf0dfbcf4d452dc82",
-  "sig": "YtKCDB+TeXpzP9DuRDdxya5OINREwXftvSCUZ45phZdwu3Thu1/VVUR4DACZYMlLHYnrm6EgGz1CtU+52NxDRg=="
+  "notes": "Build 185: favorite-player loading hardened with fallbacks (direct rosters -> forced fresh roster fetch -> recent boxscore summaries) and on-screen diagnostics in the empty state (teams/tried/errors) to pinpoint on-device failures for NFL/NCAAF/NCAAB/NHL. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "110fca7d9beef084476260deb3eb3ab6dd9de4ebc5c5ea62e05ec99eacd396fe",
+  "sig": "Aaa079cbKCshGJEu9Dif9CM34RaI92ewXecGpA6gux3Kb7JBFSsJmYL55gdaah7qy4nPzlS2s8JTHpj7iiaagw=="
 }
