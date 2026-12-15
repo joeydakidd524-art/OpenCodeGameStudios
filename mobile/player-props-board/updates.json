@@ -1,8 +1,8 @@
 {
-  "build": 202,
+  "build": 203,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 202: splash diamond corrected - now spins in place around its own center beside the O (full 360deg rotation with a subtle pulse on a 2.4s cycle) instead of swinging left-to-right on its tip. Position by the O and solid black splash letters unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ceeeb8b672df718c0ac2ac32a2d9092f35fc5a3db2bce28c074ba9911db115ff",
-  "sig": "9IfqfhPglL1WwNlyAdlc5usiqbHePR9kJ7aZA6m90QljDt93rbtVCahN/oEM0ZNlfLES1apIQwAenLo8KdaHfA=="
+  "notes": "Build 203: favorite-team picker hardened - teams fetch retries without limit param, then falls back to next-games teams; empty state now shows diag (teams/via/error) plus a Retry button to pinpoint device fetch failures. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "6652c95e6ac1d7d8c340cb0fddbd3f865a0efb3601dd836f491828d9701a818c",
+  "sig": "uKQu4i8hvhn+7XvdeyndhVrAe3MeAYFdFj8QzGX6vdq69qi/U83mSDUTVkxUVbrzwgyb6tplhBSrcK73X+9WUQ=="
 }

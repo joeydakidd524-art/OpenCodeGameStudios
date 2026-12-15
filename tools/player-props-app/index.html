@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 202;
+    var BUNDLED_BUILD = 203;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1039,7 +1039,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 202; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 203; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4578,12 +4578,34 @@ async function ensureProfileTeams(key){
     if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
     if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
     if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+    const dbgAll = window.__profTeamsDebug = window.__profTeamsDebug || {};
+    const D = dbgAll[key] = { teams: 0, err: "", via: "" };
+    const addTeamsPayload = (d) => {
+      const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
+      teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
+      return teams.length;
+    };
     try{
       const lim = cfg.path.includes("college") ? 1000 : 100;
       const d = await fetchJSON(`${API}${cfg.path}/teams?limit=${lim}`, 30000);
-      const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
-      teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
-    }catch(e){}
+      if (!addTeamsPayload(d)) throw new Error("empty teams payload");
+      D.via = "limit";
+    }catch(e){
+      if (!D.err) D.err = String((e && e.message) || e).slice(0, 90);
+      try{
+        const d2 = await fetchJSON(`${API}${cfg.path}/teams`, 30000);
+        if (addTeamsPayload(d2)) D.via = "plain";
+      }catch(e2){ if (!D.err) D.err = String((e2 && e2.message) || e2).slice(0, 90); }
+    }
+    if (!map.size){
+      try{
+        const nmx = await fetchNextGames(key);
+        if (nmx && nmx.byTeam) for (const tk in nmx.byTeam){ const e = nmx.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); add(e.team, e.teamAbbr, e.teamId); }
+        if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+        if (map.size && !D.via) D.via = "nextGames";
+      }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+    }
+    D.teams = map.size;
     if (map.size) profTeamsCache[key] = map;
     return map;
   })();
@@ -4743,7 +4765,12 @@ async function renderFavTeams(key){
   box.innerHTML = teams.length ? shownTeams.map(tm => {
     const on = favTeamsOf(favs).some(ft => ft.sport === key && normName(ft.name || "") === normName(tm.name));
     return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
-  }).join("") + (teams.length > shownTeams.length ? `<div class="small" style="grid-column:1/-1">Showing ${shownTeams.length} of ${teams.length} teams — type above to search all.</div>` : "") : `<div class="small">${tq ? "No teams match your search." : "No teams found for this sport right now."}</div>`;
+  }).join("") + (teams.length > shownTeams.length ? `<div class="small" style="grid-column:1/-1">Showing ${shownTeams.length} of ${teams.length} teams — type above to search all.</div>` : "") : `<div class="small">${tq ? "No teams match your search." : "No teams found for this sport right now."}</div>` + (() => { const dbg = window.__profTeamsDebug && window.__profTeamsDebug[key]; return dbg ? `<div class="small" style="margin-top:6px;opacity:.75">diag: teams=${dbg.teams || 0}${dbg.via ? " · via " + esc(dbg.via) : ""}${dbg.err ? " · " + esc(dbg.err) : ""} <button type="button" class="pickbtn" data-teamretry="1" style="padding:0 10px">Retry</button></div>` : ""; })();
+  box.querySelectorAll("[data-teamretry]").forEach(b => b.addEventListener("click", () => {
+    delete profTeamsCache[key];
+    delete profTeamsInflight[key];
+    renderFavTeams(key);
+  }));
   box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
     const f = loadFavs();
     const tl = favTeamsOf(f).slice();
