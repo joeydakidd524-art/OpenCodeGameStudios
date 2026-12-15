@@ -823,7 +823,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 130; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 131; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1315,7 +1315,12 @@ const BOOKMAKERS = [
   { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/", dash: "https://www.hardrock.bet/sportsbook" },
   { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/", dash: "https://kalshi.com/markets" },
   { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.com/", home: "https://polymarket.com/", dash: "https://polymarket.com/portfolio" },
-  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://app.underdogfantasy.com/login", home: "https://underdogfantasy.com/", dash: "https://app.underdogsports.com/" }
+  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://app.underdogfantasy.com/login", home: "https://underdogfantasy.com/", dash: "https://app.underdogsports.com/" },
+  { id: "thescore", name: "theScore Bet", icon: "📱", logo: "book-thescore.png", login: "https://www.thescore.bet/", home: "https://www.thescore.bet/", dash: "https://www.thescore.bet/" },
+  { id: "onyx", name: "Onyx Odds", icon: "💠", logo: "book-onyx.png", login: "https://onyxodds.com/", home: "https://onyxodds.com/", dash: "https://onyxodds.com/" },
+  { id: "prophetx", name: "ProphetX", icon: "✳️", logo: "book-prophetx.png", login: "https://www.prophetx.co/", home: "https://www.prophetx.co/", dash: "https://www.prophetx.co/" },
+  { id: "novig", name: "Novig", icon: "🎯", logo: "book-novig.png", login: "https://novig.com/", home: "https://novig.com/", dash: "https://novig.com/" },
+  { id: "og", name: "OG Prediction Market", icon: "🏅", logo: "book-og.png", login: "https://og.com/", home: "https://og.com/", dash: "https://og.com/" }
 ];
 function loadBooksLinks(){
   let map = {};

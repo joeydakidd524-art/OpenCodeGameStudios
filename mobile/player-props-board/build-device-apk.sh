@@ -388,7 +388,7 @@ public class ArticleActivity extends Activity {
         s.setDatabaseEnabled(true);
         if (isBook) { s.setCacheMode(android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK); }
         s.setGeolocationEnabled(true);
-        if ("underdog".equals(bookIdExtra)) {
+        if (("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) {
             // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
             // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
             s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
@@ -450,7 +450,7 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if ("underdog".equals(bookIdExtra)) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
+                if (("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
@@ -574,7 +574,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 131 --version-name 3.111 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 132 --version-name 3.112 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

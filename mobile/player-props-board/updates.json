@@ -1,8 +1,8 @@
 {
-  "build": 130,
+  "build": 131,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 130: center C orb replaced with an equal-size Stats tab - electric gradient lightning-bolt icon, same footprint and label style as every other tab, still opens the CONGO board. NOTE: re-sign updates.json with sign-update.mjs after this build (index.html changed).",
-  "sha256": "062a642a13c20169f854e9e9efa59c9e95064a9d876492252b778735a4f9de2b",
-  "sig": "BkTpzNBhroQapxMEndOSpgntXCvLgYskTyrOIIiJIZOVq53C576SV3bwPWKN7vSUmuoFe7BzuNJkMwClYeuEGg=="
+  "notes": "Build 131: five more books added to the BOOKS tab with real bundled logos - theScore Bet, Onyx Odds, ProphetX, Novig, OG Prediction Market (15 total). Same verified-link flow and in-app mobile dashboards; ProphetX (desktop-only web) uses the wide-layout presentation like Underdog. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "97622c8ea52dad11cb3b0d607feaaf1040ab21345cfa19f6d80c6dc5ef9c46ff",
+  "sig": "2Ko8LO2H4CvlqHiJ6bUpMQ/CI4MxSFbJtNR/fmpKtpeBI5snYkB9k5FClxTnteasaaYwHaIGEa0+KMdiI+YETQ=="
 }
