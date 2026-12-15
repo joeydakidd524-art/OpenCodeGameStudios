@@ -1,8 +1,8 @@
 {
-  "build": 250,
+  "build": 251,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 250: Streams now surface free-to-air ESPN games (ABC/FOX/CBS/NBC) with 🆓 FREE pills and promote the next free/live ESPN game in a hero card with countdown - listings look ahead up to 8 days per league. Social handle field removed; profile keeps bio only. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "a95416908789ad4716fff65e70aeec02bb1a012a84bd1dd970007c9e4e0dd557",
-  "sig": "C+6XPr633n1CJR2o5HQVdeRa4hJIfZ0HymtBbCLeaMYT+SkF5FJwgONRh1N/rlwDono+5p5dcqqdyBnIX3muww=="
+  "notes": "Build 251: ESPN Streams restored to the previous listing experience - today's ESPN schedule, live first, simple game cards with broadcast names; floating mini player and bio-only profile unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "5fb3d38ca6e96fbc2352c6f58f90ba1478c374b9b6807534fde18defa136d8ba",
+  "sig": "DcO2ZN5hU30lUtugNfid52V03RS8C8rVBZgvXJnZ5R7bzWLNaXvHIyJpqyUv2U+dbnTRO6ZSM3pgeymffrpxVg=="
 }
