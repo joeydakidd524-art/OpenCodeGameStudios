@@ -1,8 +1,8 @@
 {
-  "build": 151,
+  "build": 152,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 151: Oddsmaker tab gets a guaranteed-visible stroking light (rotating conic layer clipped by the tab around a black inner plate - no masks/@property) in silver-white to match the new black-and-chrome-silver ODDSMAKER wordmark (chrome ODDS, black-outlined MAKER) in tab and sheet header. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "0bb2475bbbc04b7e7e6a66be6f43b42b066a4439bb29956df66e1e2aff96bde4",
-  "sig": "TeCVnf468ZNbocYHr2M/S/gdgEYbCIfwTNBeUPxEw/CNm61vGoKpgkgqkusGsMJC6O1+9bEQp6iOyyb64Ly+/A=="
+  "notes": "Build 152: sport tabs dramatically slimmed - compact bubble pills (smaller emoji/labels, tighter spacing) with a springy bubble-pop press animation; cleaner header area and more room for the board. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ec4053f2929c1b26358236e69ae4baf7d5c6d894896d9fafe1f21c0187bc42da",
+  "sig": "QDktdj0pH5wy9IDjJ+km+uucdl0YDR0/8Dmja3cp4mlHCUArDSXwNfIe03TE68wAI3fgZjzwFoLOTF+/EllS5g=="
 }
