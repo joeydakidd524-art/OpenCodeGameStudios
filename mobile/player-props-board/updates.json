@@ -1,8 +1,8 @@
 {
-  "build": 129,
+  "build": 130,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 129: the bottom Profile tab now shows the user's actual profile photo (same on-device picture as the Profile page avatar, circular-cropped in the nav bar) instead of the generic silhouette; silhouette returns only when no photo is set. NOTE: re-sign updates.json with sign-update.mjs after this build (index.html changed).",
-  "sha256": "4b41b42500a5c9db287ad8ff29a02b84926c7e47fa326a0c0a85d804b8574462",
-  "sig": "dBpURo6G5ubntkhr9fwyl5uiMvPtSGSF78zzTit/wtr48VuiWlVxC9z2ejFBFmoH54eYvNYsAXETSuuWGbM+jQ=="
+  "notes": "Build 130: center C orb replaced with an equal-size Stats tab - electric gradient lightning-bolt icon, same footprint and label style as every other tab, still opens the CONGO board. NOTE: re-sign updates.json with sign-update.mjs after this build (index.html changed).",
+  "sha256": "062a642a13c20169f854e9e9efa59c9e95064a9d876492252b778735a4f9de2b",
+  "sig": "BkTpzNBhroQapxMEndOSpgntXCvLgYskTyrOIIiJIZOVq53C576SV3bwPWKN7vSUmuoFe7BzuNJkMwClYeuEGg=="
 }

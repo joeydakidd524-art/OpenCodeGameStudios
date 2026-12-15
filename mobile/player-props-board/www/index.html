@@ -313,8 +313,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px;cursor:pointer;min-width:50px;min-height:44px;justify-content:center}
   .bottomnav .bic{font-size:21px;line-height:1.1}
   .bottomnav button.nav-on{color:#22d3ee}
-  .bottomnav .nav-orb{width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 8px 20px rgba(34,211,238,.5);border:2px solid rgba(103,210,255,.35)}
-  .bottomnav .nav-orb-wrap{padding:0 4px}
+  .bottomnav .nav-orb{display:none}
   /* === Games tab: fresh dedicated page (center orb keeps the board) === */
   #gamesSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
   #gamesSheet.hidden{display:none}
@@ -579,6 +578,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   .nav-avatar-wrap{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px}
   .nav-avatar-img{width:25px;height:25px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(103,210,255,.65)}
+
+  .stats-bolt{display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 5px rgba(129,140,248,.65))}
+  .stats-bolt svg{display:block}
 </style>
 </head>
 <body>
@@ -688,7 +690,7 @@ try{
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span>Profile</button>
   <button data-nav="games" class="nav-on"><span class="bic"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#dc2626" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="4.5 3.2"/><circle cx="12" cy="12" r="4.2" fill="#ffffff"/></svg></span>Books</button>
-  <span class="nav-orb-wrap"><button class="nav-orb" data-nav="home" aria-label="CONGO home">C</button></span>
+  <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span>Stats</button>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
 </nav>
@@ -821,7 +823,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 129; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 130; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
