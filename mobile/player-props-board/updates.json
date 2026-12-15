@@ -1,8 +1,8 @@
 {
-  "build": 226,
+  "build": 227,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 226: Live Wire share options restricted to Profile platforms - X Post, More (generic share sheet) and Copy buttons removed; stories can now only be shared via Facebook, Instagram, Reddit, Discord or Telegram (the Connected Accounts platforms), enforced in the share handler as well as the buttons. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "013b1d676c483fa52057ade739f37f5a9b8159a8f0a80e070a33dc4ead03257c",
-  "sig": "EpaH7udC9CdV4n1862cg1wlvNvXzUHGX/CjlQz++Veat06omOST+AslMvuY0mFUDdrUZO7s0hWaDzTA+kGrRsQ=="
+  "notes": "Build 227: Open buttons removed from Connected Accounts cards - the Live Wire Share buttons already provide quick one-touch sharing to Facebook/Instagram/Reddit/Discord/Telegram without needing to open the social account. Connect/Disconnect flows unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "21ab8836dac232c6aabffbc3bb054c7216b885f3299f947ee252c69b26a2d59f",
+  "sig": "LvkdeF1otrl3fLvbCmfoM4/eSp+78OEeFrbWWUNFdeALdzMgtcTcMBBQ+W0gyR/wxsiUiluFYSrnjdoi/TBqaA=="
 }
