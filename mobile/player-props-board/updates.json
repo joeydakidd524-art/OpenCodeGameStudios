@@ -1,8 +1,8 @@
 {
-  "build": 160,
+  "build": 161,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 160: in-house social ecosystem - Profile gains a Connected Accounts section (Facebook, Instagram, Reddit, Discord, Telegram; sign-in on each platform's own page inside CONGO, handles saved on-device only, disconnect anytime) and every Live Wire story gets a Share button posting to those platforms (native share sheet included). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "efd50f736885e18e3005e894a5f9f2d6a84acb1958fae95a620e4eae6c400d98",
-  "sig": "xorULm3NXAbnAK8s9dJ+5cm3svmd9vzQwvd1QS8SCuuN0Etrc6kN26j9UgZg2rBB/jkZLsYTu8D9R3wgdNY4eg=="
+  "notes": "Build 161: favorite picks now save reliably - storage writes (favorites, chat, vs-history) evict heavy derived caches and retry once instead of failing silently when the on-device quota is full; seeded roster recents trimmed 40->12 games per player to keep caches lean. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "31f87fc19404206425c7f210c29a0dc1632cf3dc7afcffe659628e6ba2717ff9",
+  "sig": "7XPIwW7Mr3iy65FJSQtUfvAgxSEex6iqesO3EB8UQZ91BfTsplSBf4KXrvRmWvgqZWEM76tOGISeW8YHLSaA1A=="
 }

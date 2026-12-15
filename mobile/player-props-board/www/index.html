@@ -904,7 +904,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 160; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 161; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1254,7 +1254,7 @@ async function fetchNews(key, force){
     const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
       published: a.published || "", image: (((a.images || [])[0] || {}).url || ""), url: (((a.links && a.links.web && a.links.web.href) || "").replace(/^http:/, "https:")) })).filter(a=>a.headline);
     newsCache[key] = arts; newsTs[key] = Date.now();
-    try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
+    try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
     return arts;
   }catch(e){ return newsCache[key] || []; }
 }
@@ -2061,7 +2061,7 @@ async function fetchNextGames(key){
     }
   }catch(e){}
   nextBySport[key] = map; nextTs[key] = Date.now();
-  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), map })); }catch(e){}
+  try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), map })); }catch(e){}
   return map;
 }
 const sportMem = {};
@@ -2179,7 +2179,7 @@ async function fetchTransactions(key, force){
   }catch(e){}
   txBySport[key] = { byId, byName, list: txList };
   txTs[key] = Date.now();
-  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: txBySport[key] })); }catch(e){}
+  try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: txBySport[key] })); }catch(e){}
 }
 async function fetchRosters(key, force){
   const cfg = SPORTS[key];
@@ -2450,7 +2450,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
       if (got.length) dryStreak = 0; else dryStreak++;
       found = found.concat(got);
     }
-    const seedGames = (pr.rosterOnly && pr._allGames && pr._allGames.length) ? pr._allGames.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 40) : null;
+    const seedGames = (pr.rosterOnly && pr._allGames && pr._allGames.length) ? pr._allGames.slice().sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 12) : null;
     if (!found.length && !seedGames) return;
     const rec = byPlayer[pr.id] = byPlayer[pr.id] || { name: pr.name, vs: {} };
     if (seedGames) rec.recent = seedGames;
@@ -2527,7 +2527,7 @@ async function fetchInjuries(key, force){
     }
   }catch(e){ return; }
   injuriesBySport[key] = map; injuriesTs[key] = Date.now();
-  try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: map })); }catch(e){}
+  try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: map })); }catch(e){}
 }
 function injuryFor(player, effTeam){
   const m = injuriesBySport[cur];
@@ -2567,7 +2567,7 @@ async function fetchVsHistory(key, force){
           const bp = c.data;
           enrichVsHistory(key, cfg, bp, () => { if (key === cur && rowsCache.length) scheduleRebuild(); }).then(ok => {
             for (const pid in bp){ const vs = bp[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } }
-            if (ok){ vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: bp, enriched: true })); }catch(e){} }
+            if (ok){ vsHistTs[key] = Date.now(); try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: bp, enriched: true })); }catch(e){} }
             if (key === cur && rowsCache.length) scheduleRebuild();
           }).catch(()=>{});
         }
@@ -2628,7 +2628,7 @@ async function fetchVsHistory(key, force){
     const emptyByPlayer = {};
     let emptyOk = false;
     try{ emptyOk = await enrichVsHistory(key, cfg, emptyByPlayer); }catch(e){}
-    if (Object.keys(emptyByPlayer).length || schedOk){ vsHistBySport[key] = emptyByPlayer; vsHistTs[key] = Date.now(); try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: emptyByPlayer, enriched: !!emptyOk })); }catch(e){} }
+    if (Object.keys(emptyByPlayer).length || schedOk){ vsHistBySport[key] = emptyByPlayer; vsHistTs[key] = Date.now(); try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: emptyByPlayer, enriched: !!emptyOk })); }catch(e){} }
     return;
   }
   const byPlayer = {};
@@ -2646,7 +2646,7 @@ async function fetchVsHistory(key, force){
     }catch(e){}
   });
   const trimVs = () => { for (const pid in byPlayer){ const vs = byPlayer[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } } };
-  const publishVs = (shouldCache) => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); if (shouldCache){ try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: byPlayer, enriched: true })); }catch(e){} } };
+  const publishVs = (shouldCache) => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); if (shouldCache){ try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: byPlayer, enriched: true })); }catch(e){} } };
   trimVs(); publishVs(false);
   if (rowsCache.length) scheduleRebuild();
   let enrichedOk = false;
@@ -2888,7 +2888,7 @@ function loadComments(){
   if (!commentsCache || typeof commentsCache !== "object") commentsCache = {};
   return commentsCache;
 }
-function saveComments(all){ commentsCache = all; try{ localStorage.setItem("pb_comments_v1", JSON.stringify(all)); }catch(e){} }
+function saveComments(all){ commentsCache = all; lsSetWithEviction("pb_comments_v1", JSON.stringify(all)); }
 function deviceId(){
   let id = null;
   try{ id = localStorage.getItem("pb_device_id"); }catch(e){}
@@ -3606,7 +3606,17 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
 function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); if (f && typeof f === "object"){ if (!Array.isArray(f.players) && f.player) f.players = [f.player]; if (!Array.isArray(f.teams) && f.team) f.teams = [f.team]; return f; } }catch(e){} return {}; }
 function favPlayersOf(favs){ return (favs && Array.isArray(favs.players) && favs.players.length) ? favs.players : (favs && favs.player ? [favs.player] : []); }
 function favTeamsOf(favs){ return (favs && Array.isArray(favs.teams) && favs.teams.length) ? favs.teams : (favs && favs.team ? [favs.team] : []); }
-function saveFavs(f){ try{ localStorage.setItem("pb_favs", JSON.stringify(f)); }catch(e){} }
+function lsSetWithEviction(key, raw){
+  try{ localStorage.setItem(key, raw); return true; }catch(e){}
+  try{
+    const ks = [];
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && (k.indexOf("propsVsHist.") === 0 || k.indexOf("propsApp.") === 0 || k.indexOf("propsStreamsAll.") === 0)) ks.push(k); }
+    for (const k of ks){ try{ localStorage.removeItem(k); }catch(e){} }
+    localStorage.setItem(key, raw);
+    return true;
+  }catch(e){ return false; }
+}
+function saveFavs(f){ lsSetWithEviction("pb_favs", JSON.stringify(f)); }
 let profSport = "nba";
 const profTeamsCache = {};
 async function ensureProfileTeams(key){
