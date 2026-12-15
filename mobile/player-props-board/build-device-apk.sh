@@ -318,6 +318,8 @@ public class ArticleActivity extends Activity {
     private String desktopUa = null;
     private boolean cfRetried = false;
     private Button modeBtn = null;
+    private Button zoomOutBtn = null;
+    private Button zoomInBtn = null;
     private android.webkit.ValueCallback<android.net.Uri[]> filePathCallback = null;
     private static final int FILE_CHOOSER_REQUEST = 4713;
     private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -349,6 +351,8 @@ public class ArticleActivity extends Activity {
     private void updateModeBtn() {
         if (modeBtn == null) return;
         try {
+            if (zoomOutBtn != null) zoomOutBtn.setVisibility(desktopView ? View.VISIBLE : View.GONE);
+            if (zoomInBtn != null) zoomInBtn.setVisibility(desktopView ? View.VISIBLE : View.GONE);
             modeBtn.setText(desktopView ? "DESKTOP" : "MOBILE");
             modeBtn.setContentDescription(desktopView ? "Desktop view — tap for mobile view" : "Mobile view — tap for desktop view");
         } catch (Exception ignored) {}
@@ -485,7 +489,7 @@ public class ArticleActivity extends Activity {
             });
             toolbar.addView(modeBtn);
             updateModeBtn();
-            Button zoomOutBtn = new Button(this);
+            zoomOutBtn = new Button(this);
             zoomOutBtn.setText("\u2212");
             zoomOutBtn.setTextColor(Color.WHITE);
             zoomOutBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
@@ -494,7 +498,7 @@ public class ArticleActivity extends Activity {
             zoomOutBtn.setBackgroundColor(0x00000000);
             zoomOutBtn.setOnClickListener(v -> { if (web != null) web.zoomOut(); });
             toolbar.addView(zoomOutBtn);
-            Button zoomInBtn = new Button(this);
+            zoomInBtn = new Button(this);
             zoomInBtn.setText("+");
             zoomInBtn.setTextColor(Color.WHITE);
             zoomInBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
@@ -503,6 +507,7 @@ public class ArticleActivity extends Activity {
             zoomInBtn.setBackgroundColor(0x00000000);
             zoomInBtn.setOnClickListener(v -> { if (web != null) web.zoomIn(); });
             toolbar.addView(zoomInBtn);
+            try{ updateModeBtn(); }catch(Exception ignored){}
         }
 
         Button closeBtn = new Button(this);
@@ -544,6 +549,7 @@ public class ArticleActivity extends Activity {
         rootCol.addView(bar, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(3)));
 
         web = new WebView(this);
+        try{ web.setOnLongClickListener(v -> true); }catch(Exception ignored){}
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
@@ -618,7 +624,7 @@ public class ArticleActivity extends Activity {
                             return true;
                         }
                         @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if (isBook && !desktopView) injectMobileViewportFix(v);
+                if (isBook && !desktopView && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra))) injectMobileViewportFix(v);
                             if (u != null && web != null) { try { web.loadUrl(u); } catch (Exception ignored) {} }
                         }
                     });
@@ -687,7 +693,7 @@ public class ArticleActivity extends Activity {
                 if (geoShim != null && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra))) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
-                if (isBook && !desktopView) injectMobileViewportFix(v);
+                if (isBook && !desktopView && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra))) injectMobileViewportFix(v);
                 v.animate().alpha(1f).setDuration(250).start();
                 if (overlayView != null && overlayView.getVisibility() == View.VISIBLE) {
                     overlayView.animate().alpha(0f).setDuration(300).withEndAction(() -> overlayView.setVisibility(View.GONE)).start();
@@ -857,7 +863,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 200 --version-name 3.180 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 201 --version-name 3.181 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
