@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 213;
+    var BUNDLED_BUILD = 214;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1054,7 +1054,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 213; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 214; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4595,9 +4595,15 @@ let profPlayerSport = "nba";
 const profPlayersCache = {};
 const profPlayersInflight = {};
 const profTeamsCache = {};
+function expectedProfileTeams(key){
+  const exact = { nba: 30, nfl: 32, nhl: 32, mlb: 30, wnba: 13 };
+  if (exact[key]) return exact[key];
+  const cfg0 = SPORTS[key];
+  return cfg0 && cfg0.path && cfg0.path.includes("college") ? 100 : 12;
+}
 const profTeamsInflight = {};
 async function ensureProfileTeams(key){
-  if (profTeamsCache[key] && profTeamsCache[key].size) return profTeamsCache[key];
+  if (profTeamsCache[key] && profTeamsCache[key].size >= expectedProfileTeams(key)) return profTeamsCache[key];
   if (profTeamsInflight[key]) return profTeamsInflight[key];
   const run = (async () => {
     const cfg = SPORTS[key];
@@ -4608,6 +4614,7 @@ async function ensureProfileTeams(key){
     if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
     if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
     if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+    const expectedTeams = expectedProfileTeams(key);
     const dbgAll = window.__profTeamsDebug = window.__profTeamsDebug || {};
     const D = dbgAll[key] = { teams: 0, err: "", via: "" };
     const addTeamsPayload = (d) => {
@@ -4627,7 +4634,7 @@ async function ensureProfileTeams(key){
         if (addTeamsPayload(d2)) D.via = "plain";
       }catch(e2){ if (!D.err) D.err = String((e2 && e2.message) || e2).slice(0, 90); }
     }
-    if (!map.size){
+    if (map.size < expectedTeams){
       try{
         const nmx = await fetchNextGames(key);
         if (nmx && nmx.byTeam) for (const tk in nmx.byTeam){ const e = nmx.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); add(e.team, e.teamAbbr, e.teamId); }
@@ -4636,11 +4643,12 @@ async function ensureProfileTeams(key){
       }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
     }
     D.teams = map.size;
-    if (!map.size){
+    if (map.size < expectedTeams){
+      const beforeHarvest = map.size;
       try{
-        const offs = [0, -1, -3, -7, -14, -30, -90, -180, -365];
+        const offs = [0, -1, -3, -7, -14, -30, -60, -90, -120, -150, -180, -210, -270, -365];
         for (const off of offs){
-          if (map.size >= 14) break;
+          if (map.size >= expectedTeams) break;
           try{
             const dto = new Date(Date.now() + off * 86400000);
             const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(dto)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
@@ -4650,11 +4658,13 @@ async function ensureProfileTeams(key){
             }
           }catch(e){ D.err = String((e && e.message) || e).slice(0, 90); }
         }
-        if (map.size && !D.via) D.via = "scoreboard";
+        if (map.size > beforeHarvest) D.via = D.via ? D.via + "+scoreboard" : "scoreboard";
         D.teams = map.size;
       }catch(e){}
     }
-    if (map.size) profTeamsCache[key] = map;
+    if (map.size >= expectedTeams) profTeamsCache[key] = map;
+    else if (map.size) D.via = (D.via ? D.via + "+partial" : "partial");
+    D.teams = map.size;
     return map;
   })();
   profTeamsInflight[key] = run;

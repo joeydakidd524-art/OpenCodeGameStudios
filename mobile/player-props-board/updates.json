@@ -1,8 +1,8 @@
 {
-  "build": 213,
+  "build": 214,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 213: Connected Accounts cards slimmed for a cleaner, more compact Profile - tighter padding/gaps, smaller 36px tiles and status pills, shorter one-line 'Not connected' status (handle prompt stays in the input), and 42px-tall input/Connect controls (was 48px). Full names remain untruncated. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "4a27def2f498e319452e6e24d6d45d9405ee8b2862923de0dd70134d3289d7d3",
-  "sig": "fx3D2JetGnl9NEurNeVOpdNPoaN1mGlhE6G3OMRJj7Xn1y20Gg35NeFjbfv4ROwwOBKqzoY3ZXBXxizDFug4QQ=="
+  "notes": "Build 214: favorite-team picker no longer accepts partial league lists - WNBA showed only 2 teams because a 2-team next-games fragment satisfied the old 'non-empty' checks and was cached as complete. Fall-backs now top up until a per-league expected count is reached (WNBA 13, NBA 30, NFL/NHL 32, MLB 30), harvest scans denser single dates back a full year, and partial lists are never cached so the next open keeps trying. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "213ff8347cbb5483fd8868c37b01e2d09de9341ba5af927315b370172bd86b3a",
+  "sig": "tliNvCAgJVHwWrV1ZN7QKB2TKwH3VO7+2Q6kUXRs60OWsMyWDVxjRCDYX2PL4KWKAVyFj+biDtDQO2OzDd7j/g=="
 }
