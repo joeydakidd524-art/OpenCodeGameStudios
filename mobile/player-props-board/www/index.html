@@ -635,6 +635,20 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .replybtn:active{transform:scale(.93)}
 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
+
+  .social-row{display:flex;align-items:center;gap:9px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 11px;margin-bottom:8px}
+  .social-tile{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex:0 0 auto}
+  .social-main{display:flex;flex-direction:column;flex:0 1 auto;min-width:0}
+  .social-main .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .social-input{flex:1 1 auto;min-width:64px;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.25);border-radius:10px;min-height:40px;padding:7px 10px;font-size:13px}
+  .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wire-share-btn:active{transform:scale(.94)}
+  .wire-share-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
+  .wire-hero>a{display:block;text-decoration:none;color:inherit}
+  .wire-story{display:block}
+  .wire-story-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;min-width:0}
+  .wire-story-body{flex:1;min-width:0}
 </style>
 </head>
 <body>
@@ -791,6 +805,9 @@ try{
         <div id="favTeamList" class="fav-grid"></div>
       </div>
     </div>
+    <div class="profile-sec-title" style="margin-top:22px">🔗 Connected accounts</div>
+    <div id="socialList"></div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Link your socials to share CONGO news straight to your pages — from any Live Wire story, tap <b>Share</b>. CONGO never asks for or stores your social passwords; sign-in always happens on the platform’s own page.</div>
     <div class="profile-bottom-actions">
       <button id="profTerms" class="pickbtn" style="flex:1;padding:0 14px">Terms & Conditions</button>
       <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px">Privacy</button>
@@ -887,7 +904,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 159; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 160; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1873,6 +1890,93 @@ async function openGamePreview(g){
   const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings</div>` + meetings.map(m => `<div class="gp-meeting"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(g.homeAbbr)}</b></span></div>`).join("") + `</div>` : "";
   body.innerHTML = bannerHtml + meetHtml + playersHtml + '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>';
 }
+const SOCIAL_PLATFORMS = [
+  { id: "facebook", name: "Facebook", tile: "f", bg: "#1877F2", login: "https://www.facebook.com/login" },
+  { id: "instagram", name: "Instagram", tile: "◎", bg: "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", login: "https://www.instagram.com/accounts/login/" },
+  { id: "reddit", name: "Reddit", tile: "r/", bg: "#FF4500", login: "https://www.reddit.com/login" },
+  { id: "discord", name: "Discord", tile: "🎮", bg: "#5865F2", login: "https://discord.com/login" },
+  { id: "telegram", name: "Telegram", tile: "✈", bg: "#229ED9", login: "https://web.telegram.org/" }
+];
+function loadSocials(){ try{ return JSON.parse(localStorage.getItem("pb_socials_v1") || "{}") || {}; }catch(e){ return {}; } }
+function saveSocials(m){ try{ localStorage.setItem("pb_socials_v1", JSON.stringify(m)); }catch(e){} }
+function renderSocials(){
+  const box = document.getElementById("socialList");
+  if (!box) return;
+  const links = loadSocials();
+  box.innerHTML = SOCIAL_PLATFORMS.map(pl => {
+    const lk = links[pl.id];
+    return `<div class="social-row">
+      <span class="social-tile" style="background:${pl.bg}">${esc(pl.tile)}</span>
+      <span class="social-main"><b>${esc(pl.name)}</b><span class="small">${lk ? "Connected as " + esc(lk.handle) : "Not connected"}</span></span>
+      <input class="social-input" data-social-input="${pl.id}" type="text" placeholder="@handle" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" value="${lk ? esc(lk.handle) : ""}">
+      ${lk ? `<button type="button" class="pickbtn" data-social-disconnect="${pl.id}" style="flex:0 0 auto;padding:0 12px">Disconnect</button>` : `<button type="button" class="act social-connect" data-social-connect="${pl.id}" style="flex:0 0 auto;padding:0 14px">Connect</button>`}
+    </div>`;
+  }).join("");
+}
+document.getElementById("socialList")?.addEventListener("click", (e) => {
+  const row = e.target.closest && e.target.closest(".social-row");
+  const conn = e.target.closest && e.target.closest("[data-social-connect]");
+  const disc = e.target.closest && e.target.closest("[data-social-disconnect]");
+  if (conn){
+    const id = conn.dataset.socialConnect;
+    const pl = SOCIAL_PLATFORMS.find(x => x.id === id);
+    const inp = row && row.querySelector("[data-social-input]");
+    const handle = ((inp && inp.value) || "").trim();
+    if (handle.length < 2){ if (inp) inp.focus(); return; }
+    const links = loadSocials();
+    links[id] = { handle, ts: Date.now() };
+    saveSocials(links);
+    renderSocials();
+    if (pl) openInAppBrowser(pl.login);
+    return;
+  }
+  if (disc){
+    const links = loadSocials();
+    delete links[disc.dataset.socialDisconnect];
+    saveSocials(links);
+    renderSocials();
+  }
+});
+document.getElementById("socialList")?.addEventListener("pointerdown", (e) => {
+  if (e.target.classList && e.target.classList.contains("social-input")) e.target.focus();
+});
+function shareToPlatform(net, title, url){
+  const text = title + " — via CONGO";
+  const U = encodeURIComponent(url || ""), T = encodeURIComponent(text), TT = encodeURIComponent(title);
+  if (net === "facebook") return openInAppBrowser("https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T);
+  if (net === "reddit") return openInAppBrowser("https://www.reddit.com/submit?url=" + U + "&title=" + TT);
+  if (net === "telegram") return openInAppBrowser("https://t.me/share/url?url=" + U + "&text=" + T);
+  if (net === "x") return openInAppBrowser("https://twitter.com/intent/tweet?text=" + T + "&url=" + U);
+  if (net === "discord" || net === "instagram"){
+    try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){}
+    openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/");
+    return;
+  }
+  if (net === "copy"){ try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){} return; }
+  if (net === "more" && navigator.share){ try{ navigator.share({ title, text, url }).catch(() => {}); }catch(e){} }
+}
+function shareButtonsHTML(a){
+  const tt = esc(a.headline || ""), uu = esc(a.url || "");
+  const btn = (net, label, bg) => `<button type="button" class="share-net" style="background:${bg}" data-share-net="${net}" data-share-title="${tt}" data-share-url="${uu}" aria-label="Share via ${label}">${label}</button>`;
+  return btn("facebook", "f Facebook", "#1877F2")
+    + btn("instagram", "◎ Instagram", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)")
+    + btn("reddit", "r/ Reddit", "#FF4500")
+    + btn("discord", "🎮 Discord", "#5865F2")
+    + btn("telegram", "✈ Telegram", "#229ED9")
+    + btn("x", "𝕏 Post", "#000000")
+    + btn("copy", "⧉ Copy", "#334155")
+    + btn("more", "↗ More", "#334155");
+}
+document.getElementById("newsList")?.addEventListener("click", (e) => {
+  const netBtn = e.target.closest && e.target.closest("[data-share-net]");
+  if (netBtn){ shareToPlatform(netBtn.dataset.shareNet, netBtn.dataset.shareTitle || "", netBtn.dataset.shareUrl || ""); return; }
+  const tog = e.target.closest && e.target.closest("[data-share-toggle]");
+  if (tog){
+    const wrap = tog.closest(".wire-hero, .wire-story");
+    const row2 = wrap && wrap.querySelector("[data-share-row]");
+    if (row2) row2.classList.toggle("hidden");
+  }
+});
 function renderNews(){
   buildWireLookup();
   const cfg = SPORTS[cur];
@@ -1897,8 +2001,8 @@ function renderNews(){
   };
   const hero = arts[0];
   list.innerHTML =
-    `<a class="wire-hero" href="${esc(hero.url)}"${tgt}>${wireImgFor(hero, "wire-hero-img")}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a>` +
-    arts.slice(1, 12).map(a => `<a class="wire-story" href="${esc(a.url)}"${tgt}>${wireImgFor(a, "wire-thumb")}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a>`).join("");
+    `<div class="wire-hero"><a href="${esc(hero.url)}"${tgt}>${wireImgFor(hero, "wire-hero-img")}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a><button type="button" class="wire-share-btn" data-share-toggle style="margin:0 12px 12px">↗ Share</button><div class="wire-share-row hidden" data-share-row>${shareButtonsHTML(hero)}</div></div>` +
+    arts.slice(1, 12).map(a => `<div class="wire-story"><a class="wire-story-link" href="${esc(a.url)}"${tgt}>${wireImgFor(a, "wire-thumb")}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a><button type="button" class="wire-share-btn" data-share-toggle style="margin-top:8px">↗ Share</button><div class="wire-share-row hidden" data-share-row style="padding:8px 0 2px">${shareButtonsHTML(a)}</div></div>`).join("");
 }
 let nextBySport = {};
 const nextTs = {};
@@ -3126,7 +3230,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = "Erase local profile completely"; }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -3762,7 +3866,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = "🔍 Find favorite players";
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = "🏟️ Choose favorite team";
-  renderProfileFavs();
+  renderProfileFavs(); renderSocials();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
 }
 

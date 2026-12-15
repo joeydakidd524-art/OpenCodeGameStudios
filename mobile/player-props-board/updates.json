@@ -1,8 +1,8 @@
 {
-  "build": 159,
+  "build": 160,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 159: seven more US books added with real bundled logos - BetRivers, Bally Bet, Circa Sports, SuperBook (Westgate/Caesars-powered), PrizePicks, betPARX and Dabble (22 total) - audited against the US regulated sportsbook/prediction landscape (defunct/exited brands ESPN BET/Barstool/Betfred/Unibet/Tipico/Fox Bet are covered via successors or excluded). Same verified-link mobile dashboard flow. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2d64b071ec19388105a412be8c0eee19d84eb94bd435fe833a6b266b1d918eb4",
-  "sig": "eANZXvYQu3IohvubfiWS/s/q05dD/rZMQK6o9y9sUJhscZ+z3px8IClziAdg4mNd/nwQk2LFG0X1MEk7PjdfsQ=="
+  "notes": "Build 160: in-house social ecosystem - Profile gains a Connected Accounts section (Facebook, Instagram, Reddit, Discord, Telegram; sign-in on each platform's own page inside CONGO, handles saved on-device only, disconnect anytime) and every Live Wire story gets a Share button posting to those platforms (native share sheet included). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "efd50f736885e18e3005e894a5f9f2d6a84acb1958fae95a620e4eae6c400d98",
+  "sig": "xorULm3NXAbnAK8s9dJ+5cm3svmd9vzQwvd1QS8SCuuN0Etrc6kN26j9UgZg2rBB/jkZLsYTu8D9R3wgdNY4eg=="
 }
