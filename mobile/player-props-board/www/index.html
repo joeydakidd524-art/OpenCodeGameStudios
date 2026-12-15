@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 233;
+    var BUNDLED_BUILD = 234;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -29,11 +29,22 @@ window.__splashMinMs = 6500;
 window.__splashP = 0;
 window.__splashDone = false;
 window.__splashHiding = false;
+window.__splashLit = -1;
 window.setSplashProgress = function(p){
   window.__splashP = p;
   var disp = window.__splashDone ? p : Math.min(p, 92);
-  var els = document.querySelectorAll(".splash-letter"); els.forEach(function(el, i){ el.classList.toggle("on", disp >= (i/Math.max(1, els.length))*100); });
-  var bf = document.getElementById("splashBarFill"); if (bf) bf.style.width = disp + "%";
+  var els = window.__splashLetters || (window.__splashLetters = document.querySelectorAll(".splash-letter"));
+  var lit = 0;
+  for (var i = 0; i < els.length; i++) if (disp >= (i / Math.max(1, els.length)) * 100) lit++;
+  if (lit !== window.__splashLit){
+    window.__splashLit = lit;
+    els.forEach(function(el, i){ el.classList.toggle("on", i < lit); });
+  }
+  var bf = document.getElementById("splashBarFill");
+  if (bf){
+    var wpct = Math.round(disp);
+    if (window.__splashBarW !== wpct){ window.__splashBarW = wpct; bf.style.width = wpct + "%"; }
+  }
 };
 document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); window.setSplashProgress(1); });
 window.hideSplash = function(force){
@@ -185,7 +196,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
   .splash-box{text-align:center;padding:24px;position:relative;z-index:1}
   .splash-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
-  .splash-star{position:absolute;top:-4vh;border-radius:50%;background:#cfeeff;box-shadow:0 0 6px 1px rgba(165,243,252,.5);opacity:0;animation:splashFall linear infinite;will-change:transform,opacity}
+  .splash-star{position:absolute;top:-4vh;border-radius:50%;background:#cfeeff;opacity:0;animation:splashFall linear infinite}
   @keyframes splashFall{0%{transform:translate3d(0,-4vh,0);opacity:0}14%{opacity:.7}82%{opacity:.45}100%{transform:translate3d(var(--sway,10px),106vh,0);opacity:0}}
   @media (prefers-reduced-motion: reduce){.splash-star{animation:none;opacity:.3}}
   .nomeet-head{font-weight:800;letter-spacing:.08em;font-size:13px;color:#8ea6c8;margin:18px 2px 8px;text-transform:uppercase}
@@ -696,7 +707,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   @keyframes gemSweep{0%{transform:translateX(-17px);opacity:0}22%{opacity:.6}50%{transform:translateX(0);opacity:0}72%{opacity:.4}100%{transform:translateX(17px);opacity:0}}
   #splash .splash-box{animation:splashIn 6.5s ease both}
   @keyframes splashIn{from{transform:scale(.94);opacity:0}18%{opacity:1}100%{transform:scale(1);opacity:1}}
-  @keyframes splashWordIn{from{letter-spacing:.34em}to{letter-spacing:.18em}}
+  @keyframes splashWordIn{from{transform:scaleX(1.14)}to{transform:scaleX(1)}}
   @media (prefers-reduced-motion: reduce){#splash .congo-diamond,#splash .gem-sweep{animation-duration:.01s}#splash .splash-box,#splash .splash-word{animation:none}}
   #splash .splash-word{padding-right:4px;animation:splashWordIn 6.5s ease both}
 
@@ -786,7 +797,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 try{
   var _ss = document.getElementById("splashStars");
   if (_ss){
-    for (var _i = 0; _i < 26; _i++){
+    for (var _i = 0; _i < 18; _i++){
       var _st = document.createElement("span");
       _st.className = "splash-star";
       var _sz = (2 + Math.random() * 3).toFixed(1);
@@ -1089,7 +1100,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 233; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 234; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2426,23 +2437,27 @@ async function prefetchSport(key){
       if (cfg.custom === "tennis"){
         const players = parseTennisEvent(ev, cfg);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       if (cfg.custom === "cricket"){
         const s = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
         const players = parseCricketSummary(s, ev);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name || ev._seriesName || "", players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       if (cfg.custom === "ufc"){
         const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
         const players = parseUfcEvent(det, ev);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
       const players = parseBoxscore(s, ev, cfg);
       if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+      await new Promise(r => setTimeout(r, 0));
     });
     games.sort((a,b)=> new Date(a.date) - new Date(b.date));
     const meta = { events: events.length, fetchedAt: new Date().toISOString(),
@@ -3079,23 +3094,27 @@ async function loadSport(force){
       if (cfg.custom === "tennis"){
         const players = parseTennisEvent(ev, cfg);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       if (cfg.custom === "cricket"){
         const s = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
         const players = parseCricketSummary(s, ev);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name || ev._seriesName || "", players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       if (cfg.custom === "ufc"){
         const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
         const players = parseUfcEvent(det, ev);
         if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+        await new Promise(r => setTimeout(r, 0));
         return;
       }
       const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`);
       const players = parseBoxscore(s, ev, cfg);
       if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
+      await new Promise(r => setTimeout(r, 0));
     }, (d,t)=> setProg(8 + 88*d/t));
     gamesCache = games.sort((a,b)=> new Date(a.date)-new Date(b.date));
     const meta = { events: events.length, fetchedAt: new Date().toISOString(),

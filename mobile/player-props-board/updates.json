@@ -1,8 +1,8 @@
 {
-  "build": 233,
+  "build": 234,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 233: Header CONGO wordmark purified - the h1 gradient text-clip (which was lining the black letters with a pale edge) now applies only to the 'Vs Opponent Median Board' span; CONGO itself is solid pure black, extra-bold (900 weight, larger 1.72em sizing, same-color black stroke for thicker glyphs, no stroke/shadow lining), complementing the red diamond. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "7d451e738020ef6107a51dc1bb4ed1d528a5d6005a955fccec8ed58b817f21c5",
-  "sig": "C1IPCVr3rI8Mu/3LB6mNezHwr7JxTFB4M40SjOFv5Jol3Q4KEhD5yalT0BZSJb+Vm+y+vs79AvVpCwIjTVx74w=="
+  "notes": "Build 234: Loading-screen lag removed - wordmark settle now uses a composited transform instead of animating letter-spacing (layout every frame), falling stars no longer carry permanent will-change layers/glow shadows (26 to 18), splash progress updates are cached and only touch the DOM on change, and board event parsing yields to the renderer between events so the splash animation stays at full frame rate while data loads behind it. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "583aace0b6bc300572060aba805c2f45a1a6e743fec1fd9c18f18654d86ad0d7",
+  "sig": "YlFX9d1ubevjQ7qzSkB34IFI6zWhihr2xYqHVEx+I2gOI8H81SCKQpoV1YJEnhIRARjDE03O0Und3ZuyaKM+3Q=="
 }
