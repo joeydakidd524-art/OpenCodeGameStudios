@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 228;
+    var BUNDLED_BUILD = 229;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -658,6 +658,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;align-items:stretch}
   .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
+  .psa-reveal{position:fixed;inset:0;z-index:1700;background:rgba(3,6,16,.9);display:flex;align-items:center;justify-content:center;padding:20px}
+  .psa-reveal.hidden{display:none!important}
+  .psa-reveal-card{width:min(380px,92vw);background:linear-gradient(180deg,#171226,#0b1020);border:1px solid rgba(251,191,36,.55);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 0 60px rgba(251,191,36,.25);animation:psaRevealIn .6s ease both}
+  .psa-reveal-kicker{letter-spacing:.18em;font-size:11px;font-weight:900;color:#fcd34d}
+  .psa-slab-wrap{perspective:900px;margin:14px auto 2px;width:170px}
+  .psa-slab{animation:psaSlabSpin 2s cubic-bezier(.2,.8,.3,1) both;filter:drop-shadow(0 14px 28px rgba(225,29,46,.35))}
+  .psa-edition-plate{margin-top:-6px;font-weight:900;color:#fcd34d;letter-spacing:.1em;font-size:13px}
+  .psa-reveal-number{font-size:34px;font-weight:900;color:#fff;margin-top:8px;line-height:1.1}
+  .psa-reveal-title{font-size:17px;font-weight:900;margin-top:2px}
+  @keyframes psaRevealIn{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
+  @keyframes psaSlabSpin{0%{transform:rotateY(90deg) scale(.75);opacity:0}30%{opacity:1}55%{transform:rotateY(-16deg) scale(1.07)}75%{transform:rotateY(9deg) scale(1)}100%{transform:rotateY(0) scale(1)}}
+  @media (prefers-reduced-motion: reduce){.psa-reveal-card,.psa-slab{animation:none}}
   .bal-card{background:#141a29;border:1px solid rgba(16,185,129,.35);border-radius:16px;padding:14px;margin-top:10px}
   .bal-amount{font-size:30px;font-weight:900;color:#34d399;line-height:1.1}
   .bal-packs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
@@ -991,6 +1003,16 @@ try{
     <div id="playerDetailBody"><div class="small" style="margin-top:16px">Loading…</div></div>
   </div>
 </div>
+<div id="psa10Reveal" class="psa-reveal hidden" role="dialog" aria-label="PSA 10 badge revealed">
+  <div class="psa-reveal-card">
+    <div class="psa-reveal-kicker">🏅 LIMITED EDITION REVEAL</div>
+    <div class="psa-slab-wrap"><div class="psa-slab" id="psa10RevealSlab"></div></div>
+    <div id="psa10RevealNum" class="psa-reveal-number">#1 of 10</div>
+    <div class="psa-reveal-title">PSA 10 Gem Slab First Edition</div>
+    <div id="psa10RevealSub" class="small" style="line-height:1.55;margin-top:6px">You received a numbered PSA 10 badge — it sits locked next to your name in chat, yours forever.</div>
+    <button type="button" id="psa10RevealClose" class="act" style="width:100%;margin-top:16px">Awesome — show my badge</button>
+  </div>
+</div>
 <div id="storeSheet" class="hidden">
   <div class="store-card">
     <div id="storeSheetBody"></div>
@@ -1076,7 +1098,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 228; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 229; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3829,20 +3851,24 @@ function richText(s){
 function renderPremiumShop(){
   const box = document.getElementById("premiumShop");
   if (!box) return;
+  try{ startPsa10Sync(); }catch(e){}
+  try{ ensureLegacyPsa10Edition(); }catch(e){}
   const owned = loadPremium();
   box.innerHTML = `<div class="prem-grid">` + PREMIUM_ITEMS.filter(it => !(it.id === "psa10" && psa10SaleEnded())).map(it => {
     const ownE = owned[it.id];
     const isCons = isConsumablePrem(it.id);
     const stock = isCons ? (ownE ? (typeof ownE.count === "number" ? ownE.count : 1) : 0) : 0;
     const has = isCons ? stock > 0 : !!ownE;
-    const priceLine = has ? (isCons ? `${t("owned")} ×${stock} ✓` : `${t("owned")} ✓`) : esc(it.price);
+    const soldOut = it.id === "psa10" && !has && psa10SoldCount() >= PSA10_TOTAL;
+    const edition = it.id === "psa10" ? psa10MyEdition() : 0;
+    const priceLine = has ? (isCons ? `${t("owned")} ×${stock} ✓` : (edition ? `${t("owned")} · Edition #${edition} of 10 ✓` : `${t("owned")} ✓`)) : esc(it.price);
     const btnLine = isCons
       ? `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${has ? t("buyAnother") : t("buy")} ${esc(it.price)}</button>`
       : (has ? `<div class="prem-owned">${t("inTray")}</div>` : `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${t("buy")} ${esc(it.price)}</button>`);
     const saleEnded = it.id === "psa10" && psa10SaleEnded();
-    const priceLine2 = saleEnded && !has ? t("saleEnded") : priceLine;
-    const btnLine2 = saleEnded && !has ? `<div class="prem-owned" style="color:#f87171">${t("noLongerAvail")}</div>` : btnLine;
-    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${btnLine2}</div>`;
+    const priceLine2 = saleEnded && !has ? t("saleEnded") : (soldOut ? "Sold out — all 10 claimed 🚫" : priceLine);
+    const btnLine2 = (saleEnded || soldOut) && !has ? `<div class="prem-owned" style="color:#f87171">${t("noLongerAvail")}</div>` : btnLine;
+    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${it.id === "psa10" && !has && !soldOut ? `<div class="small" style="margin-top:2px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining</div>` : ""}${btnLine2}</div>`;
   }).join("") + `</div>`;
 }
 function checkStoreReturn(){
@@ -3871,13 +3897,16 @@ function openStoreSheet(id){
   const stockSheet = isConsSheet ? premStock(id) : 0;
   const owned = isConsSheet ? false : !!loadPremium()[id];
   const saleEnded = id === "psa10" && psa10SaleEnded();
+  const psaSoldOut = id === "psa10" && !owned && psa10SoldCount() >= PSA10_TOTAL;
+  const psaEdition = id === "psa10" ? psa10MyEdition() : 0;
   body.innerHTML = `<div class="prem-art" style="height:84px">${premiumSvg(id, 84)}</div>
     <div style="font-size:20px;font-weight:900;margin-top:8px">${esc(it.name)}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">${esc(it.purpose)}</div>
-    <div class="prem-price" style="font-size:18px;margin-top:10px">${saleEnded && !owned ? "Sale ended April 1, 2027 — gone forever 🚫" : (isConsSheet ? (stockSheet > 0 ? `${t("owned")} ×${stockSheet} ✓` : esc(it.price)) : (owned ? `${t("owned")} ✓` : esc(it.price)))}</div>
+    ${id === "psa10" && !owned && !psaSoldOut && !saleEnded ? `<div class="small" style="margin-top:6px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining — numbered in purchase order.</div>` : ""}
+    <div class="prem-price" style="font-size:18px;margin-top:10px">${saleEnded && !owned ? "Sale ended April 1, 2027 — gone forever 🚫" : (psaSoldOut ? "Sold out — all 10 editions claimed 🚫" : (isConsSheet ? (stockSheet > 0 ? `${t("owned")} ×${stockSheet} ✓` : esc(it.price)) : (owned ? (psaEdition ? `${t("owned")} · Edition #${psaEdition} of 10 ✓` : `${t("owned")} ✓`) : esc(it.price))))}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">Pay securely by credit/debit card or Google Pay via our payment partner. CONGO never sees or stores your card details. Your item unlocks automatically the moment payment completes — before that, it stays locked.</div>
     <div id="storePayNote" class="small" style="margin-top:8px;color:#fbbf24"></div>
-    ${(owned || saleEnded) ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">${t("secureCheckout")}</button><button type="button" class="pickbtn" id="storeBuyBalance" style="width:100%;margin-top:8px;padding:0 14px">💳 Pay with balance — ${esc(it.price)} (balance ${fmtMoney(balanceCents())})</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
+    ${(owned || saleEnded || psaSoldOut) ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">${t("secureCheckout")}</button><button type="button" class="pickbtn" id="storeBuyBalance" style="width:100%;margin-top:8px;padding:0 14px">💳 Pay with balance — ${esc(it.price)} (balance ${fmtMoney(balanceCents())})</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
   sheet.classList.remove("hidden");
   const buyBtn = document.getElementById("storeBuyNow");
   if (buyBtn) buyBtn.addEventListener("click", () => {
@@ -3885,6 +3914,20 @@ function openStoreSheet(id){
       const n0 = document.getElementById("storePayNote");
       if (n0) n0.textContent = "The PSA 10 badge sale ended April 1, 2027 — it can never be bought again.";
       return;
+    }
+    if (id === "psa10" && psa10SoldCount() >= PSA10_TOTAL && !loadPremium()[id]){
+      const n0s = document.getElementById("storePayNote");
+      if (n0s) n0s.textContent = "Sold out — all 10 PSA 10 editions have been claimed.";
+      return;
+    }
+    if (id === "psa10"){
+      const prep0 = preparePsa10Claim();
+      if (!prep0){
+        const n0s2 = document.getElementById("storePayNote");
+        if (n0s2) n0s2.textContent = "Sold out — all 10 PSA 10 editions have been claimed.";
+        return;
+      }
+      if (prep0.cid){ try{ localStorage.setItem("pb_psa10_pending_claim", JSON.stringify({ cid: prep0.cid, ts: Date.now(), edition: prep0.edition })); }catch(e){} }
     }
     const url = STORE_CHECKOUT_URLS[id];
     const note = document.getElementById("storePayNote");
@@ -3902,8 +3945,18 @@ function openStoreSheet(id){
     if (id === "psa10" && psa10SaleEnded()){ if (noteB) noteB.textContent = "The PSA 10 badge sale ended April 1, 2027 — it can never be bought again."; return; }
     const itB = PREMIUM_ITEMS.find(x => x.id === id);
     const costB = itB ? (itB.cents || 0) : 0;
-    if (!costB || !debitBalance(costB, itB.name)){ if (noteB) noteB.textContent = `Not enough balance for ${itB ? itB.name : "this item"} (${esc(itB ? itB.price : "")}) — your balance is ${fmtMoney(balanceCents())}. Load money in Profile → Account Balance first.`; return; }
-    completePremiumPurchase(id);
+    if (!costB || balanceCents() < costB){ if (noteB) noteB.textContent = `Not enough balance for ${itB ? itB.name : "this item"} (${esc(itB ? itB.price : "")}) — your balance is ${fmtMoney(balanceCents())}. Load money in Profile → Account Balance first.`; return; }
+    let psaPrep = null;
+    if (id === "psa10"){
+      psaPrep = preparePsa10Claim();
+      if (!psaPrep){ if (noteB) noteB.textContent = "Sold out — all 10 PSA 10 editions have been claimed."; renderPremiumShop(); return; }
+    }
+    if (!debitBalance(costB, itB.name)){
+      if (psaPrep && psaPrep.cid) discardPreparedPsa10Claim(psaPrep.cid);
+      if (noteB) noteB.textContent = `Not enough balance for ${itB ? itB.name : "this item"} (${esc(itB ? itB.price : "")}) — your balance is ${fmtMoney(balanceCents())}. Load money in Profile → Account Balance first.`;
+      return;
+    }
+    completePremiumPurchase(id, psaPrep ? { edition: psaPrep.edition, cid: psaPrep.cid } : undefined);
   });
   const rstBtn = document.getElementById("storeRestore");
   if (rstBtn) rstBtn.addEventListener("click", () => {
@@ -3912,15 +3965,29 @@ function openStoreSheet(id){
     if (!loadPremium()[id] && note2) note2.textContent = "No completed payment found yet — finish the secure checkout first, then tap Restore.";
   });
 }
-function completePremiumPurchase(id){
-  if (id === "psa10" && psa10SaleEnded()){
-    let okPending = false;
-    try{ const pend = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); okPending = !!(pend && pend.id === "psa10" && pend.ts < psa10SaleEndMs()); }catch(e){}
-    if (!okPending) return;
+function completePremiumPurchase(id, opts){
+  const wasOwnedPsa = id === "psa10" && !!loadPremium().psa10;
+  let psaEdition = 0, psaCid = null;
+  if (id === "psa10"){
+    if (psa10SaleEnded()){
+      let okPending = false;
+      try{ const pend = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); okPending = !!(pend && pend.id === "psa10" && pend.ts < psa10SaleEndMs()); }catch(e){}
+      if (!okPending) return;
+    }
+    psaEdition = validPsaEdition((loadPremium().psa10 || {}).edition);
+    if (!psaEdition && opts && validPsaEdition(opts.edition)){ psaEdition = opts.edition; psaCid = opts.cid || null; }
+    if (!psaEdition){
+      let pendClaim = null, pendTs = 0;
+      try{ pendClaim = JSON.parse(localStorage.getItem("pb_psa10_pending_claim") || "null"); }catch(e){}
+      try{ const pend2 = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); if (pend2) pendTs = pend2.ts || 0; }catch(e){}
+      const prep = preparePsa10Claim((pendClaim && pendClaim.ts) || pendTs || Date.now());
+      if (!prep){ renderPremiumShop(); return; }
+      psaEdition = prep.edition; psaCid = prep.cid;
+    }
   }
   const m = loadPremium();
   if (isConsumablePrem(id)){ const prev = m[id] || {}; const pc = typeof prev.count === "number" ? prev.count : (prev.ts ? 1 : 0); m[id] = { ts: Date.now(), count: pc + 1 }; }
-  else if (!m[id]) m[id] = { ts: Date.now() };
+  else if (!m[id]) m[id] = id === "psa10" && psaEdition ? { ts: Date.now(), badgeOn: true, edition: psaEdition } : { ts: Date.now() };
   savePremium(m);
   renderBalance();
   const sheet = document.getElementById("storeSheet");
@@ -3929,6 +3996,11 @@ function completePremiumPurchase(id){
   renderBadges();
   renderPremiumTray();
   renderMsgs();
+  if (id === "psa10" && psaEdition && !wasOwnedPsa){
+    if (psaCid) publishPreparedPsa10Claim(psaCid);
+    try{ localStorage.removeItem("pb_psa10_pending_claim"); }catch(e){}
+    showPsa10Reveal(psaEdition, {});
+  }
 }
 function renderPremiumTray(){
   const tray = document.getElementById("premiumTray");
@@ -4115,6 +4187,163 @@ const BADGE_IDS = ["psa10"];
 const PSA10_SALE_ENDS = Date.parse("2027-04-01T00:00:00Z"); /* purchase window closes Apr 1, 2027: the PSA 10 listing is automatically deleted from the shop that day and can never be bought again; existing owners keep their lifetime badge */
 function psa10SaleEndMs(){ return PSA10_SALE_ENDS; }
 function psa10SaleEnded(){ const e = psa10SaleEndMs(); return !!e && Date.now() >= e; }
+const PSA10_TOTAL = 10;
+const PSA10_CLAIMS_TOPIC = "congo-psa10-editions-v1";
+let _psaSyncStarted = false, _psaPollTimer = null;
+function validPsaEdition(n){ const v = Math.floor(Number(n) || 0); return v >= 1 && v <= PSA10_TOTAL ? v : 0; }
+function loadPsa10Claims(){
+  try{ const s = JSON.parse(localStorage.getItem("pb_psa10_editions_v1") || "null"); if (s && s.claims) return { claims: s.claims, revealed: s.revealed || {} }; }catch(e){}
+  return { claims: {}, revealed: {} };
+}
+function savePsa10Claims(s){
+  const keep = {};
+  Object.values(s.claims || {}).sort((a,b) => a.ts - b.ts).slice(-40).forEach(c => { keep[c.cid] = c; });
+  s.claims = keep;
+  lsSetWithEviction("pb_psa10_editions_v1", JSON.stringify(s));
+}
+function psa10CanonicalClaims(state){
+  const src = state || loadPsa10Claims();
+  const byDevice = {};
+  Object.values(src.claims || {}).forEach(c => {
+    const dev = String(c.device || ""), cid = String(c.cid || "");
+    if (!dev || !cid || !/^[a-z0-9-]{4,80}$/i.test(cid) || !isFinite(c.ts)) return;
+    if (!c.published && dev === deviceId() && Date.now() - c.ts > 15 * 60000) return;
+    const prev = byDevice[dev];
+    if (!prev || c.ts < prev.ts || (c.ts === prev.ts && cid < prev.cid)) byDevice[dev] = { ...c, device: dev, cid };
+  });
+  return Object.values(byDevice).sort((a,b) => a.ts - b.ts || String(a.cid).localeCompare(String(b.cid)));
+}
+function psa10EditionOfClaim(cid){
+  const list = psa10CanonicalClaims();
+  const i = list.findIndex(c => c.cid === cid);
+  return i >= 0 && i < PSA10_TOTAL ? i + 1 : 0;
+}
+function psa10SoldCount(){ return Math.min(PSA10_TOTAL, psa10CanonicalClaims().length); }
+function psa10MyClaim(){ const me = deviceId(); return psa10CanonicalClaims().find(c => c.device === me) || null; }
+function psa10MyEdition(){
+  const e = loadPremium().psa10;
+  const ev = validPsaEdition(e && e.edition);
+  if (ev) return ev;
+  const cl = psa10MyClaim();
+  return cl ? psa10EditionOfClaim(cl.cid) : 0;
+}
+async function publishPsa10Claim(claim){
+  try{ await fetch("https://ntfy.sh/" + PSA10_CLAIMS_TOPIC, { method: "POST", body: JSON.stringify({ kind: "psa10_claim", cid: claim.cid, device: deviceId(), name: marketName(), ts: claim.ts }) }); }catch(e){}
+}
+function preparePsa10Claim(tsPrefer, forceCompleted){
+  const own = loadPremium().psa10;
+  const ownEd = validPsaEdition(own && own.edition);
+  if (ownEd) return { cid: null, edition: ownEd, existing: true };
+  const st = loadPsa10Claims();
+  const mine = psa10CanonicalClaims(st).find(c => c.device === deviceId());
+  if (mine){ const ed = psa10EditionOfClaim(mine.cid); return ed ? { cid: mine.cid, edition: ed, existing: true } : null; }
+  if (psa10CanonicalClaims(st).length >= PSA10_TOTAL) return null;
+  const claim = { cid: "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10), device: deviceId(), name: marketName(), ts: Number(tsPrefer) || Date.now(), published: !!forceCompleted || !!tsPrefer, announced: false };
+  st.claims[claim.cid] = claim;
+  savePsa10Claims(st);
+  const ed = psa10EditionOfClaim(claim.cid);
+  if (!ed){ delete st.claims[claim.cid]; savePsa10Claims(st); return null; }
+  return { cid: claim.cid, edition: ed, existing: false };
+}
+function publishPreparedPsa10Claim(cid){
+  if (!cid) return;
+  const st = loadPsa10Claims(), cl = st.claims[cid];
+  if (!cl || cl.announced) return;
+  publishPsa10Claim(cl);
+  cl.published = true; cl.announced = true;
+  savePsa10Claims(st);
+}
+function discardPreparedPsa10Claim(cid){
+  if (!cid) return;
+  const st = loadPsa10Claims(), cl = st.claims[cid];
+  if (cl && !cl.published && cl.device === deviceId()){ delete st.claims[cid]; savePsa10Claims(st); }
+}
+function ensureLegacyPsa10Edition(){
+  const pm = loadPremium(), e = pm.psa10;
+  if (!e) return 0;
+  const ev = validPsaEdition(e.edition);
+  if (ev) return ev;
+  const mine = psa10MyClaim();
+  if (mine){
+    const ed = psa10EditionOfClaim(mine.cid);
+    if (ed){ const pm2 = loadPremium(); if (pm2.psa10){ pm2.psa10.edition = ed; savePremium(pm2); } }
+    return ed;
+  }
+  const prep = preparePsa10Claim(e.ts || Date.now(), true);
+  if (!prep) return 0;
+  const pm3 = loadPremium();
+  if (pm3.psa10){ pm3.psa10.edition = prep.edition; savePremium(pm3); }
+  if (prep.cid) publishPreparedPsa10Claim(prep.cid);
+  return prep.edition;
+}
+function applyPsa10ClaimMsg(m){
+  if (!m || typeof m !== "object" || String(m.kind || "") !== "psa10_claim") return;
+  const dev = String(m.device || ""), cid = String(m.cid || ""), ts = Number(m.ts) || 0;
+  const now = Date.now();
+  if (!dev || !/^[a-z0-9-]{4,80}$/i.test(cid)) return;
+  if (!(ts >= Date.parse("2026-01-01T00:00:00Z") && ts <= now + 5 * 60000 && ts < PSA10_SALE_ENDS)) return;
+  if (isBlockedText(String(m.name || ""))) return;
+  const st = loadPsa10Claims();
+  if (st.claims[cid]) return;
+  st.claims[cid] = { cid, device: dev, name: String(m.name || "Fan").slice(0, 30), ts, published: true };
+  savePsa10Claims(st);
+  if (dev === deviceId()){
+    const pm = loadPremium();
+    if (pm.psa10 && !validPsaEdition(pm.psa10.edition)){
+      const ed = psa10EditionOfClaim(cid);
+      if (ed){ pm.psa10.edition = ed; savePremium(pm); }
+    }
+  }
+  try{ renderPremiumShop(); }catch(e){}
+  try{ renderBadges(); }catch(e){}
+}
+async function pollPsa10Claims(){
+  try{
+    const ctl = new AbortController();
+    const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 8000);
+    let r = null;
+    try{ r = await fetch(`https://ntfy.sh/${PSA10_CLAIMS_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
+    if (!r || !r.ok) return;
+    const txt = await r.text();
+    for (const line of txt.split("\n").slice(-300)){ if (!line.trim()) continue; try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyPsa10ClaimMsg(JSON.parse(env.message)); }catch(e){} }
+  }catch(e){}
+}
+function startPsa10Sync(){
+  if (_psaSyncStarted) return;
+  _psaSyncStarted = true;
+  pollPsa10Claims();
+  _psaPollTimer = setInterval(pollPsa10Claims, 30000);
+  try{
+    const ws = new WebSocket("wss://ntfy.sh/" + PSA10_CLAIMS_TOPIC + "/ws");
+    ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyPsa10ClaimMsg(JSON.parse(env.message)); }catch(e){} });
+    ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+  }catch(e){}
+}
+function showPsa10Reveal(edition, opts){
+  const ed = validPsaEdition(edition);
+  if (!ed) return;
+  const st = loadPsa10Claims();
+  const cl = psa10CanonicalClaims(st).find(c => psa10EditionOfClaim(c.cid) === ed && (opts && opts.resale ? true : c.device === deviceId()));
+  const revealKey = (cl && cl.cid) || ("ed" + ed + "-" + deviceId());
+  st.revealed = st.revealed || {};
+  if (st.revealed[revealKey]) return;
+  st.revealed[revealKey] = Date.now();
+  savePsa10Claims(st);
+  const ov = document.getElementById("psa10Reveal");
+  if (!ov) return;
+  const slab = document.getElementById("psa10RevealSlab");
+  if (slab) slab.innerHTML = premiumSvg("psa10", 170) + `<div class="psa-edition-plate">EDITION #${ed} OF 10</div>`;
+  const num = document.getElementById("psa10RevealNum");
+  if (num) num.textContent = "#" + ed + " of 10";
+  const sub = document.getElementById("psa10RevealSub");
+  if (sub) sub.textContent = opts && opts.resale
+    ? "Edition #" + ed + " has been transferred to you — it sits locked next to your name in chat, yours forever."
+    : "You received Edition #" + ed + " of 10 — it sits locked next to your name in chat, yours forever. Congrats, you were here from the beginning!";
+  ov.classList.remove("hidden");
+}
+document.getElementById("psa10RevealClose")?.addEventListener("click", () => { const o = document.getElementById("psa10Reveal"); if (o) o.classList.add("hidden"); });
+document.getElementById("psa10Reveal")?.addEventListener("click", (e) => { if (e.target && e.target.id === "psa10Reveal") e.target.classList.add("hidden"); });
+
 function badgeEquipped(id){ const e = loadPremium()[id]; return !!e && e.badgeOn !== false; }
 function primaryPremiumId(){
   const own = ownedPremiumItems().filter(it => !(BADGE_IDS.includes(it.id) && !badgeEquipped(it.id)));
@@ -4130,6 +4359,8 @@ function updateChatNameBadge(){
 function renderBadges(){
   const box = document.getElementById("badgesBox");
   if (!box) return;
+  try{ startPsa10Sync(); }catch(e){}
+  try{ ensureLegacyPsa10Edition(); }catch(e){}
   const owned = loadPremium();
   const bought = BADGE_IDS.map(id => PREMIUM_ITEMS.find(x => x.id === id)).filter(it => it && owned[it.id]);
   if (!bought.length){
@@ -4140,7 +4371,7 @@ function renderBadges(){
       const on = e.badgeOn !== false;
       const boughtOn = e.ts ? new Date(e.ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
       const ended = it.id === "psa10" && psa10SaleEnded();
-      return `<div class="badge-row"><div class="prem-art" style="height:auto;flex:0 0 auto">${premiumSvg(it.id, 40)}</div><div class="badge-main"><div class="prem-name" style="margin-top:0">${esc(it.name)} · Badge</div><div class="badge-life${ended ? " ended" : ""}">♾ ${t("badgeLifetime")}${boughtOn ? " · " + t("boughtOn") + " " + esc(boughtOn) : ""}${ended ? " · " + t("saleEndedBadge") : ""}</div><div class="small" style="margin-top:3px;line-height:1.45">${on ? t("badgeLocked") : t("badgeTakenOut")}</div></div><button type="button" class="pickbtn badge-toggle" data-badge-toggle="${it.id}" style="padding:0 14px">${on ? t("badgeShow") : t("badgeHide")}</button></div>`;
+      return `<div class="badge-row"><div class="prem-art" style="height:auto;flex:0 0 auto">${premiumSvg(it.id, 40)}</div><div class="badge-main"><div class="prem-name" style="margin-top:0">${esc(it.name)} · Badge</div><div class="badge-life${ended ? " ended" : ""}">♾ ${t("badgeLifetime")}${it.id === "psa10" && psa10MyEdition() ? ` · Edition #${psa10MyEdition()} of 10 🏅` : ""}${boughtOn ? " · " + t("boughtOn") + " " + esc(boughtOn) : ""}${ended ? " · " + t("saleEndedBadge") : ""}</div><div class="small" style="margin-top:3px;line-height:1.45">${on ? t("badgeLocked") : t("badgeTakenOut")}</div></div><button type="button" class="pickbtn badge-toggle" data-badge-toggle="${it.id}" style="padding:0 14px">${on ? t("badgeShow") : t("badgeHide")}</button></div>`;
     }).join("");
   }
   updateChatNameBadge();
@@ -4180,7 +4411,7 @@ function applyMarketMsg(m){
     if (!lid || !BADGE_IDS.includes(badge) || price < 50 || price > 100000 || !validMarketText(m.pay)) return;
     const prev = st.listings[lid];
     if (prev && prev.device !== dev) return;
-    st.listings[lid] = { lid, badge, priceCents: price, pay: String(m.pay).trim().slice(0, 60), device: dev, name: validMarketText(m.name) ? String(m.name).trim().slice(0, 30) : "Fan", ts, sold: !!(prev && prev.sold) };
+    st.listings[lid] = { lid, badge, edition: badge === "psa10" ? validPsaEdition(m.edition) : 0, priceCents: price, pay: String(m.pay).trim().slice(0, 60), device: dev, name: validMarketText(m.name) ? String(m.name).trim().slice(0, 30) : "Fan", ts, sold: !!(prev && prev.sold) };
     changed = true;
   } else if (kind === "badge_unlist"){
     const lid = String(m.lid || ""), ex = st.listings[lid];
@@ -4197,10 +4428,13 @@ function applyMarketMsg(m){
     const li = st.listings[lid], of = st.offers[oid];
     if (!li || !of) return;
     if (!((of.status === "accepted" || of.status === "completed") && of.lid === lid && li.device === String(m.fromDevice || "") && of.device === String(m.toDevice || "") && li.badge === badge)) return;
+    const trEdition = validPsaEdition(m.edition) || validPsaEdition(li.edition);
+    if (li.edition && trEdition && validPsaEdition(li.edition) !== trEdition) return;
     if (String(m.toDevice || "") === deviceId() && BADGE_IDS.includes(badge)){
       const pm = loadPremium();
-      if (!pm[badge]){ pm[badge] = { ts: Date.now(), badgeOn: true, from: li.name || "another CONGO user" }; savePremium(pm); }
+      if (!pm[badge]){ pm[badge] = { ts: Date.now(), badgeOn: true, from: li.name || "another CONGO user", edition: trEdition || undefined }; savePremium(pm); }
       renderBadges(); renderPremiumShop(); renderPremiumTray(); renderMsgs();
+      if (badge === "psa10" && trEdition) showPsa10Reveal(trEdition, { resale: true });
     }
     if (String(m.fromDevice || "") === deviceId()){
       const pm2 = loadPremium();
@@ -4261,6 +4495,7 @@ function renderMarket(){
       <div style="flex:1;min-width:0">
         <div class="prem-name" style="margin-top:0">${esc(it.name)}</div>
         <div class="small">Seller: <b>${esc(l.name)}</b> · listed ${new Date(l.ts).toLocaleDateString([], { month: "short", day: "numeric" })}</div>
+        ${l.badge === "psa10" && validPsaEdition(l.edition) ? `<div class="small" style="color:#fcd34d">🏅 Limited edition #${l.edition} of 10</div>` : ""}
         <div class="small">Pay seller directly: <b>${esc(l.pay)}</b></div>
         <div style="font-weight:900;color:#34d399;font-size:18px;margin-top:2px">${fmtMoney(l.priceCents)}</div>
       </div>
@@ -4309,8 +4544,9 @@ document.getElementById("badgeMarket")?.addEventListener("click", (e) => {
     if (!validMarketText(pay)){ setNote("Enter how buyers pay you (e.g. your $CashApp handle or Venmo). No links to outside sites, please."); if (payInp) payInp.focus(); return; }
     const st0 = loadMarket();
     if (Object.values(st0.listings).some(l => l.device === deviceId() && l.badge === badge && !l.sold)){ setNote("You already have this badge listed — unlist it first to relist."); return; }
+    try{ ensureLegacyPsa10Edition(); }catch(e){}
     const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-    const msg = { kind: "badge_list", lid, badge, priceCents: price, pay, device: deviceId(), name: marketName(), ts: Date.now() };
+    const msg = { kind: "badge_list", lid, badge, edition: badge === "psa10" ? psa10MyEdition() : 0, priceCents: price, pay, device: deviceId(), name: marketName(), ts: Date.now() };
     publishMarketMsg(msg);
     applyMarketMsg(msg);
     setNote("🏷️ Listed for " + fmtMoney(price) + "! Buyers can now make offers. Only transfer after you've received payment.");
@@ -4367,7 +4603,7 @@ document.getElementById("badgeMarket")?.addEventListener("click", (e) => {
     const resp = { kind: "badge_offer_resp", oid, accept: true, device: deviceId(), ts: Date.now() };
     publishMarketMsg(resp);
     applyMarketMsg(resp);
-    const tr = { kind: "badge_transfer", lid: li2.lid, oid, badge: li2.badge, fromDevice: deviceId(), toDevice: of2.device, device: deviceId(), ts: Date.now() };
+    const tr = { kind: "badge_transfer", lid: li2.lid, oid, badge: li2.badge, edition: li2.badge === "psa10" ? (validPsaEdition((loadPremium()[li2.badge] || {}).edition) || validPsaEdition(li2.edition)) : 0, fromDevice: deviceId(), toDevice: of2.device, device: deviceId(), ts: Date.now() };
     publishMarketMsg(tr);
     applyMarketMsg(tr);
     setNote("🎉 Badge transferred to the buyer. Thanks for trading on CONGO!");
@@ -4641,7 +4877,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){

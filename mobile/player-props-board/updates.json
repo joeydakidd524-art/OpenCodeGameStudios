@@ -1,8 +1,8 @@
 {
-  "build": 228,
+  "build": 229,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 228: Instagram/Discord sharing no longer bounces to a second login - shares now go through Android's native share sheet to the logged-in Instagram/Discord apps in one touch (story text is still auto-copied as backup), with the previous web login/app page only as fallback when native sharing is unavailable. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "20a18f43e132ab3e06a4ce38002f586541a8c0ccb86eb667fc077d2dcdcedb85",
-  "sig": "E7cJnHMRO5KWRTzP5X8x+1OdaaIyeZSjQz9lnzDMALJgXkPMJvnLaWhnvwFxo/wOL6NsGUne+FAf731ekh589w=="
+  "notes": "Build 229: PSA 10 is now a numbered limited edition of 10 - purchases are numbered 1-10 in order (synced claim ledger), the shop shows remaining count and sells out at 10, My Badges shows your edition number, marketplace resale preserves the edition, and a slab reveal animation shows buyers their number after purchase. Existing owners are grandfathered into the ledger. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "fd65a75abf5e1b475a47dce6cd7d8cafa4ebee7f9d5af43a6550bb48a2111b4a",
+  "sig": "h/fgEzwqjZpN3yPFNlTpvskpzQ+LUy+qDxidn+nS4Vu/yCrnUIHYwCXfDtkGETbJjXuRkaIljpmRs00ZGFUQCA=="
 }

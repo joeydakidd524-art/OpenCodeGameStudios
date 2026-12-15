@@ -18,6 +18,15 @@ badges from others.
    granted to the buyer (including after the PSA 10 shop listing is deleted
    on Apr 1, 2027 — resale by owners continues).
 
+**PSA 10 editions:** the PSA 10 Gem Slab First Edition is a numbered limited
+edition of 10. Primary purchases are numbered 1–10 in purchase order via a
+synced claim ledger (`congo-psa10-editions-v1`); the shop sells out when all
+10 are claimed. Resale transfers preserve the edition number (a listing and
+transfer carry the seller's edition, and mismatched edition transfers are
+rejected), and buyers see a reveal animation with their number. As with all
+device-local state here, the ledger is best-effort across devices — a
+server registry would be needed for authoritative scarcity.
+
 ## Transport & validation
 
 Messages travel on the public, unauthenticated relay topic
