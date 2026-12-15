@@ -1,8 +1,8 @@
 {
-  "build": 145,
+  "build": 146,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 145: UFC overhaul - fighter leaderboard (most wins, most losses, best win rate) with tap-to-filter, career W-L/winrate/fights/KO-SUB/avg-rounds/last-10 streak on every fighter row, finish-method parsing (KO/SUB/DEC), and UFC sorts (Most wins default, Most losses, Best win rate, Most fights). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "abb44bf7961858d4755d009deba162b85d67cb71612774eb9c0ae1cc0f548c2b",
-  "sig": "IxX3ZhBtz3tm8EdHGXmDphOzPtpaHq7NvQlYAPLWFlUDurU5cAgrtDG0E85SAz/myOSmytcmP9q+k3dfe3S8bg=="
+  "notes": "Build 146: new Oddsmaker logo lockup - silver horse head (metallic gradient, dark mane) with the ODDS/MAKER wordmark on top, in the tab bar and sheet header. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "4598a092da671de28953e61b614ba90beb8e57489c4f5ec94c047cf416d2e1ab",
+  "sig": "OMdZBnRXdgM40xa41qyf8BJ4vHut25Ki/E7sJ62/dgyzWg8aO/Dpf3W+T/Lw8sa+4zcvg23O7gCKDfOOcD56lQ=="
 }
