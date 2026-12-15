@@ -1,8 +1,8 @@
 {
-  "build": 212,
+  "build": 213,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 212: Connected Accounts made clean and legible - each platform card is now stacked: full platform name (17px, never truncated) + status line + Connected/Not linked pill on top, then a full-width 'Enter your @handle' field (16px text) with a wide Connect/Disconnect button below. Fixes names/status being cut off ('Facebo...', 'Not co...') on narrow screens. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f30aea7ee214a03e9dd2bd6ea82bf3eb63fbe20f803ae3ab7e71e265296a8159",
-  "sig": "HfktdU2JXIMRBPtdU3/arTbar6OwJmeVwDYSyV/ux2mXCXjuiP4t183bJdtTbP17egxGUB3l/qQ0xXP7lGHBRQ=="
+  "notes": "Build 213: Connected Accounts cards slimmed for a cleaner, more compact Profile - tighter padding/gaps, smaller 36px tiles and status pills, shorter one-line 'Not connected' status (handle prompt stays in the input), and 42px-tall input/Connect controls (was 48px). Full names remain untruncated. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "4a27def2f498e319452e6e24d6d45d9405ee8b2862923de0dd70134d3289d7d3",
+  "sig": "fx3D2JetGnl9NEurNeVOpdNPoaN1mGlhE6G3OMRJj7Xn1y20Gg35NeFjbfv4ROwwOBKqzoY3ZXBXxizDFug4QQ=="
 }
