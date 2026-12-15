@@ -1,8 +1,8 @@
 {
-  "build": 217,
+  "build": 218,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 217: Cricket history fixed - ESPN cricket matches report completion via status state 'post' (they have no 'completed' flag), so every match was being filtered out and the board showed 'no completed games'. Completed-match detection now accepts state=post; history harvest keeps up to 12 recent matches per active series (48 total) so players build real vs-opponent history within their series. Also resets stale games/players counters when switching sports and gives cricket its own retry message. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "c0afe1d05424aa57e3b70afc7f13f39727788ff36e831f279ef18374ced09bd0",
-  "sig": "o7XoMekT+W3Q8AejXZGHiNnKXckrfaqnwtAQ+S6a5K0u4i0ZlEXdRhWe2RTyitbr/cto01D0iiqW3YCIC+utaQ=="
+  "notes": "Build 218: Account Balance wallet in Profile - load $5/$10/$25/$50 via secure hosted checkout (same pay-first /pay/success detection as the shop; CONGO never sees card details), spend balance on Premium Chat Shop items from the buy sheet, with a recent-activity ledger. Balance is device-local USD cents for CONGO digital items only (no betting/cash-out/transfer). Go-live: paste Stripe Payment Links into BALANCE_CHECKOUT_URLS (see docs/BALANCE.md). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ec3754295da1b92f7069fe223f7c44767b975b25b626a73884417bc3e18c33c5",
+  "sig": "bGTZGD/2g2+TM2SuhdylysCs4mi4W3ti8hk6qfQ7EyX7crSXggmp0e8m3XkDKmFiPQ9CgpU7IbRkFPSoaclBTQ=="
 }
