@@ -1,8 +1,8 @@
 {
-  "build": 135,
+  "build": 136,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 135: chat header drops the sport title (LIVE sign stays) and gains a live viewer count - presence heartbeats every 20s over the chat relay with a 45s sliding expiry, instant leave messages on exit/room-switch, and counts prune live as people come and go. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "3703d5765cb4d73e67ecaedc098a53396625651ae8d35b96540f2926c1407095",
-  "sig": "UUeXWIMT3VdpqW4EWmoS0ZDZTpNIc06w9TM+ah9X3LmSRcTmb3qfpYY/afpM4CEuNbU/o31bmnx04ljGzwbrNA=="
+  "notes": "Build 136: small professional disclaimer added under the board stats summary - live data refreshes automatically in the background; tap Reload live data for the very latest statistics, rosters, and injury updates. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "4a07f9e66a9e77cec0de7b91ddca193e0d99e4916d44a96c2ea270e0f1232ad7",
+  "sig": "QK673IVFbNraxzSqOyHN1MyjrA6tz6K0IgRgk+r1osKuKgYXVIAAibCxGcp2nMX4T32CtTJIbyN3g3zPuUYTUA=="
 }

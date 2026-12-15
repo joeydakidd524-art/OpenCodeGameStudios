@@ -598,6 +598,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .stream-refresh{margin-left:auto}
 
   .chat-viewers{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.13);border-radius:999px;padding:4px 10px;white-space:nowrap}
+
+  .disclaimer-note{font-size:11px;line-height:1.5;color:#8ea6c8;margin-top:6px}
 </style>
 </head>
 <body>
@@ -642,6 +644,7 @@ try{
     <div class="statbar"><span><b id="stGames">—</b> games</span><span><b id="stPlayers">—</b> players</span><span><b id="stRows">—</b> shown</span><span>updated <span id="stUpdated">—</span></span></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="status" id="status">Pick a sport above. In-season boards load automatically.</div>
+    <div class="disclaimer-note">ℹ️ Live data refreshes automatically in the background. For the very latest statistics, rosters, and injury updates, tap “Reload live data.”</div>
   </section>
 
   <section class="card hidden" id="offseasonCard">
@@ -840,7 +843,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 135; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 136; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
