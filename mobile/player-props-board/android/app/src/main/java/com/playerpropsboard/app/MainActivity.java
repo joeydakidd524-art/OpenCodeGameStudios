@@ -62,10 +62,11 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface
                 public String takeBookResult() {
                     try {
-                        String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl;
+                        String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl + "|" + ArticleActivity.bookAuthState;
                         ArticleActivity.bookResultId = "";
                         ArticleActivity.bookResultUrl = "";
                         ArticleActivity.bookResultLoggedIn = false;
+                        ArticleActivity.bookAuthState = "unknown";
                         return r;
                     } catch (Exception e) { return ""; }
                 }

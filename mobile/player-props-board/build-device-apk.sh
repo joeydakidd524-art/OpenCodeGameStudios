@@ -182,10 +182,11 @@ public class MainActivity extends Activity {
             }
             @android.webkit.JavascriptInterface public String takeBookResult(){
                 try{
-                    String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl;
+                    String r = ArticleActivity.bookResultId + "|" + (ArticleActivity.bookResultLoggedIn ? "1" : "0") + "|" + ArticleActivity.bookResultUrl + "|" + ArticleActivity.bookAuthState;
                     ArticleActivity.bookResultId = "";
                     ArticleActivity.bookResultUrl = "";
                     ArticleActivity.bookResultLoggedIn = false;
+                ArticleActivity.bookAuthState = "unknown";
                     return r;
                 }catch(Exception e){ return ""; }
             }
@@ -298,6 +299,7 @@ public class ArticleActivity extends Activity {
     public static String storeSuccessSession = "";
     public static String bookResultUrl = "";
     public static boolean bookResultLoggedIn = false;
+    public static String bookAuthState = "unknown";
     private boolean sawLoginPage = false;
     private String bookIdExtra = "";
     private String dashboardExtra = "";
@@ -317,6 +319,29 @@ public class ArticleActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4713;
     private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
+
+    private void injectMobileViewportFix(WebView v) {
+        try {
+            v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}m.setAttribute('content','width=device-width, initial-scale=1');if(!document.getElementById('congoMobileFix')){var st=document.createElement('style');st.id='congoMobileFix';st.textContent='html,body{max-width:100%!important}img,svg,video,canvas{max-width:100%!important;height:auto}';(document.head||document.documentElement).appendChild(st);}}catch(e){}})();", null);
+        } catch (Exception ignored) {}
+    }
+
+    private void probeBookAuthState(WebView v) {
+        try {
+            v.evaluateJavascript("(function(){try{var scope=document.querySelector('header')||document.querySelector('nav')||document.body;if(!scope)return '{}';var st=(scope.innerText||'').toLowerCase();var els=scope.querySelectorAll('a,button,[role=\"button\"]');var loginBtn=false;for(var i=0;i<els.length;i++){var x=(els[i].innerText||'').trim().toLowerCase();if(x==='log in'||x==='login'||x==='sign in'||x==='sign up'||x==='join'||x==='join now'){loginBtn=true;break;}}var markers=/log out|sign out|my account|my bets|deposit|cashier|my portfolio/.test(st)||!!scope.querySelector('img[alt*=\"avatar\" i],[aria-label*=\"account\" i],[aria-label*=\"profile\" i]');var path=(location.pathname||'').toLowerCase();var dashPath=/(portfolio|account|my-bets|cashier|wallet|dashboard)/.test(path)&&!/(login|sign-in|signin)/.test(path);return JSON.stringify({loginBtn:loginBtn,markers:markers,dashPath:dashPath});}catch(e){return '{}';}})();", r -> {
+                try {
+                    String s = r != null ? r.replace("\\\"", "\"") : "";
+                    boolean loginBtn = s.contains("\"loginBtn\":true");
+                    boolean markers = s.contains("\"markers\":true");
+                    boolean dashPath = s.contains("\"dashPath\":true");
+                    if ((markers && !loginBtn) || (dashPath && !loginBtn && markers)) { bookAuthState = "in"; bookResultLoggedIn = true; }
+                    else if (loginBtn && !markers && !dashPath) { bookAuthState = "out"; }
+                    else if (dashPath && !loginBtn) { bookAuthState = "unknown"; }
+                    else bookAuthState = "unknown";
+                } catch (Exception ignored) {}
+            });
+        } catch (Exception ignored) {}
+    }
 
     private void updateModeBtn() {
         if (modeBtn == null) return;
@@ -338,7 +363,8 @@ public class ArticleActivity extends Activity {
             } else {
                 s.setUserAgentString(MOBILE_UA);
                 s.setUseWideViewPort(false);
-                s.setLoadWithOverviewMode(true);
+                s.setLoadWithOverviewMode(false);
+                s.setLoadWithOverviewMode(false);
                 try { s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); } catch (Exception ignored) {}
                 web.setInitialScale(100);
             }
@@ -512,6 +538,7 @@ public class ArticleActivity extends Activity {
                             return true;
                         }
                         @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
+                if (isBook && !desktopView) injectMobileViewportFix(v);
                             if (u != null && web != null) { try { web.loadUrl(u); } catch (Exception ignored) {} }
                         }
                     });
@@ -579,13 +606,16 @@ public class ArticleActivity extends Activity {
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
+                if (isBook && !desktopView) injectMobileViewportFix(v);
                 v.animate().alpha(1f).setDuration(250).start();
                 if (overlayView != null && overlayView.getVisibility() == View.VISIBLE) {
                     overlayView.animate().alpha(0f).setDuration(300).withEndAction(() -> overlayView.setVisibility(View.GONE)).start();
                 }
                 try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
                 if (isBook) {
-                    try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
+                    try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 1500); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 3500); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
                 }
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
                     String low = u.toLowerCase();
@@ -738,7 +768,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 193 --version-name 3.173 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 194 --version-name 3.174 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

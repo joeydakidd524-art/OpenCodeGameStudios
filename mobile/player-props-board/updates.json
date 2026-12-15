@@ -1,8 +1,8 @@
 {
-  "build": 190,
+  "build": 191,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 190: book login flows unblocked + best mobile quality - book browser now sends a modern Chrome mobile UA (no WebView 'wv' token that sites wall off), popup windows (OAuth/wallet sign-in) are mirrored into the single CONGO WebView, and file inputs (signup ID/selfie upload) open the system picker; Polymarket now opens polymarket.us (email/Google login) instead of the crypto-wallet polymarket.com. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "84d3736deb769496317efd2a6b7a6a843c7e7cf3b7393954e1865c001839ea08",
-  "sig": "zEPsDXJ5/W0C43CmpeZXxG3hRHnfuHV8BdmLA5PCi4v42gXtzsaAYNPqktlRARSYPRhOE8xpP8PSmfgwlM6PsA=="
+  "notes": "Build 191: book sign-in validation is now evidence-based - the in-app browser probes the book page (login buttons vs logged-in markers/dashboard path); Verify is refused while the book page still shows a login prompt, and stale LINKED states self-heal to Not linked when the book page shows logged-out. Caesars-style desktop-looking books fixed in mobile view: true device-width viewport (no overview shrink) + injected responsive viewport/media CSS. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "130c35388ed3189e1af6c664c6db59985f3d2b0f316a5518773646e29b6261c1",
+  "sig": "mOP5h+TJf0tUdN0F01u/pzLb3vDoyH0S0yB5Jqsfgzzk2YgJMkm+ZzrkfpYH7iqgg4nBW9wXN6XOP6/jhk1TfA=="
 }

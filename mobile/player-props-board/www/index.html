@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 190;
+    var BUNDLED_BUILD = 191;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1002,7 +1002,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 190; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 191; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1570,15 +1570,26 @@ function checkBookReturn(){
     const parts = r.split("|");
     const bid = parts[0];
     const logged = parts[1] === "1";
+    const authState = parts[3] || "";
+    if (bid && authState){ window.__bookAuthState = window.__bookAuthState || {}; window.__bookAuthState[bid] = authState; }
     const bk = BOOKMAKERS.find(x => x.id === bid);
     if (!bk) return;
-    const lk = loadBooksLinks()[bid];
+    let lk = loadBooksLinks()[bid];
+    if (authState === "out" && lk && lk.verified){
+      const linksD = loadBooksLinks();
+      linksD[bid].verified = false;
+      saveBooksLinks(linksD);
+      if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(linksD[bid])); }catch(err){} }
+      lk = linksD[bid];
+    }
     _bookExpanded = bid;
     renderBooks();
     const row = document.querySelector('[data-book="' + bid + '"]');
     const msg = row && row.querySelector(".book-msg");
     if (msg && lk){
-      msg.textContent = bookIsVerified(lk)
+      msg.textContent = authState === "out"
+        ? (bk.name + " shows a login prompt right now, so CONGO marked it Not linked. Tap Sign in, log in on their page, then tap Verify.")
+        : bookIsVerified(lk)
         ? ("You’re signed in to " + bk.name + " — linked and verified.")
         : logged
           ? (bk.name + " looks signed in now. Tap “✅ I logged in — verify” to finish linking.")
@@ -1648,6 +1659,11 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
   if (action === "verify"){
     const linksV = loadBooksLinks();
     const lkV = linksV[bk.id];
+    const stV = (window.__bookAuthState || {})[bk.id] || "";
+    if (lkV && lkV.user && stV === "out"){
+      if (msg) msg.textContent = "CONGO checked " + bk.name + " and it still shows a login prompt — you’re not signed in there yet. Log in on their page first, then tap Verify.";
+      return;
+    }
     if (lkV && lkV.user){
       lkV.verified = true;
       lkV.ts = Date.now();
