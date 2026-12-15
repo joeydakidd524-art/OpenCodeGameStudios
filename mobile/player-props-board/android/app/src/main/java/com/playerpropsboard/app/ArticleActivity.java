@@ -84,8 +84,8 @@ public class ArticleActivity extends Activity {
     private void updateModeBtn() {
         if (modeBtn == null) return;
         try {
-            modeBtn.setText(desktopView ? "📱 Mobile" : "🖥 Desktop");
-            modeBtn.setContentDescription(desktopView ? "Switch to mobile view" : "Switch to desktop view");
+            modeBtn.setText(desktopView ? "DESKTOP" : "MOBILE");
+            modeBtn.setContentDescription(desktopView ? "Desktop view — tap for mobile view" : "Mobile view — tap for desktop view");
         } catch (Exception ignored) {}
     }
 
@@ -142,7 +142,7 @@ public class ArticleActivity extends Activity {
         dashboardExtra = getIntent().getStringExtra("dashboard") != null ? getIntent().getStringExtra("dashboard") : "";
         try{ layoutWidth = getIntent().getIntExtra("lw", 1280); }catch(Exception ignored){}
         try{
-            String prefView = getSharedPreferences("congo_book_view", MODE_PRIVATE).getString("view_" + bookIdExtra, "");
+            String prefView = getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).getString("view_" + bookIdExtra, "");
             if ("desktop".equals(prefView)) desktopView = true;
             else if ("mobile".equals(prefView)) desktopView = false;
             else desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra));
@@ -180,11 +180,32 @@ public class ArticleActivity extends Activity {
             modeBtn = new Button(this);
             modeBtn.setTextColor(Color.WHITE);
             modeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            modeBtn.setTypeface(null, android.graphics.Typeface.BOLD);
             modeBtn.setAllCaps(false);
-            modeBtn.setBackgroundColor(0x00000000);
+            modeBtn.setMinWidth(0);
+            modeBtn.setMinimumHeight(dp(36));
+            modeBtn.setPadding(dp(13), dp(6), dp(13), dp(6));
+            try {
+                android.graphics.drawable.GradientDrawable modeBg = new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+                        new int[]{0xFF0891B2, 0xFF7C3AED, 0xFFDB2777});
+                modeBg.setCornerRadius(dp(999));
+                modeBg.setStroke(dp(1), 0xFF67E8F9);
+                modeBtn.setBackground(modeBg);
+            } catch (Exception ignored) { modeBtn.setBackgroundColor(0xFF1B2133); }
+            modeBtn.setOnTouchListener((v, event) -> {
+                try {
+                    if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                        v.animate().scaleX(0.84f).scaleY(0.84f).setDuration(85).start();
+                    } else if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                        v.animate().scaleX(1.12f).scaleY(1.12f).setInterpolator(new android.view.animation.OvershootInterpolator(3.0f)).setDuration(150).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(170).start()).start();
+                    }
+                } catch (Exception ignored) {}
+                return false;
+            });
             modeBtn.setOnClickListener(v -> {
                 desktopView = !desktopView;
-                try{ getSharedPreferences("congo_book_view", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, desktopView ? "desktop" : "mobile").apply(); }catch(Exception ignored){}
+                try{ getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, desktopView ? "desktop" : "mobile").apply(); }catch(Exception ignored){}
                 applyViewMode(true);
                 updateModeBtn();
             });
