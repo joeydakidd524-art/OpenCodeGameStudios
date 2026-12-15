@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 242;
+    var BUNDLED_BUILD = 243;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -349,6 +349,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   #chatMsgs .msg.mine .bubble{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
   #chatMsgs .bubble .meta{font-size:12px;color:#9aa3b8;margin-bottom:3px}
   #chatMsgs .msg.mine .bubble .meta{color:rgba(255,255,255,.75)}
+  .callout-bubble{border:1px solid var(--line2);background:linear-gradient(150deg,rgba(167,139,250,.16),rgba(34,211,238,.08))}
+  .callout-chip{background:linear-gradient(90deg,#7c3aed,#06b6d4);color:#fff;border-radius:99px;padding:1px 8px;font-size:10px;font-weight:800;letter-spacing:.04em}
+  .callout-card{margin-top:6px}
+  .callout-title{font-size:15px;font-weight:800}
+  .callout-btns{display:flex;gap:8px;margin-top:8px}
+  .callout-btns .pickbtn{flex:1}
+  .callout-btns .pickbtn.on{box-shadow:0 0 0 2px var(--acc),0 0 14px rgba(34,211,238,.45)}
   #chatMsgs .bubble-text{font-size:15.5px;line-height:1.45;word-break:break-word}
   .msg-bomb{text-align:center;padding:16px 10px}
   .msg-bomb-overlay{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:80;max-width:84%;background:rgba(12,7,24,.95);border:1.5px solid rgba(244,63,94,.65);border-radius:18px;padding:18px 22px;box-shadow:0 18px 50px rgba(0,0,0,.6);pointer-events:none}
@@ -1117,7 +1124,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 242; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 243; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2867,6 +2874,27 @@ document.addEventListener("click", (e) => {
   if (!pick.name || !pick.market) return;
   toggleSlipPick(pick, b);
 });
+document.addEventListener("click", (e) => {
+  const pb = e.target.closest && e.target.closest("[data-callout-pick]");
+  if (pb){
+    if (pb.disabled) return;
+    const cid = pb.dataset.cid, side = pb.dataset.calloutPick;
+    const st = loadCalloutStore(); const rec = st[cid];
+    if (!rec || rec.settled) return;
+    const did2 = deviceId();
+    const curSide = rec.picks && rec.picks[did2] ? rec.picks[did2].side : "";
+    const next = curSide === side ? "off" : side;
+    let myName2 = "Fan";
+    try{ myName2 = (localStorage.getItem("pb_name") || "").trim() || myName2; }catch(err){}
+    const payload = { kind: "calloutPick", cid, side: next, device: did2, name: myName2, ts: Date.now() };
+    applyCalloutPick(payload);
+    publishChatMsg(rec.room || chatKeyNow || (cur + "|ROOM"), payload);
+    renderMsgs();
+    return;
+  }
+  const cb = e.target.closest && e.target.closest("[data-callout]");
+  if (cb) postCalloutFromRow(cb.dataset);
+});
 document.getElementById("slipOpenBtn")?.addEventListener("click", () => {
   renderSlip();
   const s = document.getElementById("slipSheet");
@@ -3871,6 +3899,7 @@ function enqueueRemoteMsg(key, payload){
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
     });
+    try{ byKey[k].forEach(payload => { const _cc = payload && payload.kind === "msg" ? parseCalloutCard(payload.text) : null; if (_cc){ const _st = loadCalloutStore(); const _rec = _st[_cc.cid] || { card: _cc, picks: {}, settled: null, room: k }; _rec.card = _cc; _rec.room = k; _st[_cc.cid] = _rec; saveCalloutStore(_st); } }); }catch(e){}
     saveCommentsSoon(all);
     if (chatKeyNow && byKey[chatKeyNow]) queueChatRender();
     if (_chatInbound.length) _chatInboundTimer = setTimeout(drain, 50);
@@ -4049,6 +4078,15 @@ function applyRemoteChat(key, payload){
       saveCommentsSoon(all);
       if (chatKeyNow === key){ queueChatRender(); ensureFreezeTicker(); }
     }
+    return;
+  }
+  if (payload.kind === "calloutPick" && payload.cid){
+    if (applyCalloutPick(payload) && chatKeyNow === key) queueChatRender();
+    return;
+  }
+  if (payload.kind === "calloutSettle" && payload.cid){
+    const _st2 = loadCalloutStore(); const _rec2 = _st2[String(payload.cid)];
+    if (_rec2 && !_rec2.settled && isFinite(payload.actual)){ _rec2.settled = { actual: Number(payload.actual), result: String(payload.result || "miss"), ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now() }; saveCalloutStore(_st2); if (chatKeyNow === key) queueChatRender(); }
     return;
   }
   if (payload.kind === "msg"){ enqueueRemoteMsg(key, payload); return; }
@@ -5153,6 +5191,21 @@ function renderMsgs(){
     if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium)) badgeIds.push(m.premium);
     const metaIcons = badgeIds.map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
+    const _card = !m.blocked ? parseCalloutCard(m.text) : null;
+    if (_card){
+      const _st = loadCalloutStore();
+      const _rec = _st[_card.cid] || { card: _card, picks: {}, settled: null, room: chatKeyNow || "" };
+      if (!_st[_card.cid]){ _st[_card.cid] = _rec; saveCalloutStore(_st); }
+      const _picks = _rec.picks || {};
+      const _riders = Object.keys(_picks).filter(dv => _picks[dv].side === "ride" && dv !== _card.dev);
+      const _faders = Object.keys(_picks).filter(dv => _picks[dv].side === "fade" && dv !== _card.dev);
+      const _mineSide = did && _picks[did] ? _picks[did].side : "";
+      const _isChallenger = !!(did && _card.dev && did === _card.dev);
+      const _settled = _rec.settled;
+      const _resultChip = _settled ? (_settled.result === "hit" ? `<span class="pill hot">✅ HIT · actual ${_settled.actual}</span>` : _settled.result === "push" ? `<span class="pill">➖ PUSH · actual ${_settled.actual}</span>` : `<span class="pill">❌ MISSED · actual ${_settled.actual}</span>`) : "";
+      const _settleLine = _settled ? (_settled.result === "hit" ? `${_riders.length} rode it home 🔥` : _settled.result === "miss" ? `${_faders.length} faded it home 🔥` : "Push — nobody wins") : "Auto-settles from the official box score after the game.";
+      return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble callout-bubble"><div class="meta"><b>${esc(m.name || "Fan")}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))} <span class="callout-chip">⚔️ CALLOUT</span></div><div class="callout-card"><div class="callout-title">${esc(_card.name)} <span class="small">${esc(_card.lbl || _card.mk)}</span> <b>o${_card.line}</b></div><div class="small">vs ${esc(_card.opp || "opponent")} · CONGO median ${_card.med != null ? _card.med : "—"} · ${esc(_card.date || "")}</div>${_resultChip ? `<div style="margin-top:6px">${_resultChip}</div>` : ""}<div class="callout-btns"><button type="button" class="pickbtn${_mineSide === "ride" ? " on" : ""}" data-callout-pick="ride" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🟢 Ride (${_riders.length})</button><button type="button" class="pickbtn${_mineSide === "fade" ? " on" : ""}" data-callout-pick="fade" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🔴 Fade (${_faders.length})</button></div><div class="small">${_settled ? _settleLine : _isChallenger ? "Your callout — the room decides." : _settleLine}</div></div></div></div>`;
+    }
     const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : `<div class="bubble-text" dir="auto">${richText(m.text)}</div>`;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
@@ -5167,6 +5220,7 @@ function renderMsgs(){
     return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
+  try{ settleDueCallouts(); }catch(e){}
 }
 let chatReplyTo = null;
 function setChatReply(m){
@@ -5234,6 +5288,133 @@ function sendChat(){
   publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium });
   sendPresence(false);
   clearChatReply();
+}
+const CALLOUT_PREFIX = "⟦CC:";
+function loadCalloutStore(){ try{ const d = JSON.parse(localStorage.getItem("pb_callouts_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function saveCalloutStore(st){
+  try{
+    const keys = Object.keys(st);
+    if (keys.length > 40){ keys.sort((a,b) => (((st[b].card || {}).ts) || 0) - (((st[a].card || {}).ts) || 0)); keys.slice(40).forEach(k => delete st[k]); }
+    localStorage.setItem("pb_callouts_v1", JSON.stringify(st));
+  }catch(e){}
+}
+function parseCalloutCard(text){
+  if (typeof text !== "string" || text.indexOf(CALLOUT_PREFIX) !== 0) return null;
+  try{
+    const end = text.indexOf("⟧");
+    const obj = JSON.parse(text.slice(CALLOUT_PREFIX.length, end > CALLOUT_PREFIX.length ? end : undefined));
+    if (!obj || obj.v !== 1 || !obj.cid || !obj.name || !obj.mk || !isFinite(obj.line)) return null;
+    return obj;
+  }catch(e){ return null; }
+}
+function applyCalloutPick(payload){
+  const cid = String((payload || {}).cid || "");
+  if (!cid) return false;
+  const dev = String(payload.device || "");
+  if (!dev) return false;
+  const st = loadCalloutStore();
+  const rec = st[cid];
+  if (!rec || rec.settled) return false;
+  rec.picks = rec.picks || {};
+  const side = String(payload.side || "");
+  if (side === "ride" || side === "fade") rec.picks[dev] = { side, name: String(payload.name || "Fan").slice(0, 24), ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now() };
+  else delete rec.picks[dev];
+  saveCalloutStore(st);
+  return true;
+}
+function postCalloutFromRow(ds){
+  const sport = cur;
+  const cfg = SPORTS[sport] || {};
+  if (!cfg || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return;
+  const room = sport + "|ROOM";
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(e){}
+  const cid = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const card = { v: 1, cid, sport, pid: String(ds.coPid || ""), name: String(ds.coName || "").slice(0, 40), mk: String(ds.coMarket || ""), lbl: String(ds.coLabel || "").slice(0, 24), line: parseFloat(ds.coLine), med: ds.coMedian ? parseFloat(ds.coMedian) : null, opp: String(ds.coOpp || "").slice(0, 40), tid: String(ds.coTid || ""), oid: String(ds.coOid || ""), ev: String(ds.coEv || ""), date: String(ds.coDate || "").slice(0, 10), ts: Date.now(), dev: deviceId() };
+  if (!card.name || !card.mk || !isFinite(card.line)) return;
+  const text = (CALLOUT_PREFIX + JSON.stringify(card) + "⟧").slice(0, 500);
+  if (isBlockedText(text)) return;
+  const msg = { id: cid, name: myName, device: deviceId(), text, ts: Date.now(), likes: [], premium: primaryPremiumId() };
+  const all = loadComments();
+  const thread = all[room] || (all[room] = []);
+  thread.push(msg);
+  if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
+  saveComments(all);
+  const st = loadCalloutStore();
+  st[cid] = { card, picks: {}, settled: null, room };
+  saveCalloutStore(st);
+  publishChatMsg(room, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, premium: msg.premium });
+  sendPresence(false);
+  try{ openChat(room, (SPORTS[sport] || {}).label + " live chat"); }catch(e){ if (chatKeyNow === room) renderMsgs(); }
+}
+const _calloutSettling = {};
+function calloutTodayStr(){ const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+async function fetchCalloutResult(card){
+  const cfg = SPORTS[card.sport];
+  if (!cfg || !cfg.path || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return null;
+  const mk = (cfg.markets || []).find(m => m.key === card.mk);
+  if (!mk) return null;
+  let evId = String(card.ev || "");
+  if (!evId){
+    const tid = String(card.tid || "");
+    if (!tid) return null;
+    const seasons = new Set(seasonYearsFor(card.sport));
+    if (card.date) seasons.add(Number(String(card.date).slice(0, 4)));
+    for (const season of seasons){
+      try{
+        const d = await fetchJSON(`${API}${cfg.path}/teams/${tid}/schedule?season=${season}`);
+        for (const ev of ((d && d.events) || [])){
+          if (String(ev.date || "").slice(0, 10) !== card.date) continue;
+          const comp = ev.competitions && ev.competitions[0];
+          const st = comp && comp.status && comp.status.type;
+          if (!st || !st.completed) continue;
+          const comps = comp.competitors || [];
+          const ids = comps.map(c => String((c.team || {}).id || ""));
+          const names = comps.map(c => normName((c.team || {}).displayName || (c.team || {}).name || (c.team || {}).abbreviation || ""));
+          const oppN = normName(card.opp || "");
+          if ((card.oid && ids.includes(String(card.oid))) || names.some(nm => nm && oppN && (nm === oppN || nm.includes(oppN) || oppN.includes(nm)))){ evId = String(ev.id || ""); break; }
+        }
+      }catch(e){}
+      if (evId) break;
+    }
+  }
+  if (!evId) return null;
+  const s = await fetchJSON(`${API}${cfg.path}/summary?event=${evId}`);
+  const players = parseBoxscore(s, { date: card.date, id: evId }, cfg);
+  const pl = (players || []).find(x => String(x.id) === String(card.pid)) || (players || []).find(x => normName(x.name || "") === normName(card.name || ""));
+  if (!pl) return null;
+  const actual = mk.get(pl.stats);
+  if (actual == null || !isFinite(actual)) return null;
+  const a = Number(actual), ln = Number(card.line);
+  return { actual: a, result: a > ln ? "hit" : (a === ln ? "push" : "miss") };
+}
+async function settleDueCallouts(){
+  const room = chatKeyNow;
+  if (!room) return;
+  const st = loadCalloutStore();
+  const today = calloutTodayStr();
+  for (const cid in st){
+    const rec = st[cid];
+    if (!rec || rec.settled || !rec.card || rec.room !== room) continue;
+    const card = rec.card;
+    if (!card.date || !(card.date < today)) continue;
+    if (rec.nextTry && Date.now() < rec.nextTry) continue;
+    if (_calloutSettling[cid]) continue;
+    _calloutSettling[cid] = 1;
+    try{
+      const res = await fetchCalloutResult(card);
+      if (res){
+        publishChatMsg(room, { kind: "calloutSettle", cid, actual: res.actual, result: res.result, ts: Date.now() });
+        const st2 = loadCalloutStore(); const rec2 = st2[cid];
+        if (rec2 && !rec2.settled){ rec2.settled = { actual: res.actual, result: res.result, ts: Date.now() }; saveCalloutStore(st2); }
+        queueChatRender();
+      } else {
+        const st3 = loadCalloutStore(); if (st3[cid]){ st3[cid].nextTry = Date.now() + 300000; saveCalloutStore(st3); }
+      }
+    }catch(e){}
+    finally{ delete _calloutSettling[cid]; }
+    break;
+  }
 }
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
@@ -5697,7 +5878,7 @@ function render(){
     tr.innerHTML = `
       <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `<button type="button" class="pickbtn" data-add-slip data-slip-name="${esc(r.name)}" data-slip-team="${esc(r.team || "")}" data-slip-opp="${esc(r.nextGame.opp || "")}" data-slip-market="${esc(r.market)}" data-slip-marketlabel="${esc(r.marketLabel || "")}" data-slip-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-slip-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-slip-price="${r.bestBook && r.bestBook.price ? r.bestBook.price : -110}" data-slip-bookkey="${r.bestBook ? esc(r.bestBook.book) : ""}" data-slip-book="${r.bestBook ? esc(r.bestBook.label) : ""}" data-slip-date="${esc(r.nextGame.date || "")}" style="padding:0 10px;margin-top:4px">${inSlip(r) ? "✓ In slip" : "➕ Slip"}</button>` : ""}</td>
+      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `<button type="button" class="pickbtn" data-add-slip data-slip-name="${esc(r.name)}" data-slip-team="${esc(r.team || "")}" data-slip-opp="${esc(r.nextGame.opp || "")}" data-slip-market="${esc(r.market)}" data-slip-marketlabel="${esc(r.marketLabel || "")}" data-slip-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-slip-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-slip-price="${r.bestBook && r.bestBook.price ? r.bestBook.price : -110}" data-slip-bookkey="${r.bestBook ? esc(r.bestBook.book) : ""}" data-slip-book="${r.bestBook ? esc(r.bestBook.label) : ""}" data-slip-date="${esc(r.nextGame.date || "")}" style="padding:0 10px;margin-top:4px">${inSlip(r) ? "✓ In slip" : "➕ Slip"}</button>${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="pickbtn" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" style="padding:0 10px;margin-top:4px;margin-left:6px" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>

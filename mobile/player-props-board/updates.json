@@ -1,8 +1,8 @@
 {
-  "build": 242,
+  "build": 243,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 242: Live prices while picking - slip legs with no book data now price at CONGO medians marked est. (payout computes instead of $0.00); opening/switching books in the slip triggers a live odds fetch; board rows show each book's price. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "921bc6be18b95682b9c596bf3c3cf88b9427d906481c105d7ec7097c06a533b7",
-  "sig": "3ecfmu5mkZfAxEoQsw7iB+obszEUcSZ+KVcu3PwZiUkA7MmBxFEc+zgxbS56K7P9gmqrOZOyjDfhtqswErEzuQ=="
+  "notes": "Build 243: Chat Callout Cards - post a prop challenge from any board row (⚔️ Callout button) into the sport room; room members Ride/Fade right on the card with live tallies, and cards auto-settle from the official ESPN box score after the game. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ecb1378c89295022aff349831386473c0129967a2059074f45f327acd4fa2cad",
+  "sig": "x0fP/IA3INNSgf9TLTchldKRJWZVoeolaiTNmhcvuM5lQqBIKL0QdB+iky7icaqlS8EgmuKYYOaQpA1hA3pjeA=="
 }
