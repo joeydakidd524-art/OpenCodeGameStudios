@@ -1,8 +1,8 @@
 {
-  "build": 170,
+  "build": 171,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 170: Champ Belt slot reworked into You're Out ($0.99 consumable, pay-first) - home-plate OUT art with umpire arm; one charge destroys any tapped comment for the whole room with an umpire shake/crush animation and a slamming OUT stamp; destroyed comments stay removed (no resurrection on relay redelivery). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "0d1ccc3645def748d78b80de8a73d7313e007af87afa455415f9bf1ccc20bd2e",
-  "sig": "YmhSrvGTbf4EOFODFEACvnPgD2rjfDoFZHUeSdmduB+kIEwtMnmfmo7LMQyaWGsTZzP2AewGwZrUTGkcGDRwag=="
+  "notes": "Build 171: Fire Ice Block repriced to $0.99. PSA 10 Gem Slab is now a lifetime badge - locked next to your name in chat, with a new My Badges section on Profile listing only purchased badges and a show/take-out toggle; its purchase window closes Dec 15, 2027, after which it is gone forever and can never be bought again (existing owners keep it for life). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "cb7bce1d83bda8f53861b5fcc74b7e31d2b131d98d20008c01d4a03d1c31a7b0",
+  "sig": "sCnhP3msr/FEJwo7ylavqRfeYrcYbpEmZDp+YgExTA1uawy/OpgrXcZMDWvGxeEdbgjjsIxA4/jYl0sxWQbywg=="
 }

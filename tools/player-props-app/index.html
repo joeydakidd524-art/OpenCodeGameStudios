@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 170;
+    var BUNDLED_BUILD = 171;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -699,6 +699,12 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @keyframes outStamp{0%{opacity:0;transform:translate(-50%,-50%) rotate(-9deg) scale(2.6)}70%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(.92)}100%{opacity:1;transform:translate(-50%,-50%) rotate(-9deg) scale(1)}}
   .out-chip{display:inline-block;background:rgba(69,10,25,.92);border:1px solid #f43f5e;color:#fecdd3;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
   @media (prefers-reduced-motion: reduce){.bubble.out-bubble.out-anim,.bubble.out-bubble.out-anim .out-stamp{animation-duration:.01s}}
+
+  .badge-row{display:flex;gap:11px;align-items:center;background:#141a29;border:1px solid rgba(245,158,11,.35);border-radius:16px;padding:11px 12px;margin-top:9px}
+  .badge-main{flex:1;min-width:0}
+  .badge-life{color:#fbbf24;font-weight:900;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+  .badge-life.ended{color:#f87171}
+  .badge-toggle{flex:0 0 auto}
 </style>
 </head>
 <body>
@@ -860,7 +866,9 @@ try{
     <div class="small" style="margin-top:8px;line-height:1.5">Link your socials to share CONGO news straight to your pages — from any Live Wire story, tap <b>Share</b>. CONGO never asks for or stores your social passwords; sign-in always happens on the platform’s own page.</div>
     <div class="profile-sec-title" style="margin-top:22px">💎 Premium Chat Shop</div>
     <div id="premiumShop"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Premium items are yours forever on this device: animated chat emotes, nameplate flair, glowing messages, and +50% message XP. Payments are processed securely by our payment partner — CONGO never sees your card details.</div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Consumables (Fire Ice Block, You're Out, Purple Venom Lows) are charged per use; badges are lifetime. Payments are processed securely by our payment partner — CONGO never sees your card details.</div>
+    <div class="profile-sec-title" style="margin-top:22px">🏅 My Badges</div>
+    <div id="badgesBox"></div>
     <div class="profile-bottom-actions">
       <button id="profTerms" class="pickbtn" style="flex:1;padding:0 14px">Terms & Conditions</button>
       <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px">Privacy</button>
@@ -966,7 +974,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 170; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 171; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3143,6 +3151,7 @@ function openChat(key, title){
   setFreezeArmed(false);
   setOutArmed(false);
   renderPremiumTray();
+  updateChatNameBadge();
   updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
@@ -3160,8 +3169,8 @@ function closeChat(){
 }
 const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
-  { id: "heisman", name: "Fire Ice Block", price: "$2.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
-  { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "The rarest flex in chat — a gem-mint slab emote with diamond flair, glowing messages, and +50% XP." },
+  { id: "heisman", name: "Fire Ice Block", price: "$0.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
+  { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer, and +50% XP." },
   { id: "bolt", name: "Thunder Bolt", price: "$2.99", purpose: "Pure electric energy — animated bolt emote, charged nameplate, and +50% XP." },
@@ -3189,8 +3198,10 @@ function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); 
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
 function hasPremium(){ return ownedPremiumItems().length > 0; }
 function premiumForMsg(m, mine){
-  if (m.premium && PREMIUM_ITEMS.some(x => x.id === m.premium)) return m.premium;
-  if (mine){ const own = ownedPremiumItems(); return own.length ? own[0].id : null; }
+  if (m.premium && PREMIUM_ITEMS.some(x => x.id === m.premium)){
+    if (!(mine && m.premium === "psa10" && !badgeEquipped("psa10"))) return m.premium;
+  }
+  if (mine){ const pid = primaryPremiumId(); return pid || null; }
   return null;
 }
 function richText(s){
@@ -3209,7 +3220,10 @@ function renderPremiumShop(){
     const btnLine = isCons
       ? `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${has ? "Buy another" : "Buy"} ${esc(it.price)}</button>`
       : (has ? `<div class="prem-owned">In your chat tray below</div>` : `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 Buy ${esc(it.price)}</button>`);
-    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine}</div>${btnLine}</div>`;
+    const saleEnded = it.id === "psa10" && psa10SaleEnded();
+    const priceLine2 = saleEnded && !has ? "Sale ended — gone forever 🚫" : priceLine;
+    const btnLine2 = saleEnded && !has ? `<div class="prem-owned" style="color:#f87171">No longer available — ever</div>` : btnLine;
+    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${btnLine2}</div>`;
   }).join("") + `</div>`;
 }
 function checkStoreReturn(){
@@ -3235,16 +3249,22 @@ function openStoreSheet(id){
   const isConsSheet = isConsumablePrem(id);
   const stockSheet = isConsSheet ? premStock(id) : 0;
   const owned = isConsSheet ? false : !!loadPremium()[id];
+  const saleEnded = id === "psa10" && psa10SaleEnded();
   body.innerHTML = `<div class="prem-art" style="height:84px">${premiumSvg(id, 84)}</div>
     <div style="font-size:20px;font-weight:900;margin-top:8px">${esc(it.name)}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">${esc(it.purpose)}</div>
-    <div class="prem-price" style="font-size:18px;margin-top:10px">${isConsSheet ? (stockSheet > 0 ? `In stock ×${stockSheet} ✓` : esc(it.price)) : (owned ? "Owned ✓ — in your premium tray in chat" : esc(it.price))}</div>
+    <div class="prem-price" style="font-size:18px;margin-top:10px">${saleEnded && !owned ? "Sale ended Dec 15, 2027 — gone forever 🚫" : (isConsSheet ? (stockSheet > 0 ? `In stock ×${stockSheet} ✓` : esc(it.price)) : (owned ? "Owned ✓ — lifetime badge, in your Badges section" : esc(it.price)))}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">Pay securely by credit/debit card or Google Pay via our payment partner. CONGO never sees or stores your card details. Your item unlocks automatically the moment payment completes — before that, it stays locked.</div>
     <div id="storePayNote" class="small" style="margin-top:8px;color:#fbbf24"></div>
-    ${owned ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">🔒 Secure checkout</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
+    ${(owned || saleEnded) ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">🔒 Secure checkout</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
   sheet.classList.remove("hidden");
   const buyBtn = document.getElementById("storeBuyNow");
   if (buyBtn) buyBtn.addEventListener("click", () => {
+    if (id === "psa10" && psa10SaleEnded()){
+      const n0 = document.getElementById("storePayNote");
+      if (n0) n0.textContent = "The PSA 10 badge sale ended Dec 15, 2027 — it can never be bought again.";
+      return;
+    }
     const url = STORE_CHECKOUT_URLS[id];
     const note = document.getElementById("storePayNote");
     if (!url){
@@ -3263,6 +3283,11 @@ function openStoreSheet(id){
   });
 }
 function completePremiumPurchase(id){
+  if (id === "psa10" && psa10SaleEnded()){
+    let okPending = false;
+    try{ const pend = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); okPending = !!(pend && pend.id === "psa10" && pend.ts < psa10SaleEndMs()); }catch(e){}
+    if (!okPending) return;
+  }
   const m = loadPremium();
   if (isConsumablePrem(id)){ const prev = m[id] || {}; const pc = typeof prev.count === "number" ? prev.count : (prev.ts ? 1 : 0); m[id] = { ts: Date.now(), count: pc + 1 }; }
   else if (!m[id]) m[id] = { ts: Date.now() };
@@ -3270,6 +3295,7 @@ function completePremiumPurchase(id){
   const sheet = document.getElementById("storeSheet");
   if (sheet) sheet.classList.add("hidden");
   renderPremiumShop();
+  renderBadges();
   renderPremiumTray();
   renderMsgs();
 }
@@ -3441,6 +3467,52 @@ function useOutComment(mid){
   renderPremiumTray();
   renderMsgs();
 }
+const BADGE_IDS = ["psa10"];
+const PSA10_SALE_ENDS = Date.parse("2027-12-15T23:59:59Z"); /* 1-year purchase window (from Dec 15, 2026) — after this the PSA 10 badge can never be bought again; existing owners keep it for life */
+function psa10SaleEndMs(){ return PSA10_SALE_ENDS; }
+function psa10SaleEnded(){ const e = psa10SaleEndMs(); return !!e && Date.now() >= e; }
+function badgeEquipped(id){ const e = loadPremium()[id]; return !!e && e.badgeOn !== false; }
+function primaryPremiumId(){
+  const own = ownedPremiumItems().filter(it => !(it.id === "psa10" && !badgeEquipped("psa10")));
+  return own.length ? own[0].id : undefined;
+}
+function updateChatNameBadge(){
+  const nmt = document.getElementById("chatNameText");
+  if (!nmt) return;
+  let nm = "Fan";
+  try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
+  nmt.innerHTML = esc(nm) + (badgeEquipped("psa10") ? premiumSvg("psa10", 18) : "");
+}
+function renderBadges(){
+  const box = document.getElementById("badgesBox");
+  if (!box) return;
+  const owned = loadPremium();
+  const bought = BADGE_IDS.map(id => PREMIUM_ITEMS.find(x => x.id === id)).filter(it => it && owned[it.id]);
+  if (!bought.length){
+    box.innerHTML = `<div class="small" style="margin-top:8px;line-height:1.5">No badges yet — only badges you buy appear here. Badges sit locked next to your name in chat, and you can take one out any time from here.</div>`;
+  } else {
+    box.innerHTML = bought.map(it => {
+      const e = owned[it.id];
+      const on = e.badgeOn !== false;
+      const boughtOn = e.ts ? new Date(e.ts).toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }) : "";
+      const ended = it.id === "psa10" && psa10SaleEnded();
+      return `<div class="badge-row"><div class="prem-art" style="height:auto;flex:0 0 auto">${premiumSvg(it.id, 40)}</div><div class="badge-main"><div class="prem-name" style="margin-top:0">${esc(it.name)} · Badge</div><div class="badge-life${ended ? " ended" : ""}">♾ Lifetime${boughtOn ? " · bought " + esc(boughtOn) : ""}${ended ? " · sale ended Dec 15, 2027 — yours forever" : ""}</div><div class="small" style="margin-top:3px;line-height:1.45">${on ? "Locked next to your name in chat." : "Taken out — hidden next to your name in chat."}</div></div><button type="button" class="pickbtn badge-toggle" data-badge-toggle="${it.id}" style="padding:0 14px">${on ? "✓ Next to my name" : "Show next to my name"}</button></div>`;
+    }).join("");
+  }
+  updateChatNameBadge();
+}
+document.getElementById("badgesBox")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-badge-toggle]");
+  if (!b) return;
+  const m = loadPremium();
+  const entry = m[b.dataset.badgeToggle];
+  if (!entry) return; /* badges can only be bought — nothing to toggle without a purchase */
+  entry.badgeOn = entry.badgeOn === false ? true : false;
+  m[b.dataset.badgeToggle] = entry;
+  savePremium(m);
+  renderBadges();
+  renderMsgs();
+});
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const _allMsgs = loadComments();
@@ -3530,7 +3602,7 @@ function sendChat(){
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [], premium: (ownedPremiumItems()[0] || {}).id || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [], premium: primaryPremiumId(), replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   awardXP(hasPremium() ? 15 : 10);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -4297,7 +4369,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = "🔍 Find favorite players";
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = "🏟️ Choose favorite team";
-  renderProfileFavs(); renderSocials(); renderPremiumShop();
+  renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
 }
 
