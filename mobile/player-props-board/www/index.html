@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 222;
+    var BUNDLED_BUILD = 223;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1069,7 +1069,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 222; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 223; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2297,7 +2297,7 @@ function shareToPlatform(net, title, url){
   if (net === "x") return openInAppBrowser("https://twitter.com/intent/tweet?text=" + T + "&url=" + U);
   if (net === "discord" || net === "instagram"){
     try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){}
-    openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/");
+    openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/accounts/login/");
     return;
   }
   if (net === "copy"){ try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){} return; }

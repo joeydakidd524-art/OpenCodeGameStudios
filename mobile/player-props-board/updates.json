@@ -1,8 +1,8 @@
 {
-  "build": 222,
+  "build": 223,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 222: Book geolocation fixed - Bally Bet cold-starts in mobile view (its desktop web demands the GeoComply plugin instead of using phone location), a geo-wall watchdog auto-switches any book showing a GeoComply-plugin/'verify your location' wall back to mobile native geolocation (re-requesting permission + reload if already mobile), and cached GPS fixes are now accepted up to 30 min old / 2500m accurate instead of 3 min / 800m. Location permissions were already declared; the WebView prompt + device-location shim now feed books reliably. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2e83539b0613a7e293868bb4462fdd47ededb444c223c3cb80971792d5c92718",
-  "sig": "Xvr95eIT9AsY8BCbo1u7bCCHxbiHAn7SXllcSHUQSmafcBehc9PHapL8VwwG7vtOY2l9SxLXzs2k/e8yPRZ30w=="
+  "notes": "Build 223: Social app deep links rescued in the in-app browser - pages like Instagram's 'Open Instagram' button (instagram://) now open the native app where the user is already signed in, falling back to the web login/home page inside CONGO when the app is absent; intent:// browser_fallback_url links also resolve in-page. Instagram shares now open the login page directly. Book pages are unchanged (deep links still swallowed there on purpose). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "2cae1e017dc624c2a6497253a5559c02ac37de6366ac3bca3165a30c48297c27",
+  "sig": "rTLhPGa2talszg9h1QK72Bwk/rIyjYTmtvcP6zRTJUfo/c+yMuOxl20sVk7Nbghhi4W7ok0qjYGEmREzXvDo5Q=="
 }

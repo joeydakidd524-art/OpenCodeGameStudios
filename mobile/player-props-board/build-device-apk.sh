@@ -382,6 +382,33 @@ public class ArticleActivity extends Activity {
         } catch (Exception ignored) {}
     }
 
+    private static boolean isAppScheme(String sch) {
+        return sch != null && (sch.equals("instagram") || sch.equals("facebook") || sch.equals("fb") || sch.equals("fbapi")
+                || sch.equals("twitter") || sch.equals("x") || sch.equals("tg") || sch.equals("telegram")
+                || sch.equals("discord") || sch.equals("tiktok") || sch.equals("snapchat") || sch.equals("whatsapp")
+                || sch.equals("youtube") || sch.equals("linkedin") || sch.equals("reddit") || sch.equals("twitch") || sch.equals("spotify"));
+    }
+
+    private static String webFallbackForScheme(String sch, String us) {
+        try {
+            String low = us != null ? us.toLowerCase() : "";
+            if ("instagram".equals(sch)) return low.contains("login") || low.contains("auth") ? "https://www.instagram.com/accounts/login/" : "https://www.instagram.com/";
+            if ("facebook".equals(sch) || "fb".equals(sch) || "fbapi".equals(sch)) return "https://www.facebook.com/";
+            if ("twitter".equals(sch) || "x".equals(sch)) return "https://x.com/";
+            if ("tg".equals(sch) || "telegram".equals(sch)) return "https://web.telegram.org/";
+            if ("discord".equals(sch)) return "https://discord.com/app";
+            if ("tiktok".equals(sch)) return "https://www.tiktok.com/";
+            if ("snapchat".equals(sch)) return "https://www.snapchat.com/";
+            if ("whatsapp".equals(sch)) return "https://web.whatsapp.com/";
+            if ("youtube".equals(sch)) return "https://www.youtube.com/";
+            if ("linkedin".equals(sch)) return "https://www.linkedin.com/";
+            if ("reddit".equals(sch)) return "https://www.reddit.com/";
+            if ("twitch".equals(sch)) return "https://www.twitch.tv/";
+            if ("spotify".equals(sch)) return "https://open.spotify.com/";
+        } catch (Exception ignored) {}
+        return null;
+    }
+
     private void injectMobileViewportFix(WebView v) {
         try {
             v.evaluateJavascript("(function(){try{var m=document.querySelector('meta[name=\"viewport\"]');if(!m){m=document.createElement('meta');m.setAttribute('name','viewport');(document.head||document.documentElement).appendChild(m);}m.setAttribute('content','width=device-width, initial-scale=1');if(!document.getElementById('congoMobileFix')){var st=document.createElement('style');st.id='congoMobileFix';st.textContent='html,body{max-width:100%!important}img,svg,video,canvas{max-width:100%!important;height:auto}';(document.head||document.documentElement).appendChild(st);}}catch(e){}})();", null);
@@ -735,6 +762,33 @@ public class ArticleActivity extends Activity {
                 String sch2 = u.getScheme();
                 if ("https".equals(sch2) || "http".equals(sch2) || "tel".equals(sch2) || "mailto".equals(sch2)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                    return true;
+                }
+                // App deep links from web pages (e.g. Instagram's "Open Instagram" button):
+                // hand off to the native app where the user is already signed in; if the app
+                // is missing, load the web equivalent in-page instead of a dead end.
+                if (sch2 != null && sch2.equals("intent")) {
+                    try {
+                        String us2 = u.toString();
+                        int fb2 = us2.indexOf("browser_fallback_url=");
+                        if (fb2 >= 0) {
+                            String fbv2 = us2.substring(fb2 + "browser_fallback_url=".length()).split(";")[0].split("#")[0];
+                            if (!fbv2.isEmpty()) v.loadUrl(Uri.decode(fbv2));
+                        }
+                    } catch (Exception ignored) {}
+                    return true;
+                }
+                if (isAppScheme(sch2)) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, u));
+                        return true;
+                    } catch (Exception ignored) {
+                        try {
+                            String web = webFallbackForScheme(sch2, u.toString());
+                            if (web != null) v.loadUrl(web);
+                        } catch (Exception ignored2) {}
+                        return true;
+                    }
                 }
                 return true;
             }
@@ -967,7 +1021,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 236 --version-name 3.216 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 237 --version-name 3.217 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
