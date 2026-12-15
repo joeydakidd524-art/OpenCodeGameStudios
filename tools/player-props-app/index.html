@@ -592,6 +592,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .book-input-wrap{display:flex;gap:8px;align-items:center}
   .book-input-wrap .book-input{flex:1 1 auto;min-width:0}
   .book-eye{flex:0 0 auto;padding:0 13px !important;font-size:16px}
+
+  .stream-live{color:#fb7185;font-weight:900}
+  .stream-bcast{color:#a5f3fc}
+  .stream-refresh{margin-left:auto}
 </style>
 </head>
 <body>
@@ -834,7 +838,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 133; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 134; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1516,52 +1520,122 @@ function openInAppBrowser(url){
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
   window.open(url, "_blank");
 }
-function streamGameURL(cfg, g){
-  const slug = (cfg.path || "").split("/")[1] || "";
-  if (g.id && slug && slug !== "ufc") return "https://www.espn.com/" + slug + "/game/_/gameId/" + g.id;
-  return "https://www.espn.com/" + (slug || "nba") + "/schedule";
+const STREAM_LEAGUES = [
+  { label: "NBA", emoji: "🏀", path: "basketball/nba", web: "nba", kind: "game", logoLeague: "nba", logoKey: "abbr" },
+  { label: "WNBA", emoji: "🏀", path: "basketball/wnba", web: "wnba", kind: "game", logoLeague: "wnba", logoKey: "abbr" },
+  { label: "Men's College Basketball", emoji: "🎓🏀", path: "basketball/mens-college-basketball", groups: "50", web: "mens-college-basketball", kind: "game", logoLeague: "ncaa", logoKey: "id" },
+  { label: "Women's College Basketball", emoji: "🎓🏀", path: "basketball/womens-college-basketball", groups: "50", web: "womens-college-basketball", kind: "game", logoLeague: "ncaa", logoKey: "id" },
+  { label: "NFL", emoji: "🏈", path: "football/nfl", web: "nfl", kind: "game", logoLeague: "nfl", logoKey: "abbr" },
+  { label: "College Football", emoji: "🎓🏈", path: "football/college-football", groups: "80", web: "college-football", kind: "game", logoLeague: "ncaa", logoKey: "id" },
+  { label: "MLB", emoji: "⚾", path: "baseball/mlb", web: "mlb", kind: "game", logoLeague: "mlb", logoKey: "abbr" },
+  { label: "NHL", emoji: "🏒", path: "hockey/nhl", web: "nhl", kind: "game", logoLeague: "nhl", logoKey: "abbr" },
+  { label: "Premier League", emoji: "⚽", path: "soccer/eng.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "LaLiga", emoji: "⚽", path: "soccer/esp.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "Serie A", emoji: "⚽", path: "soccer/ita.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "Bundesliga", emoji: "⚽", path: "soccer/ger.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "Ligue 1", emoji: "⚽", path: "soccer/fra.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "MLS", emoji: "⚽", path: "soccer/usa.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "Champions League", emoji: "🏆", path: "soccer/uefa.champions", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
+  { label: "ATP Tennis", emoji: "🎾", path: "tennis/atp", web: "tennis", kind: "schedule", logoLeague: "", logoKey: "" },
+  { label: "WTA Tennis", emoji: "🎾", path: "tennis/wta", web: "tennis", kind: "schedule", logoLeague: "", logoKey: "" },
+  { label: "PGA Golf", emoji: "⛳", path: "golf/pga", web: "golf", kind: "schedule", logoLeague: "", logoKey: "" },
+  { label: "LPGA Golf", emoji: "⛳", path: "golf/lpga", web: "golf", kind: "schedule", logoLeague: "", logoKey: "" },
+  { label: "UFC", emoji: "🥊", path: "mma/ufc", web: "mma", kind: "schedule", logoLeague: "", logoKey: "" }
+];
+let streamsAllCache = null, streamsAllTs = 0, streamsAllInFlight = null;
+async function fetchStreamsAll(force){
+  const now = Date.now();
+  if (!force && streamsAllCache && now - streamsAllTs < 5*60000) return streamsAllCache;
+  if (!force){
+    try{
+      const c = JSON.parse(localStorage.getItem("propsStreamsAll.v1") || "null");
+      if (c && now - c.ts < 5*60000 && Array.isArray(c.data)){ streamsAllCache = c.data; streamsAllTs = c.ts; return c.data; }
+    }catch(e){}
+  }
+  if (streamsAllInFlight) return streamsAllInFlight;
+  streamsAllInFlight = (async () => {
+    const today = ymd(new Date());
+    const out = [];
+    await pool(STREAM_LEAGUES.map((lg, idx) => ({ lg, idx })), 6, async ({ lg, idx }) => {
+      try{
+        const d = await fetchJSON(`${API}${lg.path}/scoreboard?dates=${today}${lg.groups ? `&groups=${lg.groups}` : ""}`, 20000);
+        const evs = [];
+        for (const e of (d.events || [])){
+          const comp = (e.competitions || [])[0] || {};
+          const st = (comp.status && comp.status.type) || {};
+          if (st.completed) continue;
+          const sides = (comp.competitors || []).map(c => {
+            const tm = c.team || {};
+            const ath = c.athlete || {};
+            return { label: tm.abbreviation || ath.displayName || tm.displayName || "", abbr: tm.abbreviation || "", tid: String(tm.id || "") };
+          }).filter(s => s.label);
+          const bcs = [];
+          for (const b of (comp.broadcasts || [])){
+            const v = b.names || b.name || "";
+            if (Array.isArray(v)) v.forEach(x => { if (x) bcs.push(String(x)); });
+            else if (v) bcs.push(String(v));
+          }
+          evs.push({ id: e.id || "", date: e.date || "", name: e.name || "", live: st.state === "in", detail: st.shortDetail || st.detail || "", sides, broadcasts: [...new Set(bcs)].slice(0, 4) });
+        }
+        evs.sort((a,b) => (a.live === b.live ? new Date(a.date) - new Date(b.date) : a.live ? -1 : 1));
+        if (evs.length) out.push({ idx, league: lg, events: evs });
+      }catch(e){}
+    });
+    out.sort((a,b) => a.idx - b.idx);
+    const data = out.map(o => ({ league: o.league, events: o.events }));
+    streamsAllCache = data;
+    streamsAllTs = Date.now();
+    try{ localStorage.setItem("propsStreamsAll.v1", JSON.stringify({ ts: streamsAllTs, data })); }catch(e){}
+    streamsAllInFlight = null;
+    return data;
+  })();
+  return streamsAllInFlight;
 }
-async function renderStreams(){
+function streamEventURL(lg, ev){
+  if (lg.kind === "game" && ev.id) return "https://www.espn.com/" + lg.web + "/game/_/gameId/" + ev.id;
+  if (lg.kind === "match" && ev.id) return "https://www.espn.com/soccer/match/_/gameId/" + ev.id;
+  return "https://www.espn.com/" + lg.web + "/schedule";
+}
+function streamLogoURL(lg, side){
+  if (!lg.logoLeague || !side) return "";
+  const v = lg.logoKey === "id" ? String(side.tid || "") : String(side.abbr || side.label || "").toLowerCase();
+  if (!v) return "";
+  return "https://a.espncdn.com/i/teamlogos/" + lg.logoLeague + "/500/" + v + ".png";
+}
+async function renderStreams(force){
   const body = document.getElementById("streamsBody");
   if (!body) return;
-  const cfg = SPORTS[cur];
   const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}">${esc(sv.name)}</button>`).join("");
-  let games = [];
-  try{
-    if (!nextBySport[cur]) await fetchNextGames(cur);
-    const nm = nextBySport[cur];
-    const seen = new Set();
-    if (nm && nm.byTeam){
-      for (const tk in nm.byTeam){
-        const e = nm.byTeam[tk];
-        const pair = [String(e.teamId || tk), String(e.oppId || e.opp || "")].sort().join("|");
-        if (seen.has(pair)) continue;
-        seen.add(pair);
-        games.push({
-          id: e.id || "",
-          awayAbbr: e.away ? (e.teamAbbr || "") : (e.oppAbbr || ""),
-          homeAbbr: e.away ? (e.oppAbbr || "") : (e.teamAbbr || ""),
-          awayId: e.away ? (e.teamId || "") : (e.oppId || ""),
-          homeId: e.away ? (e.oppId || "") : (e.teamId || ""),
-          date: e.date, name: e.name || ""
-        });
-      }
-    }
-    games.sort((a,b) => new Date(a.date) - new Date(b.date));
-    games = games.slice(0, 14);
-  }catch(e){}
-  const gamesHtml = games.length ? games.map(g => `<div class="stream-game">
-      <div class="stream-match">
-        <span class="stream-side">${g.awayId ? `<img class="stream-logo" src="${esc(teamLogoURL(cfg, g.awayAbbr, g.awayId))}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(g.awayAbbr || "—")}</b></span>
-        <span class="stream-at">@</span>
-        <span class="stream-side">${g.homeId ? `<img class="stream-logo" src="${esc(teamLogoURL(cfg, g.homeAbbr, g.homeId))}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(g.homeAbbr || "—")}</b></span>
-      </div>
-      <div class="small" style="text-align:center;margin-top:4px">${esc(fmtDate(g.date))}${g.name ? " · " + esc(g.name) : ""}</div>
-      <button type="button" class="act stream-watch" data-stream-url="${esc(streamGameURL(cfg, g))}">▶ Watch</button>
-    </div>`).join("") : `<div class="small">No upcoming games loaded for ${esc(cfg.label)} yet — open the ${esc(cfg.label)} board first, then come back.</div>`;
-  body.innerHTML = `<div class="profile-sec-title" style="margin-top:14px">📅 ${esc(cfg.label)} — next games & where to watch</div><div class="stream-games">${gamesHtml}</div><div class="profile-sec-title" style="margin-top:20px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div><div class="small" style="margin-top:14px">Listings use ESPN schedule data. CONGO doesn’t host video — Watch opens the official broadcaster page in CONGO’s browser. Subscriptions or fees may apply on those services.</div>`;
+  const servicesSection = `<div class="profile-sec-title" style="margin-top:20px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div><div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster page in CONGO’s browser. Subscriptions or fees may apply on those services.</div>`;
+  body.innerHTML = `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>` + servicesSection;
+  let groups = [];
+  try{ groups = await fetchStreamsAll(!!force); }catch(e){ groups = []; }
+  if (!document.getElementById("streamsSheet") || document.getElementById("streamsSheet").classList.contains("hidden")) return;
+  let liveCount = 0, totalCount = 0;
+  const groupsHtml = groups.map(g => {
+    const lg = g.league;
+    const cards = g.events.map(ev => {
+      if (ev.live) liveCount++;
+      totalCount++;
+      const sidesHtml = (ev.sides || []).slice(0, 2).map((sd, si) => {
+        const lu = streamLogoURL(lg, sd);
+        return `${si ? '<span class="stream-at">@</span>' : ""}<span class="stream-side">${lu ? `<img class="stream-logo" src="${esc(lu)}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(sd.label || "")}</b></span>`;
+      }).join("");
+      const title = ev.name || (ev.sides || []).map(s => s.label).filter(Boolean).join(" vs ");
+      return `<div class="stream-game">
+        ${sidesHtml ? `<div class="stream-match">${sidesHtml}</div>` : ""}
+        <div style="text-align:center;margin-top:5px;font-weight:800">${esc(title)}</div>
+        <div class="small" style="text-align:center;margin-top:3px">${ev.live ? '<span class="stream-live">🔴 LIVE</span> ' : ""}${esc(fmtDate(ev.date))}${ev.detail ? " · " + esc(ev.detail) : ""}${(ev.broadcasts && ev.broadcasts.length) ? ` · <span class="stream-bcast">📡 ${esc(ev.broadcasts.join(", "))}</span>` : ""}</div>
+        <button type="button" class="act stream-watch" data-stream-url="${esc(streamEventURL(lg, ev))}">▶ Watch</button>
+      </div>`;
+    }).join("");
+    return `<div class="profile-sec-title" style="margin-top:18px">${esc(lg.emoji || "")} ${esc(lg.label)}</div><div class="stream-games">${cards}</div>`;
+  }).join("");
+  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services below.</div>`;
+  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + summary + groupsHtml + servicesSection;
 }
 document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest("[data-streams-refresh]")){ renderStreams(true); return; }
   const b = e.target.closest && e.target.closest("[data-stream-url]");
   if (b) openInAppBrowser(b.dataset.streamUrl);
 });

@@ -1,8 +1,8 @@
 {
-  "build": 133,
+  "build": 134,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 133: bookmaker emails are now hidden by default for privacy in public spaces - masked in row headers and status lines (e.g. d***@gmail.com), and the email box uses password-style dots with a tap-to-reveal eye button when you need to see or edit it. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "95dfd7e09eb3adbd519264b0d3206ef4a729cd4115f7ead56f7e725518de2098",
-  "sig": "XoyXuOn8Ey3byjJoi/HCkcHBG/HiLSp1QPUWpROofC7UgNSHEm9H0oVvWSE0UpMT8Emf/GN4vzddBCvO1iQMgA=="
+  "notes": "Build 134: STREAMS now pulls every ESPN league available today (NBA/WNBA/college/NFL/MLB/NHL, soccer leagues, tennis ATP/WTA, golf, UFC) with live badges, broadcast networks per game, and Watch through official pages - fetched only on tab open, cached 5 minutes, grouped live-first so the tab stays smooth. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "94795cf8fa0d5262baba7bf9e39ddf2c67d50afbd6eb45a294e09c6e849befe9",
+  "sig": "zwUJ8rzsObWRow/u4WlpvlgQKNtmzsYK9f3VYVOwLsAYIomHYrXBfAL2cuQkTXYLQaSW+8R0ROckvUH5UCxKAA=="
 }
