@@ -576,6 +576,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .stream-watch{width:100%;margin-top:10px}
   .stream-svcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .stream-svc{flex:1 1 30%}
+
+  .nav-avatar-wrap{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px}
+  .nav-avatar-img{width:25px;height:25px;border-radius:50%;object-fit:cover;border:1.5px solid rgba(103,210,255,.65)}
 </style>
 </head>
 <body>
@@ -683,7 +686,7 @@ try{
     <div class="status" id="emptyMsg"></div>
   </section>
 <nav class="bottomnav" aria-label="Main">
-  <button data-nav="profile"><span class="bic">👤</span>Profile</button>
+  <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span>Profile</button>
   <button data-nav="games" class="nav-on"><span class="bic"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#dc2626" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="4.5 3.2"/><circle cx="12" cy="12" r="4.2" fill="#ffffff"/></svg></span>Books</button>
   <span class="nav-orb-wrap"><button class="nav-orb" data-nav="home" aria-label="CONGO home">C</button></span>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
@@ -818,7 +821,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 128; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 129; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3348,7 +3351,16 @@ function applyAvatar(){
     else { img.hidden = true; img.removeAttribute("src"); }
   }
   if (icon) icon.style.display = data ? "none" : "";
+  const navImg = document.getElementById("navAvatarImg");
+  const navIcon = document.getElementById("navAvatarIcon");
+  if (navImg){
+    if (data){ navImg.src = data; navImg.hidden = false; }
+    else { navImg.hidden = true; navImg.removeAttribute("src"); }
+  }
+  if (navIcon) navIcon.style.display = data ? "none" : "";
 }
+document.addEventListener("DOMContentLoaded", () => applyAvatar());
+applyAvatar();
 async function handleAvatarFile(file){
   const msgEl = document.getElementById("avatarMsg");
   const fail = (m, bomb) => { if (msgEl) msgEl.innerHTML = bomb ? '<span class="avatar-msg-bomb">💣</span> <b>' + esc(m) + '</b>' : esc(m); };
