@@ -1,8 +1,8 @@
 {
-  "build": 215,
+  "build": 216,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 215: Tennis (ATP + WTA) and Cricket added to the sport tabs. Tennis reuses the individual-athlete board (Win/Sets Won/Games Won vs next opponent, career head-to-head from two harvested tour seasons, full ESPN rankings + all tour-event players in the favorite-player picker; tennis has no teams). Cricket discovers ESPN's currently-active professional series worldwide, harvests recent completed matches, and parses scorecards into Batting Runs / Bowling Wickets per player vs the next opposing team - with cricket teams and players in the favorite pickers. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "65f146a622e0f5be016652d1c414d840125e68fd5be9f626e098f24c80b09ea1",
-  "sig": "AQwp+bEtfxIcevBCxF/f9uWEkYX7w9befRMYcr+f4Rno9zMKkgTpxWYXTITRlHMG9XL/PXU07GVi+v/hxn9jaQ=="
+  "notes": "Build 216: ProphetX app-download QR wall fixed - ProphetX now always opens in the wide desktop layout at its /login route (phone-width triggers its 'screen too small' wall with no web login; view toggle hidden for this book), plus a general app-wall watchdog that auto-switches any book showing a download-app wall ('too small for the web platform' / 'Mobile web is coming soon') to desktop. Audit corrections: Circa login/dash no longer point at its app-download page (homepage Log In instead), Novig -> /login, OG -> /auth, theScore Bet -> /login (and desktop default). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "e07464646df9ecfd09cbb98bd96c761a5c8817313981ffca1e0ad76d348ed51c",
+  "sig": "aIOwZPWWwHd1954H2rv3OF/hY6yVrr3hx4fKbDzXW/rBFEy09ogEQizT4E5eadOkrVzTlM8wkRNiWw5QLxOWOA=="
 }

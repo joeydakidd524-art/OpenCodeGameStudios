@@ -321,6 +321,7 @@ public class ArticleActivity extends Activity {
     private String desktopUa = null;
     private boolean cfRetried = false;
     private boolean pxResetDone = false;
+    private boolean appWallSwitched = false;
     private Button modeBtn = null;
     private Button zoomOutBtn = null;
     private Button zoomInBtn = null;
@@ -467,12 +468,20 @@ public class ArticleActivity extends Activity {
             String prefView = getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).getString("view_" + bookIdExtra, "");
             if ("desktop".equals(prefView)) desktopView = true;
             else if ("mobile".equals(prefView)) desktopView = false;
-            else desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra));
-        }catch(Exception ignored){ desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra)); }
+            else desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra));
+        }catch(Exception ignored){ desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra)); }
         if ("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra)) {
             // PerimeterX-heavy books: their bot check fails press-&-hold when a desktop UA hits a touchscreen
             // phone, so these always cold-start in mobile view (the in-session toggle still works).
             desktopView = false;
+        }
+        if ("prophetx".equals(bookIdExtra)) {
+            // ProphetX's web platform refuses phone-width screens with an app-download QR wall
+            // ("screen too small for the web platform") and offers no web login there, so it always
+            // runs in the wide desktop layout with the innerWidth/screen shim. The view toggle is
+            // hidden for this book below so it cannot be switched back into the wall.
+            desktopView = true;
+            try{ getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, "desktop").apply(); }catch(Exception ignored){}
         }
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
@@ -540,7 +549,7 @@ public class ArticleActivity extends Activity {
                 applyViewMode(true);
                 updateModeBtn();
             });
-            toolbar.addView(modeBtn);
+            if (!"prophetx".equals(bookIdExtra)) toolbar.addView(modeBtn);
             updateModeBtn();
         }
 
@@ -722,8 +731,8 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if (desktopView && !("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}}catch(e){}})();", null); }catch(Exception ignored){} }
-                if (desktopView && ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
+                if (desktopView && !("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}}catch(e){}})();", null); }catch(Exception ignored){} }
+                if (desktopView && ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
                 if (geoShim != null && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra))) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
@@ -757,6 +766,22 @@ public class ArticleActivity extends Activity {
                         });
                     } catch (Exception ignored) {}
                 }, 12000); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        if (appWallSwitched || web == null) return;
+                        v.evaluateJavascript("(function(){var t=(document.body&&document.body.innerText||'').toLowerCase();return /too small for the web platform|better on your phone|mobile web is coming soon|scan the code to/.test(t);})()", r -> {
+                            try {
+                                if (r != null && r.contains("true")) {
+                                    appWallSwitched = true;
+                                    desktopView = true;
+                                    try{ getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, "desktop").apply(); }catch(Exception ignored){}
+                                    applyViewMode(true);
+                                    updateModeBtn();
+                                }
+                            } catch (Exception ignored) {}
+                        });
+                    } catch (Exception ignored) {}
+                }, 5000); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
                 }
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
@@ -910,7 +935,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 229 --version-name 3.209 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 230 --version-name 3.210 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

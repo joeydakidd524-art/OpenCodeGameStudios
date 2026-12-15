@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 215;
+    var BUNDLED_BUILD = 216;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1054,7 +1054,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 215; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 216; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1722,14 +1722,14 @@ const BOOKMAKERS = [
   { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/", dash: "https://kalshi.com/markets" },
   { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.us/", home: "https://polymarket.us/", dash: "https://polymarket.us/portfolio" },
   { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://app.underdogfantasy.com/login", home: "https://underdogfantasy.com/", dash: "https://app.underdogsports.com/" },
-  { id: "thescore", name: "theScore Bet", icon: "📱", logo: "book-thescore.png", login: "https://www.thescore.bet/", home: "https://www.thescore.bet/", dash: "https://www.thescore.bet/" },
+  { id: "thescore", name: "theScore Bet", icon: "📱", logo: "book-thescore.png", login: "https://www.thescore.bet/login", home: "https://www.thescore.bet/", dash: "https://www.thescore.bet/" },
   { id: "onyx", name: "Onyx Odds", icon: "💠", logo: "book-onyx.png", login: "https://onyxodds.com/", home: "https://onyxodds.com/", dash: "https://onyxodds.com/" },
-  { id: "prophetx", name: "ProphetX", icon: "✳️", logo: "book-prophetx.png", login: "https://www.prophetx.co/", home: "https://www.prophetx.co/", dash: "https://www.prophetx.co/" },
-  { id: "novig", name: "Novig", icon: "🎯", logo: "book-novig.png", login: "https://novig.com/", home: "https://novig.com/", dash: "https://novig.com/" },
-  { id: "og", name: "OG Prediction Market", icon: "🏅", logo: "book-og.png", login: "https://og.com/", home: "https://og.com/", dash: "https://og.com/" },
+  { id: "prophetx", name: "ProphetX", icon: "✳️", logo: "book-prophetx.png", login: "https://www.prophetx.co/login", home: "https://www.prophetx.co/", dash: "https://www.prophetx.co/" },
+  { id: "novig", name: "Novig", icon: "🎯", logo: "book-novig.png", login: "https://novig.com/login", home: "https://novig.com/", dash: "https://novig.com/" },
+  { id: "og", name: "OG Prediction Market", icon: "🏅", logo: "book-og.png", login: "https://og.com/auth", home: "https://og.com/", dash: "https://og.com/" },
   { id: "betrivers", name: "BetRivers", icon: "🌊", logo: "book-betrivers.png", login: "https://www.betrivers.com/", home: "https://www.betrivers.com/", dash: "https://www.betrivers.com/" },
   { id: "ballybet", name: "Bally Bet", icon: "🎰", logo: "book-ballybet.png", login: "https://play.ballybet.com/account/log-in", home: "https://www.ballybet.com/", dash: "https://play.ballybet.com/sports" },
-  { id: "circa", name: "Circa Sports", icon: "🎲", logo: "book-circa.png", login: "https://www.circasports.com/circa-sports-app", home: "https://www.circasports.com/", dash: "https://www.circasports.com/circa-sports-app" },
+  { id: "circa", name: "Circa Sports", icon: "🎲", logo: "book-circa.png", login: "https://www.circasports.com/", home: "https://www.circasports.com/", dash: "https://www.circasports.com/" },
   { id: "superbook", name: "SuperBook", icon: "🏟️", logo: "book-superbook.png", login: "https://sportsbook.caesars.com/login", home: "https://sportsbook.caesars.com/", dash: "https://sportsbook.caesars.com/sportsbook" },
   { id: "prizepicks", name: "PrizePicks", icon: "🔥", logo: "book-prizepicks.png", login: "https://app.prizepicks.com/login", home: "https://www.prizepicks.com/", dash: "https://app.prizepicks.com/board" },
   { id: "betparx", name: "betPARX", icon: "⭐", logo: "book-betparx.png", login: "https://www.betparx.com/", home: "https://www.betparx.com/", dash: "https://www.betparx.com/" },
