@@ -389,7 +389,7 @@ public class ArticleActivity extends Activity {
 
     private void probeBookAuthState(WebView v) {
         try {
-            v.evaluateJavascript("(function(){try{var scope=document.querySelector('header')||document.querySelector('nav')||document.body;if(!scope)return '{}';var st=(scope.innerText||'').toLowerCase();var els=scope.querySelectorAll('a,button,[role=\"button\"]');var loginBtn=false;for(var i=0;i<els.length;i++){var x=(els[i].innerText||'').trim().toLowerCase();if(x==='log in'||x==='login'||x==='sign in'||x==='sign up'||x==='join'||x==='join now'){loginBtn=true;break;}}var markers=/log out|sign out|my account|my bets|deposit|cashier|my portfolio/.test(st)||!!scope.querySelector('img[alt*=\"avatar\" i],[aria-label*=\"account\" i],[aria-label*=\"profile\" i]');var path=(location.pathname||'').toLowerCase();var dashPath=/(portfolio|account|my-bets|cashier|wallet|dashboard)/.test(path)&&!/(login|sign-in|signin)/.test(path);return JSON.stringify({loginBtn:loginBtn,markers:markers,dashPath:dashPath});}catch(e){return '{}';}})();", r -> {
+            v.evaluateJavascript("(function(){try{var scope=document.querySelector('header')||document.querySelector('nav')||document.body;if(!scope)return '{}';var st=(scope.innerText||'').toLowerCase();var els=scope.querySelectorAll('a,button,[role=\"button\"]');var loginBtn=false;for(var i=0;i<els.length;i++){var el=els[i];var x=(el.innerText||'').trim().toLowerCase();if(!(x==='log in'||x==='login'||x==='sign in'||x==='sign up'||x==='join'||x==='join now'))continue;var r=null;try{r=el.getBoundingClientRect();}catch(e){}if(r&&(r.width===0||r.height===0||r.top>180))continue;loginBtn=true;break;}var markers=/log out|sign out|my account|my bets|deposit|cashier|my portfolio|balance|wallet|open bets|account settings/.test(st)||!!scope.querySelector('img[alt*=\"avatar\" i],[aria-label*=\"account\" i],[aria-label*=\"profile\" i],[aria-label*=\"balance\" i],[aria-label*=\"wallet\" i],[data-testid*=\"account\" i],[data-testid*=\"profile\" i],[data-testid*=\"balance\" i],[data-testid*=\"wallet\" i],[class*=\"avatar\" i]');var path=(location.pathname||'').toLowerCase();var dashPath=/(portfolio|account|my-bets|cashier|wallet|dashboard)/.test(path)&&!/(login|sign-in|signin)/.test(path);return JSON.stringify({loginBtn:loginBtn,markers:markers,dashPath:dashPath});}catch(e){return '{}';}})();", r -> {
                 try {
                     String s = r != null ? r.replace("\\\"", "\"") : "";
                     boolean loginBtn = s.contains("\"loginBtn\":true");
@@ -745,6 +745,7 @@ public class ArticleActivity extends Activity {
                 if (isBook) {
                     try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 1500); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 3500); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 6500); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                     try {
                         if (pxResetDone || web == null) return;
@@ -935,7 +936,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 234 --version-name 3.214 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 235 --version-name 3.215 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

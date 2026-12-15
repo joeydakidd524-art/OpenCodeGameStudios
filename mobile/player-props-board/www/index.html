@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 220;
+    var BUNDLED_BUILD = 221;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1069,7 +1069,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 220; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 221; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1800,11 +1800,21 @@ function checkBookReturn(){
       if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(linksD[bid])); }catch(err){} }
       lk = linksD[bid];
     }
+    if (authState === "in" && lk && lk.user && !lk.verified){
+      const linksA = loadBooksLinks();
+      linksA[bid].verified = true;
+      linksA[bid].ts = Date.now();
+      saveBooksLinks(linksA);
+      if (bid === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(linksA[bid])); }catch(err){} }
+      lk = linksA[bid];
+    }
     _bookExpanded = bid;
     renderBooks();
     const row = document.querySelector('[data-book="' + bid + '"]');
     const msg = row && row.querySelector(".book-msg");
-    if (msg && lk){
+    if (msg && !lk && authState === "in"){
+      msg.textContent = "You’re signed in to " + bk.name + " inside CONGO — enter your " + bk.name + " username/email above and tap Verify to link it here.";
+    } else if (msg && lk){
       msg.textContent = authState === "out"
         ? (bk.name + " shows a login prompt right now, so CONGO marked it Not linked. Tap Sign in, log in on their page, then tap Verify.")
         : bookIsVerified(lk)

@@ -1,8 +1,8 @@
 {
-  "build": 220,
+  "build": 221,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 220: PSA 10 Gem Slab First Edition description replaced ('Lifetime badge: Congrats! This badge is the very first badge meaning you were here from the beginning... On sale until April, 2027.') and purchase window moved to April 1, 2027 - on that date the badge listing is automatically deleted from the shop and can never be bought again (purchases started before the deadline still complete; existing owners keep their lifetime badge). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "277c80141c4a638b7b61de4728763b77b915816421e7301b3b2d94263e6618f0",
-  "sig": "3e2SO8Z+p1/R5GhDTxgepKiJpgbd9vdFEc63IEJXqxjT8AzRjclnKWBk9T9+3q/IDO7E3i5Mkyg5mp5eTYleFQ=="
+  "notes": "Build 221: Book linking fixed for Bally-style logged-in headers - native probe now ignores off-screen/footer login links, recognizes balance/wallet/avatar account markers, re-probes at 6.5s for late-rendering apps, and CONGO auto-verifies the link when the book page confidently shows a signed-in state on return (manual Verify remains for weaker signals; a confident signed-out probe still blocks). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "8208e62734def22ee9804af039599f27d39556c596637463c83362dfbf9b8d6e",
+  "sig": "DA0NUcsEl3Xx3til27W7+Vn52JrYjL+8cRD0DtUTS8zYzgipfQ7xhSxLSefuY+SKqh9KYzpX6QKVo0l5xyVPvw=="
 }
