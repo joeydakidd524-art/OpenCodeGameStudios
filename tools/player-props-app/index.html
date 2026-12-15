@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 191;
+    var BUNDLED_BUILD = 193;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -62,7 +62,7 @@ window.hideSplash = function(force){
     window.setSplashProgress(startDisp + (100 - startDisp) * eased);
   }, 70);
 };
-setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000);
+setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000);
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -1002,7 +1002,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 191; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 193; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3790,13 +3790,20 @@ function authSalt(){
 }
 async function hashPassword(pw){
   const salt = authSalt();
-  try{
-    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pw));
-    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
-  }catch(e){
+  const fallback = () => {
     let h = 5381; const str = salt + ":" + pw;
     for (let i = 0; i < str.length; i++) h = ((h << 5) + h + str.charCodeAt(i)) >>> 0;
     return "dj" + h.toString(16);
+  };
+  try{
+    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return fallback();
+    const buf = await Promise.race([
+      crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + pw)),
+      new Promise((_, rej) => setTimeout(() => rej(new Error("hash-timeout")), 2500))
+    ]);
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }catch(e){
+    return fallback();
   }
 }
 function authError(msg){
@@ -3852,7 +3859,10 @@ async function initAuth(){
       return finishAuth(nm);
     }
   }catch(e){}
-  showAuthGate();
+  try{ showAuthGate(); }catch(e){
+    try{ const pk = document.getElementById("namePicker"); if (pk) pk.classList.remove("hidden"); }catch(e2){}
+    try{ if (window.hideSplash) window.hideSplash(true); }catch(e2){}
+  }
 }
 const CONGO_DIAMOND_SVG = '<svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/></svg>';
 const LANGS = {
@@ -3965,6 +3975,7 @@ function showAuthGate(){
   if (err){ err.hidden = true; err.textContent = ""; }
   ["authPw", "authPw2"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
   picker.classList.remove("hidden");
+  if (window.hideSplash) window.hideSplash(true);
   /* No programmatic autofocus: Android only raises the keyboard on a real tap. */
 }
 async function finishAuth(name){
