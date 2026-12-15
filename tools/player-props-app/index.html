@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 171;
+    var BUNDLED_BUILD = 172;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -283,7 +283,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .terms-body h4{color:var(--txt);margin:18px 0 6px}
   .terms-body p{margin:0 0 10px}
   .terms-open{color:var(--acc);font-size:11.5px}
-  #chatReward{font-size:12.5px;color:var(--acc);font-weight:700}
   /* === Futuristic 2029 skin over Juice-style layout: slate deep-navy cards, cyan/violet accents, compact chips, bottom nav === */
   :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--panel2:rgba(23,32,64,.72);--line:rgba(103,210,255,.18);--line2:rgba(167,139,250,.28);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#22d3ee;--vio:#a78bfa;--mag:#f472b6;--grn:#34f5c5}
   body{padding-bottom:92px}
@@ -395,8 +394,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .profile-head{display:flex;gap:14px;align-items:flex-start}
   .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
-  .xp-bar{height:8px;background:rgba(255,255,255,.10);border-radius:99px;overflow:hidden;margin:8px 0 6px;min-width:170px}
-  .xp-bar>i{display:block;height:100%;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);border-radius:99px;transition:width .4s ease}
   .profile-sec{margin-top:24px}
   .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
   .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:248px;overflow-y:auto}
@@ -740,7 +737,6 @@ try{
 </div>
 <header>
   <h1><span class="congo-brand">Congo<svg class="congo-diamond" viewBox="0 0 32 40" aria-hidden="true"><path d="M16 1 L27 13 L16 39 L5 13 Z" fill="#e11d2e"/><path d="M16 1 L27 13 L16 17 Z" fill="#f43f5e"/><path d="M5 13 L16 17 L16 39 Z" fill="#b91c1c"/><path d="M16 17 L27 13 L16 39 Z" fill="#991b1b"/><path d="M16 1 L12 13 L16 17 Z" fill="#fda4af"/></svg></span> <span class="dot">●</span> Vs Opponent Median Board</h1>
-  <span class="hud-pill" id="hudLevel">⭐ Lv 1</span>
 </header>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
@@ -834,8 +830,6 @@ try{
       <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap to change</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
       <div style="flex:1;min-width:0">
         <div id="profileName" class="profile-name">Fan</div>
-        <div id="profileLevel" class="small"></div>
-        <div class="xp-bar"><i id="profileXpFill" style="width:0%"></i></div>
         <div id="profileSince" class="small"></div>
       </div>
     </div>
@@ -916,7 +910,7 @@ try{
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
-  <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
+  <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
@@ -961,10 +955,10 @@ try{
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
     <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO.</p>
-    <p>Rewards (XP, levels, badges) are virtual recognition inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
+    <p>Purchased items and badges from the Premium Shop are virtual items inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
-    <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, XP and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
+    <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, purchased items and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
     <p>Questions: contact the app developer via the store listing.</p>
   </div>
 </div>
@@ -974,7 +968,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 171; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 172; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3152,7 +3146,6 @@ function openChat(key, title){
   setOutArmed(false);
   renderPremiumTray();
   updateChatNameBadge();
-  updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
   subscribeChat(key);
@@ -3172,9 +3165,9 @@ const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$0.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
   { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
-  { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer, and +50% XP." },
-  { id: "bolt", name: "Thunder Bolt", price: "$2.99", purpose: "Pure electric energy — animated bolt emote, charged nameplate, and +50% XP." },
-  { id: "baller", name: "Flame Baller", price: "$3.99", purpose: "For hoop heads: flaming ball emote, heated nameplate, and +50% XP." },
+  { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer." },
+  { id: "bolt", name: "Thunder Bolt", price: "$2.99", purpose: "Pure electric energy — animated bolt emote, charged nameplate." },
+  { id: "baller", name: "Flame Baller", price: "$3.99", purpose: "For hoop heads: flaming ball emote, heated nameplate." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
 ];
 const STORE_CHECKOUT_URLS = {}; /* owner: paste Stripe Payment Links per item id to go live */
@@ -3196,7 +3189,6 @@ function premiumSvg(id, size){
 function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v2") || "{}") || {}; }catch(e){ return {}; } }
 function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); }
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
-function hasPremium(){ return ownedPremiumItems().length > 0; }
 function premiumForMsg(m, mine){
   if (m.premium && PREMIUM_ITEMS.some(x => x.id === m.premium)){
     if (!(mine && m.premium === "psa10" && !badgeEquipped("psa10"))) return m.premium;
@@ -3604,7 +3596,6 @@ function sendChat(){
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
   const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [], premium: primaryPremiumId(), replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
-  awardXP(hasPremium() ? 15 : 10);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
@@ -3613,32 +3604,7 @@ function sendChat(){
   sendPresence(false);
   clearChatReply();
 }
-let rewardsCache = null;
-function loadRewards(){
-  if (rewardsCache) return rewardsCache;
-  try{ rewardsCache = JSON.parse(localStorage.getItem("pb_rewards") || "null"); }catch(e){}
-  if (!rewardsCache || typeof rewardsCache.xp !== "number") rewardsCache = { xp: 0, awarded: {} };
-  return rewardsCache;
-}
-function saveRewards(){ try{ localStorage.setItem("pb_rewards", JSON.stringify(rewardsCache)); }catch(e){} }
-function levelFor(xp){ return xp >= 400 ? { n: 4, t: "Legend" } : xp >= 150 ? { n: 3, t: "Hot Hand" } : xp >= 50 ? { n: 2, t: "Sharp" } : { n: 1, t: "Rookie" }; }
-function awardXP(n, key){
-  const r = loadRewards();
-  if (key){ if (r.awarded[key]) return; r.awarded[key] = 1; }
-  r.xp += n;
-  saveRewards();
-  updateRewardUI();
-}
-function updateRewardUI(){
-  const r = loadRewards();
-  const lv = levelFor(r.xp);
-  const next = [50, 150, 400][lv.n - 1] || 400;
-  const txt = "⭐ Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP" + (lv.n < 4 ? " \u00b7 " + Math.max(0, next - r.xp) + " to Lv" + (lv.n + 1) : " \u00b7 max level");
-  const el = document.getElementById("chatReward");
-  if (el) el.textContent = txt;
-  const hud = document.getElementById("hudLevel");
-  if (hud) hud.textContent = "\u2b50 Lv" + lv.n + " \u00b7 " + r.xp + " XP";
-}
+try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 const NAME_A = ["Turbo", "Lucky", "Neon", "Sharp", "Golden", "Cosmic", "Rapid", "Bold", "Swift", "Mighty"];
 const NAME_B = ["Tiger", "Falcon", "Viper", "Lynx", "Cobra", "Panda", "Orca", "Bolt", "Comet", "Raven"];
 function randomNames(){
@@ -3795,7 +3761,6 @@ async function finishAuth(name){
   if (picker) picker.classList.add("hidden");
   const cnt = document.getElementById("chatNameText");
   if (cnt) cnt.textContent = name;
-  awardXP(5, "welcome");
   if (window.hideSplash) window.hideSplash();
 }
 async function submitAuth(){
@@ -4089,7 +4054,7 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
   const list = emo === "❤️" ? [...new Set([...(m.likes || []), ...(m.reactions[emo] || [])])] : (m.reactions[emo] || []);
   const i = list.indexOf(did);
   let on;
-  if (i >= 0){ list.splice(i, 1); on = false; } else { list.push(did); on = true; awardXP(hasPremium() ? 3 : 2); }
+  if (i >= 0){ list.splice(i, 1); on = false; } else { list.push(did); on = true; }
   m.reactions[emo] = list;
   if (emo === "❤️") m.likes = [...list];
   saveComments(all);
@@ -4351,14 +4316,6 @@ function showProfile(){
   try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
   const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
   applyAvatar();
-  const r = loadRewards(); const lv = levelFor(r.xp);
-  const pl = document.getElementById("profileLevel");
-  if (pl) pl.textContent = "\u2b50 Lv" + lv.n + " " + lv.t + " \u00b7 " + r.xp + " XP" + (lv.n < 4 ? " \u00b7 " + Math.max(0, [50, 150, 400][lv.n - 1] - r.xp) + " to Lv" + (lv.n + 1) : " \u00b7 max level");
-  const bases = [0, 50, 150, 400];
-  const curBase = bases[lv.n - 1] || 0;
-  const nextBase = bases[lv.n] || curBase;
-  const fill = document.getElementById("profileXpFill");
-  if (fill) fill.style.width = (lv.n >= 4 ? 100 : Math.min(100, Math.max(0, (r.xp - curBase) / Math.max(1, nextBase - curBase) * 100))) + "%";
   const sinceEl = document.getElementById("profileSince");
   if (sinceEl){
     let since = "";

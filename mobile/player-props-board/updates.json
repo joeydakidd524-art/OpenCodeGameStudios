@@ -1,8 +1,8 @@
 {
-  "build": 171,
+  "build": 172,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 171: Fire Ice Block repriced to $0.99. PSA 10 Gem Slab is now a lifetime badge - locked next to your name in chat, with a new My Badges section on Profile listing only purchased badges and a show/take-out toggle; its purchase window closes Dec 15, 2027, after which it is gone forever and can never be bought again (existing owners keep it for life). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "cb7bce1d83bda8f53861b5fcc74b7e31d2b131d98d20008c01d4a03d1c31a7b0",
-  "sig": "sCnhP3msr/FEJwo7ylavqRfeYrcYbpEmZDp+YgExTA1uawy/OpgrXcZMDWvGxeEdbgjjsIxA4/jYl0sxWQbywg=="
+  "notes": "Build 172: XP and user levels removed entirely - no level pill, profile level/XP bar, chat reward label, or XP awards; stored pb_rewards data is wiped on upgrade. The app is purchases-only now: Premium Shop consumables and lifetime badges work exactly as before. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "18550cba4d52809c3dff559ca4619bcb11dfd265846534cdc7c75d0a796efb38",
+  "sig": "E8Ido2EAQBlegjFJBcuaweXVWI/vNgGuHI0VEaE5++EqY9ZxodDxczA6UJCOqz9Pathz2Rfdk/dgx32h9ETNeg=="
 }
