@@ -600,6 +600,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .chat-viewers{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.13);border-radius:999px;padding:4px 10px;white-space:nowrap}
 
   .disclaimer-note{font-size:11px;line-height:1.5;color:#8ea6c8;margin-top:6px}
+
+  .off-news-item{display:block;padding:10px 2px;border-bottom:1px solid rgba(103,210,255,.12);color:inherit;text-decoration:none}
+  .off-news-item b{font-size:14px;line-height:1.4}
+  .off-move{padding:7px 2px;border-bottom:1px solid rgba(103,210,255,.08);font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -652,6 +656,10 @@ try{
       <h2 id="offTitle"></h2>
       <p><span class="count" id="offDays"></span> <span id="offWhen"></span></p>
       <p id="offBody"></p>
+      <div class="profile-sec-title" style="margin-top:16px">📰 Latest headlines</div>
+      <div id="offseasonNews" class="status">Loading headlines…</div>
+      <div class="profile-sec-title" style="margin-top:16px">🔁 Latest moves &amp; transactions</div>
+      <div id="offseasonMoves" class="status">Loading latest moves…</div>
     </div>
   </section>
 
@@ -842,7 +850,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 137; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 139; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -967,9 +975,9 @@ const SPORTS = {
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
       {key:"judge",label:"Judge Score (total)",get:s=>anyVal(s,"judge")},
       {key:"rounds",label:"Rounds Fought",get:s=>anyVal(s,"rounds")} ] },
-  wnba:{ label:"WNBA", logo:{league:"wnba", key:"abbr"}, roster:true, emoji:"🏀", tint:"rgba(249,115,22,.18)", kalshi:{PTS:"KXWNBAPTS",REB:"KXWNBAREB"}, offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
+  wnba:{ label:"WNBA", path:"basketball/wnba", logo:{league:"wnba", key:"abbr"}, roster:true, emoji:"🏀", tint:"rgba(249,115,22,.18)", kalshi:{PTS:"KXWNBAPTS",REB:"KXWNBAREB"}, offseason:true, start:"2027-05-07", whenTxt:"until the expected 2027 opening tip — May 7, 2027",
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
-  mlb:{ label:"MLB", logo:{league:"mlb", key:"abbr"}, roster:true, emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
+  mlb:{ label:"MLB", path:"baseball/mlb", logo:{league:"mlb", key:"abbr"}, roster:true, emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" }
 };
 const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
@@ -988,6 +996,19 @@ function buildTabs(){
     nav.appendChild(b);
   });
 }
+function renderOffseasonFeeds(k){
+  const newsEl = document.getElementById("offseasonNews");
+  const movesEl = document.getElementById("offseasonMoves");
+  if (newsEl){
+    const arts = newsCache[k] || [];
+    newsEl.innerHTML = arts.length ? arts.slice(0, 10).map(a => `<a class="off-news-item" href="${esc(a.url || "#")}"><b>${esc(a.headline)}</b><span class="small"> · ${esc(timeAgo(a.published))} · ESPN</span></a>`).join("") : `<div class="small">Loading latest ${esc(SPORTS[k].label)} headlines…</div>`;
+  }
+  if (movesEl){
+    const tx = txBySport[k] || {};
+    const list = Array.isArray(tx.list) ? tx.list : [];
+    movesEl.innerHTML = list.length ? list.slice(0, 10).map(mv => `<div class="off-move"><span class="small">${esc(fmtDate(mv.date))}</span> ${esc(mv.description)}</div>`).join("") : `<div class="small">Loading latest moves…</div>`;
+  }
+}
 function showOffseason(k){
   const cfg = SPORTS[k];
   $("boardCard").classList.add("hidden");
@@ -1000,6 +1021,10 @@ function showOffseason(k){
   $("stGames").textContent = "0"; $("stPlayers").textContent = "—"; $("stRows").textContent = "0"; $("stUpdated").textContent = "—";
   $("status").textContent = "Offseason — no live board. See heading above for when the season starts again.";
   renderNews(); fetchNews(k).then(renderNews);
+  renderOffseasonFeeds(k);
+  fetchNews(k).then(() => { if (cur === k) renderOffseasonFeeds(k); });
+  fetchTransactions(k, false).then(() => { if (cur === k) renderOffseasonFeeds(k); });
+  fetchRosters(k, false);
   setProg(100);
 }
 function setProg(p){ $("prog").style.width = p + "%"; if (window.setSplashProgress) window.setSplashProgress(p); }
@@ -1948,14 +1973,14 @@ async function fetchTransactions(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return;
   if (!force && txBySport[key] && Date.now() - txTs[key] < 2*3600000) return;
-  const ck = "propsTx.v1." + key;
+  const ck = "propsTx.v2." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
       if (c && Date.now() - c.ts < 2*3600000){ txBySport[key] = c.data; txTs[key] = c.ts; return; }
     }catch(e){}
   }
-  const byId = {}, byName = {};
+  const byId = {}, byName = {}, txList = [];
   try{
     for (let pg = 1; pg <= 3; pg++){
       const d = await fetchJSON(`${API}${cfg.path}/transactions?pageIndex=${pg}&pageSize=25`);
@@ -1964,6 +1989,7 @@ async function fetchTransactions(key, force){
       for (const tx of list){
         const when = new Date(tx.date).getTime();
         if (!isFinite(when) || Date.now() - when > 60*86400000) continue;
+        if (txList.length < 20) txList.push({ date: tx.date || "", description: tx.description || "" });
         const teamObj = tx.team || {};
         const desc = tx.description || "";
         const addMove = (names, entry) => {
@@ -1994,7 +2020,7 @@ async function fetchTransactions(key, force){
       }
     }
   }catch(e){}
-  txBySport[key] = { byId, byName };
+  txBySport[key] = { byId, byName, list: txList };
   txTs[key] = Date.now();
   try{ localStorage.setItem(ck, JSON.stringify({ ts: Date.now(), data: txBySport[key] })); }catch(e){}
 }
@@ -3171,6 +3197,7 @@ async function refreshRostersEtc(force){
     const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !SPORTS[k].offseason);
     for (let i = 0; i < others.length; i += 2) await Promise.allSettled(others.slice(i, i + 2).map(k => fetchInjuries(k, true)));
     if (sp === cur && rowsCache.length) scheduleRebuild();
+    if (SPORTS[sp] && SPORTS[sp].offseason && sp === cur){ renderOffseasonFeeds(sp); fetchNews(sp, true).then(() => renderOffseasonFeeds(sp)).catch(() => {}); }
   }catch(e){}
   _rosterRefreshInFlight = false;
 }
@@ -3696,7 +3723,7 @@ document.getElementById("wireScores")?.addEventListener("click", (e) => {
 document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden"));
 document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); });
 document.addEventListener("click", (e) => {
-  const link = e.target.closest && e.target.closest("#newsList a");
+  const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");
   if (!link) return;
   e.preventDefault();
   const url = link.href;

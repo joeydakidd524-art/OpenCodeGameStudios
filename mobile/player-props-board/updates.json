@@ -1,8 +1,8 @@
 {
-  "build": 137,
+  "build": 139,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 137: chat composer slimmed for more comment space - preset emoji row removed entirely (phone keyboard emoji key still available), Chatting-as line made compact, footer spacing/input tightened. Message reactions under comments unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "0fc585140c7d7d58f90201b2bca15c984aa74aca6bdb8a759c06864b2d55aa74",
-  "sig": "ORptnR4JMzQX6wMCUqihZvQmlQ8tQRPuiRf1+SRll0iZAfP/sQt0ML4CeKJOMrXYdaE/7or3Iwqfiz8Nw+Xleg=="
+  "notes": "Build 139: offseason feeds actually load now - WNBA/MLB configs were missing their ESPN path, so news/transactions/roster fetches silently skipped; added basketball/wnba and baseball/mlb paths. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "bdde32b64b1bfafc4dd49f462a4f4dcda1fc26c3e3dbe9eae34eb28480fa10ab",
+  "sig": "4nkAq9/NkiN5NjNNBfKk4iY3LTOkUwBz39qqmARl2+WXNcrNsEEEmazdsXo4bjxPOqvThHWWcm4a4Id82o/pMw=="
 }
