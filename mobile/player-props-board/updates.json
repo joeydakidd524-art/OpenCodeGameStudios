@@ -1,8 +1,8 @@
 {
-  "build": 162,
+  "build": 163,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 162: scroll audit fix - chat messages and Terms body (flex-column children) now have min-height:0 + flex sizing so they shrink and scroll internally instead of clipping/overflowing. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2e6bcf3f1a7d5bcb69cee1fcec5380fa751d424e6dabab98a2a04e5d205be553",
-  "sig": "5lRnZy4pcvpa3+B2hDf2MulzBeaTfCMzboTTHRwDSb3H9XwoKpZc0F36uIINKI7zSNXxjbyslu/Cyi2IojilnA=="
+  "notes": "Build 163: Premium Chat Shop under Connected Accounts - six original sports collectible emotes (Heisman Gold, PSA 10 Gem Slab, Champ Belt, MVP Crown, Thunder Bolt, Flame Baller) with secure-checkout sheet; owning any item unlocks animated chat emotes via the premium tray, nameplate flair, glowing messages, and +50% message XP. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0488425add49670b2906e50c07e02ab34118420ea6525768e11f1c7019ba0ca2",
+  "sig": "RNne4k70BKMRv+/YT2TY1hUi+xCEiAY44XYQOhtSmgEYebSj9FxEHuUVGmNQMFsAZZ9+j/dlrkbDYJQ5We3BAA=="
 }
