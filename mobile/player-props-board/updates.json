@@ -1,8 +1,8 @@
 {
-  "build": 147,
+  "build": 148,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 147: refresh disclaimer moved into the controls card directly under the Reload live data button (where users look for it) - statistics refresh automatically in the background; tap Reload live data for the very latest live data. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "38cad468d6235702eef7aa1abba0220bcd12c83876a3509be49fc5225f178c7c",
-  "sig": "XVGSZompPGzyNVySUo6EyVfixKl89VaabTWh6vf1BLf4Qpnx0vm98Y7mh4nTcqgi07A9YFoAbb7t2D0wB5YDbw=="
+  "notes": "Build 148: athlete and fighter photos now show next to names throughout the stats board - circular headshot faces on every board row (all sports, including roster-seeded players via ESPN roster photos) and on UFC leaderboard rows, with team-logo/glove fallbacks when no photo exists. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "cac81cb6f25dc527ebff219560eb4d435075ba92e4d5bf0de515e20ccd5daa84",
+  "sig": "sw3EzlgusaTgyrNAZmxh2mOzIoA6b4CoVwnOuKW0JdZ+odh78JUYyDC/ld3R0uyl5QetRUYlNUoaopMVjswHwQ=="
 }
