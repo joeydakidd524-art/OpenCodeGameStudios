@@ -1,8 +1,8 @@
 {
-  "build": 146,
+  "build": 147,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 146: new Oddsmaker logo lockup - silver horse head (metallic gradient, dark mane) with the ODDS/MAKER wordmark on top, in the tab bar and sheet header. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "4598a092da671de28953e61b614ba90beb8e57489c4f5ec94c047cf416d2e1ab",
-  "sig": "OMdZBnRXdgM40xa41qyf8BJ4vHut25Ki/E7sJ62/dgyzWg8aO/Dpf3W+T/Lw8sa+4zcvg23O7gCKDfOOcD56lQ=="
+  "notes": "Build 147: refresh disclaimer moved into the controls card directly under the Reload live data button (where users look for it) - statistics refresh automatically in the background; tap Reload live data for the very latest live data. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "38cad468d6235702eef7aa1abba0220bcd12c83876a3509be49fc5225f178c7c",
+  "sig": "XVGSZompPGzyNVySUo6EyVfixKl89VaabTWh6vf1BLf4Qpnx0vm98Y7mh4nTcqgi07A9YFoAbb7t2D0wB5YDbw=="
 }

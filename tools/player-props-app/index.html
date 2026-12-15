@@ -653,7 +653,6 @@ try{
     <div class="statbar"><span><b id="stGames">—</b> games</span><span><b id="stPlayers">—</b> players</span><span><b id="stRows">—</b> shown</span><span>updated <span id="stUpdated">—</span></span></div>
     <div class="bar"><i id="prog"></i></div>
     <div class="status" id="status">Pick a sport above. In-season boards load automatically.</div>
-    <div class="disclaimer-note">ℹ️ Live data refreshes automatically in the background. For the very latest statistics, rosters, and injury updates, tap “Reload live data.”</div>
   </section>
 
   <section class="card hidden" id="offseasonCard">
@@ -682,6 +681,7 @@ try{
     <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
     <div class="controls">
       <button class="act" id="reload">↻ Reload live data</button>
+    <div class="disclaimer-note">ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.</div>
       <label>Market
         <select id="market"></select>
       </label>
@@ -860,7 +860,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 146; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 147; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
