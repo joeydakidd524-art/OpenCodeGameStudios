@@ -1,8 +1,8 @@
 {
-  "build": 235,
+  "build": 236,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 235: Profile friends list capped at 10 shown - extra friends collapse behind a '+N more' button that expands to the full list (with Show less to collapse again). Friend count and friend requests unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "b4ecee97ad01fca2b0307b92fdfb50eae525ded5285bedfda11d1b21ef670710",
-  "sig": "3NayccFSsEFxAhP8NUmymxhgraR+6Km0KLcBUm2VrnnntEUnO0rIDPuIzUaV7a1Li/uzG8bTqRnRXhWbdul9Pg=="
+  "notes": "Build 236: Cross-book odds comparison + bet-slip builder - with an Odds API key (yours in Profile, or the owner's build-time key) every player row shows each book's next-game line, the best book/price, and a VALUE badge when a book line beats the CONGO median. Add picks with Slip buttons, build a parlay in the slip sheet (stake + payout math), then open your book to place it - CONGO never places bets. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "714110e298dc9f4c2bc88c023c87e13e39556998165f286cb8380d6a4389b7d0",
+  "sig": "49z9jFmq+Vn/olZY+xjO4dOY71NSIxK9HC87clCqYjKiTU9YTSv0KEvrcW/R6eXDH0zzTh0/CZhfBNhhm6kbtQ=="
 }

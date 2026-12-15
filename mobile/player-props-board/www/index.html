@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 235;
+    var BUNDLED_BUILD = 236;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -655,6 +655,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;align-items:stretch}
   .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
+  #slipSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px}
+  .slip-leg{display:flex;gap:9px;align-items:center;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px;margin-top:8px}
+  .slip-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:700}
   .psa-reveal{position:fixed;inset:0;z-index:1700;background:rgba(3,6,16,.9);display:flex;align-items:center;justify-content:center;padding:20px}
   .psa-reveal.hidden{display:none!important}
   .psa-reveal-card{width:min(380px,92vw);background:linear-gradient(180deg,#171226,#0b1020);border:1px solid rgba(251,191,36,.55);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 0 60px rgba(251,191,36,.25);animation:psaRevealIn .6s ease both}
@@ -852,6 +855,7 @@ try{
     <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
     <div class="controls">
       <button class="act" id="reload" data-i18n="reloadBtn">↻ Reload live data</button>
+      <button type="button" class="pickbtn" id="slipOpenBtn" style="padding:0 14px">🧾 Slip (0)</button>
     <div class="disclaimer-note" data-i18n="disclaimerNote">ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.</div>
       <label><span data-i18n="marketLabel">Market</span>
         <select id="market"></select>
@@ -937,6 +941,9 @@ try{
         <div id="favTeamList" class="fav-grid"></div>
       </div>
     </div>
+    <div class="profile-sec-title" style="margin-top:22px">📚 Odds comparison key</div>
+    <div id="oddsKeyBox"></div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Optional: paste your own free <b>The Odds API</b> key to compare live book lines against CONGO medians on every player row. Stored only on this device. Without a key, boards show CONGO medians only.</div>
     <div class="profile-sec-title" style="margin-top:22px">💳 Account Balance</div>
     <div id="balanceBox"></div>
     <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting, transferred, or cashed out. Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
@@ -1021,6 +1028,12 @@ try{
     <button type="button" id="storeClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px" data-i18n="closeBtn">Close</button>
   </div>
 </div>
+<div id="slipSheet" class="hidden">
+  <div class="store-card">
+    <div id="slipSheetBody"></div>
+    <button type="button" id="slipClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px">Close</button>
+  </div>
+</div>
 <div id="ageSheet" class="hidden">
   <div class="store-card">
     <div style="font-size:34px;font-weight:900">18+</div>
@@ -1100,7 +1113,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 235; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 236; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2625,11 +2638,13 @@ async function fetchOddsBookLines(key, force){
     const cacheId = key + "|" + mk;
     if (!force && oddsBySport[cacheId] && Date.now() - oddsBySport[cacheId].ts < 6*3600000) return;
     const byPD = {};
+    const byBookRaw = {};
     const parseEvents = events => {
       for (const ev of (events || [])){
         const day = String(ev.commence_time || "").slice(0, 10);
         if (!day) continue;
         for (const bk of (ev.bookmakers || [])){
+          const bkKey = String(bk.key || "");
           for (const m2 of (bk.markets || [])){
             if (m2.key !== oddsMarket) continue;
             for (const oc of (m2.outcomes || [])){
@@ -2639,6 +2654,11 @@ async function fetchOddsBookLines(key, force){
               if (!nn || !isFinite(line)) continue;
               const kk = nn + "|" + day;
               (byPD[kk] = byPD[kk] || []).push(line);
+              if (bkKey){
+                const prc = Number(oc.price);
+                (byBookRaw[bkKey] = byBookRaw[bkKey] || {});
+                (byBookRaw[bkKey][kk] = byBookRaw[bkKey][kk] || []).push({ line, price: isFinite(prc) && prc !== 0 ? prc : -110 });
+              }
             }
           }
         }
@@ -2659,9 +2679,133 @@ async function fetchOddsBookLines(key, force){
     const median = arr => { const s = [...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; };
     const finalMap = {};
     for (const kk in byPD) finalMap[kk] = median(byPD[kk]);
-    oddsBySport[cacheId] = { ts: Date.now(), byPD: finalMap };
+    const byBook = {};
+    for (const bkKey in byBookRaw){
+      byBook[bkKey] = { byPD: {} };
+      for (const kk in byBookRaw[bkKey]){
+        const arr = [...byBookRaw[bkKey][kk]].sort((a,b) => a.line - b.line);
+        byBook[bkKey].byPD[kk] = arr[Math.floor(arr.length / 2)];
+      }
+    }
+    oddsBySport[cacheId] = { ts: Date.now(), byPD: finalMap, byBook };
   }catch(e){}
 }
+function bookShortLabel(bkKey){
+  const m = { fanduel: "FD", draftkings: "DK", betmgm: "MGM", caesars: "CZR", betrivers: "BR", fanatics: "FAN", hardrockbet: "HRB", ballybet: "BAL" };
+  const k = String(bkKey || "").toLowerCase();
+  if (m[k]) return m[k];
+  return k ? k.charAt(0).toUpperCase() + k.slice(1) : bkKey;
+}
+function loadSlip(){ try{ const s = JSON.parse(localStorage.getItem("pb_slip_v1") || "[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
+function slipKeyFor(sport, name, market){ return String(sport || "") + "|" + normName(name || "") + "|" + String(market || ""); }
+function slipKeyOf(p){ return slipKeyFor(p.sport, p.name, p.market); }
+function rebuildSlipKeys(){ window.__slipKeys = new Set(loadSlip().map(slipKeyOf)); }
+function inSlip(r){ if (!window.__slipKeys) rebuildSlipKeys(); return window.__slipKeys.has(slipKeyFor(cur, r.name, r.market)); }
+function saveSlip(s){
+  const trimmed = (s || []).slice(0, 30);
+  lsSetWithEviction("pb_slip_v1", JSON.stringify(trimmed));
+  window.__slipKeys = new Set(trimmed.map(slipKeyOf));
+  updateSlipBtn();
+}
+function toggleSlipPick(pick, btnEl){
+  const slip = loadSlip();
+  const key = slipKeyOf(pick);
+  const idx = slip.findIndex(x => slipKeyOf(x) === key);
+  if (idx >= 0){ slip.splice(idx, 1); if (btnEl) btnEl.textContent = "➕ Slip"; }
+  else { slip.push(pick); if (btnEl) btnEl.textContent = "✓ In slip"; }
+  saveSlip(slip);
+}
+function updateSlipBtn(){
+  const b = document.getElementById("slipOpenBtn");
+  if (b) b.textContent = "🧾 Slip (" + loadSlip().length + ")";
+}
+function americanToDecimal(p){ p = Number(p) || -110; if (p === 0) p = -110; return p < 0 ? 1 + 100 / Math.abs(p) : 1 + p / 100; }
+function decimalToAmerican(d){ if (!isFinite(d) || d <= 1) return -110; return d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1)); }
+function renderSlip(){
+  const body = document.getElementById("slipSheetBody");
+  if (!body) return;
+  const slip = loadSlip();
+  const stakeInp0 = document.getElementById("slipStake");
+  const stake0 = stakeInp0 ? (parseFloat(stakeInp0.value) || 0) : 10;
+  let dec = 1;
+  slip.forEach(p => { dec *= americanToDecimal(p.price); });
+  const stake = stake0 > 0 ? stake0 : 0;
+  const payout = slip.length ? stake * dec : 0;
+  const am = decimalToAmerican(dec);
+  const legs = slip.map((p, i) => `<div class="slip-leg"><div style="flex:1;min-width:0;text-align:left"><b>${esc(p.name)}</b> <span class="small">${esc(p.marketLabel || p.market)} o${p.line != null ? p.line : "—"}${p.book ? ` @ ${esc(p.book)}` : ""} (${p.price > 0 ? "+" : ""}${p.price})</span><div class="small">vs ${esc(p.opp || "opponent")} · CONGO median ${p.median != null ? p.median : "—"}</div></div><button type="button" class="pickbtn" data-slip-remove="${i}" style="padding:0 10px">✕</button></div>`).join("");
+  const firstBookKey = slip.length && slip[0].bookKey ? slip[0].bookKey : "";
+  const linksNow = loadBooksLinks();
+  body.innerHTML = slip.length ? `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip (${slip.length})</div>
+    <div class="small" style="margin-top:6px;line-height:1.55;text-align:left">Parlay estimate only — CONGO never places bets. Open your book and enter these legs there; final odds are set by the book.</div>
+    ${legs}
+    <div class="slip-row"><span>Stake $</span><input id="slipStake" class="fd-input" type="number" min="0" step="1" value="${stake || 10}" inputmode="decimal" style="flex:0 0 110px"></div>
+    <div class="slip-row"><span>Parlay odds</span><b id="slipOddsOut">${am > 0 ? "+" : ""}${am} (${dec.toFixed(2)} decimal)</b></div>
+    <div class="slip-row"><span>Potential payout</span><b id="slipPayoutOut" style="color:#34d399">$${payout.toFixed(2)}</b></div>
+    <div class="slip-row"><span>Profit if all hit</span><b id="slipProfitOut">$${Math.max(0, payout - stake).toFixed(2)}</b></div>
+    <div class="slip-row"><span>Book</span><select id="slipBookSel" class="fd-input" style="flex:1">${BOOKMAKERS.map(bk => `<option value="${bk.id}" ${bk.id === firstBookKey ? "selected" : ""}>${esc(bk.name)}${linksNow[bk.id] && bookIsVerified(linksNow[bk.id]) ? " ● linked" : ""}</option>`).join("")}</select></div>
+    <button type="button" class="act" id="slipOpenBook" style="width:100%;margin-top:12px">Open book to place slip ↗</button>
+    <button type="button" class="pickbtn" id="slipClear" style="width:100%;margin-top:8px;padding:0 14px">Clear slip</button>`
+  : `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip</div><div class="small" style="margin-top:8px;line-height:1.55;text-align:left">Your slip is empty. Tap <b>➕ Slip</b> on any player row to add a pick, then build your parlay here.</div>`;
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-add-slip]");
+  if (!b) return;
+  const pick = { sport: cur, name: b.dataset.slipName || "", team: b.dataset.slipTeam || "", opp: b.dataset.slipOpp || "", market: b.dataset.slipMarket || "", marketLabel: b.dataset.slipMarketlabel || "", median: b.dataset.slipMedian ? parseFloat(b.dataset.slipMedian) : null, line: b.dataset.slipLine ? parseFloat(b.dataset.slipLine) : null, price: parseInt(b.dataset.slipPrice || "-110", 10) || -110, bookKey: b.dataset.slipBookkey || "", book: b.dataset.slipBook || "", date: b.dataset.slipDate || "", ts: Date.now() };
+  if (!pick.name || !pick.market) return;
+  toggleSlipPick(pick, b);
+});
+document.getElementById("slipOpenBtn")?.addEventListener("click", () => {
+  renderSlip();
+  const s = document.getElementById("slipSheet");
+  if (s) s.classList.remove("hidden");
+});
+document.getElementById("slipClose")?.addEventListener("click", () => { const s = document.getElementById("slipSheet"); if (s) s.classList.add("hidden"); });
+document.getElementById("slipSheetBody")?.addEventListener("input", (e) => {
+  if (!e.target || e.target.id !== "slipStake") return;
+  const slip = loadSlip();
+  let dec = 1;
+  slip.forEach(p => { dec *= americanToDecimal(p.price); });
+  const stake = parseFloat(e.target.value) || 0;
+  const payout = stake * dec, am = decimalToAmerican(dec);
+  const o = document.getElementById("slipOddsOut"), po = document.getElementById("slipPayoutOut"), pr = document.getElementById("slipProfitOut");
+  if (o) o.textContent = (am > 0 ? "+" : "") + am + " (" + dec.toFixed(2) + " decimal)";
+  if (po) po.textContent = "$" + payout.toFixed(2);
+  if (pr) pr.textContent = "$" + Math.max(0, payout - stake).toFixed(2);
+});
+document.getElementById("slipSheetBody")?.addEventListener("click", (e) => {
+  const rm = e.target.closest && e.target.closest("[data-slip-remove]");
+  if (rm){
+    const slip = loadSlip();
+    const idx = parseInt(rm.dataset.slipRemove, 10);
+    if (isFinite(idx) && slip[idx]){ slip.splice(idx, 1); saveSlip(slip); renderSlip(); scheduleRebuild(); }
+    return;
+  }
+  if (e.target && e.target.id === "slipClear"){ saveSlip([]); renderSlip(); scheduleRebuild(); return; }
+  if (e.target && e.target.id === "slipOpenBook"){
+    const sel = document.getElementById("slipBookSel");
+    const bk = BOOKMAKERS.find(x => x.id === (sel ? sel.value : ""));
+    if (bk){ const lk = loadBooksLinks()[bk.id]; openBookURL(bookIsVerified(lk) ? bk.dash : bk.home, bk.name, bk.id, bk.dash); }
+  }
+});
+rebuildSlipKeys();
+updateSlipBtn();
+function renderOddsKey(){
+  const box = document.getElementById("oddsKeyBox");
+  if (!box) return;
+  let saved = "";
+  try{ saved = localStorage.getItem("pb_odds_key") || ""; }catch(e){}
+  box.innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="oddsKeyInp" class="fd-input" type="password" placeholder="Paste your Odds API key (optional)" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0" value="${esc(saved)}"><button type="button" class="pickbtn" data-odds-save style="padding:0 14px">Save</button></div><div id="oddsKeyNote" class="small" style="margin-top:6px;color:#fbbf24;min-height:16px"></div>`;
+}
+document.getElementById("oddsKeyBox")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-odds-save]");
+  if (!b) return;
+  const inp = document.getElementById("oddsKeyInp");
+  const v = inp ? inp.value.trim() : "";
+  try{ if (v) localStorage.setItem("pb_odds_key", v); else localStorage.removeItem("pb_odds_key"); }catch(err){}
+  const nt = document.getElementById("oddsKeyNote");
+  if (nt) nt.textContent = v ? "✅ Key saved on this device — book lines will load on the boards." : "Key removed.";
+  if (v){ fetchOddsBookLines(cur, true).then(() => scheduleRebuild()); }
+});
 const vsHistBySport = {}, vsHistTs = {};
 function seasonYearsFor(key){
   const now = new Date();
@@ -3244,12 +3388,24 @@ const needBase = 0;
       const _bookOver = _bookLineVals.filter((bl, _bi) => bl != null && last5[_bi].v > bl).length;
       const _bookN = _bookLineVals.filter(v => v != null).length;
       const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
+      const _oddsEntry = oddsBySport[cur + "|" + m.key] || {};
+      const _bookCompare = [];
+      if (_ng && _oddsEntry.byBook){
+        for (const bkKey in _oddsEntry.byBook){
+          const ent = (_oddsEntry.byBook[bkKey].byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)];
+          if (ent) _bookCompare.push({ book: bkKey, label: bookShortLabel(bkKey), line: ent.line, price: ent.price });
+        }
+        _bookCompare.sort((a,b) => a.line - b.line);
+      }
+      const _bestBook = _bookCompare.length ? _bookCompare[0] : null;
+      const _medForValue = _vsOppAvg != null ? _vsOppAvg : ((_vsMarketMedians0.find(mm => mm.key === m.key) || {}).med ?? null);
+      const _isValue = !!(_bestBook && _medForValue != null && _bestBook.line < _medForValue);
       const _polyNextLine = null;
       rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line: _vsOppLine != null ? _vsOppLine : line,
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "", headshot: player.headshot || "" });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, bookCompare: _bookCompare, bestBook: _bestBook, isValue: _isValue, medianLine: _medForValue, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "", headshot: player.headshot || "" });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -4843,7 +4999,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -5225,7 +5381,7 @@ function render(){
     tr.innerHTML = `
       <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
+      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line}`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `<button type="button" class="pickbtn" data-add-slip data-slip-name="${esc(r.name)}" data-slip-team="${esc(r.team || "")}" data-slip-opp="${esc(r.nextGame.opp || "")}" data-slip-market="${esc(r.market)}" data-slip-marketlabel="${esc(r.marketLabel || "")}" data-slip-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-slip-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-slip-price="${r.bestBook && r.bestBook.price ? r.bestBook.price : -110}" data-slip-bookkey="${r.bestBook ? esc(r.bestBook.book) : ""}" data-slip-book="${r.bestBook ? esc(r.bestBook.label) : ""}" data-slip-date="${esc(r.nextGame.date || "")}" style="padding:0 10px;margin-top:4px">${inSlip(r) ? "✓ In slip" : "➕ Slip"}</button>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
@@ -5874,7 +6030,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderOddsKey(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }
