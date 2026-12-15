@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 210;
+    var BUNDLED_BUILD = 211;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -203,7 +203,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .splash-t{font-weight:900;letter-spacing:.14em;font-size:21px;text-transform:uppercase;
     background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .splash-s{color:#8ea6c8;font-size:13px;margin-top:10px;letter-spacing:.04em}
-  .splash-bar{width:190px;height:7px;margin:18px auto 0;border-radius:99px;background:rgba(10,16,34,.9);
+  .splash-bar{width:min(340px,78vw);height:7px;margin:18px auto 0;border-radius:99px;background:rgba(10,16,34,.9);
     border:1px solid rgba(103,210,255,.2);overflow:hidden}
   .splash-bar>i{display:block;height:100%;width:45%;border-radius:99px;
     background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);background-size:200% 100%;
@@ -1047,7 +1047,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 210; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 211; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

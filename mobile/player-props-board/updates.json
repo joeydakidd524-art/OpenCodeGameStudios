@@ -1,8 +1,8 @@
 {
-  "build": 210,
+  "build": 211,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 210: Profile Close button removed - users leave Profile by tapping another bottom-nav tab (tab switching already closes the profile sheet, stops chat/wire as needed, and updates the active tab). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "e4f7c4f6bddb28b48481d83c786567827feb97dd1ce07ff1ed1c35ccfe56dd47",
-  "sig": "u+hgMGKL9Jzw2doHhAAvKd+U4wnkL/z+lRkCGZROZpuAyaKaXQUB/LFQfJeyEtmEsu2O047FzlAVsw/9KVDBlw=="
+  "notes": "Build 211: splash loading bar made longer - width 190px -> min(340px,78vw), centered under the CONGO wordmark, height/fill animation unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "8ce837b76949f978454584d3866b4555802d0fa11ece0c94c7bbb1beadbe66c7",
+  "sig": "OjGvSaefPKNBBDdLKNGVQPs/Xw3HYHU/j9hZExvQkzXiYSyfHGJwZNIjjC1C0s0VaWs6KaonmXHnJfBbZw8fyQ=="
 }
