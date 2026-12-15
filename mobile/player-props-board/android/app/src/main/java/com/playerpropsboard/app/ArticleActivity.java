@@ -161,6 +161,8 @@ public class ArticleActivity extends Activity {
         backBtn.setTextColor(Color.WHITE);
         backBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         backBtn.setAllCaps(false);
+        backBtn.setMinWidth(0);
+        backBtn.setPadding(dp(8), dp(6), dp(8), dp(6));
         backBtn.setBackgroundColor(0x00000000);
         backBtn.setOnClickListener(v -> { if (web != null && web.canGoBack()) web.goBack(); else finish(); });
         toolbar.addView(backBtn);
@@ -181,18 +183,20 @@ public class ArticleActivity extends Activity {
         refreshBtn.setText("↻");
         refreshBtn.setTextColor(Color.WHITE);
         refreshBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 18);
+        refreshBtn.setMinWidth(0);
+        refreshBtn.setPadding(dp(8), dp(6), dp(8), dp(6));
         refreshBtn.setBackgroundColor(0x00000000);
         refreshBtn.setOnClickListener(v -> { if (web != null) web.reload(); });
         toolbar.addView(refreshBtn);
         if (isBook) {
             modeBtn = new Button(this);
             modeBtn.setTextColor(Color.WHITE);
-            modeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            modeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
             modeBtn.setTypeface(null, android.graphics.Typeface.BOLD);
             modeBtn.setAllCaps(false);
             modeBtn.setMinWidth(0);
             modeBtn.setMinimumHeight(dp(36));
-            modeBtn.setPadding(dp(13), dp(6), dp(13), dp(6));
+            modeBtn.setPadding(dp(10), dp(5), dp(10), dp(5));
             try {
                 android.graphics.drawable.GradientDrawable modeBg = new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
@@ -223,6 +227,8 @@ public class ArticleActivity extends Activity {
             zoomOutBtn.setText("\u2212");
             zoomOutBtn.setTextColor(Color.WHITE);
             zoomOutBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            zoomOutBtn.setMinWidth(0);
+            zoomOutBtn.setPadding(dp(7), dp(6), dp(7), dp(6));
             zoomOutBtn.setBackgroundColor(0x00000000);
             zoomOutBtn.setOnClickListener(v -> { if (web != null) web.zoomOut(); });
             toolbar.addView(zoomOutBtn);
@@ -230,6 +236,8 @@ public class ArticleActivity extends Activity {
             zoomInBtn.setText("+");
             zoomInBtn.setTextColor(Color.WHITE);
             zoomInBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+            zoomInBtn.setMinWidth(0);
+            zoomInBtn.setPadding(dp(7), dp(6), dp(7), dp(6));
             zoomInBtn.setBackgroundColor(0x00000000);
             zoomInBtn.setOnClickListener(v -> { if (web != null) web.zoomIn(); });
             toolbar.addView(zoomInBtn);
@@ -241,7 +249,7 @@ public class ArticleActivity extends Activity {
         closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         closeBtn.setTypeface(null, android.graphics.Typeface.BOLD);
         closeBtn.setAllCaps(false);
-        closeBtn.setMinWidth(0);
+        closeBtn.setMinWidth(dp(38));
         closeBtn.setMinimumHeight(dp(36));
         closeBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
         try {
