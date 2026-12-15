@@ -329,14 +329,51 @@ public class ArticleActivity extends Activity {
     private void clearSiteCookies(String url) {
         try {
             android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
-            String cookies = cm.getCookie(url);
-            if (cookies != null) {
-                for (String part : cookies.split(";")) {
-                    String name = part.split("=", 2)[0].trim();
-                    if (!name.isEmpty()) cm.setCookie(url, name + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/");
+            java.util.Set<String> names = new java.util.LinkedHashSet<>();
+            java.util.List<String> hosts = new java.util.ArrayList<>();
+            try {
+                String host = android.net.Uri.parse(url).getHost();
+                if (host != null) {
+                    hosts.add(host);
+                    String h = host;
+                    while (h.contains(".")) {
+                        int dot = h.indexOf('.');
+                        h = h.substring(dot + 1);
+                        if (h.contains(".")) hosts.add(h);
+                    }
+                }
+                for (String hh : hosts) {
+                    String cs = cm.getCookie("https://" + hh + "/");
+                    if (cs != null) for (String part : cs.split(";")) {
+                        String name = part.split("=", 2)[0].trim();
+                        if (!name.isEmpty()) names.add(name);
+                    }
+                }
+            } catch (Exception ignored) {}
+            for (String name : names) {
+                try { cm.setCookie(url, name + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/"); } catch (Exception ignored) {}
+                for (String hh : hosts) {
+                    if (hh.equals(hosts.isEmpty() ? "" : hosts.get(0))) continue;
+                    try { cm.setCookie(url, name + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Domain=." + hh + "; Path=/"); } catch (Exception ignored) {}
                 }
             }
             cm.flush();
+        } catch (Exception ignored) {}
+    }
+
+    private void resetStuckChallengeSession() {
+        try {
+            String u = web != null ? web.getUrl() : null;
+            if (u != null) clearSiteCookies(u);
+            try { if (web != null) web.clearCache(true); } catch (Exception ignored) {}
+            try { android.webkit.WebStorage.getInstance().deleteAllData(); } catch (Exception ignored) {}
+            try { if (web != null) web.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE); } catch (Exception ignored) {}
+            try { if (web != null) web.reload(); } catch (Exception ignored) {}
+            try {
+                new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    try { if (web != null) web.getSettings().setCacheMode(android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK); } catch (Exception ignored) {}
+                }, 4000);
+            } catch (Exception ignored) {}
         } catch (Exception ignored) {}
     }
 
@@ -703,8 +740,7 @@ public class ArticleActivity extends Activity {
                             try {
                                 if (r != null && r.contains("true")) {
                                     pxResetDone = true;
-                                    clearSiteCookies(v.getUrl());
-                                    web.reload();
+                                    resetStuckChallengeSession();
                                 }
                             } catch (Exception ignored) {}
                         });
@@ -871,7 +907,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 203 --version-name 3.183 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 204 --version-name 3.184 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
