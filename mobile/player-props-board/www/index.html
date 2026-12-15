@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 195;
+    var BUNDLED_BUILD = 196;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1017,7 +1017,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 195; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 196; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3053,11 +3053,12 @@ function startPresence(){
   stopPresence();
   clearChatReply();
   sendPresence(false);
-  _presenceTimer = setInterval(() => { if (!document.hidden) sendPresence(false); }, 20000);
+  const beat = () => { if (!document.hidden) sendPresence(false); _presenceTimer = setTimeout(beat, 15000 + Math.random() * 10000); };
+  _presenceTimer = setTimeout(beat, 15000 + Math.random() * 10000);
   _presenceUiTimer = setInterval(() => { updateChatViewers(); }, 5000);
 }
 function stopPresence(){
-  if (_presenceTimer){ clearInterval(_presenceTimer); _presenceTimer = null; }
+  if (_presenceTimer){ clearInterval(_presenceTimer); clearTimeout(_presenceTimer); _presenceTimer = null; }
   if (_presenceUiTimer){ clearInterval(_presenceUiTimer); _presenceUiTimer = null; }
 }
 function commentCount(key){ return (loadComments()[key] || []).length; }
@@ -3092,6 +3093,65 @@ async function publishChatMsg(key, payload){
   try{ await fetch(`https://ntfy.sh/${chatTopic(key)}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
 }
 let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null;
+let _chatRenderQueued = false;
+let _chatSaveTimer = null;
+function queueChatRender(){
+  if (_chatRenderQueued) return;
+  _chatRenderQueued = true;
+  requestAnimationFrame(() => { _chatRenderQueued = false; try{ renderMsgs(); }catch(e){} });
+}
+function saveCommentsSoon(all){
+  window.__chatSavePending = all;
+  if (_chatSaveTimer) return;
+  _chatSaveTimer = setTimeout(() => {
+    _chatSaveTimer = null;
+    try{ if (window.__chatSavePending) saveComments(window.__chatSavePending); }catch(e){}
+    window.__chatSavePending = null;
+  }, 800);
+}
+function flushChatSave(){
+  if (_chatSaveTimer){ clearTimeout(_chatSaveTimer); _chatSaveTimer = null; }
+  try{ if (window.__chatSavePending){ saveComments(window.__chatSavePending); window.__chatSavePending = null; } }catch(e){}
+}
+let _viewersQueued = false;
+function queueViewersUpdate(){
+  if (_viewersQueued) return;
+  _viewersQueued = true;
+  setTimeout(() => { _viewersQueued = false; try{ updateChatViewers(); }catch(e){} }, 1000);
+}
+let _chatInbound = [];
+let _chatInboundTimer = null;
+function enqueueRemoteMsg(key, payload){
+  _chatInbound.push({ key, payload });
+  if (_chatInbound.length > 1000) _chatInbound.splice(0, _chatInbound.length - 1000);
+  if (_chatInboundTimer) return;
+  const drain = () => {
+    _chatInboundTimer = null;
+    const batch = _chatInbound.splice(0, 25);
+    if (!batch.length) return;
+    const byKey = {};
+    batch.forEach(it => { (byKey[it.key] = byKey[it.key] || []).push(it.payload); });
+    const all = loadComments();
+    Object.keys(byKey).forEach(k => {
+      const thread = all[k] || (all[k] = []);
+      byKey[k].forEach(payload => {
+        try{
+          if (!payload || payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
+          if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(k)) return;
+          if (thread.some(x => x.id === payload.id)) return;
+          if (isBlockedAuthor(payload)) return;
+          const blocked = isBlockedText(payload.text);
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
+        }catch(e){}
+      });
+      if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
+    });
+    saveCommentsSoon(all);
+    if (chatKeyNow && byKey[chatKeyNow]) queueChatRender();
+    if (_chatInbound.length) _chatInboundTimer = setTimeout(drain, 50);
+  };
+  _chatInboundTimer = setTimeout(drain, 16);
+}
 function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;
   const all = loadComments();
@@ -3099,7 +3159,7 @@ function applyRemoteChat(key, payload){
     const pdev = String(payload.device);
     if (payload.leave) delete presenceByDevice[pdev];
     else presenceByDevice[pdev] = isFinite(payload.ts) ? Number(payload.ts) : Date.now();
-    updateChatViewers();
+    queueViewersUpdate();
     return;
   }
   const thread = all[key] || (all[key] = []);
@@ -3116,8 +3176,8 @@ function applyRemoteChat(key, payload){
     if (!payload.on && i >= 0) list.splice(i, 1);
     m.reactions[emo] = list;
     if (emo === "❤️") m.likes = [...list];
-    saveComments(all);
-    if (chatKeyNow === key) renderMsgs();
+    saveCommentsSoon(all);
+    if (chatKeyNow === key) queueChatRender();
     return;
   }
   if (payload.kind === "like" && payload.mid){
@@ -3131,8 +3191,8 @@ function applyRemoteChat(key, payload){
     if (!payload.liked && i >= 0) m.likes.splice(i, 1);
     m.reactions = m.reactions || {};
     m.reactions["❤️"] = [...m.likes];
-    saveComments(all);
-    if (chatKeyNow === key) renderMsgs();
+    saveCommentsSoon(all);
+    if (chatKeyNow === key) queueChatRender();
     return;
   }
   if (payload.kind === "clear"){
@@ -3141,8 +3201,8 @@ function applyRemoteChat(key, payload){
   }
   if (payload.kind === "out" && payload.mid){
     if (applyOutEvent(thread, String(payload.mid).slice(0, 40), payload)){
-      saveComments(all);
-      if (chatKeyNow === key) renderMsgs();
+      saveCommentsSoon(all);
+      if (chatKeyNow === key) queueChatRender();
     }
     return;
   }
@@ -3156,20 +3216,12 @@ function applyRemoteChat(key, payload){
   if (payload.kind === "freeze" && payload.mid){
     const thawAt = isFinite(payload.thawAt) ? Number(payload.thawAt) : Date.now() + 30000;
     if (applyFreezeEvent(thread, String(payload.mid).slice(0, 40), thawAt)){
-      saveComments(all);
-      if (chatKeyNow === key){ renderMsgs(); ensureFreezeTicker(); }
+      saveCommentsSoon(all);
+      if (chatKeyNow === key){ queueChatRender(); ensureFreezeTicker(); }
     }
     return;
   }
-  if (payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
-  if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(key)) return;
-  if (thread.some(x => x.id === payload.id)) return;
-  if (isBlockedAuthor(payload)) return;
-  const blocked = isBlockedText(payload.text);
-  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
-  if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
-  saveComments(all);
-  if (chatKeyNow === key) renderMsgs();
+  if (payload.kind === "msg"){ enqueueRemoteMsg(key, payload); return; }
 }
 function closeChatSocket(){
   if (_chatWS){ try{ _chatWS.onclose = null; _chatWS.close(); }catch(e){} _chatWS = null; }
@@ -3183,7 +3235,10 @@ function startChatPoll(key){
       const r = await fetch(`https://ntfy.sh/${chatTopic(key)}/json?poll=1&since=${Math.floor(Date.now()/1000) - 120}`);
       if (r.ok){
         const txt = await r.text();
-        for (const line of txt.split("\n")){
+        const pollLines = txt.split("\n");
+        const maxLines = Math.min(pollLines.length, 300);
+        for (let li = 0; li < maxLines; li++){
+          const line = pollLines[li];
           if (!line.trim()) continue;
           try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyRemoteChat(key, JSON.parse(env.message)); }catch(e){}
         }
@@ -3247,6 +3302,7 @@ function openChat(key, title){
 }
 function closeChat(){
   sendPresence(true);
+  flushChatSave();
   stopPresence();
   document.getElementById("chatSheet").classList.add("hidden");
   const tw = document.querySelector(".tor-wrap"); if (tw) tw.remove();
@@ -3686,6 +3742,7 @@ function renderMsgs(){
   let msgs = _allMsgs[chatKeyNow] || (_allMsgs[chatKeyNow] = []);
   if (msgs.length > CHAT_CAP){ msgs.splice(0, msgs.length - CHAT_CAP); saveComments(_allMsgs); }
   msgs = msgs.filter(m => !isBlockedAuthor(m));
+  const _wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
   const did = deviceId();
   let myName = "";
   try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
@@ -3716,7 +3773,7 @@ function renderMsgs(){
 
     return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-report="${esc(m.id)}" aria-label="Report and block this user">🚩</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
-  box.scrollTop = box.scrollHeight;
+  if (_wasNearBottom) box.scrollTop = box.scrollHeight;
 }
 let chatReplyTo = null;
 function setChatReply(m){
@@ -3740,8 +3797,8 @@ function applyRoomClear(key, payload){
   const all = loadComments();
   const byName = String(payload.name || "Someone").slice(0, 24);
   all[key] = [{ id: "sys" + cts, name: "CONGO", device: "system", text: "🧹 Chat history cleared by " + byName, ts: cts, likes: [], system: true }];
-  saveComments(all);
-  if (chatKeyNow === key) renderMsgs();
+  saveCommentsSoon(all);
+  if (chatKeyNow === key) queueChatRender();
 }
 function useVenomClear(){
   if (!chatKeyNow) return;
