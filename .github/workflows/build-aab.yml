@@ -57,7 +57,7 @@ jobs:
         run: |
           
           cd ..
-          npx --yes pnpm@10 install --frozen-lockfile
+          npx --yes pnpm@10 add @capacitor/android@9.2.0 @capacitor/core@9.2.0
           cd android
           chmod +x gradlew
           ./gradlew bundleRelease
