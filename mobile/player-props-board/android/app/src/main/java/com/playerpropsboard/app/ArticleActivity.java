@@ -150,6 +150,11 @@ public class ArticleActivity extends Activity {
             else if ("mobile".equals(prefView)) desktopView = false;
             else desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra));
         }catch(Exception ignored){ desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra)); }
+        if ("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra)) {
+            // PerimeterX-heavy books: their bot check fails press-&-hold when a desktop UA hits a touchscreen
+            // phone, so these always cold-start in mobile view (the in-session toggle still works).
+            desktopView = false;
+        }
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
