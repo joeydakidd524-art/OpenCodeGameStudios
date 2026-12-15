@@ -1,8 +1,8 @@
 {
-  "build": 249,
+  "build": 250,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 249: Floating mini stream player - Watch now opens the official broadcast in a draggable mini window inside CONGO (expand ⤢ / close ✕, back button aware) so you can keep browsing boards, chat and Wire while a game plays. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "b18f5a22de04c38de32b9847366b291b04b6e817695acf0882c11f31b70d9ed7",
-  "sig": "wNX5GF02a7vqVIsIdOHv3Ofgm9r9XXMN+Fzgfp1y8B+Qmit0a2L+fPl8t2BP1qpQDCY8/vzXr6H+Wf4bqSU0qA=="
+  "notes": "Build 250: Streams now surface free-to-air ESPN games (ABC/FOX/CBS/NBC) with 🆓 FREE pills and promote the next free/live ESPN game in a hero card with countdown - listings look ahead up to 8 days per league. Social handle field removed; profile keeps bio only. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "a95416908789ad4716fff65e70aeec02bb1a012a84bd1dd970007c9e4e0dd557",
+  "sig": "C+6XPr633n1CJR2o5HQVdeRa4hJIfZ0HymtBbCLeaMYT+SkF5FJwgONRh1N/rlwDono+5p5dcqqdyBnIX3muww=="
 }

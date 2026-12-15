@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 249;
+    var BUNDLED_BUILD = 250;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -427,11 +427,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .about-row{display:flex;gap:6px;align-items:flex-start}
   .about-bio{flex:1;min-width:0;resize:none;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px}
   .about-count{font-size:10px;color:#8ea6c8;padding-top:6px;white-space:nowrap}
-  .about-social-row{margin-top:6px;align-items:center}
-  .about-social-row .fd-input{flex:1;min-width:0;font-size:13px;padding:6px 8px}
-  .about-ico{font-size:13px;padding:0 2px}
   .about-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
-  .about-chip{font-size:10px;color:#67e8f9;border:1px solid rgba(103,210,255,.35);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
   .profile-sec{margin-top:24px}
   .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
   .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:248px;overflow-y:auto}
@@ -602,6 +598,11 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   #streamsSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
   #streamsSheet.hidden{display:none}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .stream-free{color:#34d399;font-weight:900}
+  .stream-hero{margin-top:12px;border:1.5px solid rgba(52,211,153,.45);background:linear-gradient(150deg,rgba(6,78,59,.35),rgba(13,20,42,.9));border-radius:16px;padding:12px;text-align:center}
+  .stream-hero-label{font-size:11px;font-weight:900;letter-spacing:.08em;color:#6ee7b7}
+  .stream-hero-title{font-size:16px;font-weight:900;margin-top:4px}
+  .stream-hero .stream-watch{margin-top:8px}
   .stream-game{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;padding:13px 14px}
   .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
   .stream-side{display:flex;align-items:center;gap:7px;font-size:16px}
@@ -941,7 +942,6 @@ try{
         <div id="profileSince" class="small"></div>
         <div id="perfStats" class="small" style="opacity:.75"></div>
         <div id="profileBioLine" class="small" style="margin-top:3px;line-height:1.4"></div>
-        <div id="profileSocialLine" class="small" style="color:#67e8f9;margin-top:2px;font-weight:700"></div>
       </div>
     </div>
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
@@ -1154,7 +1154,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 249; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 250; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2075,34 +2075,49 @@ async function fetchStreamsAll(force){
   if (!force && streamsAllCache && now - streamsAllTs < 5*60000) return streamsAllCache;
   if (!force){
     try{
-      const c = JSON.parse(localStorage.getItem("propsStreamsAll.v1") || "null");
+      const c = JSON.parse(localStorage.getItem("propsStreamsAll.v2") || "null");
       if (c && now - c.ts < 5*60000 && Array.isArray(c.data)){ streamsAllCache = c.data; streamsAllTs = c.ts; return c.data; }
     }catch(e){}
   }
   if (streamsAllInFlight) return streamsAllInFlight;
   streamsAllInFlight = (async () => {
-    const today = ymd(new Date());
     const out = [];
+    const dayOffs = [0, 1, 2, 3, 4, 5, 6, 7];
+    const seenEv = new Set();
+    const FREE_TV = new Set(["ABC", "FOX", "CBS", "NBC"]);
     await pool(STREAM_LEAGUES.map((lg, idx) => ({ lg, idx })), 6, async ({ lg, idx }) => {
       try{
-        const d = await fetchJSON(`${API}${lg.path}/scoreboard?dates=${today}${lg.groups ? `&groups=${lg.groups}` : ""}`, 20000);
         const evs = [];
-        for (const e of (d.events || [])){
-          const comp = (e.competitions || [])[0] || {};
-          const st = (comp.status && comp.status.type) || {};
-          if (st.completed) continue;
-          const sides = (comp.competitors || []).map(c => {
-            const tm = c.team || {};
-            const ath = c.athlete || {};
-            return { label: tm.abbreviation || ath.displayName || tm.displayName || "", abbr: tm.abbreviation || "", tid: String(tm.id || "") };
-          }).filter(s => s.label);
-          const bcs = [];
-          for (const b of (comp.broadcasts || [])){
-            const v = b.names || b.name || "";
-            if (Array.isArray(v)) v.forEach(x => { if (x) bcs.push(String(x)); });
-            else if (v) bcs.push(String(v));
+        for (const off of dayOffs){
+          const ds = ymd(new Date(Date.now() + off * 86400000));
+          let d = null;
+          try{ d = await fetchJSON(`${API}${lg.path}/scoreboard?dates=${ds}${lg.groups ? `&groups=${lg.groups}` : ""}`, 20000); }catch(e){}
+          let foundFuture = false;
+          for (const e of ((d && d.events) || [])){
+            if (!e || seenEv.has(lg.label + "|" + e.id)) continue;
+            const comp = (e.competitions || [])[0] || {};
+            const st = (comp.status && comp.status.type) || {};
+            if (st.completed) continue;
+            seenEv.add(lg.label + "|" + e.id);
+            const sides = (comp.competitors || []).map(c => {
+              const tm = c.team || {};
+              const ath = c.athlete || {};
+              return { label: tm.abbreviation || ath.displayName || tm.displayName || "", abbr: tm.abbreviation || "", tid: String(tm.id || "") };
+            }).filter(s => s.label);
+            const bcs = [];
+            let isFree = false;
+            for (const b of (comp.broadcasts || [])){
+              const v = b.names || b.name || "";
+              const nm = (Array.isArray(v) ? v : [v]).filter(Boolean).map(x => String(x));
+              nm.forEach(x => bcs.push(x));
+              const bt = String(b.type || "").toUpperCase();
+              if (bt === "TV" && nm.some(x => FREE_TV.has(x.trim().toUpperCase().replace(/[^A-Z+]/g, "")))) isFree = true;
+              if (nm.some(x => /\bABC\b/.test(x.toUpperCase()))) isFree = true;
+            }
+            evs.push({ id: e.id || "", date: e.date || "", name: e.name || "", live: st.state === "in", state: st.state || "", free: isFree, detail: st.shortDetail || st.detail || "", sides, broadcasts: [...new Set(bcs)].slice(0, 4) });
+            if (off > 0 && st.state === "pre") foundFuture = true;
           }
-          evs.push({ id: e.id || "", date: e.date || "", name: e.name || "", live: st.state === "in", detail: st.shortDetail || st.detail || "", sides, broadcasts: [...new Set(bcs)].slice(0, 4) });
+          if (off > 0 && foundFuture) break;
         }
         evs.sort((a,b) => (a.live === b.live ? new Date(a.date) - new Date(b.date) : a.live ? -1 : 1));
         if (evs.length) out.push({ idx, league: lg, events: evs });
@@ -2112,7 +2127,7 @@ async function fetchStreamsAll(force){
     const data = out.map(o => ({ league: o.league, events: o.events }));
     streamsAllCache = data;
     streamsAllTs = Date.now();
-    try{ localStorage.setItem("propsStreamsAll.v1", JSON.stringify({ ts: streamsAllTs, data })); }catch(e){}
+    try{ localStorage.setItem("propsStreamsAll.v2", JSON.stringify({ ts: streamsAllTs, data })); }catch(e){}
     streamsAllInFlight = null;
     return data;
   })();
@@ -2134,16 +2149,17 @@ async function renderStreams(force){
   if (!body) return;
   const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}" data-stream-title="${esc(sv.name)}">${esc(sv.name)}</button>`).join("");
   const servicesOnly = `<div class="profile-sec-title" style="margin-top:14px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div>`;
-  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster in a floating mini player — drag it, expand it, or close it while you keep browsing. Subscriptions or fees may apply on those services.</div>`;
+  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull ESPN’s schedule across every league — live and free games first, with the next free game promoted up top. CONGO doesn’t host video; Watch opens the official broadcaster in a floating mini player — drag it, expand it, or close it while you keep browsing. Subscriptions or fees may apply on those services.</div>`;
   body.innerHTML = servicesOnly + `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>`;
   let groups = [];
   try{ groups = await fetchStreamsAll(!!force); }catch(e){ groups = []; }
   if (!document.getElementById("streamsSheet") || document.getElementById("streamsSheet").classList.contains("hidden")) return;
-  let liveCount = 0, totalCount = 0;
+  let liveCount = 0, totalCount = 0, freeCount = 0;
   const groupsHtml = groups.map(g => {
     const lg = g.league;
     const cards = g.events.map(ev => {
       if (ev.live) liveCount++;
+      if (ev.free) freeCount++;
       totalCount++;
       const sidesHtml = (ev.sides || []).slice(0, 2).map((sd, si) => {
         const lu = streamLogoURL(lg, sd);
@@ -2153,14 +2169,36 @@ async function renderStreams(force){
       return `<div class="stream-game">
         ${sidesHtml ? `<div class="stream-match">${sidesHtml}</div>` : ""}
         <div style="text-align:center;margin-top:5px;font-weight:800">${esc(title)}</div>
-        <div class="small" style="text-align:center;margin-top:3px">${ev.live ? '<span class="stream-live">🔴 LIVE</span> ' : ""}${esc(fmtDate(ev.date))}${ev.detail ? " · " + esc(ev.detail) : ""}${(ev.broadcasts && ev.broadcasts.length) ? ` · <span class="stream-bcast">📡 ${esc(ev.broadcasts.join(", "))}</span>` : ""}</div>
+        <div class="small" style="text-align:center;margin-top:3px">${ev.live ? '<span class="stream-live">🔴 LIVE</span> ' : ""}${ev.free ? '<span class="stream-free">🆓 FREE</span> ' : ""}${esc(fmtDate(ev.date))}${ev.detail ? " · " + esc(ev.detail) : ""}${(ev.broadcasts && ev.broadcasts.length) ? ` · <span class="stream-bcast">📡 ${esc(ev.broadcasts.join(", "))}</span>` : ""}</div>
         <button type="button" class="act stream-watch" data-stream-url="${esc(streamEventURL(lg, ev))}" data-stream-title="${esc(title)}">▶ Watch</button>
       </div>`;
     }).join("");
     return `<div class="profile-sec-title" style="margin-top:18px">${esc(lg.emoji || "")} ${esc(lg.label)}</div><div class="stream-games">${cards}</div>`;
   }).join("");
-  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services at the top.</div>`;
-  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + groupsHtml + servicesNote;
+  const _allEv = [];
+  groups.forEach(g => (g.events || []).forEach(ev => _allEv.push({ lg: g.league, ev })));
+  const _nowMs = Date.now();
+  const _byDateAsc = (a, b) => new Date(a.ev.date) - new Date(b.ev.date);
+  const _liveFree = _allEv.filter(x => x.ev.live && x.ev.free).sort(_byDateAsc)[0];
+  const _nextFree = _allEv.filter(x => !x.ev.live && x.ev.free && new Date(x.ev.date) > _nowMs).sort(_byDateAsc)[0];
+  const _liveAny = _allEv.filter(x => x.ev.live).sort(_byDateAsc)[0];
+  const _nextAny = _allEv.filter(x => !x.ev.live && new Date(x.ev.date) > _nowMs).sort(_byDateAsc)[0];
+  const _hero = _liveFree || _nextFree || _liveAny || _nextAny || null;
+  const heroHtml = _hero ? (() => {
+    const ev = _hero.ev, lg = _hero.lg;
+    const titleH = ev.name || (ev.sides || []).map(s => s.label).filter(Boolean).join(" vs ");
+    const labelH = _liveFree === _hero ? "🔴 LIVE FREE NOW" : (_nextFree === _hero ? "⏭ NEXT UP FREE ON ESPN" : (_liveAny === _hero ? "🔴 LIVE NOW" : "⏭ NEXT UP ON ESPN"));
+    let whenH = "";
+    if (ev.live) whenH = "LIVE NOW";
+    else {
+      const ms = new Date(ev.date) - _nowMs;
+      if (ms > 0){ const mins = Math.round(ms / 60000); if (mins < 60) whenH = "in " + mins + "m"; else if (mins < 2880) whenH = "in " + Math.floor(mins / 60) + "h " + (mins % 60) + "m"; else whenH = "in " + Math.floor(mins / 1440) + "d " + Math.floor((mins % 1440) / 60) + "h"; }
+      else whenH = fmtDate(ev.date);
+    }
+    return `<div class="stream-hero"><div class="stream-hero-label">${labelH}</div><div class="stream-hero-title">${esc(titleH)}</div><div class="small">${esc(fmtDate(ev.date))} · <b>${whenH}</b>${(ev.broadcasts && ev.broadcasts.length) ? ` · <span class="stream-bcast">📡 ${esc(ev.broadcasts.join(", "))}</span>` : ""}</div><button type="button" class="act stream-watch" data-stream-url="${esc(streamEventURL(lg, ev))}" data-stream-title="${esc(titleH)}">▶ Watch</button></div>`;
+  })() : "";
+  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · 🆓 ${freeCount} free to watch · ${totalCount} upcoming on ESPN across ${groups.length} leagues</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services at the top.</div>`;
+  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + heroHtml + groupsHtml + servicesNote;
 }
 document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest("[data-streams-refresh]")){ renderStreams(true); return; }
@@ -2952,12 +2990,11 @@ document.getElementById("earningsBox")?.addEventListener("click", (e) => {
 function renderProfileAbout(){
   const box = document.getElementById("aboutBox");
   if (!box) return;
-  let bio = "", social = "";
-  try{ bio = localStorage.getItem("pb_bio_v1") || ""; social = localStorage.getItem("pb_social_v1") || ""; }catch(e){}
-  bio = String(bio).slice(0, 100); social = String(social).slice(0, 40);
-  box.innerHTML = `<div class="about-card"><div class="about-row"><textarea id="bioInp" class="fd-input about-bio" maxlength="100" rows="2" dir="auto" placeholder="Bio — who are you? (up to 100 characters)" aria-label="Bio">${esc(bio)}</textarea><div class="about-count"><span id="bioCount">${bio.length}</span>/100</div></div><div class="about-row about-social-row"><span class="about-ico" aria-hidden="true">🔗</span><input id="socialInp" class="fd-input" type="text" maxlength="40" dir="auto" placeholder="@handle — any platform" aria-label="Social media handle" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(social)}"></div><div class="about-foot"><span id="aboutNote" class="small" style="color:#34d399;min-height:14px"></span><button type="button" class="pickbtn" data-about-save style="padding:4px 12px;font-size:12px">Save</button></div></div>`;
+  let bio = "";
+  try{ bio = localStorage.getItem("pb_bio_v1") || ""; localStorage.removeItem("pb_social_v1"); }catch(e){}
+  bio = String(bio).slice(0, 100);
+  box.innerHTML = `<div class="about-card"><div class="about-row"><textarea id="bioInp" class="fd-input about-bio" maxlength="100" rows="2" dir="auto" placeholder="Bio — who are you? (up to 100 characters)" aria-label="Bio">${esc(bio)}</textarea><div class="about-count"><span id="bioCount">${bio.length}</span>/100</div></div><div class="about-foot"><span id="aboutNote" class="small" style="color:#34d399;min-height:14px"></span><button type="button" class="pickbtn" data-about-save style="padding:4px 12px;font-size:12px">Save</button></div></div>`;
   const bl = document.getElementById("profileBioLine"); if (bl) bl.textContent = bio;
-  const sl2 = document.getElementById("profileSocialLine"); if (sl2) sl2.textContent = social ? "🔗 " + social : "";
 }
 let _aboutNoteTimer = null;
 document.getElementById("aboutBox")?.addEventListener("input", (e) => {
@@ -2968,11 +3005,9 @@ document.getElementById("aboutBox")?.addEventListener("input", (e) => {
 document.getElementById("aboutBox")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-about-save]");
   if (!b) return;
-  const bioInp = document.getElementById("bioInp"), socInp = document.getElementById("socialInp");
+  const bioInp = document.getElementById("bioInp");
   const bio = bioInp ? bioInp.value.trim().slice(0, 100) : "";
-  const social = socInp ? socInp.value.trim().slice(0, 40) : "";
   try{ if (bio) localStorage.setItem("pb_bio_v1", bio); else localStorage.removeItem("pb_bio_v1"); }catch(err){}
-  try{ if (social) localStorage.setItem("pb_social_v1", social); else localStorage.removeItem("pb_social_v1"); }catch(err){}
   renderProfileAbout();
   const nt = document.getElementById("aboutNote");
   if (nt){ nt.textContent = "✓ Saved"; if (_aboutNoteTimer) clearTimeout(_aboutNoteTimer); _aboutNoteTimer = setTimeout(() => { try{ const n2 = document.getElementById("aboutNote"); if (n2) n2.textContent = ""; }catch(e2){} }, 2500); }
@@ -3757,7 +3792,7 @@ function enqueueRemoteMsg(key, payload){
           if (thread.some(x => x.id === payload.id)) return;
           if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
-          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, social: typeof payload.social === "string" ? payload.social.slice(0, 40) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined });
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined });
         }catch(e){}
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -5304,7 +5339,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${m.social ? `<span class="about-chip">🔗 ${esc(m.social)}</span>` : ""}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
   try{ settleDueCallouts(); }catch(e){}
@@ -5366,15 +5401,15 @@ function sendChat(){
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
   const msgTs = Date.now();
-  let _myBio = "", _mySocial = "";
-  try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); _mySocial = (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){}
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, social: _mySocial || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  let _myBio = "";
+  try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){}
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, social: msg.social, badges: msg.badges, psaEd: msg.psaEd });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, badges: msg.badges, psaEd: msg.psaEd });
   sendPresence(false);
   clearChatReply();
 }
@@ -5423,7 +5458,7 @@ function postCalloutFromRow(ds){
   if (!card.name || !card.mk || !isFinite(card.line)) return;
   const text = (CALLOUT_PREFIX + JSON.stringify(card) + "⟧").slice(0, 500);
   if (isBlockedText(text)) return;
-  const msg = { id: cid, name: myName, device: deviceId(), text, ts: Date.now(), likes: [], premium: primaryPremiumId(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })() || undefined, social: (() => { try{ return (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){ return ""; } })() || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
+  const msg = { id: cid, name: myName, device: deviceId(), text, ts: Date.now(), likes: [], premium: primaryPremiumId(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })() || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
   const all = loadComments();
   const thread = all[room] || (all[room] = []);
   thread.push(msg);
@@ -5432,7 +5467,7 @@ function postCalloutFromRow(ds){
   const st = loadCalloutStore();
   st[cid] = { card, picks: {}, settled: null, room };
   saveCalloutStore(st);
-  publishChatMsg(room, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, premium: msg.premium, bio: msg.bio, social: msg.social, badges: msg.badges, psaEd: msg.psaEd });
+  publishChatMsg(room, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, premium: msg.premium, bio: msg.bio, badges: msg.badges, psaEd: msg.psaEd });
   sendPresence(false);
   try{ openChat(room, (SPORTS[sport] || {}).label + " live chat"); }catch(e){ if (chatKeyNow === room) renderMsgs(); }
 }
@@ -5513,7 +5548,6 @@ function upsertKnownUser(dev, f){
     const cur = ku[dev] || {};
     if (f.name) cur.name = String(f.name).slice(0, 24);
     if (typeof f.bio === "string") cur.bio = f.bio.slice(0, 100);
-    if (typeof f.social === "string") cur.social = f.social.slice(0, 40);
     if (Array.isArray(f.badges)) cur.badges = f.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8);
     if (isFinite(f.psaEd)) cur.psaEd = Number(f.psaEd);
     cur.ts = Date.now();
@@ -5525,17 +5559,17 @@ function upsertKnownUser(dev, f){
 }
 function openUserProfile(dev){
   const ku = loadKnownUsers()[dev] || {};
-  let name = ku.name || "Fan", bio = ku.bio || "", social = ku.social || "", badges = Array.isArray(ku.badges) ? ku.badges : [], psaEd = isFinite(ku.psaEd) ? Number(ku.psaEd) : 0;
+  let name = ku.name || "Fan", bio = ku.bio || "", badges = Array.isArray(ku.badges) ? ku.badges : [], psaEd = isFinite(ku.psaEd) ? Number(ku.psaEd) : 0;
   try{
     const th = (loadComments()[chatKeyNow] || []);
-    for (let i = th.length - 1; i >= 0; i--){ const mm = th[i]; if (mm.device === dev){ name = mm.name || name; if (mm.bio) bio = mm.bio; if (mm.social) social = mm.social; if (Array.isArray(mm.badges) && mm.badges.length) badges = mm.badges; if (isFinite(mm.psaEd)) psaEd = Number(mm.psaEd); break; } }
+    for (let i = th.length - 1; i >= 0; i--){ const mm = th[i]; if (mm.device === dev){ name = mm.name || name; if (mm.bio) bio = mm.bio; if (Array.isArray(mm.badges) && mm.badges.length) badges = mm.badges; if (isFinite(mm.psaEd)) psaEd = Number(mm.psaEd); break; } }
   }catch(e){}
   const did = deviceId();
   const initial = esc((name || "F").trim().charAt(0).toUpperCase() || "F");
   const badgeHtml = badges.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">${badges.map(bid => { const it = PREMIUM_ITEMS.find(x => x.id === bid); return it ? `<span title="${esc(it.name)}">${premiumSvg(bid, 30)}</span>` : ""; }).join("")}</div>` : `<div class="small" style="margin-top:6px">No badges yet</div>`;
   const psaLine = psaEd ? `<div class="small" style="color:#fcd34d;font-weight:800;margin-top:4px">🏅 PSA 10 Edition #${psaEd} of 10</div>` : "";
   const body = document.getElementById("userProfileBody");
-  if (body) body.innerHTML = `<div class="avatar" style="margin:0 auto;width:56px;height:56px;font-size:22px">${initial}</div><div style="font-size:19px;font-weight:900;margin-top:6px">${esc(name)}</div>${bio ? `<div class="small" style="margin-top:4px;line-height:1.45">${esc(bio)}</div>` : ""}${social ? `<div style="margin-top:5px"><span class="about-chip">🔗 ${esc(social)}</span></div>` : ""}${psaLine}${badgeHtml}<div class="small" style="margin-top:8px;opacity:.75">Only public info — never balance, earnings or payment details.</div>`;
+  if (body) body.innerHTML = `<div class="avatar" style="margin:0 auto;width:56px;height:56px;font-size:22px">${initial}</div><div style="font-size:19px;font-weight:900;margin-top:6px">${esc(name)}</div>${bio ? `<div class="small" style="margin-top:4px;line-height:1.45">${esc(bio)}</div>` : ""}${psaLine}${badgeHtml}<div class="small" style="margin-top:8px;opacity:.75">Only public info — never balance, earnings or payment details.</div>`;
   const msgBtn = document.getElementById("userProfileMsg");
   if (msgBtn){
     msgBtn.dataset.dmDev = dev; msgBtn.dataset.dmName = name;
@@ -5584,7 +5618,7 @@ function sendDm(){
   try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(e){}
   const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
   const room = chatKeyNow || (cur + "|ROOM");
-  const payload = { kind: "dm", id, toDevice: _dmPeer, fromDevice: deviceId(), fromName: myName, text: text.slice(0, 500), ts: Date.now(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })(), social: (() => { try{ return (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){ return ""; } })(), badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
+  const payload = { kind: "dm", id, toDevice: _dmPeer, fromDevice: deviceId(), fromName: myName, text: text.slice(0, 500), ts: Date.now(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })(), badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
   const st = loadDms();
   const conv = st[_dmPeer] || (st[_dmPeer] = { name: _dmPeerName, msgs: [], unread: 0 });
   conv.name = _dmPeerName;
@@ -5603,7 +5637,7 @@ function applyDmEvent(payload){
   if (!fromDev || fromDev === deviceId()) return;
   const text = String(payload.text || "").slice(0, 500);
   if (!text) return;
-  if (payload.fromName || payload.bio || payload.social || payload.badges) upsertKnownUser(fromDev, { name: payload.fromName, bio: payload.bio, social: payload.social, badges: payload.badges, psaEd: payload.psaEd });
+  if (payload.fromName || payload.bio || payload.badges) upsertKnownUser(fromDev, { name: payload.fromName, bio: payload.bio, badges: payload.badges, psaEd: payload.psaEd });
   const blocked = isBlockedText(text);
   const st = loadDms();
   const conv = st[fromDev] || (st[fromDev] = { name: String(payload.fromName || "Fan").slice(0, 24), msgs: [], unread: 0 });
@@ -5646,6 +5680,7 @@ document.getElementById("dmClose")?.addEventListener("click", () => { document.g
 document.getElementById("dmSend")?.addEventListener("click", sendDm);
 document.getElementById("dmInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendDm(); });
 try{ localStorage.removeItem("pb_slip_v1"); }catch(e){} /* bet slip removed */
+try{ localStorage.removeItem("pb_social_v1"); }catch(e){} /* social handle removed — bio only */
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
 try{ localStorage.removeItem("pb_socials_v1"); }catch(e){} /* Connected Accounts removed — stored social handles wiped on upgrade */
