@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 251;
+    var BUNDLED_BUILD = 252;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1149,7 +1149,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 251; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 252; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1660,27 +1660,6 @@ function timeAgo(iso){
   if (s < 3600) return Math.max(1, Math.round(s/60)) + "m ago";
   if (s < 86400) return Math.round(s/3600) + "h ago";
   return Math.round(s/86400) + "d ago";
-}
-let _flagKey = null, _flagTexts = [];
-function playerFlag(name){
-  const arts = newsCache[cur] || [];
-  const key = cur + "|" + arts.length + "|" + (arts[0] ? arts[0].published : "");
-  if (_flagKey !== key){ _flagTexts = arts.map(a=>normName(a.headline + " " + a.description)); _flagKey = key; }
-  const n = normName(name);
-  for (let i = 0; i < _flagTexts.length; i++){
-    const txt = _flagTexts[i];
-    if (!txt.includes(n)){
-      const parts = n.split(" ").filter(w => !["jr", "sr", "ii", "iii", "iv"].includes(w));
-      const last = parts[parts.length - 1] || n;
-      const init = parts[0] ? parts[0][0] : "";
-      const re = new RegExp("(^|[^a-z])" + init + "\\.?\\s+" + last.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "([^a-z]|$)");
-      if (!re.test(txt)) continue;
-    }
-    if (/traded|trade|acquired|acquire/.test(txt)) return "🔁 TRADED";
-    if (/released|waived/.test(txt)) return "\u2702 RELEASED";
-    if (/signs|signed|signing/.test(txt)) return "\u270d SIGNED";
-  }
-  return null;
 }
 const wireScoresBySport = {}, wireScoresTs = {};
 let _wireAutoTimer = null;
@@ -2553,7 +2532,7 @@ async function fetchTransactions(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path) return;
   if (!force && txBySport[key] && Date.now() - txTs[key] < 2*3600000) return;
-  const ck = "propsTx.v2." + key;
+  const ck = "propsTx.v3." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -2568,7 +2547,7 @@ async function fetchTransactions(key, force){
       if (!list.length) break;
       for (const tx of list){
         const when = new Date(tx.date).getTime();
-        if (!isFinite(when) || Date.now() - when > 60*86400000) continue;
+        if (!isFinite(when) || Date.now() - when > 21*86400000) continue;
         if (txList.length < 20) txList.push({ date: tx.date || "", description: tx.description || "" });
         const teamObj = tx.team || {};
         const desc = tx.description || "";
@@ -2652,17 +2631,36 @@ async function fetchRosters(key, force){
   }
 }
 function resolveTeam(player){
+  const ros = rosterBySport[cur] && rosterBySport[cur][String(player.id)];
+  if (ros) return ros;
   const txm = txBySport[cur];
   const tx = txm && (txm.byId[String(player.id)] || txm.byName[normName(player.name)]);
   if (tx && tx.team) return tx;
-  const ros = rosterBySport[cur] && rosterBySport[cur][String(player.id)];
-  if (ros) return ros;
   return { team: player.team, abbr: player.teamAbbr || "", id: player.teamId || "" };
 }
 function txFlagFor(player){
   const txm = txBySport[cur];
   const tx = txm && (txm.byId[String(player.id)] || txm.byName[normName(player.name)]);
-  return tx ? tx.kind : null;
+  if (!tx) return null;
+  const ageMs = Date.now() - new Date(tx.date || 0).getTime();
+  if (!isFinite(ageMs) || ageMs < 0 || ageMs > 21 * 86400000) return null;
+  const ros = rosterBySport[cur] && rosterBySport[cur][String(player.id)];
+  const baseId = String(player.teamId || "");
+  if (tx.kind === "🔁 TRADED"){
+    if (!ros || !tx.id) return null;
+    if (String(ros.id) !== String(tx.id)) return null;
+    if (baseId && baseId === String(tx.id)) return null;
+    if (!baseId && tx.team && ros.team && normName(tx.team) === normName(ros.team)) return null;
+    return tx.kind;
+  }
+  if (tx.kind === "✂ RELEASED") return tx.kind;
+  if (tx.kind === "✍ SIGNED"){
+    if (!ros || !tx.id || String(ros.id) !== String(tx.id)) return null;
+    if (baseId && baseId === String(tx.id)) return null;
+    if (!baseId && tx.team && normName(tx.team) === normName(player.team || "")) return null;
+    return tx.kind;
+  }
+  return null;
 }
 const oddsBySport = {};
 const ODDS_SPORT = { nba: "basketball_nba", nfl: "americanfootball_nfl", ncaaf: "americanfootball_ncaaf", ncaab: "basketball_ncaab", nhl: "icehockey_nhl", mlb: "baseball_mlb", wnba: "basketball_wnba" };
@@ -3510,7 +3508,7 @@ function buildRows(){
     player.games.sort((a,b)=> new Date(a.date)-new Date(b.date));
     const _corr = resolveTeam(player);
     const _effTeam = _corr.team || player.team;
-    const _flag = txFlagFor(player) || playerFlag(player.name);
+    const _flag = txFlagFor(player);
     const _injury = injuryFor(player, _effTeam);
     const _favsNow = loadFavs();
     const _isFavPlayer = favPlayersOf(_favsNow).some(fp => normName(fp.name || "") === normName(player.name));

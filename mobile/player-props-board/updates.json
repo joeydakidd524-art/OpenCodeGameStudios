@@ -1,8 +1,8 @@
 {
-  "build": 251,
+  "build": 252,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 251: ESPN Streams restored to the previous listing experience - today's ESPN schedule, live first, simple game cards with broadcast names; floating mini player and bio-only profile unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "5fb3d38ca6e96fbc2352c6f58f90ba1478c374b9b6807534fde18defa136d8ba",
-  "sig": "DcO2ZN5hU30lUtugNfid52V03RS8C8rVBZgvXJnZ5R7bzWLNaXvHIyJpqyUv2U+dbnTRO6ZSM3pgeymffrpxVg=="
+  "notes": "Build 252: Trade accuracy fix - removed headline keyword flagging (trade rumors no longer pill players as TRADED); TRADED/SIGNED pills now require ESPN transactions + current roster agreement within 21 days, rosters are source of truth for team display, stale/misparsed entries discarded (cache v3). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "92ef116f0384e375b0528aedc34e002fa00c2ddfb760b694665a1d82588643d3",
+  "sig": "JC2RYzhsAC9BpaeJZixXRXUGuqKfBOSVo0uTl5Hb2j53sKADuG2HHGHG6FMqy4GeKn/F4wdX8V1B9jeSep5BbQ=="
 }
