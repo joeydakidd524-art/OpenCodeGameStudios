@@ -5,8 +5,8 @@ in Play Console / AdMob behind your paid developer account.
 
 ## In-app measures already implemented
 - [x] 18+ age gate before Oddsmaker (remembered on-device; Exit leaves the tab closed)
-- [x] Chat UGC controls: on-device profanity/link/spam bomb filter, per-message 🚩
-      report + block (blocked authors hidden locally; report relay event sent),
+- [x] Chat UGC controls: on-device profanity/link/spam bomb filter, per-message ··· message menu
+      (Report hides that message locally + sends a report relay event; Block hides that user locally),
       Blocked-users list with Unblock in Profile, chat conduct rules in Terms
 - [x] Trademark/non-affiliation disclaimer on Oddsmaker; stats-only disclaimers;
       “CONGO never places bets or moves money” statements

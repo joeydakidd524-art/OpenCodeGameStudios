@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 200;
+    var BUNDLED_BUILD = 201;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -740,6 +740,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .friend-plus.state-friend{background:#059669}
   .friend-plus.state-sent{background:#7c3aed;font-size:9px}
   .friend-plus.state-incoming{background:#f59e0b;color:#111827}
+
+  #msgMenuSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+  #msgMenuSheet.hidden{display:none}
 </style>
 </head>
 <body>
@@ -966,6 +969,14 @@ try{
     <button type="button" id="ageNo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Exit</button>
   </div>
 </div>
+<div id="msgMenuSheet" class="hidden">
+  <div class="store-card">
+    <div id="msgMenuText" class="small" style="line-height:1.5"></div>
+    <button type="button" id="msgMenuReport" class="act" style="width:100%;margin-top:14px">Report message</button>
+    <button type="button" id="msgMenuBlock" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Block this user</button>
+    <button type="button" id="msgMenuCancel" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Cancel</button>
+  </div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
   <div id="chatMsgs"></div>
@@ -1014,7 +1025,7 @@ try{
     <h4>Terms &amp; Conditions</h4>
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
-    <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO. Use the 🚩 button on any message to report it and block that user — blocked users’ messages are hidden on your device.</p>
+    <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO. Tap ··· on any message to report it or block that user — reported messages are hidden for you and blocked users’ messages stay hidden on your device.</p>
     <p>Purchased items and badges from the Premium Shop are virtual items inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
@@ -1028,7 +1039,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 200; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 201; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1541,7 +1552,7 @@ const BOOKMAKERS = [
   { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "book-betmgm.png", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/", dash: "https://sports.betmgm.com/en/sports" },
   { id: "caesars", name: "Caesars", icon: "🏛️", logo: "book-caesars.png", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/", dash: "https://sportsbook.caesars.com/sportsbook" },
   { id: "bet365", name: "bet365", icon: "🌐", logo: "book-bet365.png", login: "https://www.bet365.com/", home: "https://www.bet365.com/", dash: "https://www.bet365.com/" },
-  { id: "fanatics", name: "Fanatics", icon: "🚩", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/", dash: "https://sportsbook.fanatics.com/" },
+  { id: "fanatics", name: "Fanatics", icon: "🧢", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/", dash: "https://sportsbook.fanatics.com/" },
   { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/", dash: "https://www.hardrock.bet/sportsbook" },
   { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/", dash: "https://kalshi.com/markets" },
   { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.us/", home: "https://polymarket.us/", dash: "https://polymarket.us/portfolio" },
@@ -3150,7 +3161,7 @@ function enqueueRemoteMsg(key, payload){
           if (!payload || payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
           if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(k)) return;
           if (thread.some(x => x.id === payload.id)) return;
-          if (isBlockedAuthor(payload)) return;
+          if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
           thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
         }catch(e){}
@@ -3851,7 +3862,7 @@ function renderMsgs(){
   const _allMsgs = loadComments();
   let msgs = _allMsgs[chatKeyNow] || (_allMsgs[chatKeyNow] = []);
   if (msgs.length > CHAT_CAP){ msgs.splice(0, msgs.length - CHAT_CAP); saveComments(_allMsgs); }
-  msgs = msgs.filter(m => !isBlockedAuthor(m));
+  msgs = msgs.filter(m => !isBlockedAuthor(m) && !isHiddenMsg(m.id));
   const _wasNearBottom = (box.scrollHeight - box.scrollTop - box.clientHeight) < 120;
   const did = deviceId();
   let myName = "";
@@ -3881,7 +3892,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-report="${esc(m.id)}" aria-label="Report and block this user">🚩</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
 }
@@ -4458,14 +4469,17 @@ document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key 
 document.getElementById("chatClose").addEventListener("click", closeChat);
 document.getElementById("chatReplyCancel")?.addEventListener("click", () => clearChatReply());
 document.getElementById("chatMsgs").addEventListener("click", (e) => {
-  const rpt = e.target.closest && e.target.closest("[data-report]");
-  if (rpt && chatKeyNow){
-    const allB = loadComments();
-    const mB = (allB[chatKeyNow] || []).find(x => x.id === rpt.dataset.report);
-    if (mB){
-      if (blockChatAuthor(mB)) publishChatMsg(chatKeyNow, { kind: "report", mid: mB.id, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
-      renderMsgs();
-      renderBlockedUsers();
+  const mmBtn = e.target.closest && e.target.closest("[data-msgmenu]");
+  if (mmBtn && chatKeyNow){
+    const allM = loadComments();
+    const mM = (allM[chatKeyNow] || []).find(x => x.id === mmBtn.dataset.msgmenu);
+    if (mM){
+      window.__msgMenuMid = mM.id;
+      window.__msgMenuDev = mM.device || "";
+      window.__msgMenuName = mM.name || "Fan";
+      const mt = document.getElementById("msgMenuText");
+      if (mt) mt.textContent = "“" + String(mM.text || "").slice(0, 120) + "” — " + (mM.name || "Fan");
+      const sh = document.getElementById("msgMenuSheet"); if (sh) sh.classList.remove("hidden");
     }
     e.preventDefault();
     return;
@@ -4973,6 +4987,10 @@ function adsOddsClosed(){
 }
 function ageOk(){ try{ return localStorage.getItem("pb_age_ok") === "1"; }catch(e){ return false; } }
 function showAgeGate(){ const s = document.getElementById("ageSheet"); if (s) s.classList.remove("hidden"); }
+function loadHiddenMsgs(){ try{ return JSON.parse(localStorage.getItem("pb_chat_hidden_v1") || "[]") || []; }catch(e){ return []; } }
+function saveHiddenMsgs(list){ try{ localStorage.setItem("pb_chat_hidden_v1", JSON.stringify(list)); }catch(e){} }
+function hideChatMessage(id){ const l = loadHiddenMsgs(); if (!l.includes(id)){ l.push(id); if (l.length > 200) l.splice(0, l.length - 200); saveHiddenMsgs(l); } }
+function isHiddenMsg(id){ return loadHiddenMsgs().includes(id); }
 function loadBlocked(){ try{ return JSON.parse(localStorage.getItem("pb_chat_blocked_v1") || "[]") || []; }catch(e){ return []; } }
 function saveBlocked(list){ try{ localStorage.setItem("pb_chat_blocked_v1", JSON.stringify(list)); }catch(e){} }
 function isBlockedAuthor(m){
@@ -5008,6 +5026,28 @@ document.getElementById("ageYes")?.addEventListener("click", () => {
 document.getElementById("ageNo")?.addEventListener("click", () => {
   const s = document.getElementById("ageSheet"); if (s) s.classList.add("hidden");
 });
+document.getElementById("msgMenuCancel")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+});
+document.getElementById("msgMenuReport")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  const mid = window.__msgMenuMid || "";
+  const k = chatKeyNow || window.__lastChatKey;
+  if (!mid || !k) return;
+  hideChatMessage(mid);
+  publishChatMsg(k, { kind: "report", mid, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
+  renderMsgs();
+});
+document.getElementById("msgMenuBlock")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  const m = { id: window.__msgMenuMid || "", device: window.__msgMenuDev || "", name: window.__msgMenuName || "Fan" };
+  if (!m.id) return;
+  const k = chatKeyNow || window.__lastChatKey;
+  if (blockChatAuthor(m) && k) publishChatMsg(k, { kind: "report", mid: m.id, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
+  renderMsgs();
+  renderBlockedUsers();
+});
+
 let _eraseArmed2 = false;
 document.getElementById("profErase")?.addEventListener("click", (e) => {
   const btn = e.currentTarget;

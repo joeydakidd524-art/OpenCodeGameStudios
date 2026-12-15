@@ -1,8 +1,8 @@
 {
-  "build": 200,
+  "build": 201,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 200: new sort option 'Next upcoming game' - players order by their next tipoff date ascending (no upcoming game last, ties by vs-opp median), in all 11 languages. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "51543a23927559ce941145524356230c11ebf66a3e1cde1a2802bcb1040ffc8b",
-  "sig": "XtJRM4iepsAaQm0SV2ZBh1nQJA6bIvqefJBZDhd84znPB8WU6XLMcKv1PaYlg/fR5PoVpr8Mu58Vkr0Cy0t0uw=="
+  "notes": "Build 201: red-flag report button removed from chat bubbles - replaced with a discreet ··· message menu (Report message hides that one message for you and sends a report event; Block this user keeps the existing block flow). Report/block mechanisms are retained via the menu because Play's UGC policy requires them for chat apps; Terms wording updated to match.",
+  "sha256": "a0a958e02ea63c9eb83fe46ec59d166debee4e3abd5b9e996431ec23d4f1aa75",
+  "sig": "PlvBMil2d1I/4wFncuyXTxcCM21jjtgeTl5fCLO3PhV+r90HYJigcF3+Cs3S7T7nnQIMv6bzqOzP2cQ0zy/n+Q=="
 }
