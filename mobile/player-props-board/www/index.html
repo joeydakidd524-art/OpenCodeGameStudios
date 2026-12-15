@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 223;
+    var BUNDLED_BUILD = 224;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -667,6 +667,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .tip-card{background:#141a29;border:1px solid rgba(251,191,36,.4);border-radius:16px;padding:14px;margin-top:10px}
   .tip-packs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
   .tip-pack{padding:10px 4px;font-weight:800}
+  .mkt-card{display:flex;gap:11px;align-items:center;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:11px 12px;margin-top:8px}
+  .mkt-sell{display:flex;gap:8px;margin-top:8px}
+  .mkt-buyrow{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap}
+  .mkt-buyrow .fd-input{flex:0 0 104px}
   .prem-art{height:56px;display:flex;align-items:center;justify-content:center}
   .prem-name{font-size:13.5px;font-weight:900;margin-top:6px}
   .prem-purpose{font-size:11px;color:#8ea6c8;line-height:1.45;margin-top:4px;min-height:32px}
@@ -938,6 +942,9 @@ try{
     <div class="small" style="margin-top:8px;line-height:1.5">Consumables (Fire Ice Block, You're Out, Purple Venom Lows) are charged per use; badges are lifetime. Payments are processed securely by our payment partner — CONGO never sees your card details.</div>
     <div class="profile-sec-title" style="margin-top:22px" data-i18n="myBadgesTitle">🏅 My Badges</div>
     <div id="badgesBox"></div>
+    <div class="profile-sec-title" style="margin-top:22px">🏷️ Badge Marketplace</div>
+    <div id="badgeMarket"></div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Buy, sell and trade badges with other CONGO users at prices you agree. CONGO doesn't hold money, escrow payments or guarantee trades — deal directly with the seller using their payment handle, and only transfer a badge once you've been paid.</div>
     <div id="blockedBox"></div>
     <div class="profile-sec-title" style="margin-top:22px">👥 Friends</div>
     <div id="friendsBox"></div>
@@ -1069,7 +1076,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 223; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 224; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4140,6 +4147,234 @@ function renderBadges(){
   }
   updateChatNameBadge();
 }
+const MARKET_TOPIC = "congo-badge-market-v1";
+const MARKET_LIST_MS = 30 * 86400000, MARKET_OFFER_MS = 7 * 86400000;
+let _marketWS = null, _marketPollTimer = null, _marketStarted = false, _marketRenderQueued = false, _mktAcceptArmed = "";
+function loadMarket(){
+  try{ const m = JSON.parse(localStorage.getItem("pb_market_v1") || "null"); if (m && m.listings && m.offers) return m; }catch(e){}
+  return { listings: {}, offers: {} };
+}
+function saveMarket(m){
+  const now = Date.now();
+  for (const lid in m.listings){ if (!m.listings[lid].sold && now - m.listings[lid].ts > MARKET_LIST_MS) delete m.listings[lid]; }
+  for (const oid in m.offers){ if (m.offers[oid].status === "pending" && now - m.offers[oid].ts > MARKET_OFFER_MS) delete m.offers[oid]; }
+  lsSetWithEviction("pb_market_v1", JSON.stringify(m));
+}
+function marketName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
+function validMarketText(s){ const v = String(s || "").trim(); return v.length >= 2 && v.length <= 60 && !isBlockedText(v); }
+function parsePriceCents(v){ const n = Math.round((parseFloat(v) || 0) * 100); return (n >= 50 && n <= 100000) ? n : 0; }
+async function publishMarketMsg(payload){ try{ await fetch("https://ntfy.sh/" + MARKET_TOPIC, { method: "POST", body: JSON.stringify(payload) }); }catch(e){} }
+function queueMarketRender(){
+  if (_marketRenderQueued) return;
+  _marketRenderQueued = true;
+  setTimeout(() => { _marketRenderQueued = false; try{ renderMarket(); }catch(e){} }, 250);
+}
+function applyMarketMsg(m){
+  if (!m || typeof m !== "object") return;
+  const kind = String(m.kind || ""), dev = String(m.device || "");
+  if (!dev) return;
+  const now = Date.now(), ts = Number(m.ts) || now;
+  if (ts < now - MARKET_LIST_MS || ts > now + 5 * 60000) return;
+  const st = loadMarket();
+  let changed = false;
+  if (kind === "badge_list"){
+    const lid = String(m.lid || ""), badge = String(m.badge || ""), price = Math.floor(Number(m.priceCents) || 0);
+    if (!lid || !BADGE_IDS.includes(badge) || price < 50 || price > 100000 || !validMarketText(m.pay)) return;
+    const prev = st.listings[lid];
+    if (prev && prev.device !== dev) return;
+    st.listings[lid] = { lid, badge, priceCents: price, pay: String(m.pay).trim().slice(0, 60), device: dev, name: validMarketText(m.name) ? String(m.name).trim().slice(0, 30) : "Fan", ts, sold: !!(prev && prev.sold) };
+    changed = true;
+  } else if (kind === "badge_unlist"){
+    const lid = String(m.lid || ""), ex = st.listings[lid];
+    if (ex && ex.device === dev){ delete st.listings[lid]; changed = true; }
+  } else if (kind === "badge_offer"){
+    const oid = String(m.oid || ""), lid = String(m.lid || ""), amt = Math.floor(Number(m.amountCents) || 0);
+    if (!oid || !lid || amt < 50 || amt > 100000) return;
+    if (!st.offers[oid]){ st.offers[oid] = { oid, lid, amountCents: amt, device: dev, name: validMarketText(m.name) ? String(m.name).trim().slice(0, 30) : "Fan", ts, status: "pending" }; changed = true; }
+  } else if (kind === "badge_offer_resp"){
+    const oid = String(m.oid || ""), of = st.offers[oid], li = of && st.listings[of.lid];
+    if (of && li && li.device === dev && of.status === "pending"){ of.status = m.accept ? "accepted" : "declined"; changed = true; }
+  } else if (kind === "badge_transfer"){
+    const lid = String(m.lid || ""), oid = String(m.oid || ""), badge = String(m.badge || "");
+    const li = st.listings[lid], of = st.offers[oid];
+    if (!li || !of) return;
+    if (!((of.status === "accepted" || of.status === "completed") && of.lid === lid && li.device === String(m.fromDevice || "") && of.device === String(m.toDevice || "") && li.badge === badge)) return;
+    if (String(m.toDevice || "") === deviceId() && BADGE_IDS.includes(badge)){
+      const pm = loadPremium();
+      if (!pm[badge]){ pm[badge] = { ts: Date.now(), badgeOn: true, from: li.name || "another CONGO user" }; savePremium(pm); }
+      renderBadges(); renderPremiumShop(); renderPremiumTray(); renderMsgs();
+    }
+    if (String(m.fromDevice || "") === deviceId()){
+      const pm2 = loadPremium();
+      if (pm2[badge]){ delete pm2[badge]; savePremium(pm2); }
+      renderBadges(); renderPremiumShop(); renderPremiumTray(); renderMsgs();
+    }
+    of.status = "completed"; li.sold = true; changed = true;
+  }
+  if (changed){ saveMarket(st); queueMarketRender(); }
+}
+function startMarketSync(){
+  if (_marketStarted) return;
+  _marketStarted = true;
+  const poll = async () => {
+    try{
+      const r = await fetch(`https://ntfy.sh/${MARKET_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`);
+      if (!r.ok) return;
+      const txt = await r.text();
+      const lines = txt.split("\n").slice(-300);
+      for (const line of lines){ if (!line.trim()) continue; try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyMarketMsg(JSON.parse(env.message)); }catch(e){} }
+    }catch(e){}
+  };
+  poll();
+  _marketPollTimer = setInterval(poll, 30000);
+  try{
+    const ws = new WebSocket("wss://ntfy.sh/" + MARKET_TOPIC + "/ws");
+    _marketWS = ws;
+    ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyMarketMsg(JSON.parse(env.message)); }catch(e){} });
+    ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+  }catch(e){}
+}
+function renderMarket(){
+  const box = document.getElementById("badgeMarket");
+  if (!box) return;
+  startMarketSync();
+  const st = loadMarket(), me = deviceId(), now = Date.now(), prem = loadPremium();
+  const myBadges = BADGE_IDS.filter(id => prem[id]).map(id => PREMIUM_ITEMS.find(x => x.id === id)).filter(Boolean);
+  const activeListings = Object.values(st.listings).filter(l => !l.sold && now - l.ts <= MARKET_LIST_MS).sort((a,b) => b.ts - a.ts);
+  const myListings = activeListings.filter(l => l.device === me);
+  const others = activeListings.filter(l => l.device !== me);
+  const offersOnMine = Object.values(st.offers).filter(o => { const li = st.listings[o.lid]; return li && li.device === me && now - o.ts <= MARKET_OFFER_MS; }).sort((a,b) => b.ts - a.ts);
+  const myOffers = Object.values(st.offers).filter(o => o.device === me && now - o.ts <= MARKET_OFFER_MS).sort((a,b) => b.ts - a.ts);
+  const sellHtml = myBadges.length ? `
+    <div class="small" style="margin-top:8px;line-height:1.5">Sell a badge you own: set your fixed price and how buyers pay you directly (e.g. $CashApp handle, Venmo, or a payment link). CONGO holds no money and doesn't guarantee trades — only transfer after you've received payment from the buyer.</div>
+    <div class="mkt-sell">
+      <select id="mktBadgeSel" class="fd-input" style="flex:1 1 auto">${myBadges.map(it => `<option value="${it.id}">${esc(it.name)}</option>`).join("")}</select>
+      <input id="mktPriceInp" class="fd-input" type="number" min="0.5" max="1000" step="0.01" placeholder="Price $" style="flex:0 0 104px" inputmode="decimal">
+    </div>
+    <input id="mktPayInp" class="fd-input" type="text" maxlength="60" placeholder="How buyers pay you (e.g. $YourCashTag)" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;margin-top:8px">
+    <button type="button" class="act" data-mkt-list style="width:100%;margin-top:8px">🏷️ List badge for sale</button>`
+    : `<div class="small" style="margin-top:8px;line-height:1.5">You don't own a badge to sell yet — badges you buy above appear here for resale.</div>`;
+  const listingCard = (l) => {
+    const it = PREMIUM_ITEMS.find(x => x.id === l.badge);
+    if (!it) return "";
+    const mine = l.device === me;
+    const ownedAlready = !!prem[l.badge];
+    return `<div class="mkt-card"><div class="prem-art" style="height:auto;flex:0 0 auto">${premiumSvg(l.badge, 40)}</div>
+      <div style="flex:1;min-width:0">
+        <div class="prem-name" style="margin-top:0">${esc(it.name)}</div>
+        <div class="small">Seller: <b>${esc(l.name)}</b> · listed ${new Date(l.ts).toLocaleDateString([], { month: "short", day: "numeric" })}</div>
+        <div class="small">Pay seller directly: <b>${esc(l.pay)}</b></div>
+        <div style="font-weight:900;color:#34d399;font-size:18px;margin-top:2px">${fmtMoney(l.priceCents)}</div>
+      </div>
+      ${mine ? `<button type="button" class="pickbtn" data-mkt-unlist="${l.lid}" style="padding:0 12px">Unlist</button>` :
+      `<div class="mkt-buyrow"><input class="fd-input" type="number" min="0.5" max="1000" step="0.01" placeholder="Offer $" data-mkt-offerinp="${l.lid}" inputmode="decimal" ${ownedAlready ? "disabled" : ""}>
+        <button type="button" class="pickbtn" data-mkt-offer="${l.lid}" ${ownedAlready ? "disabled" : ""}>Make offer</button>
+        <button type="button" class="act" data-mkt-buy="${l.lid}" ${ownedAlready ? "disabled" : ""}>Buy ${fmtMoney(l.priceCents)}</button></div>
+      ${ownedAlready ? `<div class="small" style="margin-top:4px">You already own this badge.</div>` : ""}`}
+    </div>`;
+  };
+  const myListingsHtml = myListings.length ? `<div class="profile-sec-title" style="margin-top:16px">🏷️ Your listings</div>` + myListings.map(listingCard).join("") : "";
+  const offersHtml = offersOnMine.length ? `<div class="profile-sec-title" style="margin-top:16px">📩 Offers on your listings</div>` + offersOnMine.map(o => {
+    const li = st.listings[o.lid], it = li && PREMIUM_ITEMS.find(x => x.id === li.badge);
+    return `<div class="mkt-card"><div style="flex:1;min-width:0"><div><b>${esc(o.name)}</b> offers <b style="color:#34d399">${fmtMoney(o.amountCents)}</b> for ${esc(it ? it.name : "a badge")}</div><div class="small">${o.status === "pending" ? "Waiting your reply — accept only once you've received their payment." : o.status}</div></div>
+    ${o.status === "pending" ? `<button type="button" class="pickbtn" data-mkt-decline="${o.oid}" style="padding:0 12px">Decline</button><button type="button" class="act" data-mkt-accept="${o.oid}" style="padding:0 16px">Accept & transfer</button>` : ""}</div>`;
+  }).join("") : "";
+  const myOffersHtml = myOffers.length ? `<div class="profile-sec-title" style="margin-top:16px">📤 Your offers</div>` + myOffers.map(o => {
+    const li = st.listings[o.lid], it = li && PREMIUM_ITEMS.find(x => x.id === li.badge);
+    const stTxt = { pending: "⏳ waiting for seller — pay only after they accept", accepted: "✅ accepted — pay the seller now, badge transfers on their confirmation", declined: "❌ declined", completed: "🎉 completed — badge is yours" }[o.status] || o.status;
+    return `<div class="mkt-card"><div style="flex:1;min-width:0"><div>${esc(it ? it.name : "Badge")} from <b>${esc(li ? li.name : "seller")}</b> — your offer <b style="color:#34d399">${fmtMoney(o.amountCents)}</b></div><div class="small">${stTxt}${li ? ` · pay: <b>${esc(li.pay)}</b>` : ""}</div></div></div>`;
+  }).join("") : "";
+  box.innerHTML = `<div class="mkt-wrap">${sellHtml}
+    ${myListingsHtml}
+    ${offersHtml}
+    ${myOffersHtml}
+    <div class="profile-sec-title" style="margin-top:16px">🏷️ Badges for sale</div>
+    <div class="small" style="margin-top:4px;line-height:1.5">Fixed-price listings from other CONGO users. Payment happens directly with the seller at the price you agree — CONGO never holds the money.</div>
+    ${others.length ? others.map(listingCard).join("") : `<div class="small" style="margin-top:8px">No other badges are listed right now — check back soon, or list yours above.</div>`}
+    <div id="mktNote" class="small" style="margin-top:8px;color:#fbbf24;min-height:16px"></div></div>`;
+}
+document.getElementById("badgeMarket")?.addEventListener("click", (e) => {
+  const t = e.target;
+  const closest = (sel) => (t.closest ? t.closest(sel) : null);
+  const note = document.getElementById("mktNote");
+  const setNote = (s) => { if (note) note.textContent = s; };
+  const listBtn = closest("[data-mkt-list]");
+  if (listBtn){
+    const badgeSel = document.getElementById("mktBadgeSel");
+    const priceInp = document.getElementById("mktPriceInp");
+    const payInp = document.getElementById("mktPayInp");
+    const badge = badgeSel ? badgeSel.value : "";
+    const price = parsePriceCents(priceInp ? priceInp.value : "");
+    const pay = payInp ? payInp.value.trim() : "";
+    if (!badge || !loadPremium()[badge]){ setNote("You don't own that badge on this device."); return; }
+    if (!price){ setNote("Enter a fixed price between $0.50 and $1,000.00."); if (priceInp) priceInp.focus(); return; }
+    if (!validMarketText(pay)){ setNote("Enter how buyers pay you (e.g. your $CashApp handle or Venmo). No links to outside sites, please."); if (payInp) payInp.focus(); return; }
+    const st0 = loadMarket();
+    if (Object.values(st0.listings).some(l => l.device === deviceId() && l.badge === badge && !l.sold)){ setNote("You already have this badge listed — unlist it first to relist."); return; }
+    const lid = "l" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const msg = { kind: "badge_list", lid, badge, priceCents: price, pay, device: deviceId(), name: marketName(), ts: Date.now() };
+    publishMarketMsg(msg);
+    applyMarketMsg(msg);
+    setNote("🏷️ Listed for " + fmtMoney(price) + "! Buyers can now make offers. Only transfer after you've received payment.");
+    return;
+  }
+  const unlistBtn = closest("[data-mkt-unlist]");
+  if (unlistBtn){
+    const msg = { kind: "badge_unlist", lid: unlistBtn.dataset.mktUnlist, device: deviceId(), ts: Date.now() };
+    publishMarketMsg(msg);
+    applyMarketMsg(msg);
+    return;
+  }
+  const sendOffer = (lid, amountCents) => {
+    const oid = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+    const msg = { kind: "badge_offer", oid, lid, amountCents, device: deviceId(), name: marketName(), ts: Date.now() };
+    publishMarketMsg(msg);
+    applyMarketMsg(msg);
+    setNote("📩 Offer sent for " + fmtMoney(amountCents) + " — the seller sees it next time they're in the app. Don't pay until they accept.");
+  };
+  const buyBtn = closest("[data-mkt-buy]");
+  if (buyBtn){
+    const st1 = loadMarket(), li = st1.listings[buyBtn.dataset.mktBuy];
+    if (li) sendOffer(li.lid, li.priceCents);
+    return;
+  }
+  const offerBtn = closest("[data-mkt-offer]");
+  if (offerBtn){
+    const inp = document.querySelector('[data-mkt-offerinp="' + offerBtn.dataset.mktOffer + '"]');
+    const amt = parsePriceCents(inp ? inp.value : "");
+    if (!amt){ setNote("Enter your offer amount (between $0.50 and $1,000.00)."); if (inp) inp.focus(); return; }
+    sendOffer(offerBtn.dataset.mktOffer, amt);
+    return;
+  }
+  const declineBtn = closest("[data-mkt-decline]");
+  if (declineBtn){
+    const msg = { kind: "badge_offer_resp", oid: declineBtn.dataset.mktDecline, accept: false, device: deviceId(), ts: Date.now() };
+    publishMarketMsg(msg);
+    applyMarketMsg(msg);
+    return;
+  }
+  const acceptBtn = closest("[data-mkt-accept]");
+  if (acceptBtn){
+    const oid = acceptBtn.dataset.mktAccept;
+    if (_mktAcceptArmed !== oid){
+      _mktAcceptArmed = oid;
+      acceptBtn.textContent = "Tap again to confirm transfer";
+      setNote("⚠️ Only confirm once you've actually received the buyer's payment at the agreed price — accepting transfers your badge to them.");
+      return;
+    }
+    _mktAcceptArmed = "";
+    const st2 = loadMarket(), of2 = st2.offers[oid], li2 = of2 && st2.listings[of2.lid];
+    if (!of2 || !li2 || li2.device !== deviceId()){ setNote("That listing is no longer yours to transfer."); return; }
+    if (!loadPremium()[li2.badge]){ setNote("You no longer own this badge on this device, so it can't be transferred."); return; }
+    const resp = { kind: "badge_offer_resp", oid, accept: true, device: deviceId(), ts: Date.now() };
+    publishMarketMsg(resp);
+    applyMarketMsg(resp);
+    const tr = { kind: "badge_transfer", lid: li2.lid, oid, badge: li2.badge, fromDevice: deviceId(), toDevice: of2.device, device: deviceId(), ts: Date.now() };
+    publishMarketMsg(tr);
+    applyMarketMsg(tr);
+    setNote("🎉 Badge transferred to the buyer. Thanks for trading on CONGO!");
+  }
+});
 document.getElementById("badgesBox")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-badge-toggle]");
   if (!b) return;
@@ -4408,7 +4643,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -5439,7 +5674,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderSocials(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderSocials(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }

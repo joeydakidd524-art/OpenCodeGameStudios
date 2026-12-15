@@ -1,8 +1,8 @@
 {
-  "build": 223,
+  "build": 224,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 223: Social app deep links rescued in the in-app browser - pages like Instagram's 'Open Instagram' button (instagram://) now open the native app where the user is already signed in, falling back to the web login/home page inside CONGO when the app is absent; intent:// browser_fallback_url links also resolve in-page. Instagram shares now open the login page directly. Book pages are unchanged (deep links still swallowed there on purpose). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2cae1e017dc624c2a6497253a5559c02ac37de6366ac3bca3165a30c48297c27",
-  "sig": "rTLhPGa2talszg9h1QK72Bwk/rIyjYTmtvcP6zRTJUfo/c+yMuOxl20sVk7Nbghhi4W7ok0qjYGEmREzXvDo5Q=="
+  "notes": "Build 224: Badge Marketplace in Profile - list badges you own at your own fixed price (with your payment handle), browse other users' listings, make offers or buy at list price, and accept/decline offers you receive (two-tap transfer confirmation). Trades settle directly between users at the agreed price; CONGO holds no money and guarantees no trade. Transfers only complete on a verified list->offer->accept chain. See docs/BADGE_MARKETPLACE.md. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "fe5538adebc52dfe15f01c946445f53d809bf380bb9f83e367c5f98544b9904b",
+  "sig": "KXYpNq4uVrj8CurIFZzC/bFVBTUTrkeEZPcGbhz0m8EcR+hfr5s+e/Eg5iRFlEaCW07+KQ1PrdljnkOfzfinBA=="
 }
