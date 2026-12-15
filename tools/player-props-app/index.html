@@ -850,7 +850,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 140; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 141; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -992,7 +992,7 @@ function buildTabs(){
     b.className = "tab" + (k===cur ? " on" : "");
     b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + (cfg.offseason ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
-    b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason) showOffseason(k); else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); loadSport(false); } };
+    b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); loadSport(false); } };
     nav.appendChild(b);
   });
 }
@@ -1274,7 +1274,7 @@ function renderWireSports(){
   box.querySelectorAll("[data-wire-sport]").forEach(b => b.addEventListener("click", () => {
     cur = b.dataset.wireSport;
     buildTabs();
-    loadSport(false);
+    if (SPORTS[cur].offseason) showOffseason(cur); else loadSport(false);
   }));
 }
 function renderWireScores(){
@@ -2581,6 +2581,7 @@ function finishLoad(meta){
 }
 function buildRows(){
   const cfg = SPORTS[cur];
+  if (!cfg.markets || !cfg.markets.length){ rowsCache = []; return; }
   const byPlayer = new Map();
   for (const g of gamesCache){
     for (const p of g.players){

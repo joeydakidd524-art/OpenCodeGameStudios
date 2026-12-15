@@ -1,8 +1,8 @@
 {
-  "build": 140,
+  "build": 141,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 140: Live Wire bottom clipping fixed - the wire panel now has bottom clearance for the tab bar (96px + safe-area) so the last stories scroll fully into view; Terms sheet gets the same bottom clearance. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "a318644d90ec51e704a97dd87f05635dc65b2d37d5696b415f224e68c4ecbaed",
-  "sig": "oa0dt4wMlYWwk0WTgxWWOU7/0qR9SPQLpoY9WkyykGlYsI2q6tVw+w0NnUOZmyIivxirXzbDQ++bksB6jZpHXQ=="
+  "notes": "Build 141: WNBA/MLB offseason tabs reliably respond - Live Wire sport chips now open the Offseason HQ for offseason sports (loadSport bypassed them), sport-tab taps scroll to the Offseason HQ for clear feedback, and background rebuilds no longer throw on markets-less offseason configs. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "879b0eea938715c92550ea7ba77a8bd55ea141c5fcabbed2caa9ee7655720945",
+  "sig": "2jBKzfoE0j0GuQHF+7N2M+FEOv8tJUfeykP9yflFKVQKyciKe+qTW00UcDXatRm5NKNyeiemKuAgZ+DMwS/owA=="
 }
