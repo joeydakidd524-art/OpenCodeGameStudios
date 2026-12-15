@@ -588,6 +588,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .oddball-word .od1{color:#67e8f9}
   .oddball-word .od2{color:#c4b5fd}
   .oddball-title{display:inline-flex;align-items:center;gap:9px}
+
+  .book-input-wrap{display:flex;gap:8px;align-items:center}
+  .book-input-wrap .book-input{flex:1 1 auto;min-width:0}
+  .book-eye{flex:0 0 auto;padding:0 13px !important;font-size:16px}
 </style>
 </head>
 <body>
@@ -830,7 +834,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 132; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 133; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1349,6 +1353,14 @@ function openBookURL(url, label, bookId, dash){
 }
 let _bookExpanded = null;
 function bookIsVerified(lk){ return !!(lk && lk.verified); }
+function maskEmail(user){
+  const u = String(user || "");
+  const at = u.indexOf("@");
+  if (at > 0) return (u.charAt(0) || "*") + "***" + u.slice(at);
+  if (u.length <= 2) return "*".repeat(Math.max(1, u.length));
+  return u.slice(0, 2) + "***";
+}
+
 function checkBookReturn(){
   try{
     if (!(window.CongoNative && window.CongoNative.takeBookResult)) return;
@@ -1389,13 +1401,13 @@ function renderBooks(){
       <button type="button" class="book-main" data-action="toggle">
         <span class="book-ic"><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo" loading="lazy" decoding="async"></span>
         <span class="book-name">${esc(bk.name)}</span>
-        ${pending ? `<span class="book-user">${esc(lk.user)}</span>` : `<span class="book-user"></span>`}
+        ${pending ? `<span class="book-user">${esc(maskEmail(lk.user))}</span>` : `<span class="book-user"></span>`}
         <span class="fd-pill${linked ? " linked" : (pending ? " pending" : "")}">${linked ? "● LINKED" : "Not linked"}</span>
         <span class="book-chev">▸</span>
       </button>
       <div class="book-body${open ? "" : " hidden"}">
-        <div class="small book-status">${linked ? "✅ Linked as <b>" + esc(lk.user) + "</b> · signed in and verified" + (lk.ts ? " · since " + esc(fmtDate(new Date(lk.ts).toISOString())) : "") : pending ? "⏳ Not linked yet — <b>" + esc(lk.user) + "</b> is saved, but that only links once you sign in to " + esc(bk.name) + " with your password on their page. Tap Sign in, log in there, come back, then tap Verify." : "Not linked — enter your " + esc(bk.name) + " username/email and tap Sign in to log in securely on " + esc(bk.name) + "’s page."}</div>
-        <input class="fd-input book-input" type="text" placeholder="${esc(bk.name)} username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" value="${pending ? esc(lk.user) : ""}">
+        <div class="small book-status">${linked ? "✅ Linked as <b>" + esc(maskEmail(lk.user)) + "</b> · signed in and verified · tap 👁 below to reveal" + (lk.ts ? " · since " + esc(fmtDate(new Date(lk.ts).toISOString())) : "") : pending ? "⏳ Not linked yet — <b>" + esc(maskEmail(lk.user)) + "</b> is saved (tap 👁 below to reveal), but that only links once you sign in to " + esc(bk.name) + " with your password on their page. Tap Sign in, log in there, come back, then tap Verify." : "Not linked — enter your " + esc(bk.name) + " username/email and tap Sign in to log in securely on " + esc(bk.name) + "’s page."}</div>
+        <div class="book-input-wrap"><input class="fd-input book-input" type="password" placeholder="${esc(bk.name)} username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" value="${pending ? esc(lk.user) : ""}"><button type="button" class="pickbtn book-eye" data-action="eye" aria-label="Show or hide email">👁</button></div>
         <div class="small book-msg"></div>
         <div class="book-actions">
           <button type="button" class="act" data-action="link">🔐 ${linked ? "Sign in again" : pending ? "Sign in to " + esc(bk.name) : "Sign in to link"}</button>
@@ -1422,6 +1434,16 @@ document.getElementById("bookList")?.addEventListener("click", (e) => {
     return;
   }
   if (action === "open"){ const lkO = loadBooksLinks()[bk.id]; openBookURL(bookIsVerified(lkO) ? bk.dash : bk.home, bk.name, bk.id, bk.dash); return; }
+  if (action === "eye"){
+    const inpE = row.querySelector(".book-input");
+    if (inpE){
+      const showNow = inpE.type === "password";
+      inpE.type = showNow ? "text" : "password";
+      btn.textContent = showNow ? "🙈" : "👁";
+      if (showNow) inpE.focus();
+    }
+    return;
+  }
   if (action === "verify"){
     const linksV = loadBooksLinks();
     const lkV = linksV[bk.id];

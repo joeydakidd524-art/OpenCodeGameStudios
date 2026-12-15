@@ -1,8 +1,8 @@
 {
-  "build": 132,
+  "build": 133,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 132: Books tab renamed to Oddsmaker - short solid-black top-hat logo lockup (hat over stacked ODDS/MAKER wordmark) in the tab bar and sheet header, same size as other tabs and fully legible. NOTE: re-sign updates.json with sign-update.mjs after this build (index.html changed).",
-  "sha256": "2d77db9ca354d7ea2191501666afe360dda5e08be48e72eb1de8d5f201a4d7a2",
-  "sig": "JZPxgLQffZwMTWvqJU3EliLkXNCTnI9T3dfuQ/sX6on6HOBvtKUhbswH42y3zlQNre8cLJdDp3wDOIhjglZCbw=="
+  "notes": "Build 133: bookmaker emails are now hidden by default for privacy in public spaces - masked in row headers and status lines (e.g. d***@gmail.com), and the email box uses password-style dots with a tap-to-reveal eye button when you need to see or edit it. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "95dfd7e09eb3adbd519264b0d3206ef4a729cd4115f7ead56f7e725518de2098",
+  "sig": "XoyXuOn8Ey3byjJoi/HCkcHBG/HiLSp1QPUWpROofC7UgNSHEm9H0oVvWSE0UpMT8Emf/GN4vzddBCvO1iQMgA=="
 }
