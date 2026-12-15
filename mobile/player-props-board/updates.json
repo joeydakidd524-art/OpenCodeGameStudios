@@ -1,8 +1,8 @@
 {
-  "build": 154,
+  "build": 155,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 154: chat replies - tap Reply on any comment to answer it directly; your message quotes the original (name + snippet) in a highlighted block, shown to everyone, with the composer reply bar cancellable before sending. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "906025c832e950701969c5c356c31a8f8181fe524ee252b5bfc628af77e4e0bf",
-  "sig": "esrfNrYxH+B9FVWdmDu2RkttamTqaXWIh07bIWIM9qy86EiEhA+YCf3m7RDpQvXvB60Gnj/cmneO8GRbhVTmhw=="
+  "notes": "Build 155: Oddsmaker tab simplified to wording only - black plate background and border line removed; blue/silver ODDSMAKER lettering now blends with the rest of the tab bar like every other tab. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "9992ad7d311872894c84cf2c8b36f4aac0ec0bcb3285e7d8eda220a49d6639fd",
+  "sig": "t+PPpm7ODKN7XM8Qu/qQXS9pZPMecpwaecA8Y9kuakk1xBt+3xH6teQ32qamEfznfDW6u260BMUa20LBuY1ExA=="
 }
