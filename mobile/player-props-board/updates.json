@@ -1,8 +1,8 @@
 {
-  "build": 153,
+  "build": 154,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 153: Oddsmaker header matched to the tab's blue-and-silver scheme (blue gradient ODDS, solid silver MAKER in both tab and sheet header) and the stroking light beam around the tab is removed (static subtle border instead). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f46870898dff5e947bf83eb84400ca145a3f55a574bbc195ce1c5b3374df2065",
-  "sig": "yPcrnZU2oP0MnVHyqPHZBRuz0c7yty101q9aKhX5Tmo5rf3+yEZ2vNMTRJDN/inBnK4dsJXw0rzWb97AZaHrXQ=="
+  "notes": "Build 154: chat replies - tap Reply on any comment to answer it directly; your message quotes the original (name + snippet) in a highlighted block, shown to everyone, with the composer reply bar cancellable before sending. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "906025c832e950701969c5c356c31a8f8181fe524ee252b5bfc628af77e4e0bf",
+  "sig": "esrfNrYxH+B9FVWdmDu2RkttamTqaXWIh07bIWIM9qy86EiEhA+YCf3m7RDpQvXvB60Gnj/cmneO8GRbhVTmhw=="
 }

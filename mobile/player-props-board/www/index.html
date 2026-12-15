@@ -626,6 +626,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .tab.on .tab-emoji{transform:scale(1.12)}
   .tab .off{font-size:8.5px;letter-spacing:.08em}
   .tab:active{transform:scale(.9);transition-duration:.07s}
+
+  .chat-reply-bar{display:flex;align-items:center;gap:8px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-left:3px solid #22d3ee;border-radius:10px;padding:6px 8px 6px 10px}
+  .chat-reply-bar .small{flex:1;min-width:0;color:#a5f3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reply-quote{background:rgba(34,211,238,.09);border-left:3px solid #22d3ee;border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:#a5f3fc}
+  .reply-quote b{color:#e0f7ff}
+  .replybtn{background:none;border:1px solid rgba(255,255,255,.14);color:#8ea6c8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer}
+  .replybtn:active{transform:scale(.93)}
 </style>
 </head>
 <body>
@@ -827,6 +834,7 @@ try{
   <div id="chatMsgs"></div>
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
+    <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
 </div>
@@ -877,7 +885,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 153; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 154; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2776,6 +2784,7 @@ function sendPresence(leave){
 }
 function startPresence(){
   stopPresence();
+  clearChatReply();
   sendPresence(false);
   _presenceTimer = setInterval(() => { if (!document.hidden) sendPresence(false); }, 20000);
   _presenceUiTimer = setInterval(() => { updateChatViewers(); }, 5000);
@@ -2852,7 +2861,7 @@ function applyRemoteChat(key, payload){
   if (payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
   if (thread.some(x => x.id === payload.id)) return;
   const blocked = isBlockedText(payload.text);
-  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [] });
+  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined });
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   if (chatKeyNow === key) renderMsgs();
@@ -2914,6 +2923,7 @@ function openChat(key, title){
   updateChatViewers();
   const nmt = document.getElementById("chatNameText");
   try{ if (nmt) nmt.textContent = (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){}
+  clearChatReply();
   updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
@@ -2950,10 +2960,21 @@ function renderMsgs(){
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
           return `<button type="button" class="reactbtn${rset.has(did) ? " on" : ""}" data-react="${e}" data-mid="${esc(m.id)}">${e}${rset.size ? " " + rset.size : ""}</button>`;
         }).join("");
-    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${body}${reactRow}</div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble"><div class="meta"><b>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
+let chatReplyTo = null;
+function setChatReply(m){
+  chatReplyTo = m ? { id: m.id, name: m.name || "Fan", text: String(m.text || "").slice(0, 120) } : null;
+  const bar = document.getElementById("chatReplyBar");
+  const txt = document.getElementById("chatReplyText");
+  if (bar) bar.classList.toggle("hidden", !chatReplyTo);
+  if (txt && chatReplyTo) txt.textContent = "↩ Replying to " + chatReplyTo.name + ": " + chatReplyTo.text;
+  const inp = document.getElementById("chatInput");
+  if (inp && chatReplyTo) inp.focus();
+}
+function clearChatReply(){ setChatReply(null); }
 function sendChat(){
   const inp = document.getElementById("chatInput");
   const text = inp.value.trim();
@@ -2963,15 +2984,16 @@ function sendChat(){
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [] };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: Date.now(), likes: [], replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   awardXP(10);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo });
   sendPresence(false);
+  clearChatReply();
 }
 let rewardsCache = null;
 function loadRewards(){
@@ -3421,7 +3443,14 @@ document.getElementById("chatSend").addEventListener("click", sendChat);
 document.getElementById("chatInput")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); });
 document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key === "Enter") sendChat(); });
 document.getElementById("chatClose").addEventListener("click", closeChat);
+document.getElementById("chatReplyCancel")?.addEventListener("click", () => clearChatReply());
 document.getElementById("chatMsgs").addEventListener("click", (e) => {
+  const rp = e.target.closest && e.target.closest("[data-reply]");
+  if (rp && chatKeyNow){
+    const allR = loadComments();
+    const mR = (allR[chatKeyNow] || []).find(x => x.id === rp.dataset.reply);
+    if (mR){ setChatReply(mR); e.preventDefault(); return; }
+  }
   const rb = e.target.closest && e.target.closest("[data-react]");
   if (!rb || !chatKeyNow) return;
   const all = loadComments();
