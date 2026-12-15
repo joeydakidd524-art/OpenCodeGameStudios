@@ -1,8 +1,8 @@
 {
-  "build": 230,
+  "build": 231,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 230: True one-touch sharing - tapping a platform share button now hands the story directly to that platform's native app (Instagram/Discord/Facebook/Reddit/Telegram packages) where the user is already logged in, skipping both the Android chooser and any second web login. Falls back to the generic chooser, then the previous web share dialogs, only when the native app is absent. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "6784cb74fcf6522e9666464e8c924ce3b2faa4046f1790f1f7baac59d84df599",
-  "sig": "x0FfoNf5awP5fnIMu0sZ3De6FI4PNE6/PpdY6nSxypbwSSOrAafhWi0zO1ZtbaYY8mUle2yNUUE3eLwiPjQLzA=="
+  "notes": "Build 231: Connected Accounts section removed from Profile along with everything tied to connecting social accounts (platform cards, handle storage pb_socials_v1 wiped on upgrade, connect/disconnect flow). Live Wire one-touch sharing to Facebook/Instagram/Reddit/Discord/Telegram is unchanged - it never depended on stored handles. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "fda82b1e2d21d134b73734d7c4c2e745f4e82827e780de41dbabcbc36c7428b6",
+  "sig": "VTdQ1AAOFOfhnbFcuBoMZ9g35cFX2DyjJHX/bU4K9peXYg0J+dXEqXBoG/qQFrfPM8QnBWas/7DglHsVGHs3nA=="
 }

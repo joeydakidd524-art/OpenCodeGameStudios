@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 230;
+    var BUNDLED_BUILD = 231;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -635,18 +635,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
 
-  .social-row{display:flex;flex-direction:column;gap:8px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:10px 12px;margin-bottom:8px}
-  .social-head{display:flex;align-items:center;gap:9px;min-width:0}
-  .social-tile{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex:0 0 auto}
-  .social-main{display:flex;flex-direction:column;gap:0;flex:1 1 auto;min-width:0}
-  .social-main b{font-size:16px;line-height:1.2;color:#f2f7ff}
-  .social-status{font-size:13px;line-height:1.3;color:#9fb3cc;overflow-wrap:anywhere}
-  .social-pill{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.02em;padding:4px 8px;border-radius:99px;background:rgba(148,163,184,.14);color:#aebdd2;border:1px solid rgba(148,163,184,.25)}
-  .social-pill.on{background:rgba(34,197,94,.16);color:#4ade80;border-color:rgba(74,222,128,.4)}
-  .social-controls{display:flex;align-items:stretch;gap:8px}
-  .social-input{flex:1 1 auto;min-width:0;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.3);border-radius:11px;min-height:42px;padding:8px 11px;font-size:15px}
-  .social-input::placeholder{color:#7d90ab}
-  .social-connect,.social-disconnect{min-width:96px;min-height:42px;font-size:14px;border-radius:11px}
   .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
   .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
   .wire-share-btn:active{transform:scale(.94)}
@@ -940,9 +928,6 @@ try{
         <div id="favTeamList" class="fav-grid"></div>
       </div>
     </div>
-    <div class="profile-sec-title" style="margin-top:22px" data-i18n="connectedTitle">🔗 Connected accounts</div>
-    <div id="socialList"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Link your socials to share CONGO news straight to your pages — from any Live Wire story, tap <b>Share</b>. CONGO never asks for or stores your social passwords; sign-in always happens on the platform’s own page.</div>
     <div class="profile-sec-title" style="margin-top:22px">💳 Account Balance</div>
     <div id="balanceBox"></div>
     <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting, transferred, or cashed out. Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
@@ -1098,7 +1083,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 230; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 231; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2262,63 +2247,8 @@ async function openGamePreview(g){
   const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings</div>` + meetings.map(m => `<div class="gp-meeting"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(g.homeAbbr)}</b></span></div>`).join("") + `</div>` : "";
   body.innerHTML = bannerHtml + meetHtml + playersHtml + '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>';
 }
-const SOCIAL_PLATFORMS = [
-  { id: "facebook", name: "Facebook", tile: "f", bg: "#1877F2", login: "https://www.facebook.com/login" },
-  { id: "instagram", name: "Instagram", tile: "◎", bg: "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", login: "https://www.instagram.com/accounts/login/" },
-  { id: "reddit", name: "Reddit", tile: "r/", bg: "#FF4500", login: "https://www.reddit.com/login" },
-  { id: "discord", name: "Discord", tile: "🎮", bg: "#5865F2", login: "https://discord.com/login" },
-  { id: "telegram", name: "Telegram", tile: "✈", bg: "#229ED9", login: "https://web.telegram.org/" }
-];
-function loadSocials(){ try{ return JSON.parse(localStorage.getItem("pb_socials_v1") || "{}") || {}; }catch(e){ return {}; } }
-function saveSocials(m){ try{ localStorage.setItem("pb_socials_v1", JSON.stringify(m)); }catch(e){} }
-function renderSocials(){
-  const box = document.getElementById("socialList");
-  if (!box) return;
-  const links = loadSocials();
-  box.innerHTML = SOCIAL_PLATFORMS.map(pl => {
-    const lk = links[pl.id];
-    return `<div class="social-row">
-      <div class="social-head">
-        <span class="social-tile" style="background:${pl.bg}">${esc(pl.tile)}</span>
-        <span class="social-main"><b>${esc(pl.name)}</b><span class="social-status">${lk ? "Connected as " + esc(lk.handle) : "Not connected"}</span></span>
-        <span class="social-pill${lk ? " on" : ""}">${lk ? "● Connected" : "○ Not linked"}</span>
-      </div>
-      <div class="social-controls">
-        <input class="social-input" data-social-input="${pl.id}" type="text" placeholder="Enter your @handle" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(pl.name)} handle" value="${lk ? esc(lk.handle) : ""}">
-        ${lk ? `<button type="button" class="pickbtn social-disconnect" data-social-disconnect="${pl.id}">Disconnect</button>` : `<button type="button" class="act social-connect" data-social-connect="${pl.id}">Connect</button>`}
-      </div>
-    </div>`;
-  }).join("");
-}
-document.getElementById("socialList")?.addEventListener("click", (e) => {
-  const row = e.target.closest && e.target.closest(".social-row");
-  const conn = e.target.closest && e.target.closest("[data-social-connect]");
-  const disc = e.target.closest && e.target.closest("[data-social-disconnect]");
-  if (conn){
-    const id = conn.dataset.socialConnect;
-    const pl = SOCIAL_PLATFORMS.find(x => x.id === id);
-    const inp = row && row.querySelector("[data-social-input]");
-    const handle = ((inp && inp.value) || "").trim();
-    if (handle.length < 2){ if (inp) inp.focus(); return; }
-    const links = loadSocials();
-    links[id] = { handle, ts: Date.now() };
-    saveSocials(links);
-    renderSocials();
-    if (pl) openInAppBrowser(pl.login);
-    return;
-  }
-  if (disc){
-    const links = loadSocials();
-    delete links[disc.dataset.socialDisconnect];
-    saveSocials(links);
-    renderSocials();
-  }
-});
-document.getElementById("socialList")?.addEventListener("pointerdown", (e) => {
-  if (e.target.classList && e.target.classList.contains("social-input")) e.target.focus();
-});
 function shareToPlatform(net, title, url){
-  /* Only the platforms offered in Profile's Connected Accounts may be shared to (Facebook, Instagram, Reddit, Discord, Telegram); X, generic More/share-sheet and copy are intentionally unavailable. */
+  /* Share destinations are limited to Facebook, Instagram, Reddit, Discord and Telegram; X, generic More/share-sheet and copy are intentionally unavailable. */
   if (["facebook", "instagram", "reddit", "discord", "telegram"].indexOf(net) < 0) return;
   const text = title + " — via CONGO";
   const U = encodeURIComponent(url || ""), T = encodeURIComponent(text), TT = encodeURIComponent(title);
@@ -4803,6 +4733,7 @@ function sendChat(){
 }
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
+try{ localStorage.removeItem("pb_socials_v1"); }catch(e){} /* Connected Accounts removed — stored social handles wiped on upgrade */
 const NAME_A = ["Turbo", "Lucky", "Neon", "Sharp", "Golden", "Cosmic", "Rapid", "Bold", "Swift", "Mighty"];
 const NAME_B = ["Tiger", "Falcon", "Viper", "Lynx", "Cobra", "Panda", "Orca", "Bolt", "Comet", "Raven"];
 function randomNames(){
@@ -5911,7 +5842,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderSocials(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderBalance(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }
