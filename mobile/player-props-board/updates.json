@@ -1,8 +1,8 @@
 {
-  "build": 150,
+  "build": 151,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 150: silver horse removed from the Oddsmaker sheet header (text-only lockup there too), and the stroking light around the Oddsmaker tab is rebuilt as a rotating masked border ring so it actually renders in the WebView (previous version lost the cascade to the nav button reset). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f6c7ce2c39c0cff7cf955634b1d763beba3a0f9f7ed56e9067a33a39b0f432ac",
-  "sig": "jqYNKhGtcHCoNFmwGgiJePBwOK/THYVYiqB0GroDFt/0qXohKcPyv2BHWZWcdsjNQ3l+YrXi/iua1nNL6q79gg=="
+  "notes": "Build 151: Oddsmaker tab gets a guaranteed-visible stroking light (rotating conic layer clipped by the tab around a black inner plate - no masks/@property) in silver-white to match the new black-and-chrome-silver ODDSMAKER wordmark (chrome ODDS, black-outlined MAKER) in tab and sheet header. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0bb2475bbbc04b7e7e6a66be6f43b42b066a4439bb29956df66e1e2aff96bde4",
+  "sig": "TeCVnf468ZNbocYHr2M/S/gdgEYbCIfwTNBeUPxEw/CNm61vGoKpgkgqkusGsMJC6O1+9bEQp6iOyyb64Ly+/A=="
 }

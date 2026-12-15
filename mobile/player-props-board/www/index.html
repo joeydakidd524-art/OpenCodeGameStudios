@@ -614,10 +614,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .player-face-sm{width:23px;height:23px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid rgba(103,210,255,.35);background:#141a29}
   .ufc-lead-name{display:inline-flex;align-items:center;gap:7px;min-width:0}
 
-  .bottomnav button.oddsmaker-tab{position:relative;overflow:hidden;border-radius:12px;border:1.5px solid rgba(129,140,248,.3);background:rgba(8,12,24,.94)}
-  .bottomnav button.oddsmaker-tab::after{content:"";position:absolute;left:50%;top:50%;width:230px;height:230px;margin:-115px 0 0 -115px;border-radius:50%;padding:2px;background:conic-gradient(from 0deg,transparent 0 62%,#22d3ee 82%,#f472b6 96%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;animation:beamRotate 3.2s linear infinite;pointer-events:none}
+  .bottomnav button.oddsmaker-tab{position:relative;overflow:hidden;border-radius:12px;border:none;background:transparent;padding:2px}
+  .bottomnav button.oddsmaker-tab::before{content:"";position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;background:conic-gradient(from 0deg,transparent 0 62%,#f8fafc 82%,#94a3b8 96%,transparent 100%);animation:beamRotate 3.2s linear infinite;pointer-events:none}
   @keyframes beamRotate{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion: reduce){.bottomnav button.oddsmaker-tab::after{animation:none}}
+  @media (prefers-reduced-motion: reduce){.bottomnav button.oddsmaker-tab::before{animation:none}}
+  .oddball-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#000000;border-radius:10px;padding:5px 7px}
+  .od1{background:linear-gradient(180deg,#f8fafc 0%,#94a3b8 45%,#e2e8f0 72%,#64748b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .od2{color:#050505;-webkit-text-stroke:0.8px #cbd5e1;text-shadow:0 0 2px rgba(226,232,240,.65)}
 </style>
 </head>
 <body>
@@ -736,7 +739,7 @@ try{
   </section>
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span>Profile</button>
-  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">ODDS</span><span class="od2">MAKER</span></span></button>
+  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><span class="oddball-inner"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">ODDS</span><span class="od2">MAKER</span></span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span>Stats</button>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
@@ -783,7 +786,7 @@ try{
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span style="color:#67e8f9">ODDS</span><span style="color:#c4b5fd">MAKER</span></span></div>
+    <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
     <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
@@ -869,7 +872,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 150; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 151; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
