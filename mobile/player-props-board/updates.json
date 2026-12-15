@@ -1,8 +1,8 @@
 {
-  "build": 166,
+  "build": 167,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 166: premium items are now pay-first - tapping Buy opens the secure hosted checkout (card/Google Pay via payment partner) and the item stays locked until the payment success redirect returns and is consumed on app return; demo unlocks from the previous build do not carry over. See docs/STORE_PAYMENTS.md to connect live Stripe Payment Links. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "0f7cd5a68fa24c276f0136982bafc45731db99d26626be9a81577bc52d9890af",
-  "sig": "tY3iiBlGMZSwSCBWoeDACTYjEFtKeHoh933ooqDYnMQAwVAh3Q9ZuTkiRwEqr8aY1oK4WtDK8rDmbu3VGAuqsw=="
+  "notes": "Build 167: Congo wording now matches the app cover theme - debossed black lettering with silver rim-light (splash wordmark, main header, login title) and the signature red diamond attached to the wordmark. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "b1516dd29d360113229443cf436c353e68029d29d8101789ec79fa3847570d89",
+  "sig": "v9L/GsCqGcWAvp5dNtQyw1SDCfYAQ6P9ukzkpZSyGtmZvkucus7tAT1R2lk4i9mz+RMy3sHYO9rCtqS1EUNEMg=="
 }
