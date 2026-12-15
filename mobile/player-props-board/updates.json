@@ -1,8 +1,8 @@
 {
-  "build": 243,
+  "build": 244,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 243: Chat Callout Cards - post a prop challenge from any board row (⚔️ Callout button) into the sport room; room members Ride/Fade right on the card with live tallies, and cards auto-settle from the official ESPN box score after the game. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ecb1378c89295022aff349831386473c0129967a2059074f45f327acd4fa2cad",
-  "sig": "x0fP/IA3INNSgf9TLTchldKRJWZVoeolaiTNmhcvuM5lQqBIKL0QdB+iky7icaqlS8EgmuKYYOaQpA1hA3pjeA=="
+  "notes": "Build 244: Compact Profile About card under the header - bio up to 100 characters with live counter, plus a social-media handle field (any platform); handle shows as a small chip next to your name in chat and bio previews under your profile name. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "f6a0592f73cd6cdd17d25ff8a1a42c1f9536afe5fa40018f1e785f6d5091d83b",
+  "sig": "8QwWAOjSJAdDhLvH2NhS3zOuR8iUzCIgiXqjO0TXD7XOXVA6iGDP9hQOe6N+HivtiTGDu9qmcR/k6WsqfEE1yA=="
 }

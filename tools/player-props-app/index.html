@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 243;
+    var BUNDLED_BUILD = 244;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -413,6 +413,15 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .profile-head{display:flex;gap:14px;align-items:flex-start}
   .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
+  .about-card{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:14px;padding:8px 10px}
+  .about-row{display:flex;gap:6px;align-items:flex-start}
+  .about-bio{flex:1;min-width:0;resize:none;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px}
+  .about-count{font-size:10px;color:#8ea6c8;padding-top:6px;white-space:nowrap}
+  .about-social-row{margin-top:6px;align-items:center}
+  .about-social-row .fd-input{flex:1;min-width:0;font-size:13px;padding:6px 8px}
+  .about-ico{font-size:13px;padding:0 2px}
+  .about-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
+  .about-chip{font-size:10px;color:#67e8f9;border:1px solid rgba(103,210,255,.35);border-radius:99px;padding:0 6px;margin-left:4px;white-space:nowrap}
   .profile-sec{margin-top:24px}
   .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
   .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px;max-height:248px;overflow-y:auto}
@@ -924,9 +933,13 @@ try{
         <div id="profileName" class="profile-name">Fan</div>
         <div id="profileSince" class="small"></div>
         <div id="perfStats" class="small" style="opacity:.75"></div>
+        <div id="profileBioLine" class="small" style="margin-top:3px;line-height:1.4"></div>
+        <div id="profileSocialLine" class="small" style="color:#67e8f9;margin-top:2px;font-weight:700"></div>
       </div>
     </div>
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
+    <div class="profile-sec-title" style="margin-top:14px;margin-bottom:6px">👋 About you</div>
+    <div id="aboutBox"></div>
     <div class="profile-sec">
       <div class="profile-sec-title" data-i18n="favPlayer">⭐ Favorite player</div>
       <div id="favPlayerCurrent" class="fav-slots" style="margin-bottom:8px"></div>
@@ -1124,7 +1137,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 243; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 244; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3114,6 +3127,34 @@ document.getElementById("earningsBox")?.addEventListener("click", (e) => {
       : "✅ Pending earnings cashed out via " + method.label + " (" + method.handle + ").";
   }
 });
+function renderProfileAbout(){
+  const box = document.getElementById("aboutBox");
+  if (!box) return;
+  let bio = "", social = "";
+  try{ bio = localStorage.getItem("pb_bio_v1") || ""; social = localStorage.getItem("pb_social_v1") || ""; }catch(e){}
+  bio = String(bio).slice(0, 100); social = String(social).slice(0, 40);
+  box.innerHTML = `<div class="about-card"><div class="about-row"><textarea id="bioInp" class="fd-input about-bio" maxlength="100" rows="2" dir="auto" placeholder="Bio — who are you? (up to 100 characters)" aria-label="Bio">${esc(bio)}</textarea><div class="about-count"><span id="bioCount">${bio.length}</span>/100</div></div><div class="about-row about-social-row"><span class="about-ico" aria-hidden="true">🔗</span><input id="socialInp" class="fd-input" type="text" maxlength="40" dir="auto" placeholder="@handle — any platform" aria-label="Social media handle" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" value="${esc(social)}"></div><div class="about-foot"><span id="aboutNote" class="small" style="color:#34d399;min-height:14px"></span><button type="button" class="pickbtn" data-about-save style="padding:4px 12px;font-size:12px">Save</button></div></div>`;
+  const bl = document.getElementById("profileBioLine"); if (bl) bl.textContent = bio;
+  const sl2 = document.getElementById("profileSocialLine"); if (sl2) sl2.textContent = social ? "🔗 " + social : "";
+}
+let _aboutNoteTimer = null;
+document.getElementById("aboutBox")?.addEventListener("input", (e) => {
+  if (!e.target || e.target.id !== "bioInp") return;
+  const c = document.getElementById("bioCount");
+  if (c) c.textContent = String(Math.min(100, (e.target.value || "").length));
+});
+document.getElementById("aboutBox")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-about-save]");
+  if (!b) return;
+  const bioInp = document.getElementById("bioInp"), socInp = document.getElementById("socialInp");
+  const bio = bioInp ? bioInp.value.trim().slice(0, 100) : "";
+  const social = socInp ? socInp.value.trim().slice(0, 40) : "";
+  try{ if (bio) localStorage.setItem("pb_bio_v1", bio); else localStorage.removeItem("pb_bio_v1"); }catch(err){}
+  try{ if (social) localStorage.setItem("pb_social_v1", social); else localStorage.removeItem("pb_social_v1"); }catch(err){}
+  renderProfileAbout();
+  const nt = document.getElementById("aboutNote");
+  if (nt){ nt.textContent = "✓ Saved"; if (_aboutNoteTimer) clearTimeout(_aboutNoteTimer); _aboutNoteTimer = setTimeout(() => { try{ const n2 = document.getElementById("aboutNote"); if (n2) n2.textContent = ""; }catch(e2){} }, 2500); }
+});
 function renderOddsKey(){
   const box = document.getElementById("oddsKeyBox");
   if (!box) return;
@@ -3894,7 +3935,7 @@ function enqueueRemoteMsg(key, payload){
           if (thread.some(x => x.id === payload.id)) return;
           if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
-          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, social: typeof payload.social === "string" ? payload.social.slice(0, 40) : undefined });
         }catch(e){}
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -5217,7 +5258,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${m.social ? `<span class="about-chip">🔗 ${esc(m.social)}</span>` : ""}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
   try{ settleDueCallouts(); }catch(e){}
@@ -5279,13 +5320,15 @@ function sendChat(){
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
   const msgTs = Date.now();
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  let _myBio = "", _mySocial = "";
+  try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); _mySocial = (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){}
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, social: _mySocial || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, social: msg.social });
   sendPresence(false);
   clearChatReply();
 }
@@ -5496,7 +5539,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -6527,7 +6570,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderProfileAbout(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }
