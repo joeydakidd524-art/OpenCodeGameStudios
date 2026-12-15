@@ -1,8 +1,8 @@
 {
-  "build": 174,
+  "build": 175,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 174: Thunder Bolt reworked into Homerun ($2.99 consumable, pay-first) - stadium/batter art; arm it in the chat tray and your next comment sends with a high-quality 8-second batter animation (pitch in, swing, crack flash, ball launched on an arc with trail, HOME RUN call and fireworks; phase-synced across re-renders, self-cleaning, reduced-motion respected). One charge per send. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "a96601c4a47b77c361978012e690a16bbcf08229dffe5403fb3b895c5dd71e11",
-  "sig": "Jr2yJQsWsxh+JuJ0IWRGsXnTZd3Gw7OQzxtYbWTUayOM4ikCtmnK4/pcAl3HaoRRomFOzs40sToMx88lXv+ykw=="
+  "notes": "Build 175: PSA 10 Gem Slab renamed PSA 10 Gem Slab First Edition (same lifetime-badge attributes and Dec 15, 2027 purchase window). Shop buy buttons are now pinned evenly to the bottom of every card. Flame Baller reworked into Kobe's Revenge ($9.99 lifetime badge): black mamba coiled around a clenched hand with an intense stare, badge next to your name in chat (show/take-out in My Badges like other badges), and owner-only glowing rare-purple comment text. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "3c8bbaf7af1595cd23291a4f88b9211b18cbf1262337a65a6c3090ff34edfae8",
+  "sig": "pIDuAdrPROexX5a+umUgOoEJQYEydMgrUKZcwXmnqc7+Pd27Cq6CPgaysfxbKmWUzuiOlW0fupJ/nAnoJxIICQ=="
 }

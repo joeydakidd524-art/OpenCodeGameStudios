@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 174;
+    var BUNDLED_BUILD = 175;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -647,14 +647,14 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .wire-story-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;min-width:0}
   .wire-story-body{flex:1;min-width:0}
 
-  .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
-  .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center}
+  .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;align-items:stretch}
+  .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
   .prem-art{height:56px;display:flex;align-items:center;justify-content:center}
   .prem-name{font-size:13.5px;font-weight:900;margin-top:6px}
   .prem-purpose{font-size:11px;color:#8ea6c8;line-height:1.45;margin-top:4px;min-height:32px}
-  .prem-price{font-weight:900;color:#fbbf24;margin-top:6px}
-  .prem-buy{width:100%;margin-top:8px}
-  .prem-owned{color:#34d399;font-weight:900;margin-top:8px;font-size:13px}
+  .prem-price{font-weight:900;color:#fbbf24;margin-top:6px;margin-bottom:8px}
+  .prem-buy{width:100%;margin-top:auto}
+  .prem-owned{color:#34d399;font-weight:900;margin-top:auto;padding-top:8px;font-size:13px}
   #storeSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px}
   .store-card{background:#101828;border:1px solid rgba(245,158,11,.4);border-radius:20px;padding:20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
   .prem-bubble{border:1.5px solid transparent;background:linear-gradient(#171d30,#171d30) padding-box,linear-gradient(135deg,#f59e0b,#e11d2e,#818cf8) border-box}
@@ -748,6 +748,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @keyframes hrConf{0%,68%{opacity:0;transform:scale(.4)}76%{opacity:1;transform:scale(1.25)}92%{opacity:1}100%{opacity:0;transform:translateY(12px) scale(1.35)}}
   .hr-chip{display:inline-block;background:rgba(69,39,2,.92);border:1px solid #facc15;color:#fef9c3;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
   @media (prefers-reduced-motion: reduce){.hr-batter,.hr-bat,.hr-ball,.hr-trail,.hr-crack,.hr-flash,.hr-call,.hr-confetti{animation-duration:.01s}}
+
+  .kobe-text{color:#c084fc !important;font-weight:800;text-shadow:0 0 6px rgba(192,132,252,.95),0 0 16px rgba(168,85,247,.78),0 0 28px rgba(147,51,234,.5)}
 </style>
 </head>
 <body>
@@ -1016,7 +1018,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 174; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 175; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3134,7 +3136,7 @@ function applyRemoteChat(key, payload){
   if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(key)) return;
   if (thread.some(x => x.id === payload.id)) return;
   const blocked = isBlockedText(payload.text);
-  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, homerun: payload.homerun === true ? true : undefined, homerunAt: payload.homerun === true ? (isFinite(payload.homerunAt) ? Number(payload.homerunAt) : (isFinite(payload.ts) ? Number(payload.ts) : Date.now())) : undefined });
+  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, homerun: payload.homerun === true ? true : undefined, homerunAt: payload.homerun === true ? (isFinite(payload.homerunAt) ? Number(payload.homerunAt) : (isFinite(payload.ts) ? Number(payload.ts) : Date.now())) : undefined, kobe: payload.kobe === true ? true : undefined });
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   if (chatKeyNow === key) renderMsgs();
@@ -3221,11 +3223,11 @@ function closeChat(){
 const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$0.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
-  { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
+  { id: "psa10", name: "PSA 10 Gem Slab First Edition", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "OKC Thunder", price: "$1.99", purpose: "Unleash the tornado: a spinning funnel rips vertically through the chat and re-scrambles every live comment into a new order for the whole room. One charge per storm." },
   { id: "bolt", name: "Homerun", price: "$2.99", purpose: "Send your next comment with an 8-second batter animation: the pitch comes in, the swing cracks it out of the park — HOME RUN call and fireworks included. One charge per send." },
-  { id: "baller", name: "Flame Baller", price: "$3.99", purpose: "For hoop heads: flaming ball emote, heated nameplate." },
+  { id: "baller", name: "Kobe's Revenge", price: "$9.99", purpose: "Lifetime badge: the black mamba coils around a clenched hand, eyes locked in. It sits next to your name in chat, and your comments glow in rare lethal purple — a color only owners can use. Yours forever." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
 ];
 const STORE_CHECKOUT_URLS = {}; /* owner: paste Stripe Payment Links per item id to go live */
@@ -3238,7 +3240,7 @@ function premiumSvg(id, size){
     belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
     crown: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="32" cy="10" rx="25" ry="7.5" fill="#cbd5e1"/><ellipse cx="21" cy="7" rx="11" ry="5" fill="#e2e8f0"/><ellipse cx="43" cy="7" rx="12" ry="5" fill="#e2e8f0"/><path d="M13 14 L51 14" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M13 15 C20 26 26 34 30 44 L34 44 C38 34 44 26 51 15 Z" fill="url(#${gid})"/><path d="M18 23 C26 19 38 19 46 23" stroke="#f8fafc" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 32 C28 29 36 29 41 32" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="39,17 34,27 37,27 33,35 42,25 39,25 43,17" fill="#fde047"/>`,
     bolt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect x="3" y="4" width="58" height="40" rx="5" fill="#0b1220"/><circle cx="12" cy="11" r="1.3" fill="#cbd5e1"/><circle cx="20" cy="8" r="1.3" fill="#94a3b8"/><circle cx="28" cy="11" r="1.3" fill="#cbd5e1"/><circle cx="44" cy="8" r="1.3" fill="#94a3b8"/><circle cx="52" cy="12" r="1.3" fill="#cbd5e1"/><path d="M3 36 L61 36 L61 44 L3 44 Z" fill="#16a34a"/><rect x="3" y="34" width="58" height="2.6" fill="#facc15"/><rect x="56" y="10" width="2.6" height="26" fill="#facc15"/><circle cx="19" cy="20" r="3.2" fill="#f2c79b"/><path d="M16.5 19 a3.2 3.2 0 0 1 6.4 0 Z" fill="#dc2626"/><path d="M16 24 L21 23 L22 33 L17 33 Z" fill="#f8fafc"/><path d="M17 33 L14 39 M21 33 L24 39" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/><path d="M21 26 L29 21" stroke="#f2c79b" stroke-width="2.2" stroke-linecap="round"/><path d="M29 21 L37 12" stroke="#b45309" stroke-width="3" stroke-linecap="round"/><path d="M33 20 C42 10 50 7 57 5" stroke="#fde047" stroke-width="1.8" stroke-dasharray="3 3" fill="none" stroke-linecap="round"/><circle cx="50" cy="9" r="3.4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>`,
-    baller: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="60%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><path d="M32 3c3 7-3 9-1 14 1.6 4 6 3 6 9a10 10 0 11-20 0c0-3 1.6-5.4 3-7 1.2-1.4 3-3.4 3-6 0-1-.5-2-1.2-3.2C23.6 7 28 4 32 3z" fill="url(#${gid})"/><circle cx="32" cy="36" r="8" fill="#ea580c"/><path d="M24 36h16M32 28v16M26.5 30.5c3.5 2 7.5 2 11 0M26.5 41.5c3.5-2 7.5-2 11 0" stroke="#111827" stroke-width="1.4" fill="none"/>`,
+    baller: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#166534"/><stop offset="100%" stop-color="#052e16"/></linearGradient></defs><circle cx="30" cy="23" r="21" fill="#7e22ce" opacity="0.28"/><ellipse cx="30" cy="21" rx="12" ry="14" fill="#eab892"/><path d="M18 20 C18 8 42 8 42 20 C38 13 22 13 18 20 Z" fill="#111827"/><path d="M21 20 L27 23 M39 20 L33 23" stroke="#111827" stroke-width="2" stroke-linecap="round"/><ellipse cx="24.5" cy="25.5" rx="3" ry="1.8" fill="#ffffff"/><ellipse cx="35.5" cy="25.5" rx="3" ry="1.8" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.1" fill="#111827"/><circle cx="35" cy="25.5" r="1.1" fill="#111827"/><path d="M30 25 L29 30" stroke="#b97a4e" stroke-width="1.4" stroke-linecap="round"/><path d="M25 34 L35 34" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/><rect x="19" y="32" width="25" height="13" rx="6" fill="#dd9a63" stroke="#b97a4e" stroke-width="1.2"/><path d="M26 34 L26 42 M31.5 34 L31.5 42 M37 34 L37 42" stroke="#b97a4e" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="43" cy="37" rx="4" ry="6" fill="#dd9a63" stroke="#b97a4e" stroke-width="1.1"/><path d="M14 34 C26 27 38 27 50 34" stroke="url(#${gid})" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M15 41 C27 35 39 35 49 41" stroke="url(#${gid})" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 34 C26 27 38 27 50 34" stroke="#86efac" stroke-width="1.5" stroke-dasharray="3 4" fill="none" stroke-linecap="round" opacity="0.85"/><path d="M14 33 C8 30 7 24 12 21" stroke="url(#${gid})" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="17" rx="6" ry="4" fill="#14532d" stroke="#052e16" transform="rotate(-22 52 17)"/><circle cx="53.5" cy="16" r="1.4" fill="#facc15"/><circle cx="53.5" cy="16" r="0.6" fill="#111827"/><path d="M57 19 L60.5 22 M60.5 22 L62.5 20 M60.5 22 L62.5 24" stroke="#ef4444" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="10" cy="13" r="1.3" fill="#c084fc"/><circle cx="54" cy="30" r="1.3" fill="#c084fc"/><circle cx="13" cy="40" r="1.2" fill="#a855f7"/>`,
     venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
   };
   const inner = arts[id] || arts.bolt;
@@ -3249,7 +3251,7 @@ function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); 
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
 function premiumForMsg(m, mine){
   if (m.premium && PREMIUM_ITEMS.some(x => x.id === m.premium)){
-    if (!(mine && m.premium === "psa10" && !badgeEquipped("psa10"))) return m.premium;
+    if (!(mine && BADGE_IDS.includes(m.premium) && !badgeEquipped(m.premium))) return m.premium;
   }
   if (mine){ const pid = primaryPremiumId(); return pid || null; }
   return null;
@@ -3534,13 +3536,13 @@ function useOutComment(mid){
   renderPremiumTray();
   renderMsgs();
 }
-const BADGE_IDS = ["psa10"];
+const BADGE_IDS = ["psa10", "baller"];
 const PSA10_SALE_ENDS = Date.parse("2027-12-15T23:59:59Z"); /* 1-year purchase window (from Dec 15, 2026) — after this the PSA 10 badge can never be bought again; existing owners keep it for life */
 function psa10SaleEndMs(){ return PSA10_SALE_ENDS; }
 function psa10SaleEnded(){ const e = psa10SaleEndMs(); return !!e && Date.now() >= e; }
 function badgeEquipped(id){ const e = loadPremium()[id]; return !!e && e.badgeOn !== false; }
 function primaryPremiumId(){
-  const own = ownedPremiumItems().filter(it => !(it.id === "psa10" && !badgeEquipped("psa10")));
+  const own = ownedPremiumItems().filter(it => !(BADGE_IDS.includes(it.id) && !badgeEquipped(it.id)));
   return own.length ? own[0].id : undefined;
 }
 function updateChatNameBadge(){
@@ -3548,7 +3550,7 @@ function updateChatNameBadge(){
   if (!nmt) return;
   let nm = "Fan";
   try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
-  nmt.innerHTML = esc(nm) + (badgeEquipped("psa10") ? premiumSvg("psa10", 18) : "");
+  nmt.innerHTML = esc(nm) + BADGE_IDS.filter(id => badgeEquipped(id)).map(id => premiumSvg(id, 18)).join("");
 }
 function renderBadges(){
   const box = document.getElementById("badgesBox");
@@ -3698,8 +3700,14 @@ function renderMsgs(){
     if (frozenUntil) ensureFreezeTicker();
     const hrActive = !!(m.homerun && m.homerunAt && (Date.now() - m.homerunAt < 8000));
     if (hrActive) ensureHomerunTicker();
+    const badgeOk = (bid) => !mine || badgeEquipped(bid);
+    const badgeIds = [];
+    if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium)) badgeIds.push(m.premium);
+    if (m.kobe && badgeOk("baller") && !badgeIds.includes("baller")) badgeIds.push("baller");
+    const metaIcons = badgeIds.map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
+    const kobeText = !!(m.kobe && (!mine || badgeEquipped("baller")));
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
-    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${richText(m.text)}</div>`;
+    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text${kobeText ? " kobe-text" : ""}">${richText(m.text)}</div>`;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
@@ -3710,7 +3718,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}${hrActive ? " homerun-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}${hrActive ? hrStageHtml(m) : ""}<div class="meta">${flair ? premiumSvg(flair, 15) : ""}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}${m.homerun ? '<span class="hr-chip">⚾ Homerun</span>' : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}${hrActive ? " homerun-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}${hrActive ? hrStageHtml(m) : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}${m.homerun ? '<span class="hr-chip">⚾ Homerun</span>' : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -3776,13 +3784,14 @@ function sendChat(){
     setHomerunArmed(false);
   }
   const msgTs = Date.now();
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: hrSend ? (primaryPremiumId() || "bolt") : primaryPremiumId(), homerun: hrSend || undefined, homerunAt: hrSend ? msgTs : undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  const kobeSend = badgeEquipped("baller");
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: hrSend ? (primaryPremiumId() || "bolt") : primaryPremiumId(), homerun: hrSend || undefined, homerunAt: hrSend ? msgTs : undefined, kobe: kobeSend || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, homerun: msg.homerun, homerunAt: msg.homerunAt });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, homerun: msg.homerun, homerunAt: msg.homerunAt, kobe: msg.kobe });
   sendPresence(false);
   clearChatReply();
 }
