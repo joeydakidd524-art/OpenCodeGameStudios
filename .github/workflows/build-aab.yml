@@ -52,7 +52,8 @@ jobs:
         env:
           UPLOAD_STORE_PASSWORD: ${{ secrets.UPLOAD_STORE_PASSWORD }}
           UPLOAD_KEY_PASSWORD: ${{ secrets.UPLOAD_KEY_PASSWORD }}
-          UPLOAD_KEY_ALIAS: ${{ secrets.UPLOAD_KEY_ALIAS }}
+          UPLOAD_KEY_ALIAS   : ${{ secrets.UPLOAD_KEY_ALIAS }}   
+          ANDROID_HOME: /usr/local/lib/android/sdk: ${{ secrets.UPLOAD_KEY_ALIAS }}
         run: |
           chmod +x gradlew
           ./gradlew bundleRelease
