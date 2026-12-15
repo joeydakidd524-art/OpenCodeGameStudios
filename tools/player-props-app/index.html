@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 216;
+    var BUNDLED_BUILD = 217;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1054,7 +1054,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 216; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 217; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1193,7 +1193,7 @@ const SPORTS = {
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
       {key:"sets",label:"Sets Won",get:s=>anyVal(s,"sets")},
       {key:"games",label:"Games Won",get:s=>anyVal(s,"games")} ] },
-  cricket:{ label:"CRICKET", emoji:"🏏", tint:"rgba(250,204,21,.16)", path:null, custom:"cricket", cap:36, windowDays:28, logo:{league:"cricket", key:"id"}, minBaseline:1,
+  cricket:{ label:"CRICKET", emoji:"🏏", tint:"rgba(250,204,21,.16)", path:null, custom:"cricket", cap:48, windowDays:28, logo:{league:"cricket", key:"id"}, minBaseline:1,
     markets:[
       {key:"RUNS",label:"Batting Runs",get:s=>anyVal(s,"RUNS")},
       {key:"WKTS",label:"Bowling Wickets",get:s=>anyVal(s,"WKTS")} ] }
@@ -1334,8 +1334,8 @@ async function fetchEvents(cfg){
             const kk = sr.id + ":" + e.id;
             if (!e.id || seenC.has(kk)) continue;
             const comp = e.competitions && e.competitions[0];
-            const st = comp && comp.status && comp.status.type;
-            if (!st || !st.completed) continue;
+            const st = (comp && comp.status && comp.status.type) || (e.status && e.status.type) || {};
+            if (!(st.completed === true || st.state === "post")) continue;
             if (new Date(e.date).getTime() > Date.now()) continue;
             seenC.add(kk);
             evsC.push({ ...e, _seriesId: String(sr.id), _seriesName: sr.name || "" });
@@ -1343,7 +1343,8 @@ async function fetchEvents(cfg){
         }catch(err){}
       }
     });
-    return evsC.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, cfg.cap || 36);
+    const perSeriesC = {};
+    return evsC.sort((a,b) => new Date(b.date) - new Date(a.date)).filter(e => { const n = (perSeriesC[e._seriesId] = (perSeriesC[e._seriesId] || 0) + 1); return n <= 12; }).slice(0, cfg.cap || 48);
   }
   if (cfg.custom === "ufc"){
     let anchor = new Date();
@@ -3036,6 +3037,7 @@ async function loadSport(force){
   fetchInjuries(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   fetchRosters(cur, force).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
   rowsCache = []; gamesCache = [];
+  try{ const _sg = $("stGames"), _sp = $("stPlayers"), _sr = $("stRows"); if (_sg) _sg.textContent = "0"; if (_sp) _sp.textContent = "0"; if (_sr) _sr.textContent = "0"; }catch(e){}
   showAllRows = false;
   const cacheKey = "propsApp.v5." + cur;
   let events = null;
@@ -3076,7 +3078,7 @@ async function loadSport(force){
         return;
       }
       setProg(100); if (window.hideSplash) window.hideSplash();
-      setStatus("No completed games found in the fetch window — this league may be between seasons right now.", true);
+      setStatus(cfg.custom === "cricket" ? "No completed cricket matches found in the active ESPN series right now — tap Reload live data to retry." : "No completed games found in the fetch window — this league may be between seasons right now.", true);
       $("coverage").textContent = "0 games processed";
       btn.disabled = false; return;
     }

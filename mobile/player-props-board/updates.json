@@ -1,8 +1,8 @@
 {
-  "build": 216,
+  "build": 217,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 216: ProphetX app-download QR wall fixed - ProphetX now always opens in the wide desktop layout at its /login route (phone-width triggers its 'screen too small' wall with no web login; view toggle hidden for this book), plus a general app-wall watchdog that auto-switches any book showing a download-app wall ('too small for the web platform' / 'Mobile web is coming soon') to desktop. Audit corrections: Circa login/dash no longer point at its app-download page (homepage Log In instead), Novig -> /login, OG -> /auth, theScore Bet -> /login (and desktop default). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "e07464646df9ecfd09cbb98bd96c761a5c8817313981ffca1e0ad76d348ed51c",
-  "sig": "aIOwZPWWwHd1954H2rv3OF/hY6yVrr3hx4fKbDzXW/rBFEy09ogEQizT4E5eadOkrVzTlM8wkRNiWw5QLxOWOA=="
+  "notes": "Build 217: Cricket history fixed - ESPN cricket matches report completion via status state 'post' (they have no 'completed' flag), so every match was being filtered out and the board showed 'no completed games'. Completed-match detection now accepts state=post; history harvest keeps up to 12 recent matches per active series (48 total) so players build real vs-opponent history within their series. Also resets stale games/players counters when switching sports and gives cricket its own retry message. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "c0afe1d05424aa57e3b70afc7f13f39727788ff36e831f279ef18374ced09bd0",
+  "sig": "o7XoMekT+W3Q8AejXZGHiNnKXckrfaqnwtAQ+S6a5K0u4i0ZlEXdRhWe2RTyitbr/cto01D0iiqW3YCIC+utaQ=="
 }
