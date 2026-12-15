@@ -366,8 +366,6 @@ public class ArticleActivity extends Activity {
     private void updateModeBtn() {
         if (modeBtn == null) return;
         try {
-            if (zoomOutBtn != null) zoomOutBtn.setVisibility(desktopView ? View.VISIBLE : View.GONE);
-            if (zoomInBtn != null) zoomInBtn.setVisibility(desktopView ? View.VISIBLE : View.GONE);
             modeBtn.setText(desktopView ? "DESKTOP" : "MOBILE");
             modeBtn.setContentDescription(desktopView ? "Desktop view — tap for mobile view" : "Mobile view — tap for desktop view");
         } catch (Exception ignored) {}
@@ -443,7 +441,7 @@ public class ArticleActivity extends Activity {
         backBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         backBtn.setAllCaps(false);
         backBtn.setMinWidth(0);
-        backBtn.setPadding(dp(8), dp(6), dp(8), dp(6));
+        backBtn.setPadding(dp(6), dp(6), dp(6), dp(6));
         backBtn.setBackgroundColor(0x00000000);
         backBtn.setOnClickListener(v -> { if (web != null && web.canGoBack()) web.goBack(); else finish(); });
         toolbar.addView(backBtn);
@@ -504,25 +502,6 @@ public class ArticleActivity extends Activity {
             });
             toolbar.addView(modeBtn);
             updateModeBtn();
-            zoomOutBtn = new Button(this);
-            zoomOutBtn.setText("\u2212");
-            zoomOutBtn.setTextColor(Color.WHITE);
-            zoomOutBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-            zoomOutBtn.setMinWidth(0);
-            zoomOutBtn.setPadding(dp(7), dp(6), dp(7), dp(6));
-            zoomOutBtn.setBackgroundColor(0x00000000);
-            zoomOutBtn.setOnClickListener(v -> { if (web != null) web.zoomOut(); });
-            toolbar.addView(zoomOutBtn);
-            zoomInBtn = new Button(this);
-            zoomInBtn.setText("+");
-            zoomInBtn.setTextColor(Color.WHITE);
-            zoomInBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
-            zoomInBtn.setMinWidth(0);
-            zoomInBtn.setPadding(dp(7), dp(6), dp(7), dp(6));
-            zoomInBtn.setBackgroundColor(0x00000000);
-            zoomInBtn.setOnClickListener(v -> { if (web != null) web.zoomIn(); });
-            toolbar.addView(zoomInBtn);
-            try{ updateModeBtn(); }catch(Exception ignored){}
         }
 
         Button closeBtn = new Button(this);
@@ -892,7 +871,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 202 --version-name 3.182 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 203 --version-name 3.183 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
