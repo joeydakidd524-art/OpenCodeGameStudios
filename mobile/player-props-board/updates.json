@@ -1,8 +1,8 @@
 {
-  "build": 183,
+  "build": 184,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 183: favorite-player picker fixed on-device for all sports - direct chunked ESPN roster loading (tracked teams first, stops at 300 players; handles flat and position-grouped athlete shapes so NFL/NCAAF rosters parse), and fetchRosters no longer caches empty results (cache bumped to v4, non-empty required). Fixes empty NCAAB/NFL/NCAAF player lists incl. offseason. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "5fc9a2752c2ac484bf3d8c760440609ff8ea2f1d3f5f909455b1a156b99aa1b2",
-  "sig": "qPaMYZJwHeJ61GZDZzRtlzhkEmQ1YUlHM3N0AaWC0akTjgSXanXRnMjjonCf+t5q8gWaoFZ+MQAaxX1Zg2QZ9w=="
+  "notes": "Build 184: header CONGO wordmark enlarged to 1.6x the title size (attached red diamond scales with it).",
+  "sha256": "29b1eb77d9a518d0cfb70f4b8a5e9fb3fe9454a99124fdfaf0dfbcf4d452dc82",
+  "sig": "YtKCDB+TeXpzP9DuRDdxya5OINREwXftvSCUZ45phZdwu3Thu1/VVUR4DACZYMlLHYnrm6EgGz1CtU+52NxDRg=="
 }
