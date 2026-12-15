@@ -57,6 +57,7 @@ public class ArticleActivity extends Activity {
     private boolean cfRetried = false;
     private boolean pxResetDone = false;
     private boolean appWallSwitched = false;
+    private boolean geoWallHandled = false;
     private Button modeBtn = null;
     private Button zoomOutBtn = null;
     private Button zoomInBtn = null;
@@ -208,6 +209,13 @@ public class ArticleActivity extends Activity {
         if ("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra)) {
             // PerimeterX-heavy books: their bot check fails press-&-hold when a desktop UA hits a touchscreen
             // phone, so these always cold-start in mobile view (the in-session toggle still works).
+            desktopView = false;
+        }
+        if ("ballybet".equals(bookIdExtra)) {
+            // Bally Bet's desktop web demands the GeoComply desktop plugin instead of using the
+            // phone's built-in location, so it always cold-starts in mobile view (native HTML5
+            // geolocation via the shim/prompt flow below). The in-session toggle still works;
+            // the geo-wall watchdog switches back to mobile if the plugin wall appears.
             desktopView = false;
         }
         if ("prophetx".equals(bookIdExtra)) {
@@ -518,6 +526,29 @@ public class ArticleActivity extends Activity {
                         });
                     } catch (Exception ignored) {}
                 }, 5000); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        if (geoWallHandled || web == null) return;
+                        v.evaluateJavascript("(function(){var t=(document.body&&document.body.innerText||'').toLowerCase();return /geocomply plugin|download the plugin|plugin for us to locate you|need to verify your location/.test(t);})()", r -> {
+                            try {
+                                if (r != null && r.contains("true")) {
+                                    geoWallHandled = true;
+                                    if (desktopView) {
+                                        desktopView = false;
+                                        try{ getSharedPreferences("congo_book_view_v2", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, "mobile").apply(); }catch(Exception ignored){}
+                                        applyViewMode(true);
+                                        updateModeBtn();
+                                    } else {
+                                        if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                                            try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
+                                        }
+                                        web.reload();
+                                    }
+                                }
+                            } catch (Exception ignored) {}
+                        });
+                    } catch (Exception ignored) {}
+                }, 6000); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
                 }
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
@@ -599,8 +630,8 @@ public class ArticleActivity extends Activity {
                         try{
                             android.location.Location l = lastFix;
                             if (l == null) return "";
-                            if (System.currentTimeMillis() - l.getTime() > 180000) return "";
-                            if (l.getAccuracy() > 800) return "";
+                            if (System.currentTimeMillis() - l.getTime() > 1800000) return "";
+                            if (l.getAccuracy() > 2500) return "";
                             return l.getLatitude() + "," + l.getLongitude() + "," + l.getAccuracy() + "," + l.getTime();
                         }catch(Exception e){ return ""; }
                     }

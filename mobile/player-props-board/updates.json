@@ -1,8 +1,8 @@
 {
-  "build": 221,
+  "build": 222,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 221: Book linking fixed for Bally-style logged-in headers - native probe now ignores off-screen/footer login links, recognizes balance/wallet/avatar account markers, re-probes at 6.5s for late-rendering apps, and CONGO auto-verifies the link when the book page confidently shows a signed-in state on return (manual Verify remains for weaker signals; a confident signed-out probe still blocks). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "8208e62734def22ee9804af039599f27d39556c596637463c83362dfbf9b8d6e",
-  "sig": "DA0NUcsEl3Xx3til27W7+Vn52JrYjL+8cRD0DtUTS8zYzgipfQ7xhSxLSefuY+SKqh9KYzpX6QKVo0l5xyVPvw=="
+  "notes": "Build 222: Book geolocation fixed - Bally Bet cold-starts in mobile view (its desktop web demands the GeoComply plugin instead of using phone location), a geo-wall watchdog auto-switches any book showing a GeoComply-plugin/'verify your location' wall back to mobile native geolocation (re-requesting permission + reload if already mobile), and cached GPS fixes are now accepted up to 30 min old / 2500m accurate instead of 3 min / 800m. Location permissions were already declared; the WebView prompt + device-location shim now feed books reliably. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "2e83539b0613a7e293868bb4462fdd47ededb444c223c3cb80971792d5c92718",
+  "sig": "Xvr95eIT9AsY8BCbo1u7bCCHxbiHAn7SXllcSHUQSmafcBehc9PHapL8VwwG7vtOY2l9SxLXzs2k/e8yPRZ30w=="
 }
