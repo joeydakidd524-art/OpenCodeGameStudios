@@ -57,6 +57,7 @@ jobs:
         run: |
           
           cd ..
+          printf '{"name":"congo-app","version":"1.0.0","private":true}\n' > package.json
           npx --yes pnpm@10 add @capacitor/android@9.2.0 @capacitor/core@9.2.0
           cd android
           chmod +x gradlew
