@@ -1,8 +1,8 @@
 {
-  "build": 214,
+  "build": 215,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 214: favorite-team picker no longer accepts partial league lists - WNBA showed only 2 teams because a 2-team next-games fragment satisfied the old 'non-empty' checks and was cached as complete. Fall-backs now top up until a per-league expected count is reached (WNBA 13, NBA 30, NFL/NHL 32, MLB 30), harvest scans denser single dates back a full year, and partial lists are never cached so the next open keeps trying. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "213ff8347cbb5483fd8868c37b01e2d09de9341ba5af927315b370172bd86b3a",
-  "sig": "tliNvCAgJVHwWrV1ZN7QKB2TKwH3VO7+2Q6kUXRs60OWsMyWDVxjRCDYX2PL4KWKAVyFj+biDtDQO2OzDd7j/g=="
+  "notes": "Build 215: Tennis (ATP + WTA) and Cricket added to the sport tabs. Tennis reuses the individual-athlete board (Win/Sets Won/Games Won vs next opponent, career head-to-head from two harvested tour seasons, full ESPN rankings + all tour-event players in the favorite-player picker; tennis has no teams). Cricket discovers ESPN's currently-active professional series worldwide, harvests recent completed matches, and parses scorecards into Batting Runs / Bowling Wickets per player vs the next opposing team - with cricket teams and players in the favorite pickers. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "65f146a622e0f5be016652d1c414d840125e68fd5be9f626e098f24c80b09ea1",
+  "sig": "AQwp+bEtfxIcevBCxF/f9uWEkYX7w9befRMYcr+f4Rno9zMKkgTpxWYXTITRlHMG9XL/PXU07GVi+v/hxn9jaQ=="
 }
