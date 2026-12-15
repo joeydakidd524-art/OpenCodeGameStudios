@@ -850,7 +850,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 143; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 144; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1635,8 +1635,9 @@ async function renderStreams(force){
   const body = document.getElementById("streamsBody");
   if (!body) return;
   const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}">${esc(sv.name)}</button>`).join("");
-  const servicesSection = `<div class="profile-sec-title" style="margin-top:20px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div><div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster page in CONGO’s browser. Subscriptions or fees may apply on those services.</div>`;
-  body.innerHTML = `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>` + servicesSection;
+  const servicesOnly = `<div class="profile-sec-title" style="margin-top:14px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div>`;
+  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster page in CONGO’s browser. Subscriptions or fees may apply on those services.</div>`;
+  body.innerHTML = servicesOnly + `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>`;
   let groups = [];
   try{ groups = await fetchStreamsAll(!!force); }catch(e){ groups = []; }
   if (!document.getElementById("streamsSheet") || document.getElementById("streamsSheet").classList.contains("hidden")) return;
@@ -1660,8 +1661,8 @@ async function renderStreams(force){
     }).join("");
     return `<div class="profile-sec-title" style="margin-top:18px">${esc(lg.emoji || "")} ${esc(lg.label)}</div><div class="stream-games">${cards}</div>`;
   }).join("");
-  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services below.</div>`;
-  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + summary + groupsHtml + servicesSection;
+  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services at the top.</div>`;
+  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + groupsHtml + servicesNote;
 }
 document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest("[data-streams-refresh]")){ renderStreams(true); return; }

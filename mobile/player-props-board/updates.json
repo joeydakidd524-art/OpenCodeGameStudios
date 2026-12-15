@@ -1,8 +1,8 @@
 {
-  "build": 143,
+  "build": 144,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 143: top tab-bar experiment undone at owner's request - tab bar restored to the bottom exactly as before (all sheet clearances and chat footer positioning reverted). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "53e47432e976f0466c82860b9390a0c6799b0704432b4ca0d21097ac87141c2b",
-  "sig": "Grtp/4pCeic1Po85BASL5HZpBNz5+6krnZl2zP8+uwtMty472sKc+7D/3/g1+y6OQeY+gfR5NXonFVutfl9zxQ=="
+  "notes": "Build 144: streaming services moved to the top of the STREAMS page for instant quick access (visible immediately while today's games pull), with the ESPN listings below and fresh Refresh. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "554ab665af0eb25b18f903d38809c3875e0b61250e3b45691f93d181f054cfd9",
+  "sig": "BLlWIRbkhXPGvjnrc5iPoTAAwZC+hKsmluEGIVXEmOIu9FFVnCxh7kV2yTRctqvi0SxQJPhyzqLT5wPyN1M6+w=="
 }
