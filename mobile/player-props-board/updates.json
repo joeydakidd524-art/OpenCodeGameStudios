@@ -1,8 +1,8 @@
 {
-  "build": 244,
+  "build": 245,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 244: Compact Profile About card under the header - bio up to 100 characters with live counter, plus a social-media handle field (any platform); handle shows as a small chip next to your name in chat and bio previews under your profile name. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f6a0592f73cd6cdd17d25ff8a1a42c1f9536afe5fa40018f1e785f6d5091d83b",
-  "sig": "8QwWAOjSJAdDhLvH2NhS3zOuR8iUzCIgiXqjO0TXD7XOXVA6iGDP9hQOe6N+HivtiTGDu9qmcR/k6WsqfEE1yA=="
+  "notes": "Build 245: Slip sheet now scrolls (store cards cap to viewport height with internal scrolling); payment hardening - checkout session format check, 30-min pending expiry, one-time synced claim ledger; tap a name in chat for a public profile (picture/bio/social/badges only, never payment info) + DMs with profanity filter. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "422f44df75d038e2bb509b87144b045bd9e3a23c48cecdb0f29e9f2aebfee0ca",
+  "sig": "psutrWnng2nrYZDNbOnGc029IpBo6vIeK8M9PJ5wUd1FJ/bTzklRUiwwRd6t8WkA7p+RcKMOn2Bg1WoAeTyQXg=="
 }

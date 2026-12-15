@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 244;
+    var BUNDLED_BUILD = 245;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -413,6 +413,16 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .profile-head{display:flex;gap:14px;align-items:flex-start}
   .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
+  #userProfileSheet,#dmSheet{position:fixed;inset:0;z-index:1300;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+  #userProfileSheet.hidden,#dmSheet.hidden{display:none!important}
+  .dm-card{display:flex;flex-direction:column;text-align:left}
+  .dm-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .dm-msgs{flex:1;min-height:140px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-right:2px}
+  .dm-row{display:flex}
+  .dm-row.me{justify-content:flex-end}
+  .dm-bub{max-width:82%;background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:12px;padding:7px 10px;font-size:14px;line-height:1.4;overflow-wrap:break-word}
+  .dm-row.me .dm-bub{background:linear-gradient(145deg,rgba(34,211,238,.28),rgba(167,139,250,.28))}
+  .dm-blocked{color:#fda4af;font-style:italic}
   .about-card{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:14px;padding:8px 10px}
   .about-row{display:flex;gap:6px;align-items:flex-start}
   .about-bio{flex:1;min-width:0;resize:none;font:inherit;font-size:13px;line-height:1.35;padding:6px 8px}
@@ -672,7 +682,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;align-items:stretch}
   .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
-  #slipSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px}
+  #slipSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
   .slip-leg{display:flex;gap:9px;align-items:center;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px;margin-top:8px}
   .slip-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:700}
   .psa-reveal{position:fixed;inset:0;z-index:1700;background:rgba(3,6,16,.9);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -707,7 +717,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .prem-buy{width:100%;margin-top:auto}
   .prem-owned{color:#34d399;font-weight:900;margin-top:auto;padding-top:8px;font-size:13px}
   #storeSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px}
-  .store-card{background:#101828;border:1px solid rgba(245,158,11,.4);border-radius:20px;padding:20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65)}
+  .store-card{background:#101828;border:1px solid rgba(245,158,11,.4);border-radius:20px;padding:20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:calc(100dvh - 40px);overflow-y:auto}
   .prem-bubble{border:1.5px solid transparent;background:linear-gradient(#171d30,#171d30) padding-box,linear-gradient(135deg,#f59e0b,#e11d2e,#818cf8) border-box}
   .prem-inline{display:inline-block;vertical-align:-5px;margin:0 1px}
   #premiumTray{display:flex;gap:7px;overflow-x:auto;padding:2px 0}
@@ -1052,6 +1062,20 @@ try{
     <button type="button" id="storeClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px" data-i18n="closeBtn">Close</button>
   </div>
 </div>
+<div id="userProfileSheet" class="hidden">
+  <div class="store-card">
+    <div id="userProfileBody"></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 14px">Close</button></div>
+  </div>
+</div>
+<div id="dmSheet" class="hidden">
+  <div class="store-card dm-card">
+    <div class="dm-head"><b id="dmTitle">Messages</b><button type="button" class="pickbtn" id="dmClose" style="padding:0 12px">✕</button></div>
+    <div id="dmMsgs" class="dm-msgs"></div>
+    <div id="dmNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
+    <div class="chatrow" style="margin-top:6px"><input id="dmInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" dir="auto"><button id="dmSend" class="act">Send</button></div>
+  </div>
+</div>
 <div id="slipSheet" class="hidden">
   <div class="store-card">
     <div id="slipSheetBody"></div>
@@ -1137,7 +1161,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 244; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 245; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3935,12 +3959,12 @@ function enqueueRemoteMsg(key, payload){
           if (thread.some(x => x.id === payload.id)) return;
           if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
-          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, social: typeof payload.social === "string" ? payload.social.slice(0, 40) : undefined });
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, social: typeof payload.social === "string" ? payload.social.slice(0, 40) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined });
         }catch(e){}
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
     });
-    try{ byKey[k].forEach(payload => { const _cc = payload && payload.kind === "msg" ? parseCalloutCard(payload.text) : null; if (_cc){ const _st = loadCalloutStore(); const _rec = _st[_cc.cid] || { card: _cc, picks: {}, settled: null, room: k }; _rec.card = _cc; _rec.room = k; _st[_cc.cid] = _rec; saveCalloutStore(_st); } }); }catch(e){}
+    try{ byKey[k].forEach(payload => { if (payload && payload.kind === "msg" && payload.device) upsertKnownUser(String(payload.device), payload); const _cc = payload && payload.kind === "msg" ? parseCalloutCard(payload.text) : null; if (_cc){ const _st = loadCalloutStore(); const _rec = _st[_cc.cid] || { card: _cc, picks: {}, settled: null, room: k }; _rec.card = _cc; _rec.room = k; _st[_cc.cid] = _rec; saveCalloutStore(_st); } }); }catch(e){}
     saveCommentsSoon(all);
     if (chatKeyNow && byKey[chatKeyNow]) queueChatRender();
     if (_chatInbound.length) _chatInboundTimer = setTimeout(drain, 50);
@@ -4128,6 +4152,10 @@ function applyRemoteChat(key, payload){
   if (payload.kind === "calloutSettle" && payload.cid){
     const _st2 = loadCalloutStore(); const _rec2 = _st2[String(payload.cid)];
     if (_rec2 && !_rec2.settled && isFinite(payload.actual)){ _rec2.settled = { actual: Number(payload.actual), result: String(payload.result || "miss"), ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now() }; saveCalloutStore(_st2); if (chatKeyNow === key) queueChatRender(); }
+    return;
+  }
+  if (payload.kind === "dm" && payload.toDevice){
+    applyDmEvent(payload);
     return;
   }
   if (payload.kind === "msg"){ enqueueRemoteMsg(key, payload); return; }
@@ -4350,6 +4378,8 @@ function premiumSvg(id, size){
   return `<svg class="prem-inline" width="${s}" height="${Math.round(s * 0.75)}" viewBox="0 0 64 48" aria-hidden="true">${inner}</svg>`;
 }
 function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v2") || "{}") || {}; }catch(e){ return {}; } }
+function myPublicBadges(){ try{ return ownedPremiumItems().map(it => it.id).slice(0, 8); }catch(e){ return []; } }
+function myPsaEditionPub(){ try{ return validPsaEdition((loadPremium().psa10 || {}).edition) || 0; }catch(e){ return 0; } }
 function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); }
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
 function premiumForMsg(m, mine){
@@ -4385,21 +4415,66 @@ function renderPremiumShop(){
     return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${it.id === "psa10" && !has && !soldOut ? `<div class="small" style="margin-top:2px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining</div>` : ""}${btnLine2}</div>`;
   }).join("") + `</div>`;
 }
+function validCheckoutSessionId(s){
+  return /^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(String(s || "").trim());
+}
+async function sha256Hex(str){
+  try{
+    if (!(window.crypto && crypto.subtle && crypto.subtle.digest)) return "";
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(str)));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
+  }catch(e){ return ""; }
+}
+function loadPayLedger(){ try{ const a = JSON.parse(localStorage.getItem("pb_pay_ledger_v1") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function savePayLedger(a){ try{ localStorage.setItem("pb_pay_ledger_v1", JSON.stringify(a.slice(-200))); }catch(e){} }
+async function claimCheckoutSession(sess){
+  let h = await sha256Hex(String(sess).trim());
+  if (!h){
+    let x = 2166136261; const ss = String(sess);
+    for (let i = 0; i < ss.length; i++){ x ^= ss.charCodeAt(i); x = Math.imul(x, 16777619); }
+    h = "fnv" + (x >>> 0).toString(16) + "x" + ss.length;
+  }
+  const led = loadPayLedger();
+  if (led.some(x => x && x.h === h)) return false;
+  try{
+    const ctl = new AbortController();
+    const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 3500);
+    let remote = [];
+    try{
+      const rr = await fetch(`https://ntfy.sh/${chatTopic("payclaims")}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal });
+      if (rr.ok){
+        const tx = await rr.text();
+        tx.split("\n").slice(0, 300).forEach(ln => { try{ const o = JSON.parse(ln); const m2 = o && o.message ? JSON.parse(o.message) : null; if (m2 && m2.h) remote.push(String(m2.h)); }catch(e){} });
+      }
+    }catch(e){} finally{ clearTimeout(to); }
+    if (remote.some(x => x === h)){
+      if (!led.some(x => x && x.h === h)){ led.push({ h, ts: Date.now() }); savePayLedger(led); }
+      return false;
+    }
+  }catch(e){}
+  led.push({ h, ts: Date.now() }); savePayLedger(led);
+  publishChatMsg("payclaims", { kind: "payclaim", h, ts: Date.now() });
+  return true;
+}
 function checkStoreReturn(){
   try{
     if (!(window.CongoNative && window.CongoNative.takeStoreResult)) return;
     const r = window.CongoNative.takeStoreResult();
     if (!r) return;
     const parts = String(r).split("|");
-    const itemId = parts[0] || "", sess = parts[1] || "";
-    if (!itemId || !sess) return;
+    const itemId = parts[0] || "", sess = (parts[1] || "").trim();
+    if (!itemId || !validCheckoutSessionId(sess)) return;
     let pending = null;
     try{ pending = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); }catch(e){}
     if (!pending || pending.id !== itemId) return;
+    if (!pending.ts || Date.now() - pending.ts > 30 * 60000){ try{ localStorage.removeItem("pb_store_pending"); }catch(e){} return; }
     try{ localStorage.removeItem("pb_store_pending"); }catch(e){}
-    if (TIP_AMOUNTS.some(pk => pk.id === itemId)) completeTip(itemId);
-    else if (BALANCE_PACKS.some(pk => pk.id === itemId)) completeBalanceLoad(itemId);
-    else completePremiumPurchase(itemId);
+    claimCheckoutSession(sess).then(okClaim => {
+      if (!okClaim) return;
+      if (TIP_AMOUNTS.some(pk => pk.id === itemId)) completeTip(itemId);
+      else if (BALANCE_PACKS.some(pk => pk.id === itemId)) completeBalanceLoad(itemId);
+      else completePremiumPurchase(itemId);
+    });
   }catch(e){}
 }
 function openStoreSheet(id){
@@ -5258,7 +5333,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${m.social ? `<span class="about-chip">🔗 ${esc(m.social)}</span>` : ""}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${m.social ? `<span class="about-chip">🔗 ${esc(m.social)}</span>` : ""}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
   try{ settleDueCallouts(); }catch(e){}
@@ -5322,13 +5397,13 @@ function sendChat(){
   const msgTs = Date.now();
   let _myBio = "", _mySocial = "";
   try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); _mySocial = (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){}
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, social: _mySocial || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, social: _mySocial || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, social: msg.social });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, social: msg.social, badges: msg.badges, psaEd: msg.psaEd });
   sendPresence(false);
   clearChatReply();
 }
@@ -5377,7 +5452,7 @@ function postCalloutFromRow(ds){
   if (!card.name || !card.mk || !isFinite(card.line)) return;
   const text = (CALLOUT_PREFIX + JSON.stringify(card) + "⟧").slice(0, 500);
   if (isBlockedText(text)) return;
-  const msg = { id: cid, name: myName, device: deviceId(), text, ts: Date.now(), likes: [], premium: primaryPremiumId() };
+  const msg = { id: cid, name: myName, device: deviceId(), text, ts: Date.now(), likes: [], premium: primaryPremiumId(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })() || undefined, social: (() => { try{ return (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){ return ""; } })() || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
   const all = loadComments();
   const thread = all[room] || (all[room] = []);
   thread.push(msg);
@@ -5386,7 +5461,7 @@ function postCalloutFromRow(ds){
   const st = loadCalloutStore();
   st[cid] = { card, picks: {}, settled: null, room };
   saveCalloutStore(st);
-  publishChatMsg(room, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, premium: msg.premium });
+  publishChatMsg(room, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, premium: msg.premium, bio: msg.bio, social: msg.social, badges: msg.badges, psaEd: msg.psaEd });
   sendPresence(false);
   try{ openChat(room, (SPORTS[sport] || {}).label + " live chat"); }catch(e){ if (chatKeyNow === room) renderMsgs(); }
 }
@@ -5459,6 +5534,125 @@ async function settleDueCallouts(){
     break;
   }
 }
+function loadKnownUsers(){ try{ const d = JSON.parse(localStorage.getItem("pb_known_users_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function upsertKnownUser(dev, f){
+  if (!dev || !f) return;
+  try{
+    const ku = loadKnownUsers();
+    const cur = ku[dev] || {};
+    if (f.name) cur.name = String(f.name).slice(0, 24);
+    if (typeof f.bio === "string") cur.bio = f.bio.slice(0, 100);
+    if (typeof f.social === "string") cur.social = f.social.slice(0, 40);
+    if (Array.isArray(f.badges)) cur.badges = f.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8);
+    if (isFinite(f.psaEd)) cur.psaEd = Number(f.psaEd);
+    cur.ts = Date.now();
+    ku[dev] = cur;
+    const ks = Object.keys(ku);
+    if (ks.length > 100){ ks.sort((a,b) => (ku[b].ts || 0) - (ku[a].ts || 0)); ks.slice(100).forEach(k => delete ku[k]); }
+    localStorage.setItem("pb_known_users_v1", JSON.stringify(ku));
+  }catch(e){}
+}
+function openUserProfile(dev){
+  const ku = loadKnownUsers()[dev] || {};
+  let name = ku.name || "Fan", bio = ku.bio || "", social = ku.social || "", badges = Array.isArray(ku.badges) ? ku.badges : [], psaEd = isFinite(ku.psaEd) ? Number(ku.psaEd) : 0;
+  try{
+    const th = (loadComments()[chatKeyNow] || []);
+    for (let i = th.length - 1; i >= 0; i--){ const mm = th[i]; if (mm.device === dev){ name = mm.name || name; if (mm.bio) bio = mm.bio; if (mm.social) social = mm.social; if (Array.isArray(mm.badges) && mm.badges.length) badges = mm.badges; if (isFinite(mm.psaEd)) psaEd = Number(mm.psaEd); break; } }
+  }catch(e){}
+  const did = deviceId();
+  const initial = esc((name || "F").trim().charAt(0).toUpperCase() || "F");
+  const badgeHtml = badges.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">${badges.map(bid => { const it = PREMIUM_ITEMS.find(x => x.id === bid); return it ? `<span title="${esc(it.name)}">${premiumSvg(bid, 30)}</span>` : ""; }).join("")}</div>` : `<div class="small" style="margin-top:6px">No badges yet</div>`;
+  const psaLine = psaEd ? `<div class="small" style="color:#fcd34d;font-weight:800;margin-top:4px">🏅 PSA 10 Edition #${psaEd} of 10</div>` : "";
+  const body = document.getElementById("userProfileBody");
+  if (body) body.innerHTML = `<div class="avatar" style="margin:0 auto;width:56px;height:56px;font-size:22px">${initial}</div><div style="font-size:19px;font-weight:900;margin-top:6px">${esc(name)}</div>${bio ? `<div class="small" style="margin-top:4px;line-height:1.45">${esc(bio)}</div>` : ""}${social ? `<div style="margin-top:5px"><span class="about-chip">🔗 ${esc(social)}</span></div>` : ""}${psaLine}${badgeHtml}<div class="small" style="margin-top:8px;opacity:.75">Only public info — never balance, earnings or payment details.</div>`;
+  const msgBtn = document.getElementById("userProfileMsg");
+  if (msgBtn){
+    msgBtn.dataset.dmDev = dev; msgBtn.dataset.dmName = name;
+    msgBtn.style.display = (did && dev === did) ? "none" : "";
+    let un = 0;
+    try{ const st = loadDms(); un = (st[dev] && st[dev].unread) ? st[dev].unread : 0; }catch(e){}
+    msgBtn.textContent = un ? `💬 Message (${un})` : "💬 Message";
+  }
+  document.getElementById("userProfileSheet")?.classList.remove("hidden");
+}
+function loadDms(){ try{ const d = JSON.parse(localStorage.getItem("pb_dms_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function saveDms(d){ try{ localStorage.setItem("pb_dms_v1", JSON.stringify(d)); }catch(e){} }
+let _dmPeer = null, _dmPeerName = "";
+function openDmSheet(peerDevice, peerName){
+  _dmPeer = peerDevice; _dmPeerName = peerName || "Fan";
+  const t = document.getElementById("dmTitle"); if (t) t.textContent = "💬 " + _dmPeerName;
+  const st = loadDms(); const conv = st[_dmPeer];
+  if (conv){ conv.unread = 0; conv.name = _dmPeerName; saveDms(st); }
+  document.getElementById("dmSheet")?.classList.remove("hidden");
+  renderDmMsgs();
+  const inp = document.getElementById("dmInput");
+  if (inp) setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60);
+}
+function renderDmMsgs(){
+  const box = document.getElementById("dmMsgs");
+  if (!box || !_dmPeer) return;
+  const st = loadDms(); const conv = st[_dmPeer] || { msgs: [] };
+  box.innerHTML = conv.msgs.length ? conv.msgs.map(m => m.blocked
+    ? `<div class="dm-row"><div class="dm-bub dm-blocked" dir="auto">💣 <i>message removed</i></div></div>`
+    : `<div class="dm-row${m.fromMe ? " me" : ""}"><div class="dm-bub" dir="auto">${richText(m.text)}</div></div>`).join("")
+    : `<div class="small" style="text-align:center">Say hello 👋 — be kind, profanity gets blown up like in the rooms.</div>`;
+  box.scrollTop = box.scrollHeight;
+}
+function sendDm(){
+  const inp = document.getElementById("dmInput");
+  if (!inp || !_dmPeer) return;
+  const text = inp.value.trim();
+  if (!text) return;
+  const note = document.getElementById("dmNote");
+  if (isBlockedText(text)){ inp.value = ""; if (note) note.textContent = "💣 Message blown up — profanity, links and spam aren't allowed."; return; }
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(e){}
+  const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const room = chatKeyNow || (cur + "|ROOM");
+  const payload = { kind: "dm", id, toDevice: _dmPeer, fromDevice: deviceId(), fromName: myName, text: text.slice(0, 500), ts: Date.now(), bio: (() => { try{ return (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){ return ""; } })(), social: (() => { try{ return (localStorage.getItem("pb_social_v1") || "").slice(0, 40); }catch(e){ return ""; } })(), badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined };
+  const st = loadDms();
+  const conv = st[_dmPeer] || (st[_dmPeer] = { name: _dmPeerName, msgs: [], unread: 0 });
+  conv.name = _dmPeerName;
+  conv.msgs.push({ id, fromMe: true, text: payload.text, ts: payload.ts });
+  if (conv.msgs.length > 100) conv.msgs.splice(0, conv.msgs.length - 100);
+  conv.unread = 0;
+  saveDms(st);
+  inp.value = "";
+  if (note) note.textContent = "";
+  publishChatMsg(room, payload);
+  renderDmMsgs();
+}
+function applyDmEvent(payload){
+  if (String(payload.toDevice || "") !== deviceId()) return;
+  const fromDev = String(payload.fromDevice || "");
+  if (!fromDev || fromDev === deviceId()) return;
+  const text = String(payload.text || "").slice(0, 500);
+  if (!text) return;
+  if (payload.fromName || payload.bio || payload.social || payload.badges) upsertKnownUser(fromDev, { name: payload.fromName, bio: payload.bio, social: payload.social, badges: payload.badges, psaEd: payload.psaEd });
+  const blocked = isBlockedText(text);
+  const st = loadDms();
+  const conv = st[fromDev] || (st[fromDev] = { name: String(payload.fromName || "Fan").slice(0, 24), msgs: [], unread: 0 });
+  conv.name = String(payload.fromName || conv.name || "Fan").slice(0, 24);
+  const mid = String(payload.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 6))).slice(0, 40);
+  if (conv.msgs.some(x => x.id === mid)) return;
+  conv.msgs.push({ id: mid, fromMe: false, text: blocked ? "" : text, blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now() });
+  if (conv.msgs.length > 100) conv.msgs.splice(0, conv.msgs.length - 100);
+  const sheetOpen = !!(_dmPeer === fromDev && document.getElementById("dmSheet") && !document.getElementById("dmSheet").classList.contains("hidden"));
+  if (!sheetOpen) conv.unread = (conv.unread || 0) + 1;
+  const pks = Object.keys(st);
+  if (pks.length > 20){ pks.sort((a,b) => (((st[b].msgs || []).slice(-1)[0] || {}).ts || 0) - (((st[a].msgs || []).slice(-1)[0] || {}).ts || 0)); pks.slice(20).forEach(k => { if (k !== fromDev) delete st[k]; }); }
+  saveDms(st);
+  if (sheetOpen) renderDmMsgs();
+}
+document.getElementById("userProfileClose")?.addEventListener("click", () => { document.getElementById("userProfileSheet")?.classList.add("hidden"); });
+document.getElementById("userProfileMsg")?.addEventListener("click", (e) => {
+  const dev = e.currentTarget.dataset.dmDev || "", nm = e.currentTarget.dataset.dmName || "Fan";
+  document.getElementById("userProfileSheet")?.classList.add("hidden");
+  if (dev) openDmSheet(dev, nm);
+});
+document.getElementById("dmClose")?.addEventListener("click", () => { document.getElementById("dmSheet")?.classList.add("hidden"); _dmPeer = null; });
+document.getElementById("dmSend")?.addEventListener("click", sendDm);
+document.getElementById("dmInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendDm(); });
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
 try{ localStorage.removeItem("pb_socials_v1"); }catch(e){} /* Connected Accounts removed — stored social handles wiped on upgrade */
@@ -5539,7 +5733,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -5988,6 +6182,12 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
   if (window.__outArmed){
     const ow = e.target.closest && e.target.closest("[data-mid]");
     if (ow && ow.dataset.mid){ useOutComment(ow.dataset.mid); e.preventDefault(); return; }
+  }
+  const pv = e.target.closest && e.target.closest("[data-profileview]");
+  if (pv && pv.dataset.profileview){
+    openUserProfile(pv.dataset.profileview);
+    e.preventDefault();
+    return;
   }
   const fb = e.target.closest && e.target.closest("[data-friendbtn]");
   if (fb && chatKeyNow){
