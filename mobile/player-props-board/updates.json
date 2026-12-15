@@ -1,8 +1,8 @@
 {
-  "build": 134,
+  "build": 135,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 134: STREAMS now pulls every ESPN league available today (NBA/WNBA/college/NFL/MLB/NHL, soccer leagues, tennis ATP/WTA, golf, UFC) with live badges, broadcast networks per game, and Watch through official pages - fetched only on tab open, cached 5 minutes, grouped live-first so the tab stays smooth. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "94795cf8fa0d5262baba7bf9e39ddf2c67d50afbd6eb45a294e09c6e849befe9",
-  "sig": "zwUJ8rzsObWRow/u4WlpvlgQKNtmzsYK9f3VYVOwLsAYIomHYrXBfAL2cuQkTXYLQaSW+8R0ROckvUH5UCxKAA=="
+  "notes": "Build 135: chat header drops the sport title (LIVE sign stays) and gains a live viewer count - presence heartbeats every 20s over the chat relay with a 45s sliding expiry, instant leave messages on exit/room-switch, and counts prune live as people come and go. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "3703d5765cb4d73e67ecaedc098a53396625651ae8d35b96540f2926c1407095",
+  "sig": "UUeXWIMT3VdpqW4EWmoS0ZDZTpNIc06w9TM+ah9X3LmSRcTmb3qfpYY/afpM4CEuNbU/o31bmnx04ljGzwbrNA=="
 }

@@ -596,6 +596,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .stream-live{color:#fb7185;font-weight:900}
   .stream-bcast{color:#a5f3fc}
   .stream-refresh{margin-left:auto}
+
+  .chat-viewers{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.13);border-radius:999px;padding:4px 10px;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -783,7 +785,7 @@ try{
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
-  <div class="chat-head"><b id="chatTitle">Chat</b><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
+  <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
     <div class="small" id="chatNameLabel" style="font-weight:700">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
@@ -838,7 +840,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 134; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 135; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2672,6 +2674,36 @@ function deviceId(){
   if (!id){ id = "d" + Math.random().toString(36).slice(2, 10); try{ localStorage.setItem("pb_device_id", id); }catch(e){} }
   return id;
 }
+const presenceByDevice = {};
+let _presenceTimer = null, _presenceUiTimer = null;
+const PRESENCE_WINDOW_MS = 45000;
+function updateChatViewers(){
+  const el = document.getElementById("chatViewers");
+  if (!el) return;
+  const now = Date.now();
+  for (const dev in presenceByDevice){ if (now - presenceByDevice[dev] > PRESENCE_WINDOW_MS) delete presenceByDevice[dev]; }
+  if (chatKeyNow) presenceByDevice[deviceId()] = Math.max(presenceByDevice[deviceId()] || 0, Math.min(now, presenceByDevice[deviceId()] && (now - presenceByDevice[deviceId()] <= PRESENCE_WINDOW_MS) ? presenceByDevice[deviceId()] : now));
+  const n = Math.max(1, Object.keys(presenceByDevice).length);
+  el.textContent = "👁 " + n;
+}
+function sendPresence(leave){
+  if (!chatKeyNow) return;
+  const did = deviceId();
+  if (leave){ delete presenceByDevice[did]; }
+  else { presenceByDevice[did] = Date.now(); }
+  updateChatViewers();
+  publishChatMsg(chatKeyNow, { kind: "presence", device: did, ts: Date.now(), leave: leave ? 1 : undefined });
+}
+function startPresence(){
+  stopPresence();
+  sendPresence(false);
+  _presenceTimer = setInterval(() => { if (!document.hidden) sendPresence(false); }, 20000);
+  _presenceUiTimer = setInterval(() => { updateChatViewers(); }, 5000);
+}
+function stopPresence(){
+  if (_presenceTimer){ clearInterval(_presenceTimer); _presenceTimer = null; }
+  if (_presenceUiTimer){ clearInterval(_presenceUiTimer); _presenceUiTimer = null; }
+}
 function commentCount(key){ return (loadComments()[key] || []).length; }
 let chatKeyNow = null;
 const PROFANITY_WORDS = ["fuck", "shit", "bitch", "asshole", "motherfucker", "pussy", "dick", "cock", "whore", "slut", "cunt", "bastard", "nigger", "nigga", "faggot", "retard", "porn"];
@@ -2697,6 +2729,13 @@ let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null;
 function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;
   const all = loadComments();
+  if (payload.kind === "presence" && payload.device){
+    const pdev = String(payload.device);
+    if (payload.leave) delete presenceByDevice[pdev];
+    else presenceByDevice[pdev] = isFinite(payload.ts) ? Number(payload.ts) : Date.now();
+    updateChatViewers();
+    return;
+  }
   const thread = all[key] || (all[key] = []);
   if (payload.kind === "react" && payload.mid && payload.emoji){
     const m = thread.find(x => x.id === payload.mid);
@@ -2788,16 +2827,22 @@ function showBombBlock(){
   setTimeout(() => { div.remove(); }, 1700);
 }
 function openChat(key, title){
+  if (chatKeyNow && chatKeyNow !== key){ try{ publishChatMsg(chatKeyNow, { kind: "presence", device: deviceId(), ts: Date.now(), leave: 1 }); }catch(e){} }
   chatKeyNow = key;
-  document.getElementById("chatTitle").textContent = title;
+  for (const dev in presenceByDevice) delete presenceByDevice[dev];
+  presenceByDevice[deviceId()] = Date.now();
+  updateChatViewers();
   const nmt = document.getElementById("chatNameText");
   try{ if (nmt) nmt.textContent = (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){}
   updateRewardUI();
   renderMsgs();
   document.getElementById("chatSheet").classList.remove("hidden");
   subscribeChat(key);
+  startPresence();
 }
 function closeChat(){
+  sendPresence(true);
+  stopPresence();
   document.getElementById("chatSheet").classList.add("hidden");
   chatKeyNow = null;
   closeChatSocket();
@@ -2846,6 +2891,7 @@ function sendChat(){
   inp.value = "";
   renderMsgs();
   publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts });
+  sendPresence(false);
 }
 let rewardsCache = null;
 function loadRewards(){
