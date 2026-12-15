@@ -52,6 +52,9 @@ public class ArticleActivity extends Activity {
     private int layoutWidth = 1280;
     private boolean desktopView = false;
     private String defaultUa = null;
+    private String mobileUa = null;
+    private String desktopUa = null;
+    private boolean cfRetried = false;
     private Button modeBtn = null;
     private android.webkit.ValueCallback<android.net.Uri[]> filePathCallback = null;
     private static final int FILE_CHOOSER_REQUEST = 4713;
@@ -94,12 +97,12 @@ public class ArticleActivity extends Activity {
         try {
             WebSettings s = web.getSettings();
             if (desktopView) {
-                s.setUserAgentString(DESKTOP_UA);
+                s.setUserAgentString(desktopUa != null ? desktopUa : DESKTOP_UA);
                 s.setUseWideViewPort(true);
                 s.setLoadWithOverviewMode(false);
                 web.setInitialScale(0);
             } else {
-                s.setUserAgentString(MOBILE_UA);
+                s.setUserAgentString(mobileUa != null ? mobileUa : MOBILE_UA);
                 s.setUseWideViewPort(false);
                 s.setLoadWithOverviewMode(false);
                 s.setLoadWithOverviewMode(false);
@@ -252,15 +255,26 @@ public class ArticleActivity extends Activity {
         if (isBook) { s.setCacheMode(android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK); }
         s.setGeolocationEnabled(true);
         try{ defaultUa = s.getUserAgentString(); }catch(Exception ignored){}
+        try{
+            if (defaultUa != null) {
+                mobileUa = defaultUa.replace("; wv", "");
+                String chromeVer = "124.0.0.0";
+                try {
+                    java.util.regex.Matcher mm = java.util.regex.Pattern.compile("Chrome/(\\d+\\.\\d+\\.\\d+\\.\\d+)").matcher(defaultUa);
+                    if (mm.find()) chromeVer = mm.group(1);
+                } catch (Exception ignored) {}
+                desktopUa = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/" + chromeVer + " Safari/537.36";
+            }
+        }catch(Exception ignored){}
         if (isBook) {
             // Book pages: mobile layout by default (responsive sites fit the phone, nothing clips off-screen);
             // desktop only for books whose mobile web is blocked (Underdog/ProphetX) or when the user picks
             // Desktop in the toolbar. The choice is remembered per book and always stays inside CONGO.
             if (desktopView) {
-                s.setUserAgentString(DESKTOP_UA);
+                s.setUserAgentString(desktopUa != null ? desktopUa : DESKTOP_UA);
                 s.setLoadWithOverviewMode(false);
             } else {
-                s.setUserAgentString(MOBILE_UA);
+                s.setUserAgentString(mobileUa != null ? mobileUa : MOBILE_UA);
                 s.setUseWideViewPort(false);
                 try{ s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); }catch(Exception ignored){}
                 web.setInitialScale(100);
@@ -374,6 +388,14 @@ public class ArticleActivity extends Activity {
                 if (isBook) {
                     try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 1500); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 3500); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        if (cfRetried || web == null) return;
+                        v.evaluateJavascript("(document.body&&document.body.innerText||'').indexOf('security verification')>=0", r -> {
+                            try { if (r != null && r.contains("true")) { cfRetried = true; web.reload(); } } catch (Exception ignored) {}
+                        });
+                    } catch (Exception ignored) {}
+                }, 12000); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> { try{ v.evaluateJavascript("JSON.stringify({cw:document.documentElement.clientWidth,iw:window.innerWidth,block:document.body?document.body.innerText.indexOf('Mobile web is coming soon')>=0:false})", r -> { try{ android.util.Log.i("PBWEB", "LAYOUT lw=" + layoutWidth + " url=" + u + " -> " + r); }catch(Exception ignored){} }); }catch(Exception ignored){} }, 6000); }catch(Exception ignored){}
                 }
                 if (bookIdExtra != null && !bookIdExtra.isEmpty() && u != null){
