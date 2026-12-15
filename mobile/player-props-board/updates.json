@@ -1,8 +1,8 @@
 {
-  "build": 139,
+  "build": 140,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 139: offseason feeds actually load now - WNBA/MLB configs were missing their ESPN path, so news/transactions/roster fetches silently skipped; added basketball/wnba and baseball/mlb paths. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "bdde32b64b1bfafc4dd49f462a4f4dcda1fc26c3e3dbe9eae34eb28480fa10ab",
-  "sig": "4nkAq9/NkiN5NjNNBfKk4iY3LTOkUwBz39qqmARl2+WXNcrNsEEEmazdsXo4bjxPOqvThHWWcm4a4Id82o/pMw=="
+  "notes": "Build 140: Live Wire bottom clipping fixed - the wire panel now has bottom clearance for the tab bar (96px + safe-area) so the last stories scroll fully into view; Terms sheet gets the same bottom clearance. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "a318644d90ec51e704a97dd87f05635dc65b2d37d5696b415f224e68c4ecbaed",
+  "sig": "oa0dt4wMlYWwk0WTgxWWOU7/0qR9SPQLpoY9WkyykGlYsI2q6tVw+w0NnUOZmyIivxirXzbDQ++bksB6jZpHXQ=="
 }
