@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 178;
+    var BUNDLED_BUILD = 179;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -877,6 +877,7 @@ try{
       <button type="button" id="favTeamToggle" class="pickbtn" style="width:100%" data-i18n="chooseFavTeam">🏟️ Choose favorite team</button>
       <div id="favTeamPicker" class="fav-picker" hidden>
         <div id="favTeamSports" class="wire-sports" style="padding-top:8px"></div>
+        <input type="search" id="favTeamSearch" placeholder="Search teams…" aria-label="Search teams" autocomplete="off" style="width:100%;margin:2px 0 8px">
         <div id="favTeamList" class="fav-grid"></div>
       </div>
     </div>
@@ -998,7 +999,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 178; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 179; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4266,26 +4267,32 @@ function lsSetWithEviction(key, raw){
 function saveFavs(f){ lsSetWithEviction("pb_favs", JSON.stringify(f)); }
 let profSport = "nba";
 const profTeamsCache = {};
+const profTeamsInflight = {};
 async function ensureProfileTeams(key){
-  if (profTeamsCache[key]) return profTeamsCache[key];
-  const cfg = SPORTS[key];
-  const map = new Map();
-  profTeamsCache[key] = map;
-  if (!cfg || !cfg.path || cfg.custom === "ufc") return map;
-  const add = (name, abbr, id) => { const k = normName(name || ""); if (k && !map.has(k)) map.set(k, { name: name || "", abbr: abbr || "", id: id || "" }); };
-  const nm = nextBySport[key];
-  if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
-  if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
-  if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
-  if (!map.size){
+  if (profTeamsCache[key] && profTeamsCache[key].size) return profTeamsCache[key];
+  if (profTeamsInflight[key]) return profTeamsInflight[key];
+  const run = (async () => {
+    const cfg = SPORTS[key];
+    const map = new Map();
+    if (!cfg || !cfg.path || cfg.custom === "ufc") return map;
+    const add = (name, abbr, id) => { const k = normName(name || ""); if (k && !map.has(k)) map.set(k, { name: name || "", abbr: abbr || "", id: id || "" }); };
+    const nm = nextBySport[key];
+    if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
+    if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
+    if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
     try{
-      const d = await fetchJSON(`${API}${cfg.path}/teams`, 30000);
+      const lim = cfg.path.includes("college") ? 1000 : 100;
+      const d = await fetchJSON(`${API}${cfg.path}/teams?limit=${lim}`, 30000);
       const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
       teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
     }catch(e){}
-  }
-  return map;
+    if (map.size) profTeamsCache[key] = map;
+    return map;
+  })();
+  profTeamsInflight[key] = run;
+  try{ return await run; } finally { delete profTeamsInflight[key]; }
 }
+
 function profilePlayersFor(key){
   const seen = new Map();
   const src = (key === cur) ? (gamesCache || []) : ((sportMem[key] && sportMem[key].games) || []);
@@ -4343,11 +4350,14 @@ async function renderFavTeams(key){
   const map = await ensureProfileTeams(key);
   if (profSport !== key) return;
   const favs = loadFavs();
-  const teams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
-  box.innerHTML = teams.length ? teams.map(tm => {
+  const allTeams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
+  const tq = normName((document.getElementById("favTeamSearch") || {}).value || "");
+  const teams = tq ? allTeams.filter(tm => normName(tm.name).includes(tq) || normName(tm.abbr).includes(tq)) : allTeams;
+  const shownTeams = tq ? teams : teams.slice(0, 200);
+  box.innerHTML = teams.length ? shownTeams.map(tm => {
     const on = favTeamsOf(favs).some(ft => ft.sport === key && normName(ft.name || "") === normName(tm.name));
     return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
-  }).join("") : '<div class="small">No teams found for this sport right now.</div>';
+  }).join("") + (teams.length > shownTeams.length ? `<div class="small" style="grid-column:1/-1">Showing ${shownTeams.length} of ${teams.length} teams — type above to search all.</div>` : "") : `<div class="small">${tq ? "No teams match your search." : "No teams found for this sport right now."}</div>`;
   box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
     const f = loadFavs();
     const tl = favTeamsOf(f).slice();
@@ -4588,6 +4598,7 @@ document.getElementById("favPlayerToggle")?.addEventListener("click", (e) => {
   e.currentTarget.textContent = pk.hidden ? t("findFavPlayers") : "Hide player picker ▲";
   if (!pk.hidden) document.getElementById("favPlayerSearch")?.focus();
 });
+document.getElementById("favTeamSearch")?.addEventListener("input", () => { renderFavTeams(profSport); });
 document.getElementById("favTeamToggle")?.addEventListener("click", (e) => {
   const pk = document.getElementById("favTeamPicker");
   if (!pk) return;
