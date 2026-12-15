@@ -1,8 +1,8 @@
 {
-  "build": 189,
+  "build": 190,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 189: profanity bomb animation fixed - now a centered overlay card on the chat sheet (never clipped by message scrolling), larger emoji, visible-hold animation over 2.2s with removal timed after it ends, repeated attempts replace instead of stacking. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "5b45fc126a32feee50c79e1d16d3d7c0fa7c1a0cf7c30c9e3c0c475f098ed00c",
-  "sig": "2gqiTSgoSvwEC2a8sbCfpkVKblrRgx2kSrXb2vyKJ/fBDviStkSYhrl/8elroVmBLvB0S/hhXMN9juyf8KVnjw=="
+  "notes": "Build 190: book login flows unblocked + best mobile quality - book browser now sends a modern Chrome mobile UA (no WebView 'wv' token that sites wall off), popup windows (OAuth/wallet sign-in) are mirrored into the single CONGO WebView, and file inputs (signup ID/selfie upload) open the system picker; Polymarket now opens polymarket.us (email/Google login) instead of the crypto-wallet polymarket.com. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "84d3736deb769496317efd2a6b7a6a843c7e7cf3b7393954e1865c001839ea08",
+  "sig": "zEPsDXJ5/W0C43CmpeZXxG3hRHnfuHV8BdmLA5PCi4v42gXtzsaAYNPqktlRARSYPRhOE8xpP8PSmfgwlM6PsA=="
 }

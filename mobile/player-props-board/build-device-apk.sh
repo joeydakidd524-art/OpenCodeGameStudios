@@ -313,7 +313,10 @@ public class ArticleActivity extends Activity {
     private boolean desktopView = false;
     private String defaultUa = null;
     private Button modeBtn = null;
+    private android.webkit.ValueCallback<android.net.Uri[]> filePathCallback = null;
+    private static final int FILE_CHOOSER_REQUEST = 4713;
     private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+    private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
 
     private void updateModeBtn() {
         if (modeBtn == null) return;
@@ -333,7 +336,7 @@ public class ArticleActivity extends Activity {
                 s.setLoadWithOverviewMode(false);
                 web.setInitialScale(0);
             } else {
-                if (defaultUa != null) s.setUserAgentString(defaultUa);
+                s.setUserAgentString(MOBILE_UA);
                 s.setUseWideViewPort(false);
                 s.setLoadWithOverviewMode(true);
                 try { s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); } catch (Exception ignored) {}
@@ -472,6 +475,7 @@ public class ArticleActivity extends Activity {
                 s.setUserAgentString(DESKTOP_UA);
                 s.setLoadWithOverviewMode(false);
             } else {
+                s.setUserAgentString(MOBILE_UA);
                 s.setUseWideViewPort(false);
                 try{ s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); }catch(Exception ignored){}
                 web.setInitialScale(100);
@@ -493,6 +497,44 @@ public class ArticleActivity extends Activity {
                 bar.setIndeterminate(false);
                 bar.setProgress(p);
                 bar.setVisibility(p >= 100 ? View.GONE : View.VISIBLE);
+            }
+            @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
+                // Popup windows (OAuth sign-in, wallet connect, share flows): mirror the popup
+                // navigation into our single WebView so the flow continues inside CONGO.
+                try {
+                    WebView popup = new WebView(ArticleActivity.this);
+                    popup.getSettings().setJavaScriptEnabled(true);
+                    popup.getSettings().setDomStorageEnabled(true);
+                    popup.setWebViewClient(new WebViewClient() {
+                        @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
+                            String sch = r.getUrl().getScheme();
+                            if ("http".equals(sch) || "https".equals(sch)) { try { web.loadUrl(r.getUrl().toString()); } catch (Exception ignored) {} }
+                            return true;
+                        }
+                        @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
+                            if (u != null && web != null) { try { web.loadUrl(u); } catch (Exception ignored) {} }
+                        }
+                    });
+                    WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                    transport.setWebView(popup);
+                    resultMsg.sendToTarget();
+                    return true;
+                } catch (Exception ignored) { return false; }
+            }
+            @Override public boolean onShowFileChooser(WebView webView, android.webkit.ValueCallback<android.net.Uri[]> callback, android.webkit.WebChromeClient.FileChooserParams params) {
+                // File inputs (ID/selfie upload during book signup/KYC): hand to the system picker.
+                if (ArticleActivity.this.filePathCallback != null) { try { ArticleActivity.this.filePathCallback.onReceiveValue(null); } catch (Exception ignored) {} }
+                ArticleActivity.this.filePathCallback = callback;
+                try {
+                    android.content.Intent intent;
+                    try { intent = params.createIntent(); }
+                    catch (Exception e) { intent = new android.content.Intent(android.content.Intent.ACTION_GET_CONTENT); intent.addCategory(android.content.Intent.CATEGORY_OPENABLE); intent.setType("image/*"); }
+                    startActivityForResult(intent, FILE_CHOOSER_REQUEST);
+                    return true;
+                } catch (Exception e) {
+                    ArticleActivity.this.filePathCallback = null;
+                    return false;
+                }
             }
             @Override public void onGeolocationPermissionsShowPrompt(String origin, android.webkit.GeolocationPermissions.Callback callback) {
                 if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
@@ -657,6 +699,20 @@ public class ArticleActivity extends Activity {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
+    @Override protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            android.net.Uri[] results = null;
+            try {
+                if (resultCode == Activity.RESULT_OK && data != null) {
+                    results = android.webkit.WebChromeClient.FileChooserParams.parseResult(resultCode, data);
+                }
+            } catch (Exception ignored) {}
+            if (filePathCallback != null) { try { filePathCallback.onReceiveValue(results); } catch (Exception ignored) {} filePathCallback = null; }
+            return;
+        }
+        super.onActivityResult(requestCode, resultCode, data);
+    }
+
     @Override protected void onDestroy() {
         try{ if (locMgr != null && locListener != null) locMgr.removeUpdates(locListener); }catch(Exception ignored){}
         try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
@@ -682,7 +738,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 192 --version-name 3.172 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 193 --version-name 3.173 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
