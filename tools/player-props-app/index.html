@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 207;
+    var BUNDLED_BUILD = 208;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1044,7 +1044,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 207; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 208; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4623,13 +4623,12 @@ async function ensureProfileTeams(key){
     D.teams = map.size;
     if (!map.size){
       try{
-        const offs = [0, -1, -7, -30, -90, -180, -365];
+        const offs = [0, -1, -3, -7, -14, -30, -90, -180, -365];
         for (const off of offs){
           if (map.size >= 14) break;
           try{
             const dto = new Date(Date.now() + off * 86400000);
-            const dfrom = new Date(dto.getTime() - 13 * 86400000);
-            const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(dfrom)}-${ymd(dto)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+            const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(dto)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
             for (const ev of (sd.events || [])) for (const comp of ((((ev || {}).competitions || [])[0] || {}).competitors || [])){
               const tm = (comp || {}).team || {};
               add(tm.displayName, tm.abbreviation, tm.id);
@@ -4715,12 +4714,11 @@ async function ensureProfilePlayers(key){
               try{
                 const seenEv = new Set((evs || []).map(e => e && e.id));
                 const merged = [...(evs || [])];
-                for (const off of [30, 90, 180, 365]){
+                for (const off of [30, 60, 90, 180, 365]){
                   if (merged.length >= 10) break;
                   try{
                     const toD = new Date(Date.now() - off * 86400000);
-                    const fromD = new Date(toD.getTime() - 29 * 86400000);
-                    const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(fromD)}-${ymd(toD)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+                    const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(toD)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
                     for (const e of (sd.events || [])) if (e && e.id && !seenEv.has(e.id)){ seenEv.add(e.id); merged.push(e); }
                   }catch(e2){}
                 }
