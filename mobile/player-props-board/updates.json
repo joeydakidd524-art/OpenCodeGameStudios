@@ -1,8 +1,8 @@
 {
-  "build": 142,
+  "build": 143,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 142: tab bar moved to the top of the screen - compact bar with the same easy tap targets, visible immediately without scrolling down; main page and all sheets (Oddsmaker, Streams, Profile, Chat, Terms, previews, Live Wire) clear the top bar, and the chat composer now sits at the very bottom. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ac66ce65fa2c0c112c65e4c77a63c66709f6ad1cd65521f99f8bb02327f36085",
-  "sig": "IhnkfQWxMN1+OYHcuDj2GP9v0wbkuTeTYB2wUeObwRj8R41V31IdnAy+xGg10P1qMe4oDWG5B6oMTjWVhF6bYA=="
+  "notes": "Build 143: top tab-bar experiment undone at owner's request - tab bar restored to the bottom exactly as before (all sheet clearances and chat footer positioning reverted). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "53e47432e976f0466c82860b9390a0c6799b0704432b4ca0d21097ac87141c2b",
+  "sig": "Grtp/4pCeic1Po85BASL5HZpBNz5+6krnZl2zP8+uwtMty472sKc+7D/3/g1+y6OQeY+gfR5NXonFVutfl9zxQ=="
 }
