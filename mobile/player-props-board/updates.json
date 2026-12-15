@@ -1,6 +1,6 @@
 {
-  "build": 126,
+  "build": 127,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 126: new STREAMS tab - next games for the viewed sport (from cached ESPN schedule data, rendered only on open) with Watch buttons to official broadcaster game pages inside CONGO, plus official streaming-service shortcuts (ESPN+, Paramount+, Peacock, Max, Prime Video, YouTube TV, NBA/NFL/MLB). No embedded video, no extra polling."
+  "notes": "Build 127: scrolling hardened on every tab and Games renamed to BOOKS (poker-chip icon) - removed body overscroll-behavior:none that could trap the root scroller in WebViews, explicit pan-y touch scrolling on the main page and every sheet/list container, and background board rebuilds/enrichment now pause whenever any sheet (Books, Streams, Chat, Profile, Wire, previews) is open so they never fight your scroll."
 }

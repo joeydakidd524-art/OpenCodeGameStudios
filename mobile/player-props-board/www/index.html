@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 126;
+    var BUNDLED_BUILD = 127;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -268,7 +268,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .news-item{padding:5px 0;font-size:15px}
   /* === Name picker, terms sheet, rewards, fixed zoom === */
   html,body{max-width:100%;overflow-x:hidden}
-  body{touch-action:manipulation}
+  body{touch-action:pan-y pinch-zoom}
   #namePicker{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   #namePicker.hidden{display:none}
   .name-card{background:linear-gradient(180deg,#141c30,#0a0f1e);border:1.5px solid var(--line2);border-radius:28px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:namepop .35s ease}
@@ -557,12 +557,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
 
   /* === Smooth scrolling (all sheets) === */
-  #gamesSheet,#streamsSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #gamesSheet,#streamsSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail,#newsCard,.fav-list,.fav-grid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
   body.games-open .card{backdrop-filter:none;-webkit-backdrop-filter:none}
   body.games-open .bar>i{animation-play-state:paused}
 
-  /* === Scroll smoothness: no overscroll chaining on the main scroll === */
-  body{overscroll-behavior-y:none}
 
   /* === STREAMS tab (legal watch listings) === */
   #streamsSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
@@ -684,7 +682,7 @@ try{
   </section>
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic">👤</span>Profile</button>
-  <button data-nav="games" class="nav-on"><span class="bic">🏟️</span>Games</button>
+  <button data-nav="games" class="nav-on"><span class="bic"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#dc2626" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="4.5 3.2"/><circle cx="12" cy="12" r="4.2" fill="#ffffff"/></svg></span>Books</button>
   <span class="nav-orb-wrap"><button class="nav-orb" data-nav="home" aria-label="CONGO home">C</button></span>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
@@ -731,7 +729,7 @@ try{
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title" style="font-size:17px">🏟️ Games</div>
+    <div class="profile-sec-title" style="font-size:17px">🪙 BOOKS</div>
     <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
@@ -818,7 +816,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 126; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 127; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2106,7 +2104,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   const emptySeasons = new Set();
   let anyOk = false;
   for (let ci = 0; ci < budget.length; ci += 120){
-   while (window.__userHold){ await new Promise(r => setTimeout(r, 400)); }
+   while (window.__userHold || anySheetOpen()){ await new Promise(r => setTimeout(r, 400)); }
    await pool(budget.slice(ci, ci + 120), 4, async pr => {
     let found = [];
     const seenDates = new Set(pr.haveDates || []);
@@ -2974,6 +2972,14 @@ window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout
 window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true });
 window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
 document.getElementById("gamesSheet")?.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true });
+function anySheetOpen(){
+  try{
+    if (document.body.classList.contains("wire-open")) return true;
+    const ids = ["gamesSheet","streamsSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet"];
+    for (const id of ids){ const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) return true; }
+  }catch(e){}
+  return false;
+}
 let _lastRebuildAt = 0;
 let _rosterRefreshInFlight = false;
 async function refreshRostersEtc(force){
@@ -3004,6 +3010,7 @@ function scheduleRebuild(){
   if (_rebuildQueued) return;
   _rebuildQueued = true;
   requestAnimationFrame(()=>{
+    if (anySheetOpen()){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 800); return; }
     if (window.__userHold){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 450); return; }
     const sinceLast = Date.now() - _lastRebuildAt;
     if (_lastRebuildAt && sinceLast < 2500){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 2500 - sinceLast); return; }
