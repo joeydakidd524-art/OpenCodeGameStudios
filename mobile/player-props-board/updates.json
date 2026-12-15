@@ -1,6 +1,6 @@
 {
-  "build": 124,
+  "build": 125,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 124: full ESPN rosters now seeded onto the board across sports - every player on a live team roster (NBA/NFL/NHL/MLB/WNBA and tracked NCAAF/NCAAB teams) gets a board row with their correct current team, career vs-opponent history, and injury pill, even if they have not played in the recent boxscore window. Seeded season games are cached with the vs-opponent history."
+  "notes": "Build 125: scroll performance pass - removed per-row box shadows and card backdrop-blur from the board paint path, stopped the forever-animating progress bar repaint, and disabled overscroll chaining on the main scroll. Cold-start timings re-verified with the perf harness."
 }
