@@ -1,8 +1,8 @@
 {
-  "build": 225,
+  "build": 226,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 225: One-tap Open button on every Connected Accounts card (Facebook, Instagram, Reddit, Discord, Telegram) - pops the platform open inside CONGO with a single tap: straight to the platform home when connected, or its login page when not yet connected (no handle entry needed first). Connect/Disconnect flows unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2b6241f6f50c9fea4a8cad29d50afbd5208289f4d2ca09814382a9c8d3a73355",
-  "sig": "1QrdmmIzvQQ2CoKiIVZCeELRCS3zE33y0ZyOBs51n6TnRPc6BhPf+sMrZKLjiY6nmss1w/I3/iQ4pf0Nzhpm5w=="
+  "notes": "Build 226: Live Wire share options restricted to Profile platforms - X Post, More (generic share sheet) and Copy buttons removed; stories can now only be shared via Facebook, Instagram, Reddit, Discord or Telegram (the Connected Accounts platforms), enforced in the share handler as well as the buttons. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "013b1d676c483fa52057ade739f37f5a9b8159a8f0a80e070a33dc4ead03257c",
+  "sig": "EpaH7udC9CdV4n1862cg1wlvNvXzUHGX/CjlQz++Veat06omOST+AslMvuY0mFUDdrUZO7s0hWaDzTA+kGrRsQ=="
 }

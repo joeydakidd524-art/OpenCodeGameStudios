@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 225;
+    var BUNDLED_BUILD = 226;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1077,7 +1077,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 225; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 226; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2304,19 +2304,18 @@ document.getElementById("socialList")?.addEventListener("pointerdown", (e) => {
   if (e.target.classList && e.target.classList.contains("social-input")) e.target.focus();
 });
 function shareToPlatform(net, title, url){
+  /* Only the platforms offered in Profile's Connected Accounts may be shared to (Facebook, Instagram, Reddit, Discord, Telegram); X, generic More/share-sheet and copy are intentionally unavailable. */
+  if (["facebook", "instagram", "reddit", "discord", "telegram"].indexOf(net) < 0) return;
   const text = title + " — via CONGO";
   const U = encodeURIComponent(url || ""), T = encodeURIComponent(text), TT = encodeURIComponent(title);
   if (net === "facebook") return openInAppBrowser("https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T);
   if (net === "reddit") return openInAppBrowser("https://www.reddit.com/submit?url=" + U + "&title=" + TT);
   if (net === "telegram") return openInAppBrowser("https://t.me/share/url?url=" + U + "&text=" + T);
-  if (net === "x") return openInAppBrowser("https://twitter.com/intent/tweet?text=" + T + "&url=" + U);
   if (net === "discord" || net === "instagram"){
     try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){}
     openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/accounts/login/");
     return;
   }
-  if (net === "copy"){ try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){} return; }
-  if (net === "more" && navigator.share){ try{ navigator.share({ title, text, url }).catch(() => {}); }catch(e){} }
 }
 function shareButtonsHTML(a){
   const tt = esc(a.headline || ""), uu = esc(a.url || "");
@@ -2325,10 +2324,7 @@ function shareButtonsHTML(a){
     + btn("instagram", "◎ Instagram", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)")
     + btn("reddit", "r/ Reddit", "#FF4500")
     + btn("discord", "🎮 Discord", "#5865F2")
-    + btn("telegram", "✈ Telegram", "#229ED9")
-    + btn("x", "𝕏 Post", "#000000")
-    + btn("copy", "⧉ Copy", "#334155")
-    + btn("more", "↗ More", "#334155");
+    + btn("telegram", "✈ Telegram", "#229ED9");
 }
 document.getElementById("newsList")?.addEventListener("click", (e) => {
   const netBtn = e.target.closest && e.target.closest("[data-share-net]");
