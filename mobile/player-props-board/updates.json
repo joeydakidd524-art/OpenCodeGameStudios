@@ -1,8 +1,8 @@
 {
-  "build": 158,
+  "build": 159,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 158: Offseason HQ now applies to ANY sport - when a league's schedule window is empty and today+tomorrow probes confirm no games, that sport automatically shows the Offseason HQ (countdown/fallback text, latest headlines, latest moves) instead of an empty board, with an OFFSEASON tab badge. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "0eeaa96be541d8c5c88873aa96083a92212a094db5eb4820536f80ec19136cd1",
-  "sig": "xbwmay7+Z5JMbaYvv8+FK0mBKCcnTgHJj03oo3FipJpcw/cOFwVVSMO6Q5JhRi/+pMhx/x8GujycmUP7s6NYEw=="
+  "notes": "Build 159: seven more US books added with real bundled logos - BetRivers, Bally Bet, Circa Sports, SuperBook (Westgate/Caesars-powered), PrizePicks, betPARX and Dabble (22 total) - audited against the US regulated sportsbook/prediction landscape (defunct/exited brands ESPN BET/Barstool/Betfred/Unibet/Tipico/Fox Bet are covered via successors or excluded). Same verified-link mobile dashboard flow. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "2d64b071ec19388105a412be8c0eee19d84eb94bd435fe833a6b266b1d918eb4",
+  "sig": "eANZXvYQu3IohvubfiWS/s/q05dD/rZMQK6o9y9sUJhscZ+z3px8IClziAdg4mNd/nwQk2LFG0X1MEk7PjdfsQ=="
 }
