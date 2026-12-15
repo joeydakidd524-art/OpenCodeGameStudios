@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 206;
+    var BUNDLED_BUILD = 207;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -25,7 +25,7 @@
 <script>
 window.__splashT0 = Date.now();
 try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = true; }catch(e){ window.__needName = false; window.__needAuth = false; }
-window.__splashMinMs = 3000;
+window.__splashMinMs = 4500;
 window.__splashP = 0;
 window.__splashDone = false;
 window.__splashHiding = false;
@@ -672,27 +672,15 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .congo-diamond{width:.52em;height:.58em;vertical-align:super;margin-left:.06em;filter:drop-shadow(0 0 5px rgba(225,29,46,.85))}
   #splash .splash-letter{color:#000;opacity:1;-webkit-text-stroke:0;text-shadow:none;font-weight:900}
   #splash .splash-letter.on{color:#000 !important;-webkit-text-fill-color:#000;opacity:1;-webkit-text-stroke:0;text-shadow:none;font-weight:900}
-  #splash .gem3d{position:absolute;right:-17px;top:-15px;width:36px;height:40px;perspective:320px;pointer-events:none}
-  #splash .gem-spin{position:relative;width:100%;height:100%;transform-style:preserve-3d;animation:gemSpin3d .9s linear infinite;will-change:transform}
-  @keyframes gemSpin3d{from{transform:rotateY(0deg)}to{transform:rotateY(360deg)}}
-  #splash .gem-crown,#splash .gem-pav{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  #splash .gem-crown{clip-path:polygon(18% 4%,82% 4%,100% 34%,0% 34%)}
-  #splash .gem-pav{clip-path:polygon(0% 34%,100% 34%,50% 96%)}
-  #splash .gem-crown.r0{background:linear-gradient(180deg,#fb7185,#e11d2e)}
-  #splash .gem-crown.r90{background:linear-gradient(180deg,#e11d2e,#b91c1c)}
-  #splash .gem-crown.r180{background:linear-gradient(180deg,#be123c,#881337)}
-  #splash .gem-crown.r270{background:linear-gradient(180deg,#f43f5e,#be123c)}
-  #splash .gem-pav.r0{background:linear-gradient(180deg,#dc2626,#991b1b)}
-  #splash .gem-pav.r90{background:linear-gradient(180deg,#b91c1c,#7f1d1d)}
-  #splash .gem-pav.r180{background:linear-gradient(180deg,#991b1b,#450a0a)}
-  #splash .gem-pav.r270{background:linear-gradient(180deg,#dc2626,#991b1b)}
-  #splash .gem-table{position:absolute;left:6.5px;top:-10px;width:23px;height:23px;background:radial-gradient(circle at 35% 35%,#fecdd3,#f43f5e 72%);transform:rotateX(90deg);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-  #splash .r0{transform:rotateY(0deg)}
-  #splash .r90{transform:rotateY(90deg)}
-  #splash .r180{transform:rotateY(180deg)}
-  #splash .r270{transform:rotateY(270deg)}
-  @media (prefers-reduced-motion: reduce){#splash .gem-spin{animation-duration:.01s}}
-  #splash .splash-word{padding-right:4px}
+  #splash .congo-diamond{position:absolute;right:-14px;top:-12px;width:26px;height:30px;vertical-align:baseline;margin:0;transform-origin:50% 92%;animation:gemCuletFlip 1.4s linear infinite;will-change:transform}
+  @keyframes gemCuletFlip{0%{transform:scaleX(1)}25%{transform:scaleX(0.14)}50%{transform:scaleX(-1)}75%{transform:scaleX(0.14)}100%{transform:scaleX(1)}}
+  #splash .gem-sweep{animation:gemSweep 1.4s linear infinite}
+  @keyframes gemSweep{0%{transform:translateX(-17px);opacity:0}22%{opacity:.6}50%{transform:translateX(0);opacity:0}72%{opacity:.4}100%{transform:translateX(17px);opacity:0}}
+  #splash .splash-box{animation:splashIn 4.5s ease both}
+  @keyframes splashIn{from{transform:scale(.94);opacity:0}18%{opacity:1}100%{transform:scale(1);opacity:1}}
+  @keyframes splashWordIn{from{letter-spacing:.34em}to{letter-spacing:.18em}}
+  @media (prefers-reduced-motion: reduce){#splash .congo-diamond,#splash .gem-sweep{animation-duration:.01s}#splash .splash-box,#splash .splash-word{animation:none}}
+  #splash .splash-word{padding-right:4px;animation:splashWordIn 4.5s ease both}
 
   .prem-tray-btn.armed-ice{border-color:#38bdf8 !important;background:rgba(56,189,248,.25) !important;color:#bae6fd;font-weight:900}
   .prem-count{font-size:11px;color:#fbbf24;font-weight:900;margin-left:4px}
@@ -765,7 +753,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span><span class="gem3d" aria-hidden="true"><span class="gem-spin"><span class="gem-crown r0"></span><span class="gem-crown r90"></span><span class="gem-crown r180"></span><span class="gem-crown r270"></span><span class="gem-pav r0"></span><span class="gem-pav r90"></span><span class="gem-pav r180"></span><span class="gem-pav r270"></span><span class="gem-table"></span></span></span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span><svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><defs><linearGradient id="gemSweepGrad" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/><polygon class="gem-sweep" points="10,4 18,4 12,32 4,32" fill="url(#gemSweepGrad)"/></svg></span></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
   </div>
@@ -1056,7 +1044,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 206; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 207; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

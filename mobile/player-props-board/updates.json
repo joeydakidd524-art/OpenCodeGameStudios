@@ -1,8 +1,8 @@
 {
-  "build": 206,
+  "build": 207,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 206: splash diamond rebuilt as a true CSS-3D gem (crown frustum + pavilion planes + table, preserve-3d) spinning fast (0.9s/rev) around the vertical axis through its culet, planted beside the O - no flat flip, no swing, no tumble. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "71876fe3f00408505c0d743ea35a4268bfb92f720e5e0157afcd7159cf472dc8",
-  "sig": "O3lv2B4NemmRFWw9R7yuL4ajdy+KIkX5KHSwU+gZ5JOd1v6aTNLqVCXTwEVi+ZpF3B5TADvjIyJiXstUkjJdPg=="
+  "notes": "Build 207: splash diamond restored as visible faceted SVG gem spinning on its culet (vertical-axis flip cycle with moving highlight sweep, 1.4s, planted by the O) - CSS-3D plane version removed (did not render in this WebView). Splash is now a slower cinematic intro: 4.5s minimum display, slow settle-in zoom + letter-spacing ease. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "388f74c915a956f07ae8bd48effc594665209efc21cf8f37b66cb12d5b6b0431",
+  "sig": "7ExYaEJv39N0p+xUYBW7j4bjo19CEwKn54IpOxFSpYftEMMQqd4QUYmZPQiccIvsIUCjdibk7At7c2A8ftGjnA=="
 }
