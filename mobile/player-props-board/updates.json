@@ -1,8 +1,8 @@
 {
-  "build": 219,
+  "build": 220,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 219: Tip Jar added in Profile (under Account Balance) - one-time $1/$3/$5/$10 tips to the developer via secure hosted checkout, with a thank-you confirmation and a device-local total-tipped record. Tips don't add balance or unlock items. Go-live: paste Stripe Payment Links into TIP_CHECKOUT_URLS (tip100/tip300/tip500/tip1000), see docs/BALANCE.md. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "27901a33625b2927d6225cf81d1a45aaceec3b3938db337fefe502d16eb04715",
-  "sig": "DTSF9CJbhgNQttKUgbk+vLGCekB75nEc5srk3ULtQ7YuBnWw1WYdmyEwqHNJjaurAZlnN0QChOd4OOlppcrLiQ=="
+  "notes": "Build 220: PSA 10 Gem Slab First Edition description replaced ('Lifetime badge: Congrats! This badge is the very first badge meaning you were here from the beginning... On sale until April, 2027.') and purchase window moved to April 1, 2027 - on that date the badge listing is automatically deleted from the shop and can never be bought again (purchases started before the deadline still complete; existing owners keep their lifetime badge). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "277c80141c4a638b7b61de4728763b77b915816421e7301b3b2d94263e6618f0",
+  "sig": "3e2SO8Z+p1/R5GhDTxgepKiJpgbd9vdFEc63IEJXqxjT8AzRjclnKWBk9T9+3q/IDO7E3i5Mkyg5mp5eTYleFQ=="
 }
