@@ -49,6 +49,41 @@ public class ArticleActivity extends Activity {
     private volatile android.location.Location lastFix;
     private String geoShim = null;
     private int layoutWidth = 1280;
+    private boolean desktopView = false;
+    private String defaultUa = null;
+    private Button modeBtn = null;
+    private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
+
+    private void updateModeBtn() {
+        if (modeBtn == null) return;
+        try {
+            modeBtn.setText(desktopView ? "📱 Mobile" : "🖥 Desktop");
+            modeBtn.setContentDescription(desktopView ? "Switch to mobile view" : "Switch to desktop view");
+        } catch (Exception ignored) {}
+    }
+
+    private void applyViewMode(boolean reloadPage) {
+        if (web == null) return;
+        try {
+            WebSettings s = web.getSettings();
+            if (desktopView) {
+                s.setUserAgentString(DESKTOP_UA);
+                s.setUseWideViewPort(true);
+                s.setLoadWithOverviewMode(false);
+                web.setInitialScale(0);
+            } else {
+                if (defaultUa != null) s.setUserAgentString(defaultUa);
+                s.setUseWideViewPort(false);
+                s.setLoadWithOverviewMode(true);
+                try { s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); } catch (Exception ignored) {}
+                web.setInitialScale(100);
+            }
+            if (reloadPage) {
+                String cur = web.getUrl();
+                if (cur != null) web.loadUrl(cur); else web.reload();
+            }
+        } catch (Exception ignored) {}
+    }
 
     private int dp(int v) {
         return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics());
@@ -78,6 +113,12 @@ public class ArticleActivity extends Activity {
         bookIdExtra = getIntent().getStringExtra("bookId") != null ? getIntent().getStringExtra("bookId") : "";
         dashboardExtra = getIntent().getStringExtra("dashboard") != null ? getIntent().getStringExtra("dashboard") : "";
         try{ layoutWidth = getIntent().getIntExtra("lw", 1280); }catch(Exception ignored){}
+        try{
+            String prefView = getSharedPreferences("congo_book_view", MODE_PRIVATE).getString("view_" + bookIdExtra, "");
+            if ("desktop".equals(prefView)) desktopView = true;
+            else if ("mobile".equals(prefView)) desktopView = false;
+            else desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra));
+        }catch(Exception ignored){ desktopView = ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra)); }
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
         backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
@@ -108,6 +149,19 @@ public class ArticleActivity extends Activity {
         refreshBtn.setOnClickListener(v -> { if (web != null) web.reload(); });
         toolbar.addView(refreshBtn);
         if (isBook) {
+            modeBtn = new Button(this);
+            modeBtn.setTextColor(Color.WHITE);
+            modeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            modeBtn.setAllCaps(false);
+            modeBtn.setBackgroundColor(0x00000000);
+            modeBtn.setOnClickListener(v -> {
+                desktopView = !desktopView;
+                try{ getSharedPreferences("congo_book_view", MODE_PRIVATE).edit().putString("view_" + bookIdExtra, desktopView ? "desktop" : "mobile").apply(); }catch(Exception ignored){}
+                applyViewMode(true);
+                updateModeBtn();
+            });
+            toolbar.addView(modeBtn);
+            updateModeBtn();
             Button zoomOutBtn = new Button(this);
             zoomOutBtn.setText("\u2212");
             zoomOutBtn.setTextColor(Color.WHITE);
@@ -148,11 +202,19 @@ public class ArticleActivity extends Activity {
         s.setDatabaseEnabled(true);
         if (isBook) { s.setCacheMode(android.webkit.WebSettings.LOAD_CACHE_ELSE_NETWORK); }
         s.setGeolocationEnabled(true);
-        if (("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) {
-            // Underdog disables its mobile web ("Mobile web is coming soon") and its drafting
-            // app is desktop-web: present a wide desktop browser so the full app loads in CONGO.
-            s.setUserAgentString("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36");
-            s.setLoadWithOverviewMode(false);
+        try{ defaultUa = s.getUserAgentString(); }catch(Exception ignored){}
+        if (isBook) {
+            // Book pages: mobile layout by default (responsive sites fit the phone, nothing clips off-screen);
+            // desktop only for books whose mobile web is blocked (Underdog/ProphetX) or when the user picks
+            // Desktop in the toolbar. The choice is remembered per book and always stays inside CONGO.
+            if (desktopView) {
+                s.setUserAgentString(DESKTOP_UA);
+                s.setLoadWithOverviewMode(false);
+            } else {
+                s.setUseWideViewPort(false);
+                try{ s.setLayoutAlgorithm(WebSettings.LayoutAlgorithm.TEXT_AUTOSIZING); }catch(Exception ignored){}
+                web.setInitialScale(100);
+            }
         }
         if (isBook){ s.setBuiltInZoomControls(true); s.setDisplayZoomControls(false); }
         s.setJavaScriptCanOpenWindowsAutomatically(true);
@@ -210,7 +272,7 @@ public class ArticleActivity extends Activity {
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
-                if (("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
+                if (desktopView) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
                 if (geoShim != null) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
