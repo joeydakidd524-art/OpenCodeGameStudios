@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 234;
+    var BUNDLED_BUILD = 235;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1100,7 +1100,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 234; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 235; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3464,7 +3464,12 @@ function renderFriends(){
     html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friend requests</b><br>` + data.incoming.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-faccept="${esc(x.device)}" style="padding:0 10px">Accept</button> <button type="button" class="pickbtn" data-fdecline="${esc(x.device)}" style="padding:0 10px">Decline</button>`).join("<br>") + `</div>`;
   }
   if (data.friends.length){
-    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friends</b><br>` + data.friends.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-funfriend="${esc(x.device)}" style="padding:0 10px">Remove</button>`).join("<br>") + `</div>`;
+    const shownFriends = window.__friendsExpanded ? data.friends : data.friends.slice(0, 10);
+    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friends</b><br>` + shownFriends.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-funfriend="${esc(x.device)}" style="padding:0 10px">Remove</button>`).join("<br>");
+    if (data.friends.length > 10) html += window.__friendsExpanded
+      ? `<br><button type="button" class="pickbtn" data-friends-less style="padding:0 10px">Show less</button>`
+      : `<br><button type="button" class="pickbtn" data-friends-more style="padding:0 10px">+${data.friends.length - 10} more</button>`;
+    html += `</div>`;
   }
   if (data.outgoing.length){
     html += `<div class="small" style="margin-top:6px;opacity:.85">Requests sent: ` + data.outgoing.map(x => esc(x.name || "Fan")).join(", ") + `</div>`;
@@ -3499,6 +3504,8 @@ function renderFriends(){
     renderFriends();
     if (chatKeyNow) renderMsgs();
   }));
+  box.querySelectorAll("[data-friends-more]").forEach(b => b.addEventListener("click", () => { window.__friendsExpanded = true; renderFriends(); }));
+  box.querySelectorAll("[data-friends-less]").forEach(b => b.addEventListener("click", () => { window.__friendsExpanded = false; renderFriends(); }));
 }
 function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;

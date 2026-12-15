@@ -1,8 +1,8 @@
 {
-  "build": 234,
+  "build": 235,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 234: Loading-screen lag removed - wordmark settle now uses a composited transform instead of animating letter-spacing (layout every frame), falling stars no longer carry permanent will-change layers/glow shadows (26 to 18), splash progress updates are cached and only touch the DOM on change, and board event parsing yields to the renderer between events so the splash animation stays at full frame rate while data loads behind it. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "583aace0b6bc300572060aba805c2f45a1a6e743fec1fd9c18f18654d86ad0d7",
-  "sig": "YlFX9d1ubevjQ7qzSkB34IFI6zWhihr2xYqHVEx+I2gOI8H81SCKQpoV1YJEnhIRARjDE03O0Und3ZuyaKM+3Q=="
+  "notes": "Build 235: Profile friends list capped at 10 shown - extra friends collapse behind a '+N more' button that expands to the full list (with Show less to collapse again). Friend count and friend requests unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "b4ecee97ad01fca2b0307b92fdfb50eae525ded5285bedfda11d1b21ef670710",
+  "sig": "3NayccFSsEFxAhP8NUmymxhgraR+6Km0KLcBUm2VrnnntEUnO0rIDPuIzUaV7a1Li/uzG8bTqRnRXhWbdul9Pg=="
 }
