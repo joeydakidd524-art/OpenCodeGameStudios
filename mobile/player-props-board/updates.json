@@ -1,8 +1,8 @@
 {
-  "build": 198,
+  "build": 199,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 198: friends system - + badge on other users' avatars in live chat (tap to send a friend request over the relay; states: + add, … sent, ✓ friend), Accept/Decline requests and friend list in a new Profile Friends section, friend count under the profile photo, mutual add on accept, remove/cancel propagate to the other device. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "5060301a9ee25871e6657a46335579c2ea4b9b08abc530f6334d69f056474f5a",
-  "sig": "oVy8Gk9k96MhtWavT/dyjc+CtdFNqQfCNloMzUtFMTTZ9IXoNS1HQTStj4lE09Xew81h6FHTMGptYq0m7MTxWw=="
+  "notes": "Build 199: splash diamond corrected - back beside the final O of CONGO (no orbit), spinning on its bottom tip point (transform-origin at the pavilion tip, gentle -22deg..22deg dazzle sway on a 2.4s cycle, reduced-motion respected). Splash letters remain solid midnight black throughout. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "1c41a258c87555e5920244e90756202b1301da2af2046601fe821839ee838f59",
+  "sig": "Tk0y/Z0Mfh/iSR7lvvytYknV1zkez4D5sGBlnoUmqGct0vtvZGcuqBRFfJjS1PZ5e7T/PuP5FgQEx97djLkZng=="
 }
