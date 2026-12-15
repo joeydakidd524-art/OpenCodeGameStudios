@@ -1,8 +1,8 @@
 {
-  "build": 201,
+  "build": 202,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 201: red-flag report button removed from chat bubbles - replaced with a discreet ··· message menu (Report message hides that one message for you and sends a report event; Block this user keeps the existing block flow). Report/block mechanisms are retained via the menu because Play's UGC policy requires them for chat apps; Terms wording updated to match.",
-  "sha256": "a0a958e02ea63c9eb83fe46ec59d166debee4e3abd5b9e996431ec23d4f1aa75",
-  "sig": "PlvBMil2d1I/4wFncuyXTxcCM21jjtgeTl5fCLO3PhV+r90HYJigcF3+Cs3S7T7nnQIMv6bzqOzP2cQ0zy/n+Q=="
+  "notes": "Build 202: splash diamond corrected - now spins in place around its own center beside the O (full 360deg rotation with a subtle pulse on a 2.4s cycle) instead of swinging left-to-right on its tip. Position by the O and solid black splash letters unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ceeeb8b672df718c0ac2ac32a2d9092f35fc5a3db2bce28c074ba9911db115ff",
+  "sig": "9IfqfhPglL1WwNlyAdlc5usiqbHePR9kJ7aZA6m90QljDt93rbtVCahN/oEM0ZNlfLES1apIQwAenLo8KdaHfA=="
 }
