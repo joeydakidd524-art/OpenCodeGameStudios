@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 245;
+    var BUNDLED_BUILD = 246;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1161,7 +1161,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 245; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 246; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4253,6 +4253,7 @@ const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$0.99", cents: 99, purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
   { id: "psa10", name: "PSA 10 Gem Slab First Edition", price: "$29.99", cents: 2999, purpose: "Lifetime badge: Congrats! This badge is the very first badge meaning you were here from the beginning. This badge sits locked next to your name in chat — yours forever. On sale until April, 2027." },
+  { id: "verified", name: "CONGO Verified", price: "$19.99", cents: 1999, purpose: "Lifetime verified badge: the midnight-black CONGO coin with the red diamond, in a small circle by your username. Yours forever — show it or take it out anytime in My Badges. Only purchasable Sundays 1–4pm CT — every Sunday, forever." },
   { id: "belt", name: "You're Out", price: "$0.99", cents: 99, purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "OKC Thunder", price: "$1.99", cents: 199, purpose: "Unleash the tornado: a spinning funnel rips vertically through the chat and re-scrambles every live comment into a new order for the whole room. One charge per storm." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", cents: 999, purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
@@ -4369,16 +4370,18 @@ function premiumSvg(id, size){
   const gid = "pg" + id;
   const arts = {
     heisman: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><polygon points="7,20 24,13 34,24 31,44 9,44" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.6"/><polygon points="7,20 24,13 20,27 10,30" fill="#f0f9ff" opacity="0.9"/><polygon points="24,13 34,24 31,44 22,36 20,27" fill="#0284c7" opacity="0.75"/><path d="M13 27l5 4-3 6M26 30l4 3-2 7" stroke="#e0f7ff" stroke-width="1.3" fill="none"/><path d="M51 9 L26 37" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/><path d="M26 37 L12 41" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/><path d="M52 2 C56 7 59 10 57 15 C55.6 19 49.5 19.5 47.5 15.5 C46 12 48.5 7 52 2 Z" fill="url(#${gid}f)"/><path d="M52 8 C53.8 10.2 54.6 11.6 53.8 13.8 C53.2 15.4 51.1 15.6 50.2 14 C49.5 12.7 50.4 10.2 52 8 Z" fill="#fef08a"/>`,
+    verified: `<circle cx="24" cy="24" r="21" fill="#050507" stroke="#c7cdd6" stroke-width="2.4"/><path d="M24 8 L36 24 L24 40 L12 24 Z" fill="#e11d2e"/><path d="M24 8 L36 24 L24 24 L12 24 Z" fill="#ff7a86" opacity="0.75"/><path d="M12 24 L24 40 L24 24 Z" fill="#9f1239" opacity="0.55"/><circle cx="24" cy="24" r="2.1" fill="#ffffff" opacity="0.9"/>`,
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
     belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
     crown: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="32" cy="10" rx="25" ry="7.5" fill="#cbd5e1"/><ellipse cx="21" cy="7" rx="11" ry="5" fill="#e2e8f0"/><ellipse cx="43" cy="7" rx="12" ry="5" fill="#e2e8f0"/><path d="M13 14 L51 14" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M13 15 C20 26 26 34 30 44 L34 44 C38 34 44 26 51 15 Z" fill="url(#${gid})"/><path d="M18 23 C26 19 38 19 46 23" stroke="#f8fafc" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 32 C28 29 36 29 41 32" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="39,17 34,27 37,27 33,35 42,25 39,25 43,17" fill="#fde047"/>`,
     venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
   };
   const inner = arts[id] || arts.bolt;
+  if (id === "verified") return `<svg class="prem-inline" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
   return `<svg class="prem-inline" width="${s}" height="${Math.round(s * 0.75)}" viewBox="0 0 64 48" aria-hidden="true">${inner}</svg>`;
 }
 function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v2") || "{}") || {}; }catch(e){ return {}; } }
-function myPublicBadges(){ try{ return ownedPremiumItems().map(it => it.id).slice(0, 8); }catch(e){ return []; } }
+function myPublicBadges(){ try{ return BADGE_IDS.filter(id => badgeEquipped(id)).slice(0, 8); }catch(e){ return []; } }
 function myPsaEditionPub(){ try{ return validPsaEdition((loadPremium().psa10 || {}).edition) || 0; }catch(e){ return 0; } }
 function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); }
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
@@ -4391,6 +4394,18 @@ function premiumForMsg(m, mine){
 }
 function richText(s){
   return esc(s).replace(/\[\[prem:([a-z0-9]+)\]\]/g, (mm, id) => PREMIUM_ITEMS.some(x => x.id === id) ? premiumSvg(id, 22) : mm);
+}
+const VERIFIED_TZ = "America/Chicago";
+function verifiedWindowNow(){
+  try{
+    const parts = new Intl.DateTimeFormat("en-US", { timeZone: VERIFIED_TZ, weekday: "short", hour: "numeric", hour12: false }).formatToParts(new Date());
+    const wd = (parts.find(x => x.type === "weekday") || {}).value;
+    const hr = Number((parts.find(x => x.type === "hour") || {}).value);
+    return wd === "Sun" && hr >= 13 && hr < 16;
+  }catch(e){
+    const d0 = new Date();
+    return d0.getDay() === 0 && d0.getHours() >= 13 && d0.getHours() < 16;
+  }
 }
 function renderPremiumShop(){
   const box = document.getElementById("premiumShop");
@@ -4410,9 +4425,10 @@ function renderPremiumShop(){
       ? `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${has ? t("buyAnother") : t("buy")} ${esc(it.price)}</button>`
       : (has ? `<div class="prem-owned">${t("inTray")}</div>` : `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${t("buy")} ${esc(it.price)}</button>`);
     const saleEnded = it.id === "psa10" && psa10SaleEnded();
-    const priceLine2 = saleEnded && !has ? t("saleEnded") : (soldOut ? "Sold out — all 10 claimed 🚫" : priceLine);
-    const btnLine2 = (saleEnded || soldOut) && !has ? `<div class="prem-owned" style="color:#f87171">${t("noLongerAvail")}</div>` : btnLine;
-    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${it.id === "psa10" && !has && !soldOut ? `<div class="small" style="margin-top:2px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining</div>` : ""}${btnLine2}</div>`;
+    const verClosed = it.id === "verified" && !has && !verifiedWindowNow();
+    const priceLine2 = verClosed ? `${esc(it.price)} · Sundays 1–4pm CT only` : (saleEnded && !has ? t("saleEnded") : (soldOut ? "Sold out — all 10 claimed 🚫" : priceLine));
+    const btnLine2 = verClosed ? `<div class="prem-owned" style="color:#fbbf24">⏰ Sundays 1–4pm CT</div>` : ((saleEnded || soldOut) && !has ? `<div class="prem-owned" style="color:#f87171">${t("noLongerAvail")}</div>` : btnLine);
+    return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${it.id === "psa10" && !has && !soldOut ? `<div class="small" style="margin-top:2px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining</div>` : ""}${it.id === "verified" && !has && verifiedWindowNow() ? `<div class="small" style="margin-top:2px;color:#fcd34d">⏰ Available now — Sundays 1–4pm CT</div>` : ""}${btnLine2}</div>`;
   }).join("") + `</div>`;
 }
 function validCheckoutSessionId(s){
@@ -4499,6 +4515,11 @@ function openStoreSheet(id){
   sheet.classList.remove("hidden");
   const buyBtn = document.getElementById("storeBuyNow");
   if (buyBtn) buyBtn.addEventListener("click", () => {
+    if (id === "verified" && !verifiedWindowNow()){
+      const n0v = document.getElementById("storePayNote");
+      if (n0v) n0v.textContent = "⏰ CONGO Verified is only purchasable Sundays 1–4pm CT — check back Sunday.";
+      return;
+    }
     if (id === "psa10" && psa10SaleEnded()){
       const n0 = document.getElementById("storePayNote");
       if (n0) n0.textContent = "The PSA 10 badge sale ended April 1, 2027 — it can never be bought again.";
@@ -4531,6 +4552,7 @@ function openStoreSheet(id){
   const balBtn = document.getElementById("storeBuyBalance");
   if (balBtn) balBtn.addEventListener("click", () => {
     const noteB = document.getElementById("storePayNote");
+    if (id === "verified" && !verifiedWindowNow()){ if (noteB) noteB.textContent = "⏰ CONGO Verified is only purchasable Sundays 1–4pm CT — check back Sunday."; return; }
     if (id === "psa10" && psa10SaleEnded()){ if (noteB) noteB.textContent = "The PSA 10 badge sale ended April 1, 2027 — it can never be bought again."; return; }
     const itB = PREMIUM_ITEMS.find(x => x.id === id);
     const costB = itB ? (itB.cents || 0) : 0;
@@ -4772,7 +4794,7 @@ function useOutComment(mid){
   renderPremiumTray();
   renderMsgs();
 }
-const BADGE_IDS = ["psa10"];
+const BADGE_IDS = ["psa10", "verified"];
 const PSA10_SALE_ENDS = Date.parse("2027-04-01T00:00:00Z"); /* purchase window closes Apr 1, 2027: the PSA 10 listing is automatically deleted from the shop that day and can never be bought again; existing owners keep their lifetime badge */
 function psa10SaleEndMs(){ return PSA10_SALE_ENDS; }
 function psa10SaleEnded(){ const e = psa10SaleEndMs(); return !!e && Date.now() >= e; }
@@ -5304,8 +5326,9 @@ function renderMsgs(){
     if (frozenUntil) ensureFreezeTicker();
     const badgeOk = (bid) => !mine || badgeEquipped(bid);
     const badgeIds = [];
-    if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium)) badgeIds.push(m.premium);
-    const metaIcons = badgeIds.map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
+    if (Array.isArray(m.badges)) m.badges.forEach(bid => { if (BADGE_IDS.includes(bid) && badgeOk(bid) && !badgeIds.includes(bid)) badgeIds.push(bid); });
+    if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium) && !badgeIds.includes(m.premium)) badgeIds.unshift(m.premium);
+    const metaIcons = badgeIds.slice(0, 3).map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
     const _card = !m.blocked ? parseCalloutCard(m.text) : null;
     if (_card){

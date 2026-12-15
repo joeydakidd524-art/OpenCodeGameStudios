@@ -1,8 +1,8 @@
 {
-  "build": 245,
+  "build": 246,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 245: Slip sheet now scrolls (store cards cap to viewport height with internal scrolling); payment hardening - checkout session format check, 30-min pending expiry, one-time synced claim ledger; tap a name in chat for a public profile (picture/bio/social/badges only, never payment info) + DMs with profanity filter. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "422f44df75d038e2bb509b87144b045bd9e3a23c48cecdb0f29e9f2aebfee0ca",
-  "sig": "psutrWnng2nrYZDNbOnGc029IpBo6vIeK8M9PJ5wUd1FJ/bTzklRUiwwRd6t8WkA7p+RcKMOn2Bg1WoAeTyQXg=="
+  "notes": "Build 246: CONGO Verified badge ($19.99, lifetime) - midnight-black coin with red diamond in a small circle by your username; purchasable Sundays 1-4pm CT only (fixed timezone, every Sunday forever), swap it in/out anytime in My Badges alongside PSA 10. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "36adbbc5f7cb33a93399689c4587887e61a1dfa98d9be5609f8c8cad5ee07404",
+  "sig": "eP2ZEdsrlj4FfEfZ9xB5PBLljq12R5+JiwTs1dNI3EfqasYonliRovDomPKjNdd+G8UNiXe3HQ//PntxY6ZNcQ=="
 }
