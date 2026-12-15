@@ -1,8 +1,8 @@
 {
-  "build": 173,
+  "build": 174,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 173: MVP Crown reworked into OKC Thunder ($1.99 consumable, pay-first) - tornado funnel art; two-tap in the chat tray unleashes a layered spinning tornado (swirl flow, orbiting debris, lightning flashes, dust) that rises vertically through the chat while every live comment is re-scrambled into the same new order for the whole room. Projection-free CSS transforms only; the tornado node removes itself when done so the app stays smooth. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f3adf0a0fa2fa1b42b672e219a33d88382f67ff825e548c7e468ae4cdaa403d4",
-  "sig": "3EZm+BxiKw9vtUbKea5oJ3J7nFziAPr7OhE7MZMEzaUZb6Nb7gFwf+RWKtMlQv8U0MGO3YV3crm9MRTgd6RD1A=="
+  "notes": "Build 174: Thunder Bolt reworked into Homerun ($2.99 consumable, pay-first) - stadium/batter art; arm it in the chat tray and your next comment sends with a high-quality 8-second batter animation (pitch in, swing, crack flash, ball launched on an arc with trail, HOME RUN call and fireworks; phase-synced across re-renders, self-cleaning, reduced-motion respected). One charge per send. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "a96601c4a47b77c361978012e690a16bbcf08229dffe5403fb3b895c5dd71e11",
+  "sig": "Jr2yJQsWsxh+JuJ0IWRGsXnTZd3Gw7OQzxtYbWTUayOM4ikCtmnK4/pcAl3HaoRRomFOzs40sToMx88lXv+ykw=="
 }
