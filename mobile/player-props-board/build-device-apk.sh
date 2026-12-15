@@ -188,6 +188,14 @@ public class MainActivity extends Activity {
                     return r;
                 }catch(Exception e){ return ""; }
             }
+            @android.webkit.JavascriptInterface public String takeStoreResult(){
+                try{
+                    String r = ArticleActivity.storeSuccessItem + "|" + ArticleActivity.storeSuccessSession;
+                    ArticleActivity.storeSuccessItem = "";
+                    ArticleActivity.storeSuccessSession = "";
+                    return r;
+                }catch(Exception e){ return ""; }
+            }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
         web.getSettings().setDisplayZoomControls(false);
@@ -275,6 +283,8 @@ public class ArticleActivity extends Activity {
     private TextView titleView;
     private TextView overlayView;
     public static String bookResultId = "";
+    public static String storeSuccessItem = "";
+    public static String storeSuccessSession = "";
     public static String bookResultUrl = "";
     public static boolean bookResultLoggedIn = false;
     private boolean sawLoginPage = false;
@@ -469,6 +479,17 @@ public class ArticleActivity extends Activity {
                     bookResultId = bookIdExtra;
                     bookResultUrl = u;
                     if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                    if (u.contains("/pay/success")){
+                        try{
+                            android.net.Uri uu = android.net.Uri.parse(u);
+                            String sess = uu.getQueryParameter("session_id");
+                            if (sess == null || sess.isEmpty()) sess = uu.getQueryParameter("session");
+                            if (sess != null && !sess.isEmpty() && bookIdExtra != null && bookIdExtra.startsWith("store:")){
+                                storeSuccessItem = bookIdExtra.substring(6);
+                                storeSuccessSession = sess;
+                            }
+                        }catch(Exception ignored){}
+                    }
                     if (bookResultLoggedIn && !redirectedDash && dashboardExtra != null && !dashboardExtra.isEmpty() && !u.equals(dashboardExtra)){
                         redirectedDash = true;
                         final String dashUrl = dashboardExtra;
@@ -574,7 +595,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 167 --version-name 3.147 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 168 --version-name 3.148 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

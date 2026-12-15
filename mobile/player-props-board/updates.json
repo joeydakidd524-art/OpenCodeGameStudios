@@ -1,8 +1,8 @@
 {
-  "build": 165,
+  "build": 166,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 164: Purple Venom Lows ($9.99) premium consumable - original purple low-top design (no brand marks); buy through the secure-checkout sheet first, then use from the chat tray to clear the entire room history for everyone (single-use, pre-clear messages stay cleared). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "c0044a585cde1e8ab4686a957c3dcd51e5c136ca9e0b972c7747132d14f9bc95",
-  "sig": "KlN7d3iT8c9RgBng6NJ/L+4g7TKXfJhAkGRAmKULYjnNBhCU4sUW4wM6jH/M89yatTiI4pTvQ6QF55Bc6/H4yA=="
+  "notes": "Build 166: premium items are now pay-first - tapping Buy opens the secure hosted checkout (card/Google Pay via payment partner) and the item stays locked until the payment success redirect returns and is consumed on app return; demo unlocks from the previous build do not carry over. See docs/STORE_PAYMENTS.md to connect live Stripe Payment Links. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0f7cd5a68fa24c276f0136982bafc45731db99d26626be9a81577bc52d9890af",
+  "sig": "tY3iiBlGMZSwSCBWoeDACTYjEFtKeHoh933ooqDYnMQAwVAh3Q9ZuTkiRwEqr8aY1oK4WtDK8rDmbu3VGAuqsw=="
 }

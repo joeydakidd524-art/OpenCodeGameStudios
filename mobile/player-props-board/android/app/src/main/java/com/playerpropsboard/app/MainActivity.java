@@ -68,6 +68,15 @@ public class MainActivity extends BridgeActivity {
                         return r;
                     } catch (Exception e) { return ""; }
                 }
+                @android.webkit.JavascriptInterface
+                public String takeStoreResult() {
+                    try {
+                        String r = ArticleActivity.storeSuccessItem + "|" + ArticleActivity.storeSuccessSession;
+                        ArticleActivity.storeSuccessItem = "";
+                        ArticleActivity.storeSuccessSession = "";
+                        return r;
+                    } catch (Exception e) { return ""; }
+                }
             }, "CongoNative");
         } catch (Exception ignored) {}
     }

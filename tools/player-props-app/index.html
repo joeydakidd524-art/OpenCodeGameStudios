@@ -933,7 +933,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 165; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 166; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1493,6 +1493,7 @@ function maskEmail(user){
 }
 
 function checkBookReturn(){
+  checkStoreReturn();
   try{
     if (!(window.CongoNative && window.CongoNative.takeBookResult)) return;
     const r = window.CongoNative.takeBookResult();
@@ -3133,8 +3134,8 @@ function premiumSvg(id, size){
   const inner = arts[id] || arts.bolt;
   return `<svg class="prem-inline" width="${s}" height="${Math.round(s * 0.75)}" viewBox="0 0 64 48" aria-hidden="true">${inner}</svg>`;
 }
-function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v1") || "{}") || {}; }catch(e){ return {}; } }
-function savePremium(m){ lsSetWithEviction("pb_premium_v1", JSON.stringify(m)); }
+function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v2") || "{}") || {}; }catch(e){ return {}; } }
+function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); }
 function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return it.id === "venom" ? (e && e.count > 0) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
 function hasPremium(){ return ownedPremiumItems().length > 0; }
 function premiumForMsg(m, mine){
@@ -3160,6 +3161,21 @@ function renderPremiumShop(){
     return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine}</div>${btnLine}</div>`;
   }).join("") + `</div>`;
 }
+function checkStoreReturn(){
+  try{
+    if (!(window.CongoNative && window.CongoNative.takeStoreResult)) return;
+    const r = window.CongoNative.takeStoreResult();
+    if (!r) return;
+    const parts = String(r).split("|");
+    const itemId = parts[0] || "", sess = parts[1] || "";
+    if (!itemId || !sess) return;
+    let pending = null;
+    try{ pending = JSON.parse(localStorage.getItem("pb_store_pending") || "null"); }catch(e){}
+    if (!pending || pending.id !== itemId) return;
+    try{ localStorage.removeItem("pb_store_pending"); }catch(e){}
+    completePremiumPurchase(itemId);
+  }catch(e){}
+}
 function openStoreSheet(id){
   const it = PREMIUM_ITEMS.find(x => x.id === id);
   const sheet = document.getElementById("storeSheet");
@@ -3170,17 +3186,28 @@ function openStoreSheet(id){
     <div style="font-size:20px;font-weight:900;margin-top:8px">${esc(it.name)}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">${esc(it.purpose)}</div>
     <div class="prem-price" style="font-size:18px;margin-top:10px">${owned ? "Owned ✓ — in your premium tray in chat" : esc(it.price)}</div>
-    <div class="small" style="margin-top:8px;line-height:1.55">Demo checkout in this build — no real charge is made. Live payments connect here at public launch; CONGO never sees or stores your card details.</div>
+    <div class="small" style="margin-top:8px;line-height:1.55">Pay securely by credit/debit card or Google Pay via our payment partner. CONGO never sees or stores your card details. Your item unlocks automatically the moment payment completes — before that, it stays locked.</div>
+    <div id="storePayNote" class="small" style="margin-top:8px;color:#fbbf24"></div>
     ${owned ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">🔒 Secure checkout</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
   sheet.classList.remove("hidden");
   const buyBtn = document.getElementById("storeBuyNow");
   if (buyBtn) buyBtn.addEventListener("click", () => {
     const url = STORE_CHECKOUT_URLS[id];
-    if (url) openInAppBrowser(url);
-    completePremiumPurchase(id);
+    const note = document.getElementById("storePayNote");
+    if (!url){
+      if (note) note.textContent = "Online checkout is being finalized for launch — this item unlocks here once payments connect.";
+      return;
+    }
+    try{ localStorage.setItem("pb_store_pending", JSON.stringify({ id, ts: Date.now() })); }catch(e){}
+    if (window.CongoNative && window.CongoNative.openBook){ try{ window.CongoNative.openBook(url, it.name + " checkout", "store:" + id, ""); return; }catch(e){} }
+    openInAppBrowser(url);
   });
   const rstBtn = document.getElementById("storeRestore");
-  if (rstBtn) rstBtn.addEventListener("click", () => completePremiumPurchase(id));
+  if (rstBtn) rstBtn.addEventListener("click", () => {
+    checkStoreReturn();
+    const note2 = document.getElementById("storePayNote");
+    if (!loadPremium()[id] && note2) note2.textContent = "No completed payment found yet — finish the secure checkout first, then tap Restore.";
+  });
 }
 function completePremiumPurchase(id){
   const m = loadPremium();
@@ -3426,7 +3453,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = "Erase local profile completely"; }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v1", "pb_chat_clear_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_chat_clear_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){

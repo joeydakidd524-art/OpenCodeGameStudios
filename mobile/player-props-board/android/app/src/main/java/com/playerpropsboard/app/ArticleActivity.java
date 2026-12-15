@@ -33,6 +33,8 @@ public class ArticleActivity extends Activity {
     private TextView titleView;
     private TextView overlayView;
     public static String bookResultId = "";
+    public static String storeSuccessItem = "";
+    public static String storeSuccessSession = "";
     public static String bookResultUrl = "";
     public static boolean bookResultLoggedIn = false;
     private boolean sawLoginPage = false;
@@ -227,6 +229,17 @@ public class ArticleActivity extends Activity {
                     bookResultId = bookIdExtra;
                     bookResultUrl = u;
                     if (sawLoginPage && !loginish) bookResultLoggedIn = true;
+                    if (u.contains("/pay/success")){
+                        try{
+                            android.net.Uri uu = android.net.Uri.parse(u);
+                            String sess = uu.getQueryParameter("session_id");
+                            if (sess == null || sess.isEmpty()) sess = uu.getQueryParameter("session");
+                            if (sess != null && !sess.isEmpty() && bookIdExtra != null && bookIdExtra.startsWith("store:")){
+                                storeSuccessItem = bookIdExtra.substring(6);
+                                storeSuccessSession = sess;
+                            }
+                        }catch(Exception ignored){}
+                    }
                     if (bookResultLoggedIn && !redirectedDash && dashboardExtra != null && !dashboardExtra.isEmpty() && !u.equals(dashboardExtra)){
                         redirectedDash = true;
                         final String dashUrl = dashboardExtra;
