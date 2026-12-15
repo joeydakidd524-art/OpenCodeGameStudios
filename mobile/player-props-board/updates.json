@@ -1,8 +1,8 @@
 {
-  "build": 199,
+  "build": 200,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 199: splash diamond corrected - back beside the final O of CONGO (no orbit), spinning on its bottom tip point (transform-origin at the pavilion tip, gentle -22deg..22deg dazzle sway on a 2.4s cycle, reduced-motion respected). Splash letters remain solid midnight black throughout. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "1c41a258c87555e5920244e90756202b1301da2af2046601fe821839ee838f59",
-  "sig": "Tk0y/Z0Mfh/iSR7lvvytYknV1zkez4D5sGBlnoUmqGct0vtvZGcuqBRFfJjS1PZ5e7T/PuP5FgQEx97djLkZng=="
+  "notes": "Build 200: new sort option 'Next upcoming game' - players order by their next tipoff date ascending (no upcoming game last, ties by vs-opp median), in all 11 languages. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "51543a23927559ce941145524356230c11ebf66a3e1cde1a2802bcb1040ffc8b",
+  "sig": "XtJRM4iepsAaQm0SV2ZBh1nQJA6bIvqefJBZDhd84znPB8WU6XLMcKv1PaYlg/fR5PoVpr8Mu58Vkr0Cy0t0uw=="
 }
