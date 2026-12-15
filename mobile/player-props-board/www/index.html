@@ -585,8 +585,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .oddsmaker-tab{gap:1px !important}
   .oddball-hat{display:block}
   .oddball-word{display:flex;flex-direction:column;align-items:center;line-height:1.08;font-weight:900;letter-spacing:.07em;font-size:8.5px}
-  .oddball-word .od1{color:#67e8f9}
-  .oddball-word .od2{color:#c4b5fd}
+  .oddball-word .od1{color:#38bdf8}
+  .oddball-word .od2{color:#d7dee8}
   .oddball-title{display:inline-flex;align-items:center;gap:9px}
 
   .book-input-wrap{display:flex;gap:8px;align-items:center}
@@ -614,13 +614,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .player-face-sm{width:23px;height:23px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid rgba(103,210,255,.35);background:#141a29}
   .ufc-lead-name{display:inline-flex;align-items:center;gap:7px;min-width:0}
 
-  .bottomnav button.oddsmaker-tab{position:relative;overflow:hidden;border-radius:12px;border:none;background:transparent;padding:2px}
-  .bottomnav button.oddsmaker-tab::before{content:"";position:absolute;left:50%;top:50%;width:240px;height:240px;margin:-120px 0 0 -120px;background:conic-gradient(from 0deg,transparent 0 62%,#f8fafc 82%,#94a3b8 96%,transparent 100%);animation:beamRotate 3.2s linear infinite;pointer-events:none}
-  @keyframes beamRotate{to{transform:rotate(360deg)}}
-  @media (prefers-reduced-motion: reduce){.bottomnav button.oddsmaker-tab::before{animation:none}}
+  .bottomnav button.oddsmaker-tab{position:relative;overflow:hidden;border-radius:12px;border:1.5px solid rgba(148,163,184,.35);background:#000000;padding:0}
   .oddball-inner{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:100%;height:100%;background:#000000;border-radius:10px;padding:5px 7px}
-  .od1{background:linear-gradient(180deg,#f8fafc 0%,#94a3b8 45%,#e2e8f0 72%,#64748b 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .od2{color:#050505;-webkit-text-stroke:0.8px #cbd5e1;text-shadow:0 0 2px rgba(226,232,240,.65)}
+  .oddball-word .od1,.od1{background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 45%,#818cf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .oddball-word .od2,.od2{color:#d7dee8}
 
   /* === Slim sport bubbles (compact, bubble-pop press) === */
   .tabs{gap:7px;margin:10px 0}
@@ -880,7 +877,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 152; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 153; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

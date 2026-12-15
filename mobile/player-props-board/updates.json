@@ -1,8 +1,8 @@
 {
-  "build": 152,
+  "build": 153,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 152: sport tabs dramatically slimmed - compact bubble pills (smaller emoji/labels, tighter spacing) with a springy bubble-pop press animation; cleaner header area and more room for the board. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ec4053f2929c1b26358236e69ae4baf7d5c6d894896d9fafe1f21c0187bc42da",
-  "sig": "QDktdj0pH5wy9IDjJ+km+uucdl0YDR0/8Dmja3cp4mlHCUArDSXwNfIe03TE68wAI3fgZjzwFoLOTF+/EllS5g=="
+  "notes": "Build 153: Oddsmaker header matched to the tab's blue-and-silver scheme (blue gradient ODDS, solid silver MAKER in both tab and sheet header) and the stroking light beam around the tab is removed (static subtle border instead). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "f46870898dff5e947bf83eb84400ca145a3f55a574bbc195ce1c5b3374df2065",
+  "sig": "yPcrnZU2oP0MnVHyqPHZBRuz0c7yty101q9aKhX5Tmo5rf3+yEZ2vNMTRJDN/inBnK4dsJXw0rzWb97AZaHrXQ=="
 }
