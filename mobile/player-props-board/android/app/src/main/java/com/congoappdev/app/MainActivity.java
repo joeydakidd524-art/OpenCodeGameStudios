@@ -1,4 +1,4 @@
-package com.playerpropsboard.app;
+package com.congoappdev.app;
 
 import android.os.Bundle;
 import androidx.activity.EdgeToEdge;

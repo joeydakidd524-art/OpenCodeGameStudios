@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">CONGO</string>
     <string name="title_activity_main">CONGO</string>
-    <string name="package_name">com.playerpropsboard.app</string>
-    <string name="custom_url_scheme">com.playerpropsboard.app</string>
+    <string name="package_name">com.congoappdev.app</string>
+    <string name="custom_url_scheme">com.congoappdev.app</string>
 </resources>

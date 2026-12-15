@@ -8,7 +8,7 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
+mkdir -p "$OUT_DIR" "$WORK/src/com/congoappdev/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
 cp -r "$ROOT/www/fonts" "$WORK/assets/fonts"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">CONGO</string></resources>' > "$WORK/res/values/strings.xml"
@@ -47,7 +47,7 @@ for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
 done
 cat > "$WORK/AndroidManifest.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.playerpropsboard.app">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.congoappdev.app">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
@@ -68,8 +68,8 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     </application>
 </manifest>
 EOF
-cat > "$WORK/src/com/playerpropsboard/app/MainActivity.java" <<'EOF'
-package com.playerpropsboard.app;
+cat > "$WORK/src/com/congoappdev/app/MainActivity.java" <<'EOF'
+package com.congoappdev.app;
 import android.app.Activity;
 import android.os.Bundle;
 import android.view.View;
@@ -286,8 +286,8 @@ public class MainActivity extends Activity {
     }
 }
 EOF
-cat > "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" <<'EOF'
-package com.playerpropsboard.app;
+cat > "$WORK/src/com/congoappdev/app/ArticleActivity.java" <<'EOF'
+package com.congoappdev.app;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -1028,8 +1028,8 @@ public class ArticleActivity extends Activity {
     }
 }
 EOF
-cat > "$WORK/src/com/playerpropsboard/app/AdMobManager.java" <<'EOF'
-package com.playerpropsboard.app;
+cat > "$WORK/src/com/congoappdev/app/AdMobManager.java" <<'EOF'
+package com.congoappdev.app;
 import android.app.Activity;
 /* Sideload stub: the Ads SDK AAR tree (>=10 artifacts + res/manifest merging) cannot be
    hand-linked safely by this javac/d8/aapt2 pipeline. The Play (Gradle/Capacitor) build
@@ -1042,10 +1042,10 @@ public final class AdMobManager {
     public static void showInterstitialIfReady(Activity activity) {}
 }
 EOF
-javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
+javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/congoappdev/app/MainActivity.java" "$WORK/src/com/congoappdev/app/ArticleActivity.java" "$WORK/src/com/congoappdev/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 251 --version-name 3.231 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 252 --version-name 3.232 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

@@ -15,9 +15,9 @@ before applying for production access.
 > (no Android SDK available there). Budget ~30–60 min on a PC/Mac/Linux box.
 
 ## 0. Before you build (one-time decisions)
-- [ ] **App ID is forever.** `com.playerpropsboard.app` is a placeholder in
-      `capacitor.config.json`. If you own a domain, change it now (e.g.
-      `com.yourname.propsboard`) — you cannot change the app ID after first upload.
+- [ ] **App ID is forever.** `com.congoappdev.app` is set in
+      `capacitor.config.json` and must match the package you upload — you
+      cannot change the app ID after first upload.
 - [ ] Replace contact email placeholders in `docs/PRIVACY_POLICY.md` and Title/Contact in `docs/STORE_LISTING.md`.
 - [ ] Host the privacy policy: push this repo (or just that file) to GitHub Pages
       and use the `https://…github.io/…/PRIVACY_POLICY.html` URL in Console.

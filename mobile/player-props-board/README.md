@@ -8,7 +8,7 @@ Capacitor wraps it as a native Android app.
 ## Structure
 - `www/index.html` — the whole app (single file, live ESPN data, on-device cache)
 - `android/` — generated Capacitor Android project (Gradle wrapper included)
-- `capacitor.config.json` — appId `com.playerpropsboard.app` (**change before first upload**), appName, webDir
+- `capacitor.config.json` — appId `com.congoappdev.app`, appName, webDir
 - `store-assets/` — generated 512 icon + 1024×500 feature graphic
 - `docs/PRIVACY_POLICY.md` — host this (GitHub Pages) and use the URL in Play Console
 - `docs/STORE_LISTING.md` — listing copy (title, short/full description)

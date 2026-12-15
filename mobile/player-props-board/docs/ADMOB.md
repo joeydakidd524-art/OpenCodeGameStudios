@@ -6,7 +6,7 @@ banner ads while the Oddsmaker tab is open, and an interstitial at a natural bre
 
 ## What is implemented
 
-- **Native AdMobManager** (`android/app/src/main/java/com/playerpropsboard/app/AdMobManager.java`)
+- **Native AdMobManager** (`android/app/src/main/java/com/congoappdev/app/AdMobManager.java`)
   - `MobileAds.initialize` + UMP consent update/form (EEA/UK) at app start
   - Anchored adaptive **banner** pinned to the bottom of MainActivity; the WebView gets a
     bottom margin while the banner is visible so the in-app bottom nav is never covered
@@ -36,7 +36,7 @@ risks account validity:
 
 ## Owner checklist before earning revenue
 
-1. Create an AdMob account; register the app (`com.playerpropsboard.app`) on AdMob.
+1. Create an AdMob account; register the app (`com.congoappdev.app`) on AdMob.
 2. Create a **Banner** ad unit and an **Interstitial** ad unit.
 3. Paste the real IDs:
    - App ID → `APPLICATION_ID` meta-data in BOTH `android/app/src/main/AndroidManifest.xml`

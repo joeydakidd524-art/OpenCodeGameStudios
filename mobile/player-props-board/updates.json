@@ -1,8 +1,8 @@
 {
-  "build": 237,
+  "build": 238,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 237: Earnings & Withdrawals in Profile - marketplace sale proceeds are recorded automatically at transfer (amount, badge/edition, buyer, date), with available/lifetime totals and one-tap Cash out (per sale or all at once, two-tap confirm for bulk) to your saved payout handle. No minimums, holds or CONGO fees; buyers continue to pay sellers directly at the agreed price. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "49f9b02eade7abc494b4b8be8ca88175f97bf9077c3737d11768d982255638f9",
-  "sig": "IkNX6GesgDm8wt9cWZIGd91/ZGgWdfalegYCbdkDhT7yN/LRFZIixP+7koy+JSdKVnijBztl8F7TcO2ToynkKQ=="
+  "notes": "Build 238: Play package name changed to com.congoappdev.app (was com.playerpropsboard.app) before first Play upload - Capacitor appId/namespace, Java packages, manifests and sideload builder all renamed consistently. NOTE: this installs as a NEW app alongside the old one (fresh on-device data); uninstall the old package after switching. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "f5a732dec1338b136305e4fd87fe939f5883f1b47ac0abf54710842717fe3b27",
+  "sig": "eFvcU5wm+er9Vfj234+HueDa7LDAChKrKGYIPtqBDbCDrZIfJhVqtfm79fut4IUwz0jOWNge6gyh9FO5pbp2jQ=="
 }
