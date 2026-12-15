@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 238;
+    var BUNDLED_BUILD = 239;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1116,7 +1116,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 238; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 239; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2804,6 +2804,39 @@ function recordEarningFromTransfer(m, li, of){
   st.entries.push({ id: oid, ts: Number(m.ts) || Date.now(), cents: Math.floor(Number(of.amountCents) || 0), badge: String(m.badge || li.badge || ""), edition: validPsaEdition(m.edition) || validPsaEdition(li.edition), buyer: String(of.name || "Buyer").slice(0, 30), status: "pending" });
   saveEarnings(st);
 }
+const PAYOUT_TYPES = [
+  { id: "congo", label: "CONGO balance (spendable in app)" },
+  { id: "cashapp", label: "Cash App" },
+  { id: "venmo", label: "Venmo" },
+  { id: "paypal", label: "PayPal" },
+  { id: "zelle", label: "Zelle (bank)" },
+  { id: "bank", label: "Bank / Wise" },
+  { id: "custom", label: "Other handle" }
+];
+function payoutTypeLabel(id){ const t = PAYOUT_TYPES.find(x => x.id === id); return t ? t.label : "Payout"; }
+function loadPayoutMethods(){
+  let m = null;
+  try{ m = JSON.parse(localStorage.getItem("pb_payout_methods_v1") || "null"); }catch(e){}
+  if (!m || !Array.isArray(m.methods)){
+    m = { methods: [], activeId: "" };
+    try{
+      const legacy = (localStorage.getItem("pb_payout_handle_v1") || "").trim();
+      if (legacy) m.methods.push({ id: "m" + Date.now().toString(36), type: "custom", handle: legacy, ts: Date.now() });
+    }catch(e){}
+    if (m.methods.length) savePayoutMethods(m);
+  }
+  return m;
+}
+function savePayoutMethods(m){ try{ localStorage.setItem("pb_payout_methods_v1", JSON.stringify(m)); }catch(e){} }
+function getSelectedPayoutMethod(){
+  const sel = document.getElementById("earnMethodSel");
+  const v = sel ? sel.value : "";
+  if (!v || v === "congo") return { type: "congo", handle: "CONGO balance", label: "CONGO balance" };
+  const m = loadPayoutMethods();
+  const found = m.methods.find(x => x.id === v);
+  if (found) return { type: found.type, handle: found.handle, label: payoutTypeLabel(found.type) };
+  return { type: "congo", handle: "CONGO balance", label: "CONGO balance" };
+}
 let _earnWithdrawArmed = "";
 function renderEarnings(){
   const box = document.getElementById("earningsBox");
@@ -2813,66 +2846,119 @@ function renderEarnings(){
   const done = e.entries.filter(x => x.status === "withdrawn");
   const pendCents = pend.reduce((tt, x) => tt + (x.cents || 0), 0);
   const doneCents = done.reduce((tt, x) => tt + (x.cents || 0), 0);
-  let savedHandle = "";
-  try{ savedHandle = localStorage.getItem("pb_payout_handle_v1") || ""; }catch(err){}
+  const pm = loadPayoutMethods();
+  const methodOptions = [`<option value="congo">💳 CONGO balance (instant, spendable in app)</option>`].concat(
+    pm.methods.map(mt => `<option value="${esc(mt.id)}" ${mt.id === pm.activeId ? "selected" : ""}>${esc(payoutTypeLabel(mt.type))} — ${esc(mt.handle)}</option>`)
+  ).join("");
   const rows = pend.slice().reverse().map(x => {
     const it = PREMIUM_ITEMS.find(i => i.id === x.badge);
     return `<div class="bal-row"><span><b>${esc(it ? it.name : x.badge || "Badge")}</b>${x.edition ? ` · Edition #${x.edition} of 10` : ""} <span class="small">from ${esc(x.buyer || "Buyer")} · ${new Date(x.ts).toLocaleDateString([], { month: "short", day: "numeric" })}</span></span><span><b style="color:#34d399">${fmtMoney(x.cents)}</b> <button type="button" class="pickbtn" data-earn-withdraw="${esc(x.id)}" style="padding:0 12px">Cash out</button></span></div>`;
   }).join("");
-  const doneRows = done.slice(-5).reverse().map(x => `<div class="bal-row"><span class="small">${esc(x.buyer || "Buyer")} · cashed out ${x.wdTs ? new Date(x.wdTs).toLocaleDateString([], { month: "short", day: "numeric" }) : ""}${x.handle ? ` via ${esc(x.handle)}` : ""}</span><b>${fmtMoney(x.cents)}</b></div>`).join("");
+  const doneRows = done.slice(-5).reverse().map(x => `<div class="bal-row"><span class="small">${esc(x.buyer || "Buyer")} · cashed out ${x.wdTs ? new Date(x.wdTs).toLocaleDateString([], { month: "short", day: "numeric" }) : ""}${x.handle ? ` via ${esc(x.methodLabel || payoutTypeLabel(x.methodType) + " " + x.handle)}` : ""}</span><b>${fmtMoney(x.cents)}</b></div>`).join("");
+  const addTypeOptions = PAYOUT_TYPES.filter(t => t.id !== "congo").map(t => `<option value="${t.id}">${esc(t.label)}</option>`).join("");
   box.innerHTML = `<div class="bal-card">
     <div class="small">Available to withdraw</div>
     <div class="bal-amount" style="font-size:24px">${fmtMoney(pendCents)}</div>
     <div class="small" style="margin-top:4px">Lifetime cashed out: <b style="color:#eaf6ff">${fmtMoney(doneCents)}</b> · No minimums, no holds, no CONGO fees — cash out whenever you want.</div>
-    <input id="earnHandleInp" class="fd-input" type="text" maxlength="60" placeholder="Your payout handle (e.g. $YourCashTag)" autocomplete="off" autocapitalize="none" spellcheck="false" style="width:100%;margin-top:10px" value="${esc(savedHandle)}">
-    ${pend.length ? `<button type="button" class="act" data-earn-withdraw-all style="width:100%;margin-top:8px;background:linear-gradient(90deg,#059669,#10b981)">💸 Cash out ${fmtMoney(pendCents)}</button>` : ""}
+    <div class="small" style="margin-top:10px;font-weight:700;color:#cfe3ff">Withdraw to</div>
+    <div style="display:flex;gap:8px;margin-top:6px">
+      <select id="earnMethodSel" class="fd-input" style="flex:1;min-width:0" aria-label="Withdrawal destination">${methodOptions}</select>
+      ${pm.methods.length ? `<button type="button" class="pickbtn" data-earn-del-method style="padding:0 12px" title="Remove selected payout method">✕</button>` : ""}
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <select id="earnAddType" class="fd-input" style="flex:0 0 118px" aria-label="Payout method type">${addTypeOptions}</select>
+      <input id="earnAddHandle" class="fd-input" type="text" maxlength="60" placeholder="Handle (e.g. $YourCashTag)" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0">
+      <button type="button" class="pickbtn" data-earn-add-method style="padding:0 12px">+ Add</button>
+    </div>
+    <div class="small" style="margin-top:6px;line-height:1.5">CONGO balance lands instantly and spends on shop items. External methods record payouts buyers send you directly to that handle.</div>
+    ${pend.length ? `<button type="button" class="act" data-earn-withdraw-all style="width:100%;margin-top:10px;background:linear-gradient(90deg,#059669,#10b981)">💸 Cash out ${fmtMoney(pendCents)}</button>` : ""}
     <div id="earnNote" class="small" style="margin-top:8px;color:#fbbf24;min-height:16px"></div>
     ${rows ? `<div class="bal-ledger"><div class="small" style="font-weight:700;color:#cfe3ff;margin-bottom:4px">Pending payouts</div>${rows}</div>` : ""}
     ${doneRows ? `<div class="bal-ledger"><div class="small" style="font-weight:700;color:#cfe3ff;margin-bottom:4px">Cashed out</div>${doneRows}</div>` : ""}
   </div>`;
 }
+document.getElementById("earningsBox")?.addEventListener("change", (e) => {
+  if (!e.target || e.target.id !== "earnMethodSel") return;
+  const pm = loadPayoutMethods();
+  pm.activeId = e.target.value === "congo" ? "" : e.target.value;
+  savePayoutMethods(pm);
+});
 document.getElementById("earningsBox")?.addEventListener("click", (e) => {
   const t = e.target;
   const closest = (sel) => (t.closest ? t.closest(sel) : null);
   const note = document.getElementById("earnNote");
-  const inp = document.getElementById("earnHandleInp");
-  const handle = inp ? inp.value.trim() : "";
-  const validHandle = () => {
-    if (!validMarketText(handle)){ if (note) note.textContent = "Enter your payout handle first (e.g. your $CashApp handle) — that's where buyers pay you."; if (inp) inp.focus(); return false; }
-    try{ localStorage.setItem("pb_payout_handle_v1", handle); }catch(err){}
-    return true;
+  const setNote = (s) => { if (note) note.textContent = s; };
+  if (closest("[data-earn-add-method]")){
+    const typeSel = document.getElementById("earnAddType");
+    const inp = document.getElementById("earnAddHandle");
+    const type = typeSel ? typeSel.value : "custom";
+    const handle = inp ? inp.value.trim() : "";
+    if (!validMarketText(handle)){ setNote("Enter the payout handle for that method (e.g. $YourCashTag, @venmo, your PayPal email)."); if (inp) inp.focus(); return; }
+    const pm = loadPayoutMethods();
+    const mth = { id: "m" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), type, handle, ts: Date.now() };
+    pm.methods.push(mth);
+    pm.activeId = mth.id;
+    savePayoutMethods(pm);
+    renderEarnings();
+    const n2 = document.getElementById("earnNote");
+    if (n2) n2.textContent = "✅ Payout method saved: " + payoutTypeLabel(type) + " — " + handle;
+    return;
+  }
+  if (closest("[data-earn-del-method]")){
+    const sel = document.getElementById("earnMethodSel");
+    const v = sel ? sel.value : "";
+    if (!v || v === "congo"){ setNote("CONGO balance is always available — pick a saved method to remove it."); return; }
+    const pm = loadPayoutMethods();
+    pm.methods = pm.methods.filter(x => x.id !== v);
+    if (pm.activeId === v) pm.activeId = "";
+    savePayoutMethods(pm);
+    renderEarnings();
+    return;
+  }
+  const finishWithdraw = (entries) => {
+    const method = getSelectedPayoutMethod();
+    let total = 0;
+    entries.forEach(en => { en.status = "withdrawn"; en.wdTs = Date.now(); en.handle = method.handle; en.methodType = method.type; en.methodLabel = method.label; total += en.cents || 0; });
+    if (method.type === "congo" && total > 0) creditBalance(total, "Marketplace earnings");
+    const st = loadEarnings();
+    entries.forEach(en => { const cur2 = st.entries.find(x => x.id === en.id); if (cur2) Object.assign(cur2, en); });
+    saveEarnings(st);
   };
   const oneBtn = closest("[data-earn-withdraw]");
   if (oneBtn){
-    if (!validHandle()) return;
     const st = loadEarnings();
     const en = st.entries.find(x => x.id === oneBtn.dataset.earnWithdraw);
     if (en && en.status === "pending"){
-      en.status = "withdrawn"; en.wdTs = Date.now(); en.handle = handle;
-      saveEarnings(st);
+      finishWithdraw([en]);
       renderEarnings();
+      const method = getSelectedPayoutMethod();
       const n2 = document.getElementById("earnNote");
-      if (n2) n2.textContent = "✅ " + fmtMoney(en.cents) + " cashed out to " + handle + ".";
+      if (n2) n2.textContent = method.type === "congo"
+        ? "✅ " + fmtMoney(en.cents) + " moved to your CONGO balance."
+        : "✅ " + fmtMoney(en.cents) + " cashed out via " + method.label + " (" + method.handle + ").";
     }
     return;
   }
   const allBtn = closest("[data-earn-withdraw-all]");
   if (allBtn){
-    if (!validHandle()) return;
+    const st = loadEarnings();
+    const pend = st.entries.filter(x => x.status === "pending");
+    if (!pend.length) return;
     if (_earnWithdrawArmed !== "all"){
       _earnWithdrawArmed = "all";
+      const totalPend = pend.reduce((tt, x) => tt + (x.cents || 0), 0);
       allBtn.textContent = "Tap again to confirm cash-out";
-      if (note) note.textContent = "Confirming pays out every pending earning above to " + handle + ".";
+      setNote("Confirming pays out " + fmtMoney(totalPend) + " via the selected destination above.");
       return;
     }
     _earnWithdrawArmed = "";
-    const st = loadEarnings();
-    let total = 0, n = 0;
-    st.entries.forEach(x => { if (x.status === "pending"){ x.status = "withdrawn"; x.wdTs = Date.now(); x.handle = handle; total += x.cents || 0; n++; } });
-    saveEarnings(st);
+    finishWithdraw(pend);
     renderEarnings();
+    const method = getSelectedPayoutMethod();
     const n3 = document.getElementById("earnNote");
-    if (n3) n3.textContent = "✅ " + fmtMoney(total) + " cashed out (" + n + " sale" + (n === 1 ? "" : "s") + ") to " + handle + ".";
+    if (n3) n3.textContent = method.type === "congo"
+      ? "✅ Earnings moved to your CONGO balance."
+      : "✅ Pending earnings cashed out via " + method.label + " (" + method.handle + ").";
   }
 });
 function renderOddsKey(){
@@ -5087,7 +5173,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){

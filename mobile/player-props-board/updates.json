@@ -1,8 +1,8 @@
 {
-  "build": 238,
+  "build": 239,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 238: Play package name changed to com.congoappdev.app (was com.playerpropsboard.app) before first Play upload - Capacitor appId/namespace, Java packages, manifests and sideload builder all renamed consistently. NOTE: this installs as a NEW app alongside the old one (fresh on-device data); uninstall the old package after switching. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f5a732dec1338b136305e4fd87fe939f5883f1b47ac0abf54710842717fe3b27",
-  "sig": "eFvcU5wm+er9Vfj234+HueDa7LDAChKrKGYIPtqBDbCDrZIfJhVqtfm79fut4IUwz0jOWNge6gyh9FO5pbp2jQ=="
+  "notes": "Build 239: Universal payout destinations in Earnings & Withdrawals - cash out to CONGO balance instantly (spendable in-app, no external account needed) or to saved Cash App, Venmo, PayPal, Zelle, Bank/Wise or custom handles; add/remove methods in Profile, choose per withdrawal. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "f19e6a3b4843d45da5b5ce40975006bdb8e43b8c0022aaf3dd2ed8de4d72c9c2",
+  "sig": "+ftZHl6l1/CltvgvqPgUGmZriQZDJx46YrIrTmVjB504C1vHFfq1R5wPr/NDdAGTW6sMGrN36n53dszDZiykJQ=="
 }

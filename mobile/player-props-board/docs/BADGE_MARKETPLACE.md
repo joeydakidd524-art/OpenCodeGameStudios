@@ -45,10 +45,19 @@ filter as chat, and expired listings/offers are pruned.
 
 When a seller's badge transfers, the agreed sale amount is recorded
 automatically as a pending earning (badge/edition, buyer, date). The seller
-saves a payout handle (e.g. their $CashApp handle) and can **Cash out** any
-pending earning — or all of them at once (two-tap confirm) — at any time,
-with no minimums, holds or CONGO fees. Cash-out stamps the handle and date
-and moves the amount to the lifetime cashed-out total.
+saves payout methods and can **Cash out** any pending earning — or all of
+them at once (two-tap confirm) — at any time, with no minimums, holds or
+CONGO fees. Cash-out stamps the method, handle and date and moves the
+amount to the lifetime cashed-out total.
+
+Universal destinations (saved in Profile, any of them selectable per
+cash-out): **CONGO balance** (instant, spendable in-app, no external
+account needed — cashed-out earnings credit the balance directly),
+**Cash App**, **Venmo**, **PayPal**, **Zelle**, **Bank / Wise**, or a
+custom handle. External methods record payouts the buyer sends the seller
+directly; CONGO-balance cash-out is the one rail that settles inside the
+app today. A future server escrow (Stripe Connect bank/debit payouts with
+KYC) is documented under "Honest limits" below.
 
 Important: marketplace payments settle **directly buyer → seller** (see
 below), so “cash out” here records/settles the payout the seller has
