@@ -10,6 +10,7 @@ ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sd
 OUT_DIR="$ROOT/build-local"
 mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
+cp -r "$ROOT/www/fonts" "$WORK/assets/fonts"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">CONGO</string></resources>' > "$WORK/res/values/strings.xml"
 cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"
 cat > "$WORK/res/xml/network_security_config.xml" <<'EOF'
@@ -909,7 +910,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 222 --version-name 3.202 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 223 --version-name 3.203 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

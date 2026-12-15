@@ -1,8 +1,8 @@
 {
-  "build": 208,
+  "build": 209,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 208: offseason picker harvest fixed - ESPN scoreboard rejects date-RANGE queries (HTTP 400); harvests now use single-date scoreboards (verified 200 for MLB/WNBA), so WNBA/MLB teams and players populate even when the teams endpoints fail on-device and both leagues are in offseason. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "89e53fdd5bf43dd102d70bd4825e91c3b76bb1af6507b53b5ffea9d945dcfe05",
-  "sig": "GFvvrJFHZTYEoQB8VsT77jopI6xmZN8SKYeBK3qUgL1F1+wAuqWFgncVndtL9UCKlzGNBBPTo3URMSZk70RGVQ=="
+  "notes": "Build 209: longer cinematic loading intro (6.5s minimum hold, slow settle-in zoom + letter-spacing ease) and app slogan 'Where the players live.' under the loading bar in self-hosted Cinzel (replaces the 'Ready' text at finish). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "daa8692ce42c726f5a3cbf196180dde407c16136aae05b17a6731bfc5cd1c1cb",
+  "sig": "H0X6QFBdjgSE3YVZjXmRiefnqOnXa52j76Nh9+rNosDF4ssrlIUecte/i8d2MRJb27k0C4Im9Aq5s2j01CLfaw=="
 }
