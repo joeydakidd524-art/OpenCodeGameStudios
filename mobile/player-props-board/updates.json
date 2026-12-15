@@ -1,8 +1,8 @@
 {
-  "build": 209,
+  "build": 210,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 209: longer cinematic loading intro (6.5s minimum hold, slow settle-in zoom + letter-spacing ease) and app slogan 'Where the players live.' under the loading bar in self-hosted Cinzel (replaces the 'Ready' text at finish). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "daa8692ce42c726f5a3cbf196180dde407c16136aae05b17a6731bfc5cd1c1cb",
-  "sig": "H0X6QFBdjgSE3YVZjXmRiefnqOnXa52j76Nh9+rNosDF4ssrlIUecte/i8d2MRJb27k0C4Im9Aq5s2j01CLfaw=="
+  "notes": "Build 210: Profile Close button removed - users leave Profile by tapping another bottom-nav tab (tab switching already closes the profile sheet, stops chat/wire as needed, and updates the active tab). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "e4f7c4f6bddb28b48481d83c786567827feb97dd1ce07ff1ed1c35ccfe56dd47",
+  "sig": "u+hgMGKL9Jzw2doHhAAvKd+U4wnkL/z+lRkCGZROZpuAyaKaXQUB/LFQfJeyEtmEsu2O047FzlAVsw/9KVDBlw=="
 }
