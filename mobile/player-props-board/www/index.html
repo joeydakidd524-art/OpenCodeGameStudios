@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 247;
+    var BUNDLED_BUILD = 248;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -682,9 +682,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .prem-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px;align-items:stretch}
   .prem-card{background:#141a29;border:1px solid rgba(245,158,11,.28);border-radius:16px;padding:12px 10px;text-align:center;display:flex;flex-direction:column}
-  #slipSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
-  .slip-leg{display:flex;gap:9px;align-items:center;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 11px;margin-top:8px}
-  .slip-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;font-weight:700}
   .psa-reveal{position:fixed;inset:0;z-index:1700;background:rgba(3,6,16,.9);display:flex;align-items:center;justify-content:center;padding:20px}
   .psa-reveal.hidden{display:none!important}
   .psa-reveal-card{width:min(380px,92vw);background:linear-gradient(180deg,#171226,#0b1020);border:1px solid rgba(251,191,36,.55);border-radius:22px;padding:22px 18px;text-align:center;box-shadow:0 0 60px rgba(251,191,36,.25);animation:psaRevealIn .6s ease both}
@@ -882,7 +879,7 @@ try{
     <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
     <div class="controls">
       <button class="act" id="reload" data-i18n="reloadBtn">↻ Reload live data</button>
-      <button type="button" class="pickbtn" id="slipOpenBtn" style="padding:0 14px">🧾 Slip (0)</button>
+      
     <div class="disclaimer-note" data-i18n="disclaimerNote">ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.</div>
       <label><span data-i18n="marketLabel">Market</span>
         <select id="market"></select>
@@ -977,7 +974,7 @@ try{
     <div class="small" style="margin-top:8px;line-height:1.5">Optional: get a free key at <b>the-odds-api.com</b> (Starter plan — 500 credits/month, no card, key arrives by email), paste it here, and CONGO compares live per-book lines against your medians on every row and in the bet slip. Stored only on this device; your own key means your own quota. Without a key, boards show CONGO medians only.</div>
     <div class="profile-sec-title" style="margin-top:22px">💳 Account Balance</div>
     <div id="balanceBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting, transferred, or cashed out. Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting or cashed out, but you can send it to other CONGO users (tap their name in chat → 💸 Send money). Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
     <div class="profile-sec-title" style="margin-top:22px">💸 Earnings & Withdrawals</div>
     <div id="earningsBox"></div>
     <div class="small" style="margin-top:8px;line-height:1.5">When you sell a badge, the agreed price is recorded here the moment the transfer happens. Buyers pay you directly to your payment handle — tap <b>Cash out</b> to record each payout you've received, anytime, with no minimums, holds or CONGO fees.</div>
@@ -1065,7 +1062,9 @@ try{
 <div id="userProfileSheet" class="hidden">
   <div class="store-card">
     <div id="userProfileBody"></div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 14px">Close</button></div>
+    <div id="paySendRow" style="display:none;gap:8px;margin-top:10px"><input id="payAmtInp" class="fd-input" type="number" min="0.5" max="500" step="0.01" inputmode="decimal" placeholder="Amount $ (0.50–500)" style="flex:1;min-width:0"><button type="button" class="act" id="paySendGo" style="flex:0 0 auto">Send 💸</button></div>
+    <div id="paySendNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfilePay" style="padding:0 12px">💸 Send money</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
   </div>
 </div>
 <div id="dmSheet" class="hidden">
@@ -1074,12 +1073,6 @@ try{
     <div id="dmMsgs" class="dm-msgs"></div>
     <div id="dmNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
     <div class="chatrow" style="margin-top:6px"><input id="dmInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" dir="auto"><button id="dmSend" class="act">Send</button></div>
-  </div>
-</div>
-<div id="slipSheet" class="hidden">
-  <div class="store-card">
-    <div id="slipSheetBody"></div>
-    <button type="button" id="slipClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px">Close</button>
   </div>
 </div>
 <div id="ageSheet" class="hidden">
@@ -1161,7 +1154,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 247; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 248; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2753,7 +2746,6 @@ async function fetchOddsBookLines(key, force, marketOverride){
       }
     }
     oddsBySport[cacheId] = { ts: Date.now(), byPD: finalMap, byBook };
-    try{ const _ss = document.getElementById("slipSheet"); if (_ss && !_ss.classList.contains("hidden")) renderSlip(); }catch(e){}
   }catch(e){}
 }
 function bookShortLabel(bkKey){
@@ -2762,156 +2754,6 @@ function bookShortLabel(bkKey){
   if (m[k]) return m[k];
   return k ? k.charAt(0).toUpperCase() + k.slice(1) : bkKey;
 }
-function loadSlip(){ try{ const s = JSON.parse(localStorage.getItem("pb_slip_v1") || "[]"); return Array.isArray(s) ? s : []; }catch(e){ return []; } }
-function slipKeyFor(sport, name, market){ return String(sport || "") + "|" + normName(name || "") + "|" + String(market || ""); }
-function slipKeyOf(p){ return slipKeyFor(p.sport, p.name, p.market); }
-function rebuildSlipKeys(){ window.__slipKeys = new Set(loadSlip().map(slipKeyOf)); }
-function inSlip(r){ if (!window.__slipKeys) rebuildSlipKeys(); return window.__slipKeys.has(slipKeyFor(cur, r.name, r.market)); }
-function saveSlip(s){
-  const trimmed = (s || []).slice(0, 30);
-  lsSetWithEviction("pb_slip_v1", JSON.stringify(trimmed));
-  window.__slipKeys = new Set(trimmed.map(slipKeyOf));
-  updateSlipBtn();
-}
-function toggleSlipPick(pick, btnEl){
-  const slip = loadSlip();
-  const key = slipKeyOf(pick);
-  const idx = slip.findIndex(x => slipKeyOf(x) === key);
-  if (idx >= 0){ slip.splice(idx, 1); if (btnEl) btnEl.textContent = "➕ Slip"; }
-  else { slip.push(pick); if (btnEl) btnEl.textContent = "✓ In slip"; }
-  saveSlip(slip);
-}
-function updateSlipBtn(){
-  const b = document.getElementById("slipOpenBtn");
-  if (b) b.textContent = "🧾 Slip (" + loadSlip().length + ")";
-}
-function americanToDecimal(p){ p = Number(p) || -110; if (p === 0) p = -110; return p < 0 ? 1 + 100 / Math.abs(p) : 1 + p / 100; }
-function decimalToAmerican(d){ if (!isFinite(d) || d <= 1) return -110; return d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1)); }
-function impliedProb(p){ p = Number(p); if (!isFinite(p) || p === 0) p = -110; return p < 0 ? Math.abs(p) / (Math.abs(p) + 100) : 100 / (p + 100); }
-function probToAmerican(pr){ if (!isFinite(pr) || pr <= 0) return 0; if (pr >= 1) return -10000; return decimalToAmerican(1 / pr); }
-function empiricalHitProb(values, line){
-  const vals = (values || []).filter(v => isFinite(v));
-  const ln = Number(line);
-  if (!vals.length || !isFinite(ln)) return null;
-  let eff = 0;
-  vals.forEach(v => { if (v > ln) eff += 1; else if (v === ln) eff += 0.5; });
-  return (eff + 1) / (vals.length + 2);
-}
-function slipBookOddsKey(bookId){ const m = { hardrock: "hardrockbet" }; const k = String(bookId || "").toLowerCase(); return m[k] || k; }
-function slipLegBookEntry(pick, bkKey){
-  const oddsKey = slipBookOddsKey(bkKey);
-  if (!oddsKey || !pick) return null;
-  try{
-    const ent = oddsBySport[String(pick.sport || "") + "|" + String(pick.market || "")] || {};
-    const bb = ent.byBook && ent.byBook[oddsKey];
-    if (bb && bb.byPD){
-      const e = bb.byPD[normName(pick.name || "") + "|" + String(pick.date || "").slice(0, 10)];
-      if (e && isFinite(e.line)) return { line: e.line, price: isFinite(e.price) && e.price !== 0 ? e.price : -110, bookKey: oddsKey, live: true };
-    }
-  }catch(e){}
-  if (Array.isArray(pick.bookCompare)){
-    const f = pick.bookCompare.find(b => String(b.book || "").toLowerCase() === oddsKey);
-    if (f && isFinite(f.line)) return { line: f.line, price: isFinite(f.price) && f.price !== 0 ? f.price : -110, bookKey: oddsKey, live: false };
-  }
-  if (String(pick.bookKey || "").toLowerCase() === oddsKey && pick.line != null) return { line: pick.line, price: pick.price || -110, bookKey: oddsKey, live: false };
-  return null;
-}
-function slipBestAlt(pick){
-  const arr = Array.isArray(pick && pick.bookCompare) ? pick.bookCompare.filter(b => isFinite(b.line)) : [];
-  if (arr.length) return [...arr].sort((a,b) => a.line - b.line)[0];
-  if (pick && pick.book && pick.bookKey && pick.line != null) return { book: pick.bookKey, label: pick.book, line: pick.line, price: pick.price };
-  return null;
-}
-function slipLegMath(pick, bkKey){
-  const ent = slipLegBookEntry(pick || {}, bkKey);
-  const median = pick && pick.median != null && isFinite(pick.median) ? Number(pick.median) : null;
-  let dataExists = false;
-  try{ const _ce = oddsBySport[String((pick || {}).sport || "") + "|" + String((pick || {}).market || "")] || {}; if (_ce.byBook && Object.keys(_ce.byBook).length) dataExists = true; }catch(e){}
-  if (!dataExists && pick && Array.isArray(pick.bookCompare) && pick.bookCompare.length) dataExists = true;
-  const est = !ent && !dataExists;
-  const priced = !!ent || est;
-  const line = ent ? ent.line : (pick ? pick.line : null);
-  const price = ent ? ent.price : (pick ? (pick.price || -110) : -110);
-  const hitP = priced ? empiricalHitProb(pick ? pick.values : null, line) : null;
-  const imp = priced ? impliedProb(price) : null;
-  const dec = priced ? americanToDecimal(price) : null;
-  const fair = hitP != null ? probToAmerican(hitP) : null;
-  const edge = (hitP != null && imp != null) ? hitP - imp : null;
-  const ev = (hitP != null && dec != null) ? hitP * dec - 1 : null;
-  let kelly = null;
-  if (hitP != null && dec != null && dec > 1){ const b = dec - 1; kelly = (b * hitP - (1 - hitP)) / b; if (!isFinite(kelly)) kelly = null; }
-  return { entry: ent, matched: !!ent, est, priced, line, price, median, hitP, imp, dec, fair, edge, ev, kelly, isValue: !!(ent && median != null && ent.line < median) };
-}
-function slipHasOddsKey(){ try{ return !!(((localStorage.getItem("pb_odds_key") || "").trim()) || ODDS_DEV_KEY); }catch(e){ return !!ODDS_DEV_KEY; } }
-function slipSelectedBook(slip){
-  const norm = v => { const k = String(v || "").toLowerCase(); return k === "hardrockbet" ? "hardrock" : k; };
-  let saved = ""; try{ saved = localStorage.getItem("pb_slip_book_v1") || ""; }catch(e){}
-  let cand = norm(saved);
-  if (!cand && slip.length) cand = norm(slip[0].bookKey);
-  if (cand && BOOKMAKERS.some(b => b.id === cand)) return cand;
-  return "fanduel";
-}
-function renderSlip(){
-  const body = document.getElementById("slipSheetBody");
-  if (!body) return;
-  const slip = loadSlip();
-  const stakeInp0 = document.getElementById("slipStake");
-  const stake0 = stakeInp0 ? (parseFloat(stakeInp0.value) || 0) : 10;
-  const stake = stake0 > 0 ? stake0 : 0;
-  const selBookId = slipSelectedBook(slip);
-  const selBook = BOOKMAKERS.find(b => b.id === selBookId) || BOOKMAKERS[0];
-  const results = slip.map(p => slipLegMath(p, selBookId));
-  const matched = results.filter(r => r.matched);
-  const priced = results.filter(r => r.priced);
-  const estLegs = results.filter(r => r.est).length;
-  let dec = 1, hitPParlay = 1;
-  priced.forEach(r => { dec *= r.dec; const hp = r.hitP != null ? r.hitP : r.imp; if (hp != null) hitPParlay *= hp; });
-  if (!priced.length){ dec = 1; hitPParlay = null; }
-  const payout = priced.length ? stake * dec : 0;
-  const am = priced.length ? decimalToAmerican(dec) : 0;
-  const evParlay = (priced.length && hitPParlay != null && isFinite(hitPParlay)) ? hitPParlay * dec - 1 : null;
-  const fmtPct = x => x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + "%";
-  const fmtPrice = pp => (Number(pp) > 0 ? "+" : "") + pp;
-  const hasKey = slipHasOddsKey();
-  const legs = slip.map((p, i) => {
-    const r = results[i];
-    let line2;
-    if (r.matched){
-      line2 = `vs ${esc(p.opp || "opponent")} · CONGO median ${r.median != null ? r.median : "—"} · hit ${fmtPct(r.hitP)} · implied ${fmtPct(r.imp)}${r.ev != null ? ` · EV ${r.ev >= 0 ? "+" : ""}${(r.ev * 100).toFixed(1)}%` : ""}${r.isValue ? ` · <span class="pill hot">🔥 VALUE</span>` : ""}`;
-    } else if (r.est) {
-      line2 = `vs ${esc(p.opp || "opponent")} · CONGO median ${r.median != null ? r.median : "—"} · hit ${fmtPct(r.hitP)} at est. line — estimated price, add Odds API key for live`;
-    } else {
-      const alt = slipBestAlt(p);
-      line2 = `No ${esc(selBook.name)} line${alt ? ` — best ${esc(alt.label || bookShortLabel(alt.book))} o${alt.line} (${fmtPrice(alt.price)})` : ""} · vs ${esc(p.opp || "opponent")} · CONGO median ${r.median != null ? r.median : "—"}`;
-    }
-    return `<div class="slip-leg"><div style="flex:1;min-width:0;text-align:left"><b>${esc(p.name)}</b> <span class="small">${esc(p.marketLabel || p.market)} o${r.line != null ? r.line : "—"}${r.matched ? ` @ ${esc(bookShortLabel(slipBookOddsKey(selBookId)))}` : ""} (${fmtPrice(r.price)})${r.est ? " est." : ""}</span><div class="small">${line2}</div></div><button type="button" class="pickbtn" data-slip-remove="${i}" style="padding:0 10px">✕</button></div>`;
-  }).join("");
-  const unavail = slip.length - priced.length;
-  const linksNow = loadBooksLinks();
-  body.innerHTML = slip.length ? `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip (${slip.length})</div>
-    <div class="small" style="margin-top:6px;line-height:1.55;text-align:left">Parlay estimate only — CONGO never places bets. Open your book and enter these legs there; final odds are set by the book. Lines and prices rematch instantly to the selected book below; legs with no line at that book are excluded, and with no book data loaded legs price at CONGO medians marked est.</div>
-    ${!hasKey ? `<div class="small" style="margin-top:6px;line-height:1.55;text-align:left">ℹ️ Per-book lines need a free Odds API key (Profile → Odds API key). Until then prices are estimates at CONGO medians.</div>` : ""}
-    ${legs}
-    <div class="slip-row"><span>Stake $</span><input id="slipStake" class="fd-input" type="number" min="0" step="1" value="${stake || 10}" inputmode="decimal" style="flex:0 0 110px"></div>
-    <div class="slip-row"><span>Parlay odds</span><b id="slipOddsOut">${priced.length ? `${am > 0 ? "+" : ""}${am} (${dec.toFixed(2)} decimal)${estLegs ? " (est.)" : ""}` : "—"}</b></div>
-    <div class="slip-row"><span>Potential payout</span><b id="slipPayoutOut" style="color:#34d399">$${payout.toFixed(2)}</b></div>
-    <div class="slip-row"><span>Profit if all hit</span><b id="slipProfitOut">$${Math.max(0, payout - stake).toFixed(2)}</b></div>
-    <div class="slip-row"><span>Est. hit chance</span><b id="slipHitOut">${hitPParlay != null ? fmtPct(hitPParlay) : "—"}</b></div>
-    <div class="slip-row"><span>Expected value</span><b id="slipEvOut">${evParlay != null ? `${evParlay >= 0 ? "+" : ""}$${(evParlay * stake).toFixed(2)} (${(evParlay * 100).toFixed(1)}%)` : "—"}</b></div>
-    ${unavail ? `<div class="small" style="margin-top:6px;line-height:1.55;text-align:left">⚠️ ${unavail} leg${unavail > 1 ? "s" : ""} excluded — no line at ${esc(selBook.name)} (payout uses ${priced.length} priced leg${priced.length === 1 ? "" : "s"}).</div>` : ""}
-    <div class="slip-row"><span>Book</span><select id="slipBookSel" class="fd-input" style="flex:1">${BOOKMAKERS.map(bk => `<option value="${bk.id}" ${bk.id === selBookId ? "selected" : ""}>${esc(bk.name)}${linksNow[bk.id] && bookIsVerified(linksNow[bk.id]) ? " ● linked" : ""}</option>`).join("")}</select></div>
-    <button type="button" class="act" id="slipOpenBook" style="width:100%;margin-top:12px">Open book to place slip ↗</button>
-    <button type="button" class="pickbtn" id="slipClear" style="width:100%;margin-top:8px;padding:0 14px">Clear slip</button>`
-  : `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip</div><div class="small" style="margin-top:8px;line-height:1.55;text-align:left">Your slip is empty. Tap <b>➕ Slip</b> on any player row to add a pick, then build your parlay here.</div>`;
-}
-document.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest("[data-add-slip]");
-  if (!b) return;
-  const pick = { sport: cur, name: b.dataset.slipName || "", team: b.dataset.slipTeam || "", opp: b.dataset.slipOpp || "", market: b.dataset.slipMarket || "", marketLabel: b.dataset.slipMarketlabel || "", median: b.dataset.slipMedian ? parseFloat(b.dataset.slipMedian) : null, line: b.dataset.slipLine ? parseFloat(b.dataset.slipLine) : null, price: parseInt(b.dataset.slipPrice || "-110", 10) || -110, bookKey: b.dataset.slipBookkey || "", book: b.dataset.slipBook || "", date: b.dataset.slipDate || "", ts: Date.now() };
-  try{ const _row = (typeof rowsCache !== "undefined" && Array.isArray(rowsCache)) ? rowsCache.find(r => r.name === pick.name && r.market === pick.market) : null; if (_row){ pick.values = _row.values || []; pick.bookCompare = _row.bookCompare || []; if (_row.medianLine != null) pick.median = _row.medianLine; } }catch(e){}
-  if (!pick.name || !pick.market) return;
-  toggleSlipPick(pick, b);
-});
 document.addEventListener("click", (e) => {
   const pb = e.target.closest && e.target.closest("[data-callout-pick]");
   if (pb){
@@ -2933,56 +2775,6 @@ document.addEventListener("click", (e) => {
   const cb = e.target.closest && e.target.closest("[data-callout]");
   if (cb) postCalloutFromRow(cb.dataset);
 });
-document.getElementById("slipOpenBtn")?.addEventListener("click", () => {
-  renderSlip();
-  const s = document.getElementById("slipSheet");
-  if (s) s.classList.remove("hidden");
-  try{ if (slipHasOddsKey()){ const _seen = new Set(); loadSlip().forEach(pp => { const kk = pp.sport + "|" + pp.market; if (!_seen.has(kk)){ _seen.add(kk); fetchOddsBookLines(pp.sport, false, pp.market); } }); } }catch(e){}
-});
-document.getElementById("slipClose")?.addEventListener("click", () => { const s = document.getElementById("slipSheet"); if (s) s.classList.add("hidden"); });
-document.getElementById("slipSheetBody")?.addEventListener("input", (e) => {
-  if (!e.target || e.target.id !== "slipStake") return;
-  const slip = loadSlip();
-  const selEl = document.getElementById("slipBookSel");
-  let bkId = ""; try{ bkId = localStorage.getItem("pb_slip_book_v1") || ""; }catch(err){}
-  if (selEl && selEl.value) bkId = selEl.value;
-  if (!bkId) bkId = slipSelectedBook(slip);
-  let dec = 1, hitP = 1, n = 0, nEst = 0;
-  slip.forEach(p => { const r = slipLegMath(p, bkId); if (r.priced){ dec *= r.dec; const hp = r.hitP != null ? r.hitP : r.imp; if (hp != null) hitP *= hp; n++; if (r.est) nEst++; } });
-  const stake = parseFloat(e.target.value) || 0;
-  const payout = n ? stake * dec : 0, am = n ? decimalToAmerican(dec) : 0;
-  const o = document.getElementById("slipOddsOut"), po = document.getElementById("slipPayoutOut"), pr = document.getElementById("slipProfitOut");
-  if (o) o.textContent = n ? ((am > 0 ? "+" : "") + am + " (" + dec.toFixed(2) + " decimal)" + (nEst ? " (est.)" : "")) : "—";
-  if (po) po.textContent = "$" + payout.toFixed(2);
-  if (pr) pr.textContent = "$" + Math.max(0, payout - stake).toFixed(2);
-  const ho = document.getElementById("slipHitOut");
-  if (ho) ho.textContent = n ? (hitP * 100).toFixed(1) + "%" : "—";
-  const eo = document.getElementById("slipEvOut");
-  if (eo){ const ev = n ? hitP * dec - 1 : null; eo.textContent = ev != null ? ((ev >= 0 ? "+" : "") + "$" + (ev * stake).toFixed(2) + " (" + (ev * 100).toFixed(1) + "%)") : "—"; }
-});
-document.getElementById("slipSheetBody")?.addEventListener("change", (e) => {
-  if (!e.target || e.target.id !== "slipBookSel") return;
-  try{ localStorage.setItem("pb_slip_book_v1", e.target.value); }catch(err){}
-  renderSlip();
-  try{ if (slipHasOddsKey()){ const _seen = new Set(); loadSlip().forEach(pp => { const kk = pp.sport + "|" + pp.market; if (!_seen.has(kk)){ _seen.add(kk); fetchOddsBookLines(pp.sport, false, pp.market); } }); } }catch(err){}
-});
-document.getElementById("slipSheetBody")?.addEventListener("click", (e) => {
-  const rm = e.target.closest && e.target.closest("[data-slip-remove]");
-  if (rm){
-    const slip = loadSlip();
-    const idx = parseInt(rm.dataset.slipRemove, 10);
-    if (isFinite(idx) && slip[idx]){ slip.splice(idx, 1); saveSlip(slip); renderSlip(); scheduleRebuild(); }
-    return;
-  }
-  if (e.target && e.target.id === "slipClear"){ saveSlip([]); renderSlip(); scheduleRebuild(); return; }
-  if (e.target && e.target.id === "slipOpenBook"){
-    const sel = document.getElementById("slipBookSel");
-    const bk = BOOKMAKERS.find(x => x.id === (sel ? sel.value : ""));
-    if (bk){ const lk = loadBooksLinks()[bk.id]; openBookURL(bookIsVerified(lk) ? bk.dash : bk.home, bk.name, bk.id, bk.dash); }
-  }
-});
-rebuildSlipKeys();
-updateSlipBtn();
 function loadEarnings(){
   try{ const e = JSON.parse(localStorage.getItem("pb_earnings_v1") || "null"); if (e && Array.isArray(e.entries)) return e; }catch(err){}
   return { entries: [] };
@@ -4155,6 +3947,14 @@ function applyRemoteChat(key, payload){
     if (_rec2 && !_rec2.settled && isFinite(payload.actual)){ _rec2.settled = { actual: Number(payload.actual), result: String(payload.result || "miss"), ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now() }; saveCalloutStore(_st2); if (chatKeyNow === key) queueChatRender(); }
     return;
   }
+  if (payload.kind === "paysend"){
+    handleInboundPaySend(payload);
+    return;
+  }
+  if (payload.kind === "paysendAccept"){
+    handleInboundPayAccept(payload);
+    return;
+  }
   if (payload.kind === "dm" && payload.toDevice){
     applyDmEvent(payload);
     return;
@@ -4326,6 +4126,7 @@ function debitBalance(cents, label){ const cost = Math.floor(cents || 0); if (!(
 function completeBalanceLoad(packId){
   const pk = BALANCE_PACKS.find(x => x.id === packId);
   if (!pk) return;
+  if (moneyLockActive()) return;
   creditBalance(pk.cents, "Loaded " + pk.label);
   renderBalance();
   const nb = document.getElementById("balanceNote");
@@ -4335,12 +4136,15 @@ function completeBalanceLoad(packId){
 function renderBalance(){
   const box = document.getElementById("balanceBox");
   if (!box) return;
+  try{ startPaySync(); }catch(e){}
   const b = loadBalance();
   const rows = (b.ledger || []).slice(-6).reverse().map(x => `<div class="bal-row"><span>${esc(x.label || (x.kind === "load" ? "Balance load" : "Purchase"))} <span class="small">· ${new Date(x.ts).toLocaleDateString([], { month: "short", day: "numeric" })}</span></span><b style="color:${x.cents >= 0 ? "#34d399" : "#f2f7ff"}">${x.cents >= 0 ? "+" : "−"}${fmtMoney(Math.abs(x.cents))}</b></div>`).join("");
+  const _ban = banStateFor(deviceId());
+  const _banLine = (_ban && (_ban.forever || (_ban.bannedUntil && _ban.bannedUntil > Date.now()))) ? `<div style="background:rgba(244,63,94,.14);border:1px solid rgba(251,113,133,.5);border-radius:12px;padding:8px 10px;margin-top:8px;font-size:12.5px;line-height:1.45">🚫 <b>Money features locked${_ban.forever ? " permanently (2nd strike — account taken)" : " until " + new Date(_ban.bannedUntil).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) + " (strike 1 of 2)"}</b> — fraud attempts escalate: 1st strike = 3-day lock, 2nd = account taken.</div>` : "";
   box.innerHTML = `<div class="bal-card">
     <div class="small">Available balance</div>
-    <div class="bal-amount">${fmtMoney(b.cents)}</div>
-    <div class="small" style="margin-top:6px;line-height:1.5">Load money, then spend it on Premium Chat Shop items below. Balance never expires on this device and is only for CONGO digital items.</div>
+    <div class="bal-amount">${fmtMoney(b.cents)}</div>${_banLine}
+    <div class="small" style="margin-top:6px;line-height:1.5">Load money, then spend it on Premium Chat Shop items below. Balance never expires on this device, is only for CONGO digital items (no cash-out), and can be sent to other CONGO users from their profile.</div>
     <div class="bal-packs">${BALANCE_PACKS.map(pk => `<button type="button" class="pickbtn bal-pack" data-load-pack="${pk.id}">+${esc(pk.label)}</button>`).join("")}</div>
     <div id="balanceNote" class="small" style="margin-top:8px;color:#fbbf24;min-height:16px"></div>
     <button type="button" class="pickbtn" data-balance-restore style="width:100%;margin-top:6px;padding:0 14px">I completed payment — restore balance</button>
@@ -4431,6 +4235,143 @@ function renderPremiumShop(){
     const btnLine2 = verClosed ? `<div class="prem-owned" style="color:#fbbf24">⏰ Sundays 1–4pm CT</div>` : ((saleEnded || soldOut) && !has ? `<div class="prem-owned" style="color:#f87171">${t("noLongerAvail")}</div>` : btnLine);
     return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine2}</div>${it.id === "psa10" && !has && !soldOut ? `<div class="small" style="margin-top:2px;color:#fcd34d">🏅 Limited edition of 10 · ${Math.max(0, PSA10_TOTAL - psa10SoldCount())} remaining</div>` : ""}${it.id === "verified" && !has && verifiedWindowNow() ? `<div class="small" style="margin-top:2px;color:#fcd34d">⏰ Available now — Sundays 1–4pm CT</div>` : ""}${btnLine2}</div>`;
   }).join("") + `</div>`;
+}
+function loadBans(){ try{ const d = JSON.parse(localStorage.getItem("pb_bans_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function saveBans(b){ try{ localStorage.setItem("pb_bans_v1", JSON.stringify(b)); }catch(e){} }
+function banStateFor(dev){ try{ return loadBans()[String(dev || "")] || null; }catch(e){ return null; } }
+function moneyLockActive(){ const b = banStateFor(deviceId()); return !!(b && (b.forever || (b.bannedUntil && b.bannedUntil > Date.now()))); }
+function applyPayBan(payload){
+  const dev = String((payload || {}).device || "");
+  if (!dev) return;
+  const st = loadBans();
+  const cur = st[dev] || { strikes: 0, incidents: [] };
+  const sid = String(payload.sid || "");
+  if (sid && cur.incidents.some(x => x.sid === sid)) return;
+  const inc = { reason: String(payload.reason || "fraud").slice(0, 60), ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), by: String(payload.byDevice || "").slice(0, 40) };
+  if (sid) inc.sid = sid;
+  cur.incidents.push(inc);
+  cur.incidents.sort((a, b) => a.ts - b.ts);
+  cur.strikes = cur.incidents.length;
+  if (cur.strikes >= 2){ cur.forever = true; cur.bannedUntil = 0; }
+  else { cur.forever = false; cur.bannedUntil = inc.ts + 3 * 86400000; }
+  st[dev] = cur;
+  saveBans(st);
+}
+function recordStrike(dev, reason){
+  const sid = "stk" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const payload = { kind: "payban", sid, device: String(dev || ""), reason: String(reason || "fraud").slice(0, 60), ts: Date.now(), byDevice: deviceId() };
+  applyPayBan(payload);
+  publishChatMsg("bans", payload);
+  return loadBans()[String(dev || "")] || null;
+}
+function loadPaySendsOut(){ try{ const d = JSON.parse(localStorage.getItem("pb_paysends_out_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function savePaySendsOut(o){ try{ localStorage.setItem("pb_paysends_out_v1", JSON.stringify(o)); }catch(e){} }
+function loadPaySendsSeen(){ try{ const d = JSON.parse(localStorage.getItem("pb_paysends_seen_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
+function savePaySendsSeen(o){ try{ localStorage.setItem("pb_paysends_seen_v1", JSON.stringify(o)); }catch(e){} }
+function payNotify(msg){
+  try{ const sh = document.getElementById("userProfileSheet"); const n1 = document.getElementById("paySendNote"); if (sh && n1 && !sh.classList.contains("hidden")){ n1.textContent = msg; return; } }catch(e){}
+  try{ const n2 = document.getElementById("balanceNote"); if (n2) n2.textContent = msg; }catch(e){}
+}
+function sendCondoMoney(toDevice, toName, amtStr){
+  const toDev = String(toDevice || "");
+  if (!toDev || toDev === deviceId()){ payNotify("Pick another user to send to."); return false; }
+  if (moneyLockActive()){
+    recordStrike(deviceId(), "send attempt while banned");
+    payNotify("🚫 Money features are locked for this account — this attempt counts as another fraud strike.");
+    renderBalance();
+    return false;
+  }
+  const cents = Math.round((parseFloat(amtStr) || 0) * 100);
+  if (!isFinite(cents) || cents < 50 || cents > 50000){ payNotify("Enter $0.50 – $500.00."); return false; }
+  const toLabel = String(toName || "CONGO user").slice(0, 24);
+  if (!debitBalance(cents, "Sent to " + toLabel)){
+    recordStrike(deviceId(), "send exceeds loaded balance");
+    payNotify("🚨 Send blocked: more than your loaded balance. Recorded as a fraud strike (1st = 3-day lock, 2nd = account taken).");
+    renderBalance();
+    return false;
+  }
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(e){}
+  const id = "pay" + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  const ts = Date.now();
+  const outs = loadPaySendsOut();
+  outs[id] = { toDevice: toDev, toName: toLabel, cents, ts, status: "sent" };
+  savePaySendsOut(outs);
+  const payload = { kind: "paysend", id, fromDevice: deviceId(), fromName: myName, toDevice: toDev, cents, ts };
+  try{ publishChatMsg(chatKeyNow || (cur + "|ROOM"), payload); }catch(e){}
+  publishChatMsg("payclaims", payload);
+  payNotify(`💸 Sent ${fmtMoney(cents)} to ${toLabel} — waiting for them to accept.`);
+  renderBalance();
+  return true;
+}
+function handleInboundPaySend(payload){
+  if (String(payload.toDevice || "") !== deviceId()) return;
+  const fromDev = String(payload.fromDevice || "");
+  const id = String(payload.id || "");
+  const cents = Number(payload.cents) || 0;
+  if (!id || !fromDev || fromDev === deviceId()) return;
+  if (!isFinite(cents) || cents < 50 || cents > 50000){ recordStrike(fromDev, "invalid transfer amount"); return; }
+  const seen = loadPaySendsSeen();
+  const prev = seen[id];
+  if (prev){
+    if (prev.from !== fromDev || Number(prev.cents) !== cents) recordStrike(fromDev, "replayed transfer");
+    return;
+  }
+  if (moneyLockActive()) return;
+  seen[id] = { from: fromDev, cents, ts: Date.now() };
+  savePaySendsSeen(seen);
+  const fromName = String(payload.fromName || "CONGO user").slice(0, 24);
+  const acc = { kind: "paysendAccept", id, cents, fromDevice: fromDev, toDevice: deviceId(), ts: Date.now() };
+  try{ publishChatMsg(chatKeyNow || (cur + "|ROOM"), acc); }catch(e){}
+  publishChatMsg("payclaims", acc);
+  creditBalance(cents, "Received from " + fromName);
+  payNotify(`💸 Received ${fmtMoney(cents)} from ${fromName}.`);
+  renderBalance();
+}
+function handleInboundPayAccept(payload){
+  if (String(payload.fromDevice || "") !== deviceId()) return;
+  const id = String(payload.id || "");
+  if (!id) return;
+  const outs = loadPaySendsOut();
+  const rec = outs[id];
+  if (!rec) return;
+  if (Number(payload.cents) !== Number(rec.cents)){ recordStrike(String(payload.toDevice || ""), "accept amount mismatch"); return; }
+  if (rec.status !== "accepted"){ rec.status = "accepted"; rec.acceptedAt = Date.now(); savePaySendsOut(outs); }
+}
+async function pollPayTopic(topic, kinds){
+  try{
+    const ctl = new AbortController();
+    const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 8000);
+    let r = null;
+    try{ r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
+    if (!r || !r.ok) return;
+    const txt = await r.text();
+    for (const line of txt.split("\n").slice(-300)){
+      if (!line.trim()) continue;
+      try{
+        const env = JSON.parse(line);
+        if (!env || env.event !== "message" || !env.message) continue;
+        const m = JSON.parse(env.message);
+        if (!m || !kinds.includes(m.kind)) continue;
+        if (m.kind === "payban") applyPayBan(m);
+        else if (m.kind === "paysend") handleInboundPaySend(m);
+        else if (m.kind === "paysendAccept") handleInboundPayAccept(m);
+      }catch(e){}
+    }
+  }catch(e){}
+}
+let _paySyncStarted = false, _payPollTimer = null;
+function startPaySync(){
+  if (_paySyncStarted) return;
+  _paySyncStarted = true;
+  pollPayTopic(chatTopic("bans"), ["payban"]);
+  pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]);
+  _payPollTimer = setInterval(() => { pollPayTopic(chatTopic("bans"), ["payban"]); pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]); }, 30000);
+  try{
+    const ws = new WebSocket("wss://ntfy.sh/" + chatTopic("payclaims") + "/ws");
+    ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message){ const m = JSON.parse(env.message); if (m && m.kind === "paysend") handleInboundPaySend(m); else if (m && m.kind === "paysendAccept") handleInboundPayAccept(m); } }catch(e){} });
+    ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+  }catch(e){}
 }
 function validCheckoutSessionId(s){
   return /^cs_(live|test)_[A-Za-z0-9]{20,}$/.test(String(s || "").trim());
@@ -4554,6 +4495,7 @@ function openStoreSheet(id){
   if (balBtn) balBtn.addEventListener("click", () => {
     const noteB = document.getElementById("storePayNote");
     if (id === "verified" && !verifiedWindowNow()){ if (noteB) noteB.textContent = "⏰ CONGO Verified is only purchasable Sundays 1–4pm CT — check back Sunday."; return; }
+    if (moneyLockActive()){ if (noteB) noteB.textContent = "🚫 Money features are locked for this account right now."; return; }
     if (id === "psa10" && psa10SaleEnded()){ if (noteB) noteB.textContent = "The PSA 10 badge sale ended April 1, 2027 — it can never be bought again."; return; }
     const itB = PREMIUM_ITEMS.find(x => x.id === id);
     const costB = itB ? (itB.cents || 0) : 0;
@@ -5597,6 +5539,10 @@ function openUserProfile(dev){
     try{ const st = loadDms(); un = (st[dev] && st[dev].unread) ? st[dev].unread : 0; }catch(e){}
     msgBtn.textContent = un ? `💬 Message (${un})` : "💬 Message";
   }
+  const payBtn = document.getElementById("userProfilePay");
+  if (payBtn){ payBtn.dataset.dmDev = dev; payBtn.style.display = (did && dev === did) ? "none" : ""; }
+  const payRow = document.getElementById("paySendRow"); if (payRow) payRow.style.display = "none";
+  const payNote = document.getElementById("paySendNote"); if (payNote) payNote.textContent = "";
   document.getElementById("userProfileSheet")?.classList.remove("hidden");
 }
 function loadDms(){ try{ const d = JSON.parse(localStorage.getItem("pb_dms_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
@@ -5674,9 +5620,27 @@ document.getElementById("userProfileMsg")?.addEventListener("click", (e) => {
   document.getElementById("userProfileSheet")?.classList.add("hidden");
   if (dev) openDmSheet(dev, nm);
 });
+document.getElementById("userProfilePay")?.addEventListener("click", () => {
+  const row = document.getElementById("paySendRow");
+  if (row){
+    const show = row.style.display !== "flex";
+    row.style.display = show ? "flex" : "none";
+    const inp = document.getElementById("payAmtInp");
+    if (inp && show) setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60);
+  }
+});
+document.getElementById("paySendGo")?.addEventListener("click", () => {
+  const btn = document.getElementById("userProfilePay");
+  const mv = document.getElementById("userProfileMsg");
+  const dev = btn && btn.dataset ? (btn.dataset.dmDev || "") : "";
+  const nm2 = mv && mv.dataset ? (mv.dataset.dmName || "CONGO user") : "CONGO user";
+  const amt = document.getElementById("payAmtInp");
+  if (sendCondoMoney(dev, nm2, amt ? amt.value : "") && amt) amt.value = "";
+});
 document.getElementById("dmClose")?.addEventListener("click", () => { document.getElementById("dmSheet")?.classList.add("hidden"); _dmPeer = null; });
 document.getElementById("dmSend")?.addEventListener("click", sendDm);
 document.getElementById("dmInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendDm(); });
+try{ localStorage.removeItem("pb_slip_v1"); }catch(e){} /* bet slip removed */
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
 try{ localStorage.removeItem("pb_socials_v1"); }catch(e){} /* Connected Accounts removed — stored social handles wiped on upgrade */
@@ -5757,7 +5721,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_bans_v1", "pb_paysends_out_v1", "pb_paysends_seen_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -6139,7 +6103,7 @@ function render(){
     tr.innerHTML = `
       <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `<button type="button" class="pickbtn" data-add-slip data-slip-name="${esc(r.name)}" data-slip-team="${esc(r.team || "")}" data-slip-opp="${esc(r.nextGame.opp || "")}" data-slip-market="${esc(r.market)}" data-slip-marketlabel="${esc(r.marketLabel || "")}" data-slip-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-slip-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-slip-price="${r.bestBook && r.bestBook.price ? r.bestBook.price : -110}" data-slip-bookkey="${r.bestBook ? esc(r.bestBook.book) : ""}" data-slip-book="${r.bestBook ? esc(r.bestBook.label) : ""}" data-slip-date="${esc(r.nextGame.date || "")}" style="padding:0 10px;margin-top:4px">${inSlip(r) ? "✓ In slip" : "➕ Slip"}</button>${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="pickbtn" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" style="padding:0 10px;margin-top:4px;margin-left:6px" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</td>
+      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="pickbtn" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" style="padding:0 10px;margin-top:4px;margin-left:6px" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>

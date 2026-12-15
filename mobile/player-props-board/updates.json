@@ -1,8 +1,8 @@
 {
-  "build": 247,
+  "build": 248,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 247: Live Wire score strip now fetches the next 8 days - tapping a sport tab (e.g. NFL) shows live games first, then upcoming games soonest-first including next week's slate, with finals last. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "5b5d0553ca6104189fca0a08871ac772c809634eb7cae4ea576351225ecdaacb",
-  "sig": "0jKw4LvXtmfQbG4Ku/HmxTgGg+FIUygD338sUPP2heJeN6scpSDzFaFrCZAAT+k91nKUbFDZsWWrcAJMhxH4mQ=="
+  "notes": "Build 248: Send CONGO balance to other users (from their profile popup) - debit-first from loaded balance only, accept-to-credit, replay protection; fraud strikes synced device-wide (1st strike = 3-day money lock, 2nd = account taken) with alerts. Bet slip removed entirely. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "e5849e10d9666f9fb508a35af7b286b4e4566668f22409c16dc1c2f5686023fd",
+  "sig": "xxC5umHDlxAmEaOS3pDY3pcjEH4TiU8unGbBt0mjFbTmwxoz9vlGcNOjGbgMbLsEY13Cm6kP4XkeZEctYgOjJQ=="
 }
