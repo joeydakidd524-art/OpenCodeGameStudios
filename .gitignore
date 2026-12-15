@@ -40,3 +40,11 @@ tools/vendor/
 
 # Build outputs (export packs, covers, zips — regenerate with tools/)
 dist/
+
+# GDScript toolkit venv (recreate: python3 -m venv tools/gdtoolkit-venv)
+tools/gdtoolkit-venv/
+
+# Signing keys (NEVER commit - upload keystore signs every Play release)
+*.jks
+*.keystore
+mobile/player-props-board/build-local/

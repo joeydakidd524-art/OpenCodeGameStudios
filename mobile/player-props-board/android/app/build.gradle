@@ -22,10 +22,24 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def ksPath = project.findProperty("uploadStoreFile") ?: System.getenv("UPLOAD_KEYSTORE_FILE")
+            if (ksPath) {
+                storeFile file(ksPath)
+                storePassword project.findProperty("uploadStorePassword") ?: System.getenv("UPLOAD_STORE_PASSWORD")
+                keyAlias project.findProperty("uploadKeyAlias") ?: System.getenv("UPLOAD_KEY_ALIAS") ?: "congo-upload"
+                keyPassword project.findProperty("uploadKeyPassword") ?: System.getenv("UPLOAD_KEY_PASSWORD") ?: (project.findProperty("uploadStorePassword") ?: System.getenv("UPLOAD_STORE_PASSWORD"))
+            }
+        }
+    }
     buildTypes {
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (signingConfigs.release.storeFile) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 }
