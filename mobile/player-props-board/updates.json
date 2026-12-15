@@ -1,8 +1,8 @@
 {
-  "build": 231,
+  "build": 232,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 231: Connected Accounts section removed from Profile along with everything tied to connecting social accounts (platform cards, handle storage pb_socials_v1 wiped on upgrade, connect/disconnect flow). Live Wire one-touch sharing to Facebook/Instagram/Reddit/Discord/Telegram is unchanged - it never depended on stored handles. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "fda82b1e2d21d134b73734d7c4c2e745f4e82827e780de41dbabcbc36c7428b6",
-  "sig": "VTdQ1AAOFOfhnbFcuBoMZ9g35cFX2DyjJHX/bU4K9peXYg0J+dXEqXBoG/qQFrfPM8QnBWas/7DglHsVGHs3nA=="
+  "notes": "Build 232: Tip Jar moved to the bottom of Profile, directly under the Friends section. Erase my local data now opens an explicit confirmation ('Are you sure you want to erase your data?') with Yes, erase everything / No, keep my data choices instead of the old double-tap. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "4015b6ee7871e834a20d1203eba6e156fd8cf6407805fcb64da445acc388ebe5",
+  "sig": "eMcJNSwO17vQ+6Lh7+qo1lwHoB03FG7t5HuftEN2YylSAIo+cOTcX3/X/MRNooH4+LHCUSwRga+VTq2bOQnQSg=="
 }
