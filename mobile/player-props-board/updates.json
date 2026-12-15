@@ -1,8 +1,8 @@
 {
-  "build": 176,
+  "build": 177,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 176: AdMob integration wired for the Play Store build - native AdMobManager (banner with WebView inset + preloaded interstitial + UMP consent), JS Oddsmaker hooks (banner only while Oddsmaker is open; interstitial only after 20s dwell, max once per visit and once per 3 min), Google TEST ad units until the owner pastes real IDs (docs/ADMOB.md). Sideload APK compiles a no-op stub so it runs identically without ads; revenue starts with the Play AAB. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "77107dc4f5478d03a41e351a8f07f1ed38628b70b750118b07da805fd013f685",
-  "sig": "414FpERR/lHm3/BarYMJ9eJfxnYoUR32TMmEqtZAotTBzwuHR8R6e5xWxJSkbQF9S1I0fQ/ciUFQz1C+PDfwVg=="
+  "notes": "Build 177: Homerun and Kobe's Revenge deleted entirely - shop cards, art, tray buttons, homerun/kobe chat machinery and CSS removed; stored bolt/baller ownership is wiped on upgrade (other purchases untouched: Fire Ice Block, PSA 10 Gem Slab First Edition badge, You're Out, OKC Thunder, Purple Venom Lows). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ae2e7fb1c8bde5806600c84080762714bc090de4bc84d59acd09641bc676e05d",
+  "sig": "zNS/imZ4SAEbRQ6WJEiJSnNKW/8y0VE+j1mJ5ZLpeQelbsqU588y7RVBSMJ8FG+jYLtK82TopfMHQgFoSacDnw=="
 }

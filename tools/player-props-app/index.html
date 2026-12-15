@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 176;
+    var BUNDLED_BUILD = 177;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -724,32 +724,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   @keyframes torOrbit{from{transform:rotate(0deg) translateX(58px) scale(.65)}to{transform:rotate(360deg) translateX(58px) scale(1.2)}}
   @media (prefers-reduced-motion: reduce){.tor-wrap,.tor-funnel,.tor-swirl path,.tor-bolt,.tor-dust,.tor-debris i{animation-duration:.01s}}
 
-  .prem-tray-btn.armed-homerun{border-color:#facc15 !important;background:rgba(250,204,21,.22) !important;color:#fef9c3;font-weight:900}
-  #homerunHint{background:rgba(69,39,2,.92);border:1px solid #facc15;color:#fef9c3;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;margin:4px 0}
-  #homerunHint.hidden{display:none}
-  .bubble.homerun-bubble{position:relative;border:2px solid #facc15}
-  .hr-stage{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:2}
-  .hr-scene{position:absolute;inset:0;width:100%;height:100%}
-  .hr-batter{animation:hrBatter 8s linear both;animation-delay:var(--hr-delay,0s)}
-  @keyframes hrBatter{0%,16%{transform:translateY(0) rotate(0deg)}21%{transform:translateX(2px) rotate(-2deg)}30%{transform:translateX(1px) rotate(2.5deg)}52%{transform:translateY(0) rotate(0deg)}100%{transform:translateY(0)}}
-  .hr-bat{transform-box:fill-box;transform-origin:10% 86%;animation:hrSwing 8s linear both;animation-delay:var(--hr-delay,0s)}
-  @keyframes hrSwing{0%,16%{transform:rotate(-14deg)}21%{transform:rotate(36deg)}27%{transform:rotate(58deg)}38%{transform:rotate(30deg)}58%,100%{transform:rotate(-4deg)}}
-  .hr-ball{position:absolute;top:44%;right:5%;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 35% 32%,#ffffff,#cbd5e1 72%);box-shadow:inset 0 0 0 1.5px rgba(220,38,38,.75),0 1px 4px rgba(0,0,0,.45);animation:hrBall 8s linear both;animation-delay:var(--hr-delay,0s);will-change:transform,opacity}
-  @keyframes hrBall{0%{transform:translate(0,0) scale(.55);opacity:0}6%{opacity:1}18%{transform:translate(-168px,12px) scale(.85);opacity:1}24%{transform:translate(-158px,5px) scale(.9);opacity:1}45%{transform:translate(-38px,-56px) scale(.62);opacity:1}70%{transform:translate(88px,-102px) scale(.34);opacity:1}88%{transform:translate(148px,-126px) scale(.22);opacity:1}100%{transform:translate(168px,-138px) scale(.18);opacity:0}}
-  .hr-trail{animation:hrTrail 8s linear both;animation-delay:var(--hr-delay,0s);stroke-dasharray:7 9}
-  @keyframes hrTrail{0%,22%{opacity:0}28%,72%{opacity:.95}94%,100%{opacity:0}}
-  .hr-crack{position:absolute;left:20%;top:40%;width:46px;height:46px;margin:-23px 0 0 -23px;background:#fde047;clip-path:polygon(50% 0%,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);animation:hrCrack 8s linear both;animation-delay:var(--hr-delay,0s);will-change:transform,opacity}
-  @keyframes hrCrack{0%,19%{opacity:0;transform:scale(.3) rotate(0deg)}23%{opacity:1;transform:scale(1.18) rotate(8deg)}31%{opacity:0;transform:scale(1.55) rotate(22deg)}100%{opacity:0}}
-  .hr-flash{position:absolute;left:20%;top:40%;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;background:radial-gradient(circle,rgba(253,224,71,.85),transparent 65%);animation:hrFlash 8s linear both;animation-delay:var(--hr-delay,0s)}
-  @keyframes hrFlash{0%,19%{opacity:0;transform:scale(.4)}23%{opacity:1;transform:scale(1)}32%,100%{opacity:0;transform:scale(1.35)}}
-  .hr-call{position:absolute;top:7%;left:0;right:0;text-align:center;font-weight:900;letter-spacing:.12em;font-size:20px;color:#fde047;text-shadow:0 2px 0 #92400e,0 0 14px rgba(253,224,71,.65);animation:hrCall 8s linear both;animation-delay:var(--hr-delay,0s);will-change:transform,opacity}
-  @keyframes hrCall{0%,66%{opacity:0;transform:scale(.4) rotate(-6deg)}74%{opacity:1;transform:scale(1.18) rotate(-4deg)}82%{opacity:1;transform:scale(1) rotate(-4deg)}93%{opacity:1}100%{opacity:0;transform:scale(1.03) rotate(-4deg) translateY(-6px)}}
-  .hr-confetti{position:absolute;top:12%;right:12%;width:8px;height:8px;border-radius:50%;background:transparent;box-shadow:-36px 6px #f87171,-19px -11px #38bdf8,0 -19px #fde047,19px -9px #4ade80,36px 6px #f0abfc,-27px 21px #fbbf24,27px 21px #22d3ee;animation:hrConf 8s linear both;animation-delay:var(--hr-delay,0s);will-change:transform,opacity}
-  @keyframes hrConf{0%,68%{opacity:0;transform:scale(.4)}76%{opacity:1;transform:scale(1.25)}92%{opacity:1}100%{opacity:0;transform:translateY(12px) scale(1.35)}}
-  .hr-chip{display:inline-block;background:rgba(69,39,2,.92);border:1px solid #facc15;color:#fef9c3;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
-  @media (prefers-reduced-motion: reduce){.hr-batter,.hr-bat,.hr-ball,.hr-trail,.hr-crack,.hr-flash,.hr-call,.hr-confetti{animation-duration:.01s}}
 
-  .kobe-text{color:#c084fc !important;font-weight:800;text-shadow:0 0 6px rgba(192,132,252,.95),0 0 16px rgba(168,85,247,.78),0 0 28px rgba(147,51,234,.5)}
 </style>
 </head>
 <body>
@@ -963,7 +938,6 @@ try{
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
     <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
-    <div id="homerunHint" class="hidden"></div>
     <div id="thunderHint" class="hidden"></div>
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
@@ -1018,7 +992,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 176; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 177; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3136,7 +3110,7 @@ function applyRemoteChat(key, payload){
   if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(key)) return;
   if (thread.some(x => x.id === payload.id)) return;
   const blocked = isBlockedText(payload.text);
-  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, homerun: payload.homerun === true ? true : undefined, homerunAt: payload.homerun === true ? (isFinite(payload.homerunAt) ? Number(payload.homerunAt) : (isFinite(payload.ts) ? Number(payload.ts) : Date.now())) : undefined, kobe: payload.kobe === true ? true : undefined });
+  thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   if (chatKeyNow === key) renderMsgs();
@@ -3202,7 +3176,6 @@ function openChat(key, title){
   setFreezeArmed(false);
   setOutArmed(false);
   setThunderArmed(false);
-  setHomerunArmed(false);
   renderPremiumTray();
   updateChatNameBadge();
   renderMsgs();
@@ -3226,8 +3199,6 @@ const PREMIUM_ITEMS = [
   { id: "psa10", name: "PSA 10 Gem Slab First Edition", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "OKC Thunder", price: "$1.99", purpose: "Unleash the tornado: a spinning funnel rips vertically through the chat and re-scrambles every live comment into a new order for the whole room. One charge per storm." },
-  { id: "bolt", name: "Homerun", price: "$2.99", purpose: "Send your next comment with an 8-second batter animation: the pitch comes in, the swing cracks it out of the park — HOME RUN call and fireworks included. One charge per send." },
-  { id: "baller", name: "Kobe's Revenge", price: "$9.99", purpose: "Lifetime badge: the black mamba coils around a clenched hand, eyes locked in. It sits next to your name in chat, and your comments glow in rare lethal purple — a color only owners can use. Yours forever." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
 ];
 const STORE_CHECKOUT_URLS = {}; /* owner: paste Stripe Payment Links per item id to go live */
@@ -3239,8 +3210,6 @@ function premiumSvg(id, size){
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
     belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
     crown: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="32" cy="10" rx="25" ry="7.5" fill="#cbd5e1"/><ellipse cx="21" cy="7" rx="11" ry="5" fill="#e2e8f0"/><ellipse cx="43" cy="7" rx="12" ry="5" fill="#e2e8f0"/><path d="M13 14 L51 14" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M13 15 C20 26 26 34 30 44 L34 44 C38 34 44 26 51 15 Z" fill="url(#${gid})"/><path d="M18 23 C26 19 38 19 46 23" stroke="#f8fafc" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 32 C28 29 36 29 41 32" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="39,17 34,27 37,27 33,35 42,25 39,25 43,17" fill="#fde047"/>`,
-    bolt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#7dd3fc"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><rect x="3" y="4" width="58" height="40" rx="5" fill="#0b1220"/><circle cx="12" cy="11" r="1.3" fill="#cbd5e1"/><circle cx="20" cy="8" r="1.3" fill="#94a3b8"/><circle cx="28" cy="11" r="1.3" fill="#cbd5e1"/><circle cx="44" cy="8" r="1.3" fill="#94a3b8"/><circle cx="52" cy="12" r="1.3" fill="#cbd5e1"/><path d="M3 36 L61 36 L61 44 L3 44 Z" fill="#16a34a"/><rect x="3" y="34" width="58" height="2.6" fill="#facc15"/><rect x="56" y="10" width="2.6" height="26" fill="#facc15"/><circle cx="19" cy="20" r="3.2" fill="#f2c79b"/><path d="M16.5 19 a3.2 3.2 0 0 1 6.4 0 Z" fill="#dc2626"/><path d="M16 24 L21 23 L22 33 L17 33 Z" fill="#f8fafc"/><path d="M17 33 L14 39 M21 33 L24 39" stroke="#0f172a" stroke-width="2.4" stroke-linecap="round"/><path d="M21 26 L29 21" stroke="#f2c79b" stroke-width="2.2" stroke-linecap="round"/><path d="M29 21 L37 12" stroke="#b45309" stroke-width="3" stroke-linecap="round"/><path d="M33 20 C42 10 50 7 57 5" stroke="#fde047" stroke-width="1.8" stroke-dasharray="3 3" fill="none" stroke-linecap="round"/><circle cx="50" cy="9" r="3.4" fill="#ffffff" stroke="#dc2626" stroke-width="1.2"/>`,
-    baller: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#166534"/><stop offset="100%" stop-color="#052e16"/></linearGradient></defs><circle cx="30" cy="23" r="21" fill="#7e22ce" opacity="0.28"/><ellipse cx="30" cy="21" rx="12" ry="14" fill="#eab892"/><path d="M18 20 C18 8 42 8 42 20 C38 13 22 13 18 20 Z" fill="#111827"/><path d="M21 20 L27 23 M39 20 L33 23" stroke="#111827" stroke-width="2" stroke-linecap="round"/><ellipse cx="24.5" cy="25.5" rx="3" ry="1.8" fill="#ffffff"/><ellipse cx="35.5" cy="25.5" rx="3" ry="1.8" fill="#ffffff"/><circle cx="25" cy="25.5" r="1.1" fill="#111827"/><circle cx="35" cy="25.5" r="1.1" fill="#111827"/><path d="M30 25 L29 30" stroke="#b97a4e" stroke-width="1.4" stroke-linecap="round"/><path d="M25 34 L35 34" stroke="#7c2d12" stroke-width="1.8" stroke-linecap="round"/><rect x="19" y="32" width="25" height="13" rx="6" fill="#dd9a63" stroke="#b97a4e" stroke-width="1.2"/><path d="M26 34 L26 42 M31.5 34 L31.5 42 M37 34 L37 42" stroke="#b97a4e" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="43" cy="37" rx="4" ry="6" fill="#dd9a63" stroke="#b97a4e" stroke-width="1.1"/><path d="M14 34 C26 27 38 27 50 34" stroke="url(#${gid})" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M15 41 C27 35 39 35 49 41" stroke="url(#${gid})" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M14 34 C26 27 38 27 50 34" stroke="#86efac" stroke-width="1.5" stroke-dasharray="3 4" fill="none" stroke-linecap="round" opacity="0.85"/><path d="M14 33 C8 30 7 24 12 21" stroke="url(#${gid})" stroke-width="3.4" fill="none" stroke-linecap="round"/><ellipse cx="52" cy="17" rx="6" ry="4" fill="#14532d" stroke="#052e16" transform="rotate(-22 52 17)"/><circle cx="53.5" cy="16" r="1.4" fill="#facc15"/><circle cx="53.5" cy="16" r="0.6" fill="#111827"/><path d="M57 19 L60.5 22 M60.5 22 L62.5 20 M60.5 22 L62.5 24" stroke="#ef4444" stroke-width="1.3" fill="none" stroke-linecap="round"/><circle cx="10" cy="13" r="1.3" fill="#c084fc"/><circle cx="54" cy="30" r="1.3" fill="#c084fc"/><circle cx="13" cy="40" r="1.2" fill="#a855f7"/>`,
     venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
   };
   const inner = arts[id] || arts.bolt;
@@ -3367,10 +3336,6 @@ document.getElementById("storeClose")?.addEventListener("click", () => { const s
 document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-prem-item]");
   if (!b) return;
-  if (b.dataset.premItem === "bolt"){
-    setHomerunArmed(!window.__homerunArmed);
-    return;
-  }
   if (b.dataset.premItem === "crown"){
     setFreezeArmed(false);
     setOutArmed(false);
@@ -3414,7 +3379,7 @@ document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   }catch(err){ inp.value += tok; }
   inp.focus();
 });
-function isConsumablePrem(id){ return id === "venom" || id === "heisman" || id === "belt" || id === "crown" || id === "bolt"; }
+function isConsumablePrem(id){ return id === "venom" || id === "heisman" || id === "belt" || id === "crown"; }
 function premStock(id){
   const e = loadPremium()[id];
   if (!e) return 0;
@@ -3457,7 +3422,7 @@ function ensureFreezeTicker(){
   }, 500);
 }
 function setFreezeArmed(on){
-  if (on){ setThunderArmed(false); setHomerunArmed(false); }
+  if (on) setThunderArmed(false);
   window.__freezeArmed = !!on;
   const hint = document.getElementById("freezeHint");
   if (hint){
@@ -3492,7 +3457,7 @@ function useFreezeComment(mid){
   ensureFreezeTicker();
 }
 function setOutArmed(on){
-  if (on){ setThunderArmed(false); setHomerunArmed(false); }
+  if (on) setThunderArmed(false);
   window.__outArmed = !!on;
   const hint = document.getElementById("outHint");
   if (hint){
@@ -3536,7 +3501,7 @@ function useOutComment(mid){
   renderPremiumTray();
   renderMsgs();
 }
-const BADGE_IDS = ["psa10", "baller"];
+const BADGE_IDS = ["psa10"];
 const PSA10_SALE_ENDS = Date.parse("2027-12-15T23:59:59Z"); /* 1-year purchase window (from Dec 15, 2026) — after this the PSA 10 badge can never be bought again; existing owners keep it for life */
 function psa10SaleEndMs(){ return PSA10_SALE_ENDS; }
 function psa10SaleEnded(){ const e = psa10SaleEndMs(); return !!e && Date.now() >= e; }
@@ -3619,7 +3584,7 @@ function playTornadoAnimation(){
   setTimeout(() => { try{ div.remove(); }catch(e){} }, torReduced() ? 500 : 2650);
 }
 function setThunderArmed(on){
-  if (on){ setFreezeArmed(false); setOutArmed(false); if (typeof setHomerunArmed === "function") setHomerunArmed(false); }
+  if (on){ setFreezeArmed(false); setOutArmed(false); }
   window.__thunderArmed = !!on;
   const hint = document.getElementById("thunderHint");
   if (hint){
@@ -3653,34 +3618,6 @@ function useThunder(){
   renderPremiumShop();
   renderPremiumTray();
 }
-function hrStageHtml(m){
-  const el = Math.max(0, (Date.now() - (m.homerunAt || m.ts || Date.now())) / 1000);
-  return `<div class="hr-stage" style="--hr-delay:-${el.toFixed(2)}s" aria-hidden="true"><svg class="hr-scene" viewBox="0 0 320 140" preserveAspectRatio="xMidYMax slice"><polygon points="30,0 96,0 66,104 44,104" fill="#ffffff" opacity="0.08"/><polygon points="290,0 224,0 254,104 276,104" fill="#ffffff" opacity="0.08"/><circle cx="40" cy="26" r="2.4" fill="#cbd5e1" opacity="0.55"/><circle cx="70" cy="18" r="2.4" fill="#94a3b8" opacity="0.55"/><circle cx="110" cy="28" r="2.4" fill="#cbd5e1" opacity="0.5"/><circle cx="160" cy="16" r="2.4" fill="#94a3b8" opacity="0.5"/><circle cx="210" cy="28" r="2.4" fill="#cbd5e1" opacity="0.5"/><circle cx="250" cy="18" r="2.4" fill="#94a3b8" opacity="0.55"/><circle cx="285" cy="30" r="2.4" fill="#cbd5e1" opacity="0.5"/><path d="M0 106 L320 106 L320 140 L0 140 Z" fill="#14532d" opacity="0.88"/><rect x="0" y="102" width="320" height="5" fill="#facc15" opacity="0.92"/><rect x="305" y="16" width="4" height="90" fill="#facc15"/><path class="hr-trail" d="M82 84 C150 30 232 12 302 6" stroke="#fde047" stroke-width="2.6" fill="none" stroke-linecap="round"/><g transform="translate(56,52)"><g class="hr-batter"><path d="M2 36 L-9 54 M3 36 L13 52" stroke="#0f172a" stroke-width="5.5" stroke-linecap="round"/><path d="M-3 8 L12 4 L15 37 L-6 39 Z" fill="#f8fafc"/><path d="M6 22 L14 25 L13 33 L5 31 Z" fill="#dc2626"/><circle cx="5" cy="-3" r="7.5" fill="#f2c79b"/><path d="M-2.5 -4 a7.5 7.5 0 0 1 15 0 Z" fill="#1e3a5f"/><ellipse cx="12.5" cy="-3.5" rx="4.4" ry="1.8" fill="#1e3a5f"/><path d="M10 13 L24 19" stroke="#f2c79b" stroke-width="4" stroke-linecap="round"/><g class="hr-bat"><path d="M24 19 L46 -4" stroke="#b45309" stroke-width="5" stroke-linecap="round"/><path d="M41 -1 L46 -4" stroke="#92400e" stroke-width="7" stroke-linecap="round"/></g></g></g></svg><div class="hr-flash"></div><div class="hr-crack"></div><div class="hr-ball"></div><div class="hr-confetti"></div><div class="hr-call">HOME RUN!</div></div>`;
-}
-let _hrTimer = null;
-function ensureHomerunTicker(){
-  if (_hrTimer) return;
-  _hrTimer = setInterval(() => {
-    if (!chatKeyNow) return;
-    const all = loadComments();
-    const th = all[chatKeyNow] || [];
-    const now = Date.now();
-    const anyStage = !!document.querySelector(".hr-stage");
-    const anyActive = th.some(m => m.homerun && m.homerunAt && now - m.homerunAt < 8000);
-    if (!anyStage && !anyActive){ clearInterval(_hrTimer); _hrTimer = null; return; }
-    if (th.some(m => m.homerun && m.homerunAt && now - m.homerunAt >= 8000 && document.querySelector(`.msg[data-mid="${m.id}"] .hr-stage`))) renderMsgs();
-  }, 600);
-}
-function setHomerunArmed(on){
-  if (on){ setFreezeArmed(false); setOutArmed(false); setThunderArmed(false); }
-  window.__homerunArmed = !!on;
-  const hint = document.getElementById("homerunHint");
-  if (hint){
-    hint.classList.toggle("hidden", !on);
-    if (on) hint.textContent = "⚾ Homerun armed: your next comment sends with the 8-second batter animation (" + premStock("bolt") + " charge" + (premStock("bolt") === 1 ? "" : "s") + " left) — tap Homerun again to cancel.";
-  }
-  document.querySelectorAll("[data-prem-item='bolt']").forEach(b => b.classList.toggle("armed-homerun", !!on));
-}
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const _allMsgs = loadComments();
@@ -3698,16 +3635,12 @@ function renderMsgs(){
     const flair = premiumForMsg(m, mine);
     const frozenUntil = (m.frozenUntil && m.frozenUntil > Date.now()) ? m.frozenUntil : 0;
     if (frozenUntil) ensureFreezeTicker();
-    const hrActive = !!(m.homerun && m.homerunAt && (Date.now() - m.homerunAt < 8000));
-    if (hrActive) ensureHomerunTicker();
     const badgeOk = (bid) => !mine || badgeEquipped(bid);
     const badgeIds = [];
     if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium)) badgeIds.push(m.premium);
-    if (m.kobe && badgeOk("baller") && !badgeIds.includes("baller")) badgeIds.push("baller");
     const metaIcons = badgeIds.map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
-    const kobeText = !!(m.kobe && (!mine || badgeEquipped("baller")));
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
-    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text${kobeText ? " kobe-text" : ""}">${richText(m.text)}</div>`;
+    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${richText(m.text)}</div>`;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
@@ -3718,7 +3651,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}${hrActive ? " homerun-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}${hrActive ? hrStageHtml(m) : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}${m.homerun ? '<span class="hr-chip">⚾ Homerun</span>' : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -3778,24 +3711,19 @@ function sendChat(){
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  let hrSend = false;
-  if (window.__homerunArmed){
-    if (premStock("bolt") > 0){ const pm = loadPremium(); const be = pm.bolt || { ts: Date.now(), count: 1 }; be.count = Math.max(0, (typeof be.count === "number" ? be.count : 1) - 1); if (!be.count) delete pm.bolt; else pm.bolt = be; savePremium(pm); hrSend = true; }
-    setHomerunArmed(false);
-  }
   const msgTs = Date.now();
-  const kobeSend = badgeEquipped("baller");
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: hrSend ? (primaryPremiumId() || "bolt") : primaryPremiumId(), homerun: hrSend || undefined, homerunAt: hrSend ? msgTs : undefined, kobe: kobeSend || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, homerun: msg.homerun, homerunAt: msg.homerunAt, kobe: msg.kobe });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium });
   sendPresence(false);
   clearChatReply();
 }
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
+try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
 const NAME_A = ["Turbo", "Lucky", "Neon", "Sharp", "Golden", "Cosmic", "Rapid", "Bold", "Swift", "Mighty"];
 const NAME_B = ["Tiger", "Falcon", "Viper", "Lynx", "Cobra", "Panda", "Orca", "Bolt", "Comet", "Raven"];
 function randomNames(){
