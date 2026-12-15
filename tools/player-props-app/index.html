@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 246;
+    var BUNDLED_BUILD = 247;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1161,7 +1161,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 246; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 247; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1714,7 +1714,7 @@ async function fetchWireScores(key, force){
   if (!force && wireScoresBySport[key] && Date.now() - wireScoresTs[key] < 10*60000) return;
   if (cfg.custom === "ufc"){ wireScoresBySport[key] = []; wireScoresTs[key] = Date.now(); return; }
   const seen = new Set(); const out = [];
-  const days = [0, -1].map(o => ymd(new Date(Date.now() + o*86400000)));
+  const days = [0, -1, 1, 2, 3, 4, 5, 6, 7, 8].map(o => ymd(new Date(Date.now() + o*86400000)));
   await pool(days, 2, async ds => {
     try{
       const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ds}${cfg.groups ? `&groups=${cfg.groups}` : ""}${force ? `&_=${Date.now()}` : ""}`);
@@ -1729,12 +1729,13 @@ async function fetchWireScores(key, force){
         const h = byHA.home || comps[0], a = byHA.away || comps[1];
         const sc = c => { const s = c.score; if (!s) return ""; const v = (s.displayValue !== undefined ? s.displayValue : s.value); return v == null ? "" : String(v); };
         const stt = (comp.status && comp.status.type) || {};
-        out.push({ id: e.id, date: e.date, status: stt.completed ? "Final" : (stt.shortDetail || stt.detail || ""), homeName: (h.team || {}).displayName || "", homeAbbr: (h.team || {}).abbreviation || "", homeId: (h.team || {}).id || "", homeScore: sc(h), awayName: (a.team || {}).displayName || "", awayAbbr: (a.team || {}).abbreviation || "", awayId: (a.team || {}).id || "", awayScore: sc(a) });
+        out.push({ id: e.id, date: e.date, state: stt.state || "", status: stt.completed ? "Final" : (stt.shortDetail || stt.detail || ""), homeName: (h.team || {}).displayName || "", homeAbbr: (h.team || {}).abbreviation || "", homeId: (h.team || {}).id || "", homeScore: sc(h), awayName: (a.team || {}).displayName || "", awayAbbr: (a.team || {}).abbreviation || "", awayId: (a.team || {}).id || "", awayScore: sc(a) });
       }
     }catch(e){}
   });
-  out.sort((x,y) => new Date(y.date) - new Date(x.date));
-  wireScoresBySport[key] = out.slice(0, 10);
+  const _wrank = g => g.state === "in" ? 0 : g.state === "pre" ? 1 : 2;
+  out.sort((x,y) => (_wrank(x) - _wrank(y)) || (_wrank(x) === 2 ? new Date(y.date) - new Date(x.date) : new Date(x.date) - new Date(y.date)));
+  wireScoresBySport[key] = out.slice(0, 32);
   wireScoresTs[key] = Date.now();
 }
 function renderWireSports(){

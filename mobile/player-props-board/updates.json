@@ -1,8 +1,8 @@
 {
-  "build": 246,
+  "build": 247,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 246: CONGO Verified badge ($19.99, lifetime) - midnight-black coin with red diamond in a small circle by your username; purchasable Sundays 1-4pm CT only (fixed timezone, every Sunday forever), swap it in/out anytime in My Badges alongside PSA 10. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "36adbbc5f7cb33a93399689c4587887e61a1dfa98d9be5609f8c8cad5ee07404",
-  "sig": "eP2ZEdsrlj4FfEfZ9xB5PBLljq12R5+JiwTs1dNI3EfqasYonliRovDomPKjNdd+G8UNiXe3HQ//PntxY6ZNcQ=="
+  "notes": "Build 247: Live Wire score strip now fetches the next 8 days - tapping a sport tab (e.g. NFL) shows live games first, then upcoming games soonest-first including next week's slate, with finals last. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "5b5d0553ca6104189fca0a08871ac772c809634eb7cae4ea576351225ecdaacb",
+  "sig": "0jKw4LvXtmfQbG4Ku/HmxTgGg+FIUygD338sUPP2heJeN6scpSDzFaFrCZAAT+k91nKUbFDZsWWrcAJMhxH4mQ=="
 }
