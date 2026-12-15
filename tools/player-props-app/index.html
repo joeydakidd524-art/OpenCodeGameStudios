@@ -8,7 +8,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 125;
+    var BUNDLED_BUILD = 126;
     var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
@@ -308,7 +308,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .cmp-chip .cl{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#8ea6c8;font-weight:700}
   .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#a5f3fc}
   .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(6,10,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
-  .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 10px;cursor:pointer;min-width:58px;min-height:44px;justify-content:center}
+  .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px;cursor:pointer;min-width:50px;min-height:44px;justify-content:center}
   .bottomnav .bic{font-size:21px;line-height:1.1}
   .bottomnav button.nav-on{color:#22d3ee}
   .bottomnav .nav-orb{width:52px;height:52px;min-width:52px;border-radius:16px;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;font-size:23px;font-weight:900;display:flex;align-items:center;justify-content:center;margin-top:-18px;box-shadow:0 8px 20px rgba(34,211,238,.5);border:2px solid rgba(103,210,255,.35)}
@@ -557,12 +557,25 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
 
   /* === Smooth scrolling (all sheets) === */
-  #gamesSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  #gamesSheet,#streamsSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
   body.games-open .card{backdrop-filter:none;-webkit-backdrop-filter:none}
   body.games-open .bar>i{animation-play-state:paused}
 
   /* === Scroll smoothness: no overscroll chaining on the main scroll === */
   body{overscroll-behavior-y:none}
+
+  /* === STREAMS tab (legal watch listings) === */
+  #streamsSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #streamsSheet.hidden{display:none}
+  .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
+  .stream-game{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;padding:13px 14px}
+  .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
+  .stream-side{display:flex;align-items:center;gap:7px;font-size:16px}
+  .stream-logo{width:26px;height:26px;object-fit:contain}
+  .stream-at{color:#67e8f9;font-weight:900}
+  .stream-watch{width:100%;margin-top:10px}
+  .stream-svcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .stream-svc{flex:1 1 30%}
 </style>
 </head>
 <body>
@@ -674,7 +687,7 @@ try{
   <button data-nav="games" class="nav-on"><span class="bic">🏟️</span>Games</button>
   <span class="nav-orb-wrap"><button class="nav-orb" data-nav="home" aria-label="CONGO home">C</button></span>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
-  <button data-nav="news"><span class="bic">📰</span>Wire</button>
+  <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
 </nav>
 <div id="profileSheet" class="hidden">
   <div class="profile-page">
@@ -722,6 +735,13 @@ try{
     <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
+  </div>
+</div>
+<div id="streamsSheet" class="hidden">
+  <div class="games-page">
+    <div class="profile-sec-title" style="font-size:17px">📺 STREAMS</div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Tonight’s games through official broadcasters — nothing extra to load. Tap Watch and you’ll land on the official game page inside CONGO.</div>
+    <div id="streamsBody"><div class="small" style="margin-top:14px">Loading games…</div></div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -798,7 +818,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 125; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 126; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1424,6 +1444,71 @@ document.getElementById("bookList")?.addEventListener("keydown", (e) => {
 document.getElementById("bookList")?.addEventListener("pointerdown", (e) => {
   if (e.target.classList && e.target.classList.contains("book-input")) e.target.focus();
 });
+const STREAM_SERVICES = [
+  { name: "ESPN+", url: "https://www.espn.com/espnplus/" },
+  { name: "Paramount+", url: "https://www.paramountplus.com/" },
+  { name: "Peacock", url: "https://www.peacocktv.com/" },
+  { name: "Max", url: "https://www.max.com/" },
+  { name: "Prime Video", url: "https://www.primevideo.com/" },
+  { name: "YouTube TV", url: "https://tv.youtube.com/" },
+  { name: "NBA.com", url: "https://www.nba.com/" },
+  { name: "NFL.com", url: "https://www.nfl.com/" },
+  { name: "MLB.com", url: "https://www.mlb.com/" }
+];
+function openInAppBrowser(url){
+  if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
+  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
+  window.open(url, "_blank");
+}
+function streamGameURL(cfg, g){
+  const slug = (cfg.path || "").split("/")[1] || "";
+  if (g.id && slug && slug !== "ufc") return "https://www.espn.com/" + slug + "/game/_/gameId/" + g.id;
+  return "https://www.espn.com/" + (slug || "nba") + "/schedule";
+}
+async function renderStreams(){
+  const body = document.getElementById("streamsBody");
+  if (!body) return;
+  const cfg = SPORTS[cur];
+  const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}">${esc(sv.name)}</button>`).join("");
+  let games = [];
+  try{
+    if (!nextBySport[cur]) await fetchNextGames(cur);
+    const nm = nextBySport[cur];
+    const seen = new Set();
+    if (nm && nm.byTeam){
+      for (const tk in nm.byTeam){
+        const e = nm.byTeam[tk];
+        const pair = [String(e.teamId || tk), String(e.oppId || e.opp || "")].sort().join("|");
+        if (seen.has(pair)) continue;
+        seen.add(pair);
+        games.push({
+          id: e.id || "",
+          awayAbbr: e.away ? (e.teamAbbr || "") : (e.oppAbbr || ""),
+          homeAbbr: e.away ? (e.oppAbbr || "") : (e.teamAbbr || ""),
+          awayId: e.away ? (e.teamId || "") : (e.oppId || ""),
+          homeId: e.away ? (e.oppId || "") : (e.teamId || ""),
+          date: e.date, name: e.name || ""
+        });
+      }
+    }
+    games.sort((a,b) => new Date(a.date) - new Date(b.date));
+    games = games.slice(0, 14);
+  }catch(e){}
+  const gamesHtml = games.length ? games.map(g => `<div class="stream-game">
+      <div class="stream-match">
+        <span class="stream-side">${g.awayId ? `<img class="stream-logo" src="${esc(teamLogoURL(cfg, g.awayAbbr, g.awayId))}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(g.awayAbbr || "—")}</b></span>
+        <span class="stream-at">@</span>
+        <span class="stream-side">${g.homeId ? `<img class="stream-logo" src="${esc(teamLogoURL(cfg, g.homeAbbr, g.homeId))}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(g.homeAbbr || "—")}</b></span>
+      </div>
+      <div class="small" style="text-align:center;margin-top:4px">${esc(fmtDate(g.date))}${g.name ? " · " + esc(g.name) : ""}</div>
+      <button type="button" class="act stream-watch" data-stream-url="${esc(streamGameURL(cfg, g))}">▶ Watch</button>
+    </div>`).join("") : `<div class="small">No upcoming games loaded for ${esc(cfg.label)} yet — open the ${esc(cfg.label)} board first, then come back.</div>`;
+  body.innerHTML = `<div class="profile-sec-title" style="margin-top:14px">📅 ${esc(cfg.label)} — next games & where to watch</div><div class="stream-games">${gamesHtml}</div><div class="profile-sec-title" style="margin-top:20px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div><div class="small" style="margin-top:14px">Listings use ESPN schedule data. CONGO doesn’t host video — Watch opens the official broadcaster page in CONGO’s browser. Subscriptions or fees may apply on those services.</div>`;
+}
+document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-stream-url]");
+  if (b) openInAppBrowser(b.dataset.streamUrl);
+});
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
@@ -1608,7 +1693,7 @@ const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
-  const ck = "propsNext.v3." + key;
+  const ck = "propsNext.v4." + key;
   if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 6*3600000) return nextBySport[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
@@ -1626,7 +1711,7 @@ async function fetchNextGames(key){
       const opp = comps[1-i].team && comps[1-i].team.displayName;
       if (!team) continue;
       const k = normName(team);
-      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", oppAbbr: (comps[1-i].team && comps[1-i].team.abbreviation) || "", teamAbbr: (comps[i].team && comps[i].team.abbreviation) || "", away: comps[i].homeAway === "away", teamId: (comps[i].team && comps[i].team.id) || "", oppId: (comps[1-i].team && comps[1-i].team.id) || "", date: ev.date, name: ev.name || "" };
+      if (!map.byTeam[k]) map.byTeam[k] = { opp: opp || "TBD", oppAbbr: (comps[1-i].team && comps[1-i].team.abbreviation) || "", teamAbbr: (comps[i].team && comps[i].team.abbreviation) || "", away: comps[i].homeAway === "away", teamId: (comps[i].team && comps[i].team.id) || "", oppId: (comps[1-i].team && comps[1-i].team.id) || "", date: ev.date, id: ev.id || "", name: ev.name || "" };
     }
   };
   try{
@@ -3326,6 +3411,8 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
   document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
+  document.getElementById("streamsSheet")?.classList.toggle("hidden", tnav !== "streams");
+  if (tnav === "streams") renderStreams();
   document.body.classList.toggle("games-open", tnav === "games");
   if (tnav === "games") renderBooks();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }

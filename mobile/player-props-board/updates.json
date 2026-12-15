@@ -1,6 +1,6 @@
 {
-  "build": 125,
+  "build": 126,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 125: scroll performance pass - removed per-row box shadows and card backdrop-blur from the board paint path, stopped the forever-animating progress bar repaint, and disabled overscroll chaining on the main scroll. Cold-start timings re-verified with the perf harness."
+  "notes": "Build 126: new STREAMS tab - next games for the viewed sport (from cached ESPN schedule data, rendered only on open) with Watch buttons to official broadcaster game pages inside CONGO, plus official streaming-service shortcuts (ESPN+, Paramount+, Peacock, Max, Prime Video, YouTube TV, NBA/NFL/MLB). No embedded video, no extra polling."
 }
