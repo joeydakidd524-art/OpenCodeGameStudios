@@ -1,8 +1,8 @@
 {
-  "build": 157,
+  "build": 158,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 157: offseason card reordered for a better experience - Latest Headlines and Latest Moves now sit directly under the countdown where the long disclaimer used to be; the full offseason context moves to small print at the bottom of the card. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "edabc095cb2ff0ce02e41d4e962c25505df159b2a15f7d2f706fcbaf942609eb",
-  "sig": "GvvEWXqckdcIdp/DI/9l1/JZKDkzn0SWgYeAOxF5rqtF4tOz1R+GNdXH6dVie64zOqYYXtI5CQV6PLhmqxMyQA=="
+  "notes": "Build 158: Offseason HQ now applies to ANY sport - when a league's schedule window is empty and today+tomorrow probes confirm no games, that sport automatically shows the Offseason HQ (countdown/fallback text, latest headlines, latest moves) instead of an empty board, with an OFFSEASON tab badge. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0eeaa96be541d8c5c88873aa96083a92212a094db5eb4820536f80ec19136cd1",
+  "sig": "xbwmay7+Z5JMbaYvv8+FK0mBKCcnTgHJj03oo3FipJpcw/cOFwVVSMO6Q5JhRi/+pMhx/x8GujycmUP7s6NYEw=="
 }
