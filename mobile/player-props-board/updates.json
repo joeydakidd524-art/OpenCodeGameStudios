@@ -1,8 +1,8 @@
 {
-  "build": 232,
+  "build": 233,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 232: Tip Jar moved to the bottom of Profile, directly under the Friends section. Erase my local data now opens an explicit confirmation ('Are you sure you want to erase your data?') with Yes, erase everything / No, keep my data choices instead of the old double-tap. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "4015b6ee7871e834a20d1203eba6e156fd8cf6407805fcb64da445acc388ebe5",
-  "sig": "eMcJNSwO17vQ+6Lh7+qo1lwHoB03FG7t5HuftEN2YylSAIo+cOTcX3/X/MRNooH4+LHCUSwRga+VTq2bOQnQSg=="
+  "notes": "Build 233: Header CONGO wordmark purified - the h1 gradient text-clip (which was lining the black letters with a pale edge) now applies only to the 'Vs Opponent Median Board' span; CONGO itself is solid pure black, extra-bold (900 weight, larger 1.72em sizing, same-color black stroke for thicker glyphs, no stroke/shadow lining), complementing the red diamond. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "7d451e738020ef6107a51dc1bb4ed1d528a5d6005a955fccec8ed58b817f21c5",
+  "sig": "C1IPCVr3rI8Mu/3LB6mNezHwr7JxTFB4M40SjOFv5Jol3Q4KEhD5yalT0BZSJb+Vm+y+vs79AvVpCwIjTVx74w=="
 }
