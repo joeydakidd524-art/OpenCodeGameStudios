@@ -1,8 +1,8 @@
 {
-  "build": 241,
+  "build": 242,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 241: Grabbable persistent scrollbars (14px thumb, no fade) + Odds API key fixes - live odds fetched free-plan-safe first with per-event fallback, historical best-effort; key Save now validates the key and shows credits remaining. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "c83c31dff74cc9af995beef65bf3bd99903ece86b8aa4d52648a47da1fafe604",
-  "sig": "UmxvJviygvCpC3ydWnIgEanD1XKtOznB8XwRYKwxIJdt3UCcjyIjvh6fxhVNHFiw+xVc2mC3LlFQx2m0IjX4Pw=="
+  "notes": "Build 242: Live prices while picking - slip legs with no book data now price at CONGO medians marked est. (payout computes instead of $0.00); opening/switching books in the slip triggers a live odds fetch; board rows show each book's price. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "921bc6be18b95682b9c596bf3c3cf88b9427d906481c105d7ec7097c06a533b7",
+  "sig": "3ecfmu5mkZfAxEoQsw7iB+obszEUcSZ+KVcu3PwZiUkA7MmBxFEc+zgxbS56K7P9gmqrOZOyjDfhtqswErEzuQ=="
 }
