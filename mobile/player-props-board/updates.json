@@ -1,8 +1,8 @@
 {
-  "build": 197,
+  "build": 198,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 197: loading-screen CONGO letters are solid midnight black from first paint to finish (no dim/fade phase), and the red diamond now orbits around the wordmark on a 2.8s rotation (completes at least one full revolution inside the splash minimum display time; reduced-motion respected). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "2174c147f15bb629b1ac1368d61b0255b3de1e6a5e6aa0bce1d3a96eb94ba72f",
-  "sig": "HLRg3U1i9kpeSc1+mHMKP+bm58QJp02IiChcRjtwprLSMcd83Yafm5Bt7AcEjjvUMQZ4FZkqrbz1WTYY8JzWXg=="
+  "notes": "Build 198: friends system - + badge on other users' avatars in live chat (tap to send a friend request over the relay; states: + add, … sent, ✓ friend), Accept/Decline requests and friend list in a new Profile Friends section, friend count under the profile photo, mutual add on accept, remove/cancel propagate to the other device. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "5060301a9ee25871e6657a46335579c2ea4b9b08abc530f6334d69f056474f5a",
+  "sig": "oVy8Gk9k96MhtWavT/dyjc+CtdFNqQfCNloMzUtFMTTZ9IXoNS1HQTStj4lE09Xew81h6FHTMGptYq0m7MTxWw=="
 }

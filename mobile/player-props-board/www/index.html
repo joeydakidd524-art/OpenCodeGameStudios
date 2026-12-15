@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 197;
+    var BUNDLED_BUILD = 198;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -735,6 +735,12 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   #ageSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
   #ageSheet.hidden{display:none}
+
+  #chatMsgs .avatar{position:relative}
+  .friend-plus{position:absolute;top:0;right:0;width:15px;height:15px;border-radius:50%;background:#0891b2;color:#fff;font-size:11px;font-weight:900;line-height:14px;text-align:center;border:1.5px solid #0a0e1a;z-index:3;pointer-events:none}
+  .friend-plus.state-friend{background:#059669}
+  .friend-plus.state-sent{background:#7c3aed;font-size:9px}
+  .friend-plus.state-incoming{background:#f59e0b;color:#111827}
 </style>
 </head>
 <body>
@@ -860,7 +866,7 @@ try{
 <div id="profileSheet" class="hidden">
   <div class="profile-page">
     <div class="profile-head">
-      <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap to change</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
+      <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap to change</div><div id="friendCount" class="small" style="text-align:center;margin-top:6px;font-weight:700">👥 0 friends</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
       <div style="flex:1;min-width:0">
         <div id="profileName" class="profile-name">Fan</div>
         <div id="profileSince" class="small"></div>
@@ -900,6 +906,8 @@ try{
     <div class="profile-sec-title" style="margin-top:22px" data-i18n="myBadgesTitle">🏅 My Badges</div>
     <div id="badgesBox"></div>
     <div id="blockedBox"></div>
+    <div class="profile-sec-title" style="margin-top:22px">👥 Friends</div>
+    <div id="friendsBox"></div>
     <div class="profile-sec-title" style="margin-top:22px">🌐 <span data-i18n="langLabel">Language</span></div>
     <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language"></select>
     <div class="profile-bottom-actions">
@@ -1020,7 +1028,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 197; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 198; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3155,6 +3163,99 @@ function enqueueRemoteMsg(key, payload){
   };
   _chatInboundTimer = setTimeout(drain, 16);
 }
+function loadFriendsData(){
+  try{
+    const d = JSON.parse(localStorage.getItem("pb_friends_v1") || "{}") || {};
+    return { friends: Array.isArray(d.friends) ? d.friends : [], incoming: Array.isArray(d.incoming) ? d.incoming : [], outgoing: Array.isArray(d.outgoing) ? d.outgoing : [] };
+  }catch(e){ return { friends: [], incoming: [], outgoing: [] }; }
+}
+function saveFriendsData(d){ try{ localStorage.setItem("pb_friends_v1", JSON.stringify(d)); }catch(e){} }
+function friendStateOf(m){
+  if (!m || !m.device) return "";
+  try{ if (deviceId() && m.device === deviceId()) return ""; }catch(e){}
+  const d = loadFriendsData();
+  if (d.friends.some(x => x.device === m.device)) return "friend";
+  if (d.outgoing.some(x => x.device === m.device)) return "sent";
+  if (d.incoming.some(x => x.device === m.device)) return "incoming";
+  return "add";
+}
+function publishFriendEvent(kind, toDevice){
+  const key = chatKeyNow || window.__lastChatKey;
+  if (!key) return;
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(e){}
+  publishChatMsg(key, { kind, fromDevice: deviceId(), fromName: myName, toDevice: toDevice || "", ts: Date.now() });
+}
+function applyFriendEvent(payload){
+  const data = loadFriendsData();
+  const fromDev = String(payload.fromDevice || "");
+  const fromName = String(payload.fromName || "Fan").slice(0, 24);
+  if (!fromDev || fromDev === deviceId()) return;
+  if (payload.kind === "friendreq"){
+    if (!data.friends.some(x => x.device === fromDev) && !data.incoming.some(x => x.device === fromDev)) data.incoming.push({ device: fromDev, name: fromName, ts: Date.now() });
+    saveFriendsData(data);
+  } else if (payload.kind === "friendaccept"){
+    if (!data.friends.some(x => x.device === fromDev)) data.friends.push({ device: fromDev, name: fromName, ts: Date.now() });
+    data.outgoing = data.outgoing.filter(x => x.device !== fromDev);
+    saveFriendsData(data);
+  } else if (payload.kind === "frienddecline" || payload.kind === "friendcancel"){
+    data.outgoing = data.outgoing.filter(x => x.device !== fromDev);
+    data.incoming = data.incoming.filter(x => x.device !== fromDev);
+    saveFriendsData(data);
+  } else if (payload.kind === "friendremove"){
+    data.friends = data.friends.filter(x => x.device !== fromDev);
+    saveFriendsData(data);
+  }
+  renderFriends();
+  if (chatKeyNow) renderMsgs();
+}
+function renderFriends(){
+  const data = loadFriendsData();
+  const cnt = document.getElementById("friendCount");
+  if (cnt) cnt.textContent = "👥 " + data.friends.length + (data.friends.length === 1 ? " friend" : " friends");
+  const box = document.getElementById("friendsBox");
+  if (!box) return;
+  let html = "";
+  if (data.incoming.length){
+    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friend requests</b><br>` + data.incoming.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-faccept="${esc(x.device)}" style="padding:0 10px">Accept</button> <button type="button" class="pickbtn" data-fdecline="${esc(x.device)}" style="padding:0 10px">Decline</button>`).join("<br>") + `</div>`;
+  }
+  if (data.friends.length){
+    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friends</b><br>` + data.friends.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-funfriend="${esc(x.device)}" style="padding:0 10px">Remove</button>`).join("<br>") + `</div>`;
+  }
+  if (data.outgoing.length){
+    html += `<div class="small" style="margin-top:6px;opacity:.85">Requests sent: ` + data.outgoing.map(x => esc(x.name || "Fan")).join(", ") + `</div>`;
+  }
+  box.innerHTML = html || `<div class="small" style="margin-top:6px;line-height:1.5">No friends yet — tap the <b>+</b> on a user’s avatar in live chat to send them a friend request.</div>`;
+  box.querySelectorAll("[data-faccept]").forEach(b => b.addEventListener("click", () => {
+    const dev = b.dataset.faccept;
+    const d2 = loadFriendsData();
+    const req = d2.incoming.find(x => x.device === dev);
+    if (req && !d2.friends.some(x => x.device === dev)) d2.friends.push({ device: dev, name: req.name, ts: Date.now() });
+    d2.incoming = d2.incoming.filter(x => x.device !== dev);
+    d2.outgoing = d2.outgoing.filter(x => x.device !== dev);
+    saveFriendsData(d2);
+    publishFriendEvent("friendaccept", dev);
+    renderFriends();
+    if (chatKeyNow) renderMsgs();
+  }));
+  box.querySelectorAll("[data-fdecline]").forEach(b => b.addEventListener("click", () => {
+    const dev = b.dataset.fdecline;
+    const d2 = loadFriendsData();
+    d2.incoming = d2.incoming.filter(x => x.device !== dev);
+    saveFriendsData(d2);
+    publishFriendEvent("frienddecline", dev);
+    renderFriends();
+  }));
+  box.querySelectorAll("[data-funfriend]").forEach(b => b.addEventListener("click", () => {
+    const dev = b.dataset.funfriend;
+    const d2 = loadFriendsData();
+    d2.friends = d2.friends.filter(x => x.device !== dev);
+    saveFriendsData(d2);
+    publishFriendEvent("friendremove", dev);
+    renderFriends();
+    if (chatKeyNow) renderMsgs();
+  }));
+}
 function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;
   const all = loadComments();
@@ -3207,6 +3308,11 @@ function applyRemoteChat(key, payload){
       saveCommentsSoon(all);
       if (chatKeyNow === key) queueChatRender();
     }
+    return;
+  }
+  if (payload.kind === "friendreq" || payload.kind === "friendaccept" || payload.kind === "frienddecline" || payload.kind === "friendcancel" || payload.kind === "friendremove"){
+    if ((payload.toDevice || "") && payload.toDevice !== deviceId()) return;
+    applyFriendEvent(payload);
     return;
   }
   if (payload.kind === "tornado" && payload.fid){
@@ -3287,6 +3393,7 @@ function showBombBlock(){
 function openChat(key, title){
   if (chatKeyNow && chatKeyNow !== key){ try{ publishChatMsg(chatKeyNow, { kind: "presence", device: deviceId(), ts: Date.now(), leave: 1 }); }catch(e){} }
   chatKeyNow = key;
+  window.__lastChatKey = key;
   for (const dev in presenceByDevice) delete presenceByDevice[dev];
   presenceByDevice[deviceId()] = Date.now();
   updateChatViewers();
@@ -3774,7 +3881,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-report="${esc(m.id)}" aria-label="Report and block this user">🚩</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-report="${esc(m.id)}" aria-label="Report and block this user">🚩</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
 }
@@ -3924,7 +4031,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_chat_clear_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 async function initAuth(){
@@ -4365,6 +4472,35 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
     const ow = e.target.closest && e.target.closest("[data-mid]");
     if (ow && ow.dataset.mid){ useOutComment(ow.dataset.mid); e.preventDefault(); return; }
   }
+  const fb = e.target.closest && e.target.closest("[data-friendbtn]");
+  if (fb && chatKeyNow){
+    const dev = fb.dataset.friendbtn || "";
+    const nm = fb.dataset.friendname || "Fan";
+    if (dev){
+      const data = loadFriendsData();
+      if (data.friends.some(x => x.device === dev)){
+        data.friends = data.friends.filter(x => x.device !== dev);
+        saveFriendsData(data);
+        publishFriendEvent("friendremove", dev);
+      } else if (data.outgoing.some(x => x.device === dev)){
+        data.outgoing = data.outgoing.filter(x => x.device !== dev);
+        saveFriendsData(data);
+        publishFriendEvent("friendcancel", dev);
+      } else if (data.incoming.some(x => x.device === dev)){
+        const pn = document.querySelector('[data-nav="profile"]'); if (pn) pn.click();
+        e.preventDefault();
+        return;
+      } else {
+        data.outgoing.push({ device: dev, name: nm, ts: Date.now() });
+        saveFriendsData(data);
+        publishFriendEvent("friendreq", dev);
+      }
+      renderMsgs();
+      renderFriends();
+    }
+    e.preventDefault();
+    return;
+  }
   const rp = e.target.closest && e.target.closest("[data-reply]");
   if (rp && chatKeyNow){
     const allR = loadComments();
@@ -4788,7 +4924,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges(); renderBlockedUsers();
+  renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }
