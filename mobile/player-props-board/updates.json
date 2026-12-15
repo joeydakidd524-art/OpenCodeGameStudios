@@ -1,8 +1,8 @@
 {
-  "build": 218,
+  "build": 219,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 218: Account Balance wallet in Profile - load $5/$10/$25/$50 via secure hosted checkout (same pay-first /pay/success detection as the shop; CONGO never sees card details), spend balance on Premium Chat Shop items from the buy sheet, with a recent-activity ledger. Balance is device-local USD cents for CONGO digital items only (no betting/cash-out/transfer). Go-live: paste Stripe Payment Links into BALANCE_CHECKOUT_URLS (see docs/BALANCE.md). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ec3754295da1b92f7069fe223f7c44767b975b25b626a73884417bc3e18c33c5",
-  "sig": "bGTZGD/2g2+TM2SuhdylysCs4mi4W3ti8hk6qfQ7EyX7crSXggmp0e8m3XkDKmFiPQ9CgpU7IbRkFPSoaclBTQ=="
+  "notes": "Build 219: Tip Jar added in Profile (under Account Balance) - one-time $1/$3/$5/$10 tips to the developer via secure hosted checkout, with a thank-you confirmation and a device-local total-tipped record. Tips don't add balance or unlock items. Go-live: paste Stripe Payment Links into TIP_CHECKOUT_URLS (tip100/tip300/tip500/tip1000), see docs/BALANCE.md. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "27901a33625b2927d6225cf81d1a45aaceec3b3938db337fefe502d16eb04715",
+  "sig": "DTSF9CJbhgNQttKUgbk+vLGCekB75nEc5srk3ULtQ7YuBnWw1WYdmyEwqHNJjaurAZlnN0QChOd4OOlppcrLiQ=="
 }

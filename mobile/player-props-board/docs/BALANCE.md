@@ -38,6 +38,18 @@ cannot be used for betting, transferred between users, or cashed out.
 3. Until the links are pasted, pack buttons show a “being finalized” notice
    and no balance can be loaded — by design, nothing is charged.
 
+## Tip Jar (Profile → ☕ Tip Jar)
+
+One-time voluntary tips to the developer ($1/$3/$5/$10 packs, ids
+`tip100`/`tip300`/`tip500`/`tip1000`). Tips use the same hosted-checkout +
+`/pay/success` flow with `bookId = "store:<tipId>"` and pending id
+`<tipId>` in `pb_store_pending`. On success the app records a device-local
+thank-you total (`pb_tips_v1`: total cents + count). Tips **do not** credit
+Account Balance and **do not** unlock shop items. Go-live: create one Stripe
+Payment Link per tip amount (same confirmation redirect as above) and paste
+URLs into `TIP_CHECKOUT_URLS`. On Google Play, tips must use Play Billing
+(digital content) — see below.
+
 ## Security & platform notes (read before real-money launch)
 
 - **Device-local ledger:** in the sideload build the balance lives in
