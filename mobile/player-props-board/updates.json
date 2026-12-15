@@ -1,8 +1,8 @@
 {
-  "build": 179,
+  "build": 180,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 179: favorite-team picker fixed for every sport incl. offseason - teams are always fetched from ESPN and merged (full college lists via limit=1000: 365 NCAAB / 763 NCAAF), empty results are no longer cached forever (failed fetches retry on reopen), concurrent picker renders are deduped, and a team search box filters the big college lists (first 200 shown unfiltered). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "6ae00c57aedd4b107457a4b8c3f51230508b462fbbe51e8a8dd4b8918e856ce4",
-  "sig": "w1ElFXWuZdCjrqYPaU3t9JS1Zmgblfo7SpizD2a5WhrJ91pummdswMBg1LLDHXBkWDgVk4V+x5jgzOryRzcK7g=="
+  "notes": "Build 180: PSA 10 Gem Slab First Edition repriced to $29.99 (lifetime badge, purchase window to Dec 15, 2027 unchanged). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "29458c388ea4e7f2c7298573daef383464773e9f292dc6267713fd0e15a8db58",
+  "sig": "MBk3lF4BfBNEl48dsW5v2soaBO6zWXZfKEnRZ0ajKp+cJ2Hw3JCoQpbWpNR2Jc7dbAxkUEf+0fSMU+s/8jqQNg=="
 }

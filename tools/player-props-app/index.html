@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 179;
+    var BUNDLED_BUILD = 180;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -999,7 +999,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 179; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 180; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3203,7 +3203,7 @@ function closeChat(){
 const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$0.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
-  { id: "psa10", name: "PSA 10 Gem Slab First Edition", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
+  { id: "psa10", name: "PSA 10 Gem Slab First Edition", price: "$29.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
   { id: "crown", name: "OKC Thunder", price: "$1.99", purpose: "Unleash the tornado: a spinning funnel rips vertically through the chat and re-scrambles every live comment into a new order for the whole room. One charge per storm." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
