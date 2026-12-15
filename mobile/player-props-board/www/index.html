@@ -604,6 +604,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .off-news-item{display:block;padding:10px 2px;border-bottom:1px solid rgba(103,210,255,.12);color:inherit;text-decoration:none}
   .off-news-item b{font-size:14px;line-height:1.4}
   .off-move{padding:7px 2px;border-bottom:1px solid rgba(103,210,255,.08);font-size:13px;line-height:1.5}
+
+  .ufc-lead-row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}
+  .ufc-lead-row b{color:#67e8f9;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -674,6 +677,7 @@ try{
   </section>
 
   <section class="card" id="boardCard">
+    <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
     <div class="controls">
       <button class="act" id="reload">↻ Reload live data</button>
       <label>Market
@@ -689,6 +693,10 @@ try{
           <option value="lowline">Lowest line</option>
           <option value="meetings">Most meetings</option>
           <option value="name">Player A–Z</option>
+          <option value="wins" data-ufc-only="1">🏆 Most wins</option>
+          <option value="losses" data-ufc-only="1">📉 Most losses</option>
+          <option value="winpct" data-ufc-only="1">🎯 Best win %</option>
+          <option value="fights" data-ufc-only="1">🥋 Most fights</option>
         </select>
       </label>
       <div class="search-wrap"><input type="search" id="q" placeholder="Search player or team…" aria-label="Search player or team" autocomplete="off"><div id="searchSuggest" class="search-suggest" hidden></div></div>
@@ -850,7 +858,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 144; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 145; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -992,7 +1000,7 @@ function buildTabs(){
     b.className = "tab" + (k===cur ? " on" : "");
     b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + (cfg.offseason ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
-    b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); loadSport(false); } };
+    b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc"){ const ss = $("sort"); if (ss) ss.value = "wins"; } loadSport(false); } };
     nav.appendChild(b);
   });
 }
@@ -1169,6 +1177,14 @@ function parseUfcEvent(detail, event){
       if (judge != null) stats.judge = judge;
       if (subs.length) stats.rounds = subs.length;
       else { const rc = (c.details || []).filter(x=>x.type && x.type.text === "Round Start").length; if (rc) stats.rounds = rc; }
+      try{
+        const detTxt = (c.details || []).map(x => ((x.type && x.type.text) || "") + " " + (x.text || "")).join(" | ");
+        if (comp.winner){
+          if (/submission/i.test(detTxt)) stats.sub = 1;
+          else if (/tko|knockout|\bko\b/i.test(detTxt)) stats.ko = 1;
+          else if (/decision/i.test(detTxt)) stats.dec = 1;
+        }
+      }catch(e){}
       stats.win = comp.winner ? 1 : 0;
       out.push({ id, name: ath.displayName || "Unknown", team: div, opp, stats, date: event.date, headshot: (ath.headshot && ath.headshot.href) || "" });
     });
@@ -2620,6 +2636,18 @@ function buildRows(){
       return vals.length ? { key: mm.key, label: mm.label, med: medianOf(vals.slice(-10)) } : null;
     }).filter(Boolean) : [];
     const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1 || _effTeam !== player.team;
+    let _career = null;
+    if (cfg.custom === "ufc"){
+      let _w = 0, _l = 0, _ko = 0, _sub = 0, _rTot = 0, _rN = 0;
+      const _seqRes = [];
+      for (const gm of player.games){
+        const s = gm.stats || {};
+        if (s.win === 1){ _w++; _seqRes.push("W"); if (s.ko) _ko++; if (s.sub) _sub++; }
+        else if (s.win === 0){ _l++; _seqRes.push("L"); }
+        if (typeof s.rounds === "number"){ _rTot += s.rounds; _rN++; }
+      }
+      _career = { w: _w, l: _l, fights: _seqRes.length, winPct: _seqRes.length ? Math.round(_w / _seqRes.length * 1000) / 10 : 0, ko: _ko, sub: _sub, avgRounds: _rN ? Math.round(_rTot / _rN * 10) / 10 : 0, streak: _seqRes.slice(-10).join(" ") };
+    }
     for (const m of cfg.markets){
       const seq = [];
       for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
@@ -2671,7 +2699,7 @@ const needBase = 0;
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "" });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -2681,6 +2709,8 @@ const needBase = 0;
 function fillMarkets(){
   const sel = $("market"); sel.innerHTML = "";
   SPORTS[cur].markets.forEach(m=>{ const o=document.createElement("option"); o.value=m.key; o.textContent=m.label; sel.appendChild(o); });
+  const sortSel = $("sort");
+  if (sortSel) [...sortSel.options].forEach(o => { o.style.display = (o.dataset && o.dataset.ufcOnly && cur !== "ufc") ? "none" : ""; });
 }
 function fillTeams(){
   const sel = $("team"); const curV = sel.value;
@@ -3260,7 +3290,36 @@ function searchSuggestions(){
     render();
   }));
 }
+function renderUfcLeaderboard(){
+  const el = document.getElementById("ufcLeaderboard");
+  if (!el) return;
+  if (cur !== "ufc"){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const byId = new Map();
+  rowsCache.filter(r => r.market === "win").forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
+  const fighters = [...byId.values()].filter(r => (r.careerFights || 0) >= 3);
+  if (!fighters.length){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const byWins = [...fighters].sort((a,b) => (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name)).slice(0, 8);
+  const byLosses = [...fighters].sort((a,b) => (b.careerL||0)-(a.careerL||0) || (a.careerWinPct||0)-(b.careerWinPct||0)).slice(0, 5);
+  const byPct = fighters.filter(r => (r.careerFights||0) >= 5).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerW||0)-(a.careerW||0)).slice(0, 5);
+  const rowLine = (r, nums) => `<button type="button" class="ufc-lead-row" data-ufc-fighter="${esc(r.name)}"><span>${esc(r.name)}</span><b>${esc(nums)}</b></button>`;
+  el.innerHTML = `<div class="profile-sec-title">🏆 UFC Leaderboard — most wins</div>`
+    + byWins.map((r,i) => rowLine(r, `#${i+1} · ${r.careerW}W–${r.careerL}L · ${r.careerWinPct}%`)).join("")
+    + `<div class="profile-sec-title" style="margin-top:14px">📉 Most losses</div>`
+    + byLosses.map((r,i) => rowLine(r, `#${i+1} · ${r.careerL}L · ${r.careerW}W–${r.careerL}L`)).join("")
+    + `<div class="profile-sec-title" style="margin-top:14px">🎯 Best win rate (5+ fights)</div>`
+    + byPct.map((r,i) => rowLine(r, `#${i+1} · ${r.careerWinPct}% · ${r.careerW}W–${r.careerL}L`)).join("")
+    + `<div class="small" style="margin-top:8px">Tap a fighter to filter the board to them. Records built from the ~200 UFC events in CONGO’s window.</div>`;
+  el.classList.remove("hidden");
+}
+document.getElementById("ufcLeaderboard")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-ufc-fighter]");
+  if (!b) return;
+  const q = document.getElementById("q");
+  if (q){ q.value = b.dataset.ufcFighter; q.dispatchEvent(new Event("input", { bubbles: true })); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 function render(){
+  renderUfcLeaderboard();
   const market = $("market").value;
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
@@ -3277,6 +3336,10 @@ function render(){
     if (sort==="line") return b.line - a.line;
     if (sort==="lowline") return a.line - b.line;
     if (sort==="meetings") return (b.vsOppN || 0) - (a.vsOppN || 0) || ((b.vsOppAvg || 0) - (a.vsOppAvg || 0));
+    if (sort==="wins") return (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name);
+    if (sort==="losses") return (b.careerL||0)-(a.careerL||0) || (b.careerW||0)-(a.careerW||0) || a.name.localeCompare(b.name);
+    if (sort==="winpct") return (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerFights||0)-(a.careerFights||0);
+    if (sort==="fights") return (b.careerFights||0)-(a.careerFights||0) || (b.careerW||0)-(a.careerW||0);
     if (sort==="name") return a.name.localeCompare(b.name);
     return (b.vsOppAvg || 0) - (a.vsOppAvg || 0);
   });
@@ -3293,12 +3356,12 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
+      <td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : "")}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="small">🥋 ${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} fights${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} rounds` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
       <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
-      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`}</td>
+      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : (SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
       `;
     tbody.appendChild(tr);
   });

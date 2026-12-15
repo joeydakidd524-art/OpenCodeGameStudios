@@ -1,8 +1,8 @@
 {
-  "build": 144,
+  "build": 145,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 144: streaming services moved to the top of the STREAMS page for instant quick access (visible immediately while today's games pull), with the ESPN listings below and fresh Refresh. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "554ab665af0eb25b18f903d38809c3875e0b61250e3b45691f93d181f054cfd9",
-  "sig": "BLlWIRbkhXPGvjnrc5iPoTAAwZC+hKsmluEGIVXEmOIu9FFVnCxh7kV2yTRctqvi0SxQJPhyzqLT5wPyN1M6+w=="
+  "notes": "Build 145: UFC overhaul - fighter leaderboard (most wins, most losses, best win rate) with tap-to-filter, career W-L/winrate/fights/KO-SUB/avg-rounds/last-10 streak on every fighter row, finish-method parsing (KO/SUB/DEC), and UFC sorts (Most wins default, Most losses, Best win rate, Most fights). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "abb44bf7961858d4755d009deba162b85d67cb71612774eb9c0ae1cc0f548c2b",
+  "sig": "IxX3ZhBtz3tm8EdHGXmDphOzPtpaHq7NvQlYAPLWFlUDurU5cAgrtDG0E85SAz/myOSmytcmP9q+k3dfe3S8bg=="
 }
