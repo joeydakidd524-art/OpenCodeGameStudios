@@ -1,8 +1,8 @@
 {
-  "build": 186,
+  "build": 187,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 186: bottom tab bar no longer shows during the loading splash for returning (saved-login) users - splash raised above the tab bar (z-index 2100) and nav stays hidden until the splash node is removed.",
-  "sha256": "e5d89ed829f02705f8578b4565afb8728bdbf1fedfdfe4db3cd11b6bf2eedde4",
-  "sig": "H4qf/EirD0dL+V/EJ/fJeuyEmcjMQfWyrWpUzM3jjein2msxDTY36cz3VVHxSyw4vjseWysSB49CdANovrVkkQ=="
+  "notes": "Build 187: splash (loading screen) red diamond pulled tight against the CONGO word and redesigned as a faceted low-cut gem (flat table crown, wide girdle, pointed pavilion) in all CONGO wordmarks.",
+  "sha256": "89d9d5ec3c7728c354b0b456822d28b894e96be5053abc7609d1cd5c9c7a2106",
+  "sig": "YpLqF+d4ZCObrzOZ6R0Rc4hrKfyCZa+4xbQqI2ZZDSWeMSfz3MV65H4gG7dm2KOegaYLolo5hUbHIp4xMJzwiw=="
 }
