@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 187;
+    var BUNDLED_BUILD = 188;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -948,7 +948,7 @@ try{
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
     <div id="premiumTray" class="hidden"></div>
-    <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
+    <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
   </div>
 </div>
 <div id="namePicker" class="hidden">
@@ -1000,7 +1000,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 187; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 188; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3037,11 +3037,21 @@ function isBlockedText(s){
   const raw = String(s || "");
   if (/(https?:\/\/|www\.|\.(com|net|org|io|xyz|top|club)\b)/i.test(raw)) return true;
   const t = normalizeForFilter(raw);
-  const collapsed = t.replace(/[^a-z0-9]/g, "");
+  /* Standalone profane words in any language context (word boundaries only — benign words that merely contain a letter run, in any language, are never blocked). */
   for (const w of PROFANITY_WORDS){
-    if (collapsed.includes(w)) return true;
     if (new RegExp("(^|[^a-z])" + w + "([^a-z]|$)").test(t)) return true;
   }
+  /* Punctuated / spaced-out evasion ("f.u.c.k", "f u c k") via token equality — never substring matching inside longer words. */
+  const toks = t.split(/[^a-z0-9]+/).filter(Boolean);
+  let run = "";
+  for (const tok of toks){
+    if (PROFANITY_WORDS.includes(tok)) return true;
+    if (tok.length === 1){ run += tok; if (PROFANITY_WORDS.includes(run)) return true; }
+    else run = "";
+  }
+  /* Long profane words embedded by concatenation (e.g. "motherfucker") — short words excluded to avoid false positives on names/words in any language. */
+  const collapsed = toks.join("");
+  for (const w of PROFANITY_WORDS){ if (w.length >= 6 && collapsed.includes(w)) return true; }
   return false;
 }
 function chatTopic(key){ return "congo-" + String(key || "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-v1"; }
@@ -3652,7 +3662,7 @@ function renderMsgs(){
     if (m.premium && BADGE_IDS.includes(m.premium) && badgeOk(m.premium)) badgeIds.push(m.premium);
     const metaIcons = badgeIds.map(bid => premiumSvg(bid, 15)).join("") + (flair && !badgeIds.includes(flair) ? premiumSvg(flair, 15) : "");
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
-    const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${richText(m.text)}</div>`;
+    const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : `<div class="bubble-text" dir="auto">${richText(m.text)}</div>`;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
@@ -3660,7 +3670,7 @@ function renderMsgs(){
         }).join("");
     if (m.out){
       const outAnim = (m.outAt && Date.now() - m.outAt < 1600) ? " out-anim" : "";
-      return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
+      return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
     return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button></div></div>`;
@@ -3968,7 +3978,7 @@ async function submitAuth(){
   const user = (userEl.value || "").trim();
   const pw = pwEl.value || "";
   if (mode === "create"){
-    if (!/^[A-Za-z0-9_.\-]{3,15}$/.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only.");
+    if (!/^[\p{L}\p{N}_.\-]{3,15}$/u.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only.");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
     const recVal = ((document.getElementById("authRecovery") || {}).value || "").trim();
@@ -3983,7 +3993,7 @@ async function submitAuth(){
     return finishAuth(user);
   }
   if (mode === "setpw"){
-    if (normName(user) !== normName(authExistingName()) && !/^[A-Za-z0-9_.\-]{3,15}$/.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only (or keep your current name).");
+    if (normName(user) !== normName(authExistingName()) && !/^[\p{L}\p{N}_.\-]{3,15}$/u.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only (or keep your current name).");
     if (pw.length < 6) return authError("Password must be at least 6 characters.");
     if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
     const recVal2 = ((document.getElementById("authRecovery") || {}).value || "").trim();

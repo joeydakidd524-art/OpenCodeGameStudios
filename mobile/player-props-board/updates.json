@@ -1,8 +1,8 @@
 {
-  "build": 187,
+  "build": 188,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 187: splash (loading screen) red diamond pulled tight against the CONGO word and redesigned as a faceted low-cut gem (flat table crown, wide girdle, pointed pavilion) in all CONGO wordmarks.",
-  "sha256": "89d9d5ec3c7728c354b0b456822d28b894e96be5053abc7609d1cd5c9c7a2106",
-  "sig": "YpLqF+d4ZCObrzOZ6R0Rc4hrKfyCZa+4xbQqI2ZZDSWeMSfz3MV65H4gG7dm2KOegaYLolo5hUbHIp4xMJzwiw=="
+  "notes": "Build 188: no language is barred from chat - profanity filter redesigned language-fair (word-boundary + token-equality/spaced-evasion + long-word concatenation only; benign foreign words and names containing letter runs like Dickinson/Hancock no longer bombed), unicode usernames allowed (any script's letters/numbers), chat input and bubbles use dir=auto for correct RTL (Arabic/Hebrew) display. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "b445c7d61fce42fa19910d9d0cfd534b285621dcaeca863d3beb2ccde686c22d",
+  "sig": "4nyys7FeL18VaIPQWFvKEgJluGT4PzKBnBtZUA/0fVp0cFLFhu3X0h0d5E52BkY+psw9KcORf9OE1jJSCV2APg=="
 }
