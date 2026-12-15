@@ -55,6 +55,10 @@ jobs:
           UPLOAD_KEY_ALIAS   : ${{ secrets.UPLOAD_KEY_ALIAS }}
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
+          
+          cd ..
+          npx --yes pnpm@10 install --frozen-lockfile
+          cd android
           chmod +x gradlew
           ./gradlew bundleRelease
 
