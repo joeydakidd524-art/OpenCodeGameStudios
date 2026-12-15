@@ -1,0 +1,60 @@
+# AdMob integration (banner + interstitial on Oddsmaker)
+
+CONGO has a complete AdMob integration wired for the **Play Store (Gradle/Capacitor) build**:
+banner ads while the Oddsmaker tab is open, and an interstitial at a natural break
+(leaving Oddsmaker after real browsing, frequency-capped in JS).
+
+## What is implemented
+
+- **Native AdMobManager** (`android/app/src/main/java/com/playerpropsboard/app/AdMobManager.java`)
+  - `MobileAds.initialize` + UMP consent update/form (EEA/UK) at app start
+  - Anchored adaptive **banner** pinned to the bottom of MainActivity; the WebView gets a
+    bottom margin while the banner is visible so the in-app bottom nav is never covered
+  - **Interstitial** preloaded silently; shown only via `adsShowInterstitial()`
+- **Bridge** (`CongoNative` in MainActivity): `adsSetBannerVisible(unitId, visible)`,
+  `adsLoadInterstitial(unitId)`, `adsShowInterstitial()`
+- **JS policy** (`www/index.html`, ADMOB block): banner shows exactly while Oddsmaker is open;
+  interstitial only after ≥20s dwell in Oddsmaker, at most once per visit and at most
+  once per 3 minutes (`pb_ad_last_interstitial`)
+- **Gradle**: `implementation 'com.google.android.gms:play-services-ads:23.6.0'` in
+  `android/app/build.gradle`; manifest carries the AdMob APPLICATION_ID meta-data
+- **Sideload APK**: compiles a no-op stub of AdMobManager (the Ads AAR tree — 10+ artifacts
+  plus resource/manifest merging — cannot be hand-linked safely with the on-device
+  javac/d8/aapt2 pipeline, and a broken merge would crash the shipped app). JS calls are
+  guarded, so the sideload runs identically with ads silently disabled.
+
+## Test ad units (current defaults — safe to ship/test with)
+
+Google's official test units are in place, so internal testing shows test ads and never
+risks account validity:
+
+| Slot | ID |
+|---|---|
+| App ID (manifest meta-data) | `ca-app-pub-3940256099942544~3347511713` |
+| Banner unit (JS `ADMOB_BANNER_UNIT`) | `ca-app-pub-3940256099942544/6300978111` |
+| Interstitial unit (JS `ADMOB_INTERSTITIAL_UNIT`) | `ca-app-pub-3940256099942544/1033173712` |
+
+## Owner checklist before earning revenue
+
+1. Create an AdMob account; register the app (`com.playerpropsboard.app`) on AdMob.
+2. Create a **Banner** ad unit and an **Interstitial** ad unit.
+3. Paste the real IDs:
+   - App ID → `APPLICATION_ID` meta-data in BOTH `android/app/src/main/AndroidManifest.xml`
+     and the manifest heredoc in `build-device-apk.sh`
+   - Banner/interstitial units → `ADMOB_BANNER_UNIT` / `ADMOB_INTERSTITIAL_UNIT` in `www/index.html`
+   - Re-sign `updates.json` after any `www/index.html` change (existing workflow)
+4. Publish a **hosted privacy policy URL** (required by Play + AdMob; must disclose
+   AdMob data collection: advertising ID, device/IP, ad interactions).
+5. In Play Console: complete the **ads declaration** ("contains ads") and the
+   **Data Safety** section (AdMob collects device/advertising IDs for ads/analytics).
+6. Keep the app's 18+ positioning: gambling-related content must be declared
+   accordingly in Play Console content rating; AdMob may serve restricted gambling
+   creatives only to eligible adult traffic — do not enable "Google ads for kids/families".
+7. Build the `.aab` with desktop Android Studio (existing Play workflow) — the Gradle
+   build is what actually links the Ads SDK and earns revenue. Verify with an internal
+   testing track first (test ads appear until real unit IDs are swapped in).
+
+## Notes
+
+- Never click your own live ads; use test units/internal test devices ad inspector while testing.
+- Revenue only starts after step 3 + a production Play release of the Gradle build.

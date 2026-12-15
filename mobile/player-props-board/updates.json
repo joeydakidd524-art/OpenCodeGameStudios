@@ -1,8 +1,8 @@
 {
-  "build": 175,
+  "build": 176,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 175: PSA 10 Gem Slab renamed PSA 10 Gem Slab First Edition (same lifetime-badge attributes and Dec 15, 2027 purchase window). Shop buy buttons are now pinned evenly to the bottom of every card. Flame Baller reworked into Kobe's Revenge ($9.99 lifetime badge): black mamba coiled around a clenched hand with an intense stare, badge next to your name in chat (show/take-out in My Badges like other badges), and owner-only glowing rare-purple comment text. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "3c8bbaf7af1595cd23291a4f88b9211b18cbf1262337a65a6c3090ff34edfae8",
-  "sig": "pIDuAdrPROexX5a+umUgOoEJQYEydMgrUKZcwXmnqc7+Pd27Cq6CPgaysfxbKmWUzuiOlW0fupJ/nAnoJxIICQ=="
+  "notes": "Build 176: AdMob integration wired for the Play Store build - native AdMobManager (banner with WebView inset + preloaded interstitial + UMP consent), JS Oddsmaker hooks (banner only while Oddsmaker is open; interstitial only after 20s dwell, max once per visit and once per 3 min), Google TEST ad units until the owner pastes real IDs (docs/ADMOB.md). Sideload APK compiles a no-op stub so it runs identically without ads; revenue starts with the Play AAB. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "77107dc4f5478d03a41e351a8f07f1ed38628b70b750118b07da805fd013f685",
+  "sig": "414FpERR/lHm3/BarYMJ9eJfxnYoUR32TMmEqtZAotTBzwuHR8R6e5xWxJSkbQF9S1I0fQ/ciUFQz1C+PDfwVg=="
 }

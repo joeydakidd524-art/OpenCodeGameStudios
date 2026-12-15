@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        try { AdMobManager.init(this); } catch (Exception ignored) {}
         EdgeToEdge.enable(this);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         try {
@@ -76,6 +77,18 @@ public class MainActivity extends BridgeActivity {
                         ArticleActivity.storeSuccessSession = "";
                         return r;
                     } catch (Exception e) { return ""; }
+                }
+                @android.webkit.JavascriptInterface
+                public void adsSetBannerVisible(String unitId, boolean visible) {
+                    try { AdMobManager.setBannerVisible(MainActivity.this, unitId, visible); } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
+                public void adsLoadInterstitial(String unitId) {
+                    try { AdMobManager.loadInterstitial(MainActivity.this, unitId); } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
+                public void adsShowInterstitial() {
+                    try { AdMobManager.showInterstitialIfReady(MainActivity.this); } catch (Exception ignored) {}
                 }
             }, "CongoNative");
         } catch (Exception ignored) {}

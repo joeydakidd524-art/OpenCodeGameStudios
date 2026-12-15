@@ -52,6 +52,7 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:allowBackup="false"
         android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config">
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -196,12 +197,22 @@ public class MainActivity extends Activity {
                     return r;
                 }catch(Exception e){ return ""; }
             }
+            @android.webkit.JavascriptInterface public void adsSetBannerVisible(String unitId, boolean visible){
+                try{ AdMobManager.setBannerVisible(MainActivity.this, unitId, visible); }catch(Exception ignored){}
+            }
+            @android.webkit.JavascriptInterface public void adsLoadInterstitial(String unitId){
+                try{ AdMobManager.loadInterstitial(MainActivity.this, unitId); }catch(Exception ignored){}
+            }
+            @android.webkit.JavascriptInterface public void adsShowInterstitial(){
+                try{ AdMobManager.showInterstitialIfReady(MainActivity.this); }catch(Exception ignored){}
+            }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
         web.getSettings().setDisplayZoomControls(false);
         web.getSettings().setTextZoom(100);
         web.loadUrl("file:///android_asset/index.html");
         setContentView(web);
+        try{ AdMobManager.init(this); }catch(Exception ignored){}
     }
     @Override protected void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
@@ -592,10 +603,24 @@ public class ArticleActivity extends Activity {
     }
 }
 EOF
-javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
+cat > "$WORK/src/com/playerpropsboard/app/AdMobManager.java" <<'EOF'
+package com.playerpropsboard.app;
+import android.app.Activity;
+/* Sideload stub: the Ads SDK AAR tree (>=10 artifacts + res/manifest merging) cannot be
+   hand-linked safely by this javac/d8/aapt2 pipeline. The Play (Gradle/Capacitor) build
+   compiles the real AdMobManager.java instead. All calls no-op so the app runs identically. */
+public final class AdMobManager {
+    private AdMobManager() {}
+    public static void init(Activity activity) {}
+    public static void setBannerVisible(Activity activity, String unitId, boolean visible) {}
+    public static void loadInterstitial(Activity activity, String unitId) {}
+    public static void showInterstitialIfReady(Activity activity) {}
+}
+EOF
+javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 177 --version-name 3.157 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 178 --version-name 3.158 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

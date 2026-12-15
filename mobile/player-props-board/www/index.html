@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 175;
+    var BUNDLED_BUILD = 176;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1018,7 +1018,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 175; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 176; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4521,9 +4521,46 @@ function showProfile(){
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
 }
 
+const ADMOB_BANNER_UNIT = "ca-app-pub-3940256099942544/6300978111"; /* Google TEST banner — owner: replace with the real AdMob unit ID at Play launch (docs/ADMOB.md) */
+const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-3940256099942544/1033173712"; /* Google TEST interstitial */
+const ADMOB_MIN_DWELL_MS = 20000, ADMOB_MIN_GAP_MS = 180000;
+let _adsOddsOpen = false, _adsOddsOpenedAt = 0, _adsShownThisOpen = false;
+function adsBridge(){ try{ return window.CongoNative || null; }catch(e){ return null; } }
+function adsOddsOpened(){
+  const b = adsBridge();
+  if (!b || typeof b.adsSetBannerVisible !== "function") return;
+  try{
+    if (!_adsOddsOpen){ _adsOddsOpenedAt = Date.now(); _adsShownThisOpen = false; }
+    _adsOddsOpen = true;
+    b.adsSetBannerVisible(ADMOB_BANNER_UNIT, true);
+    if (typeof b.adsLoadInterstitial === "function") b.adsLoadInterstitial(ADMOB_INTERSTITIAL_UNIT);
+  }catch(e){}
+}
+function adsOddsClosed(){
+  const b = adsBridge();
+  const wasOpen = _adsOddsOpen;
+  _adsOddsOpen = false;
+  const openedAt = _adsOddsOpenedAt;
+  _adsOddsOpenedAt = 0;
+  if (!b) return;
+  try{ if (typeof b.adsSetBannerVisible === "function") b.adsSetBannerVisible(ADMOB_BANNER_UNIT, false); }catch(e){}
+  if (!wasOpen || _adsShownThisOpen) return;
+  if (Date.now() - openedAt < ADMOB_MIN_DWELL_MS) return;
+  let last = 0;
+  try{ last = parseInt(localStorage.getItem("pb_ad_last_interstitial") || "0", 10) || 0; }catch(e){}
+  if (Date.now() - last < ADMOB_MIN_GAP_MS) return;
+  try{
+    if (typeof b.adsShowInterstitial === "function"){
+      _adsShownThisOpen = true;
+      try{ localStorage.setItem("pb_ad_last_interstitial", String(Date.now())); }catch(e){}
+      b.adsShowInterstitial();
+    }
+  }catch(e){}
+}
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   if (window.__needAuth) return;
   const tnav = b.dataset.nav;
+  if (tnav === "games") adsOddsOpened(); else adsOddsClosed();
   closeProfile();
   document.getElementById("gamePreview")?.classList.add("hidden");
   document.getElementById("playerDetail")?.classList.add("hidden");
