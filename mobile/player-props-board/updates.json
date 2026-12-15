@@ -1,8 +1,8 @@
 {
-  "build": 248,
+  "build": 249,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 248: Send CONGO balance to other users (from their profile popup) - debit-first from loaded balance only, accept-to-credit, replay protection; fraud strikes synced device-wide (1st strike = 3-day money lock, 2nd = account taken) with alerts. Bet slip removed entirely. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "e5849e10d9666f9fb508a35af7b286b4e4566668f22409c16dc1c2f5686023fd",
-  "sig": "xxC5umHDlxAmEaOS3pDY3pcjEH4TiU8unGbBt0mjFbTmwxoz9vlGcNOjGbgMbLsEY13Cm6kP4XkeZEctYgOjJQ=="
+  "notes": "Build 249: Floating mini stream player - Watch now opens the official broadcast in a draggable mini window inside CONGO (expand ⤢ / close ✕, back button aware) so you can keep browsing boards, chat and Wire while a game plays. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "b18f5a22de04c38de32b9847366b291b04b6e817695acf0882c11f31b70d9ed7",
+  "sig": "wNX5GF02a7vqVIsIdOHv3Ofgm9r9XXMN+Fzgfp1y8B+Qmit0a2L+fPl8t2BP1qpQDCY8/vzXr6H+Wf4bqSU0qA=="
 }

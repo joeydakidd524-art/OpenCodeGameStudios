@@ -6,6 +6,11 @@ import com.getcapacitor.BridgeActivity;
 
 public class MainActivity extends BridgeActivity {
 
+    private android.widget.FrameLayout miniRoot;
+    private android.webkit.WebView miniWeb;
+    private boolean miniExpanded = false;
+    private int miniW = 0, miniH = 0, miniEnd = 0, miniBottom = 0;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -118,7 +123,147 @@ public class MainActivity extends BridgeActivity {
                 public void adsShowInterstitial() {
                     try { AdMobManager.showInterstitialIfReady(MainActivity.this); } catch (Exception ignored) {}
                 }
+                @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
+                    if (url == null || !url.startsWith("https://")) return;
+                    try{ runOnUiThread(() -> showMiniStream(url, title)); }catch(Exception ignored){}
+                }
+                @android.webkit.JavascriptInterface public void closeMiniStream(){
+                    try{ runOnUiThread(() -> hideMiniStream()); }catch(Exception ignored){}
+                }
             }, "CongoNative");
         } catch (Exception ignored) {}
+    }
+
+    private int miniDp(float v){ return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+    private void toggleMiniExpand(){
+        try{
+            if (miniRoot == null) return;
+            android.view.View cardV = (android.view.View) miniRoot.getTag();
+            if (cardV == null) return;
+            android.widget.FrameLayout.LayoutParams lp = (android.widget.FrameLayout.LayoutParams) cardV.getLayoutParams();
+            if (!miniExpanded){
+                lp.width = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                lp.height = android.view.ViewGroup.LayoutParams.MATCH_PARENT;
+                lp.gravity = android.view.Gravity.FILL;
+                lp.setMargins(0, 0, 0, 0);
+                miniExpanded = true;
+            } else {
+                lp.width = miniW; lp.height = miniH;
+                lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+                lp.setMargins(0, 0, miniEnd, miniBottom);
+                miniExpanded = false;
+            }
+            cardV.setLayoutParams(lp);
+        }catch(Exception ignored){}
+    }
+    private void hideMiniStream(){
+        try{
+            if (miniWeb != null){ try{ miniWeb.loadUrl("about:blank"); }catch(Exception ignored){} try{ miniWeb.destroy(); }catch(Exception ignored){} miniWeb = null; }
+            if (miniRoot != null && miniRoot.getParent() != null){ ((android.view.ViewGroup) miniRoot.getParent()).removeView(miniRoot); }
+            miniRoot = null; miniExpanded = false;
+        }catch(Exception ignored){}
+    }
+    private void showMiniStream(String url, String title){
+        try{
+            hideMiniStream();
+            android.view.ViewGroup root = (android.view.ViewGroup) findViewById(android.R.id.content);
+            if (root == null) return;
+            miniRoot = new android.widget.FrameLayout(this);
+            miniRoot.setLayoutParams(new android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT));
+            android.widget.LinearLayout card = new android.widget.LinearLayout(this);
+            card.setOrientation(android.widget.LinearLayout.VERTICAL);
+            android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
+            cardBg.setColor(0xFF0B1020); cardBg.setCornerRadius(miniDp(14)); cardBg.setStroke(miniDp(1), 0xFF334155);
+            card.setBackground(cardBg);
+            android.widget.LinearLayout head = new android.widget.LinearLayout(this);
+            head.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+            head.setGravity(android.view.Gravity.CENTER_VERTICAL);
+            head.setPadding(miniDp(10), 0, miniDp(4), 0);
+            android.graphics.drawable.GradientDrawable headBg = new android.graphics.drawable.GradientDrawable();
+            headBg.setColor(0xFF141A29); headBg.setCornerRadii(new float[]{miniDp(14), miniDp(14), miniDp(14), miniDp(14), 0, 0, 0, 0});
+            head.setBackground(headBg);
+            android.widget.TextView ttl = new android.widget.TextView(this);
+            ttl.setText(title == null || title.trim().isEmpty() ? "Stream" : title);
+            ttl.setTextColor(0xFFFFFFFF); ttl.setTextSize(12); ttl.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+            ttl.setSingleLine(true); ttl.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            head.addView(ttl, new android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+            final android.widget.TextView expBtn = new android.widget.TextView(this);
+            expBtn.setText("⤢"); expBtn.setTextColor(0xFFFFFFFF); expBtn.setTextSize(16); expBtn.setGravity(android.view.Gravity.CENTER);
+            expBtn.setPadding(miniDp(10), miniDp(6), miniDp(10), miniDp(6));
+            android.widget.TextView closeBtn = new android.widget.TextView(this);
+            closeBtn.setText("✕"); closeBtn.setTextColor(0xFFFDA4AF); closeBtn.setTextSize(15); closeBtn.setGravity(android.view.Gravity.CENTER);
+            closeBtn.setPadding(miniDp(10), miniDp(6), miniDp(10), miniDp(6));
+            head.addView(expBtn); head.addView(closeBtn);
+            card.addView(head, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, miniDp(38)));
+            miniWeb = new android.webkit.WebView(this);
+            android.webkit.WebSettings ws = miniWeb.getSettings();
+            ws.setJavaScriptEnabled(true);
+            ws.setDomStorageEnabled(true);
+            ws.setMediaPlaybackRequiresUserGesture(false);
+            ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+            ws.setSafeBrowsingEnabled(true);
+            ws.setBuiltInZoomControls(false);
+            ws.setDisplayZoomControls(false);
+            miniWeb.setScrollbarFadingEnabled(false);
+            miniWeb.setWebViewClient(new android.webkit.WebViewClient(){
+                @Override public boolean shouldOverrideUrlLoading(android.webkit.WebView v, android.webkit.WebResourceRequest r){
+                    try{
+                        String sch = r.getUrl().getScheme();
+                        return !("https".equals(sch) || "http".equals(sch));
+                    }catch(Exception e){ return true; }
+                }
+            });
+            card.addView(miniWeb, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+            int sw = getResources().getDisplayMetrics().widthPixels;
+            miniW = Math.min(sw - miniDp(24), miniDp(380));
+            if (miniW < miniDp(220)) miniW = Math.max(miniDp(180), sw - miniDp(24));
+            miniH = (int) (miniW * 9f / 16f) + miniDp(38);
+            miniEnd = miniDp(12); miniBottom = miniDp(86);
+            miniExpanded = false;
+            android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(miniW, miniH);
+            lp.gravity = android.view.Gravity.BOTTOM | android.view.Gravity.END;
+            lp.setMargins(0, 0, miniEnd, miniBottom);
+            miniRoot.addView(card, lp);
+            miniRoot.setTag(card);
+            expBtn.setOnClickListener(new android.view.View.OnClickListener(){
+                @Override public void onClick(android.view.View v){ toggleMiniExpand(); }
+            });
+            closeBtn.setOnClickListener(new android.view.View.OnClickListener(){
+                @Override public void onClick(android.view.View v){ hideMiniStream(); }
+            });
+            head.setOnTouchListener(new android.view.View.OnTouchListener(){
+                private float lastX, lastY;
+                @Override public boolean onTouch(android.view.View v, android.view.MotionEvent ev){
+                    if (miniExpanded) return false;
+                    android.view.View cardV = (android.view.View) miniRoot.getTag();
+                    if (cardV == null) return false;
+                    android.widget.FrameLayout.LayoutParams lp2 = (android.widget.FrameLayout.LayoutParams) cardV.getLayoutParams();
+                    int act = ev.getActionMasked();
+                    if (act == android.view.MotionEvent.ACTION_DOWN){ lastX = ev.getRawX(); lastY = ev.getRawY(); return true; }
+                    if (act == android.view.MotionEvent.ACTION_MOVE){
+                        float dx = ev.getRawX() - lastX, dy = ev.getRawY() - lastY;
+                        lastX = ev.getRawX(); lastY = ev.getRawY();
+                        int sw2 = getResources().getDisplayMetrics().widthPixels;
+                        int sh2 = getResources().getDisplayMetrics().heightPixels;
+                        lp2.rightMargin = Math.max(0, Math.min(sw2 - lp2.width, lp2.rightMargin - (int) dx));
+                        lp2.bottomMargin = Math.max(miniDp(8), Math.min(sh2 - lp2.height - miniDp(24), lp2.bottomMargin - (int) dy));
+                        miniEnd = lp2.rightMargin; miniBottom = lp2.bottomMargin;
+                        cardV.setLayoutParams(lp2);
+                        return true;
+                    }
+                    return false;
+                }
+            });
+            root.addView(miniRoot);
+            miniWeb.loadUrl(url);
+        }catch(Exception ignored){}
+    }
+
+    @Override public void onBackPressed() {
+        if (miniRoot != null && miniRoot.getParent() != null){
+            if (miniExpanded) toggleMiniExpand(); else hideMiniStream();
+            return;
+        }
+        super.onBackPressed();
     }
 }
