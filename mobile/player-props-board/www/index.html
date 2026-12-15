@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 211;
+    var BUNDLED_BUILD = 212;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -635,11 +635,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
 
-  .social-row{display:flex;align-items:center;gap:9px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:14px;padding:9px 11px;margin-bottom:8px}
-  .social-tile{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:15px;flex:0 0 auto}
-  .social-main{display:flex;flex-direction:column;flex:0 1 auto;min-width:0}
-  .social-main .small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .social-input{flex:1 1 auto;min-width:64px;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.25);border-radius:10px;min-height:40px;padding:7px 10px;font-size:13px}
+  .social-row{display:flex;flex-direction:column;gap:11px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:16px;padding:13px 14px;margin-bottom:10px}
+  .social-head{display:flex;align-items:center;gap:11px;min-width:0}
+  .social-tile{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:17px;flex:0 0 auto}
+  .social-main{display:flex;flex-direction:column;gap:1px;flex:1 1 auto;min-width:0}
+  .social-main b{font-size:17px;line-height:1.25;color:#f2f7ff}
+  .social-status{font-size:13.5px;line-height:1.35;color:#9fb3cc;overflow-wrap:anywhere}
+  .social-pill{flex:0 0 auto;font-size:12px;font-weight:800;letter-spacing:.02em;padding:5px 10px;border-radius:99px;background:rgba(148,163,184,.14);color:#aebdd2;border:1px solid rgba(148,163,184,.25)}
+  .social-pill.on{background:rgba(34,197,94,.16);color:#4ade80;border-color:rgba(74,222,128,.4)}
+  .social-controls{display:flex;align-items:stretch;gap:9px}
+  .social-input{flex:1 1 auto;min-width:0;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.3);border-radius:12px;min-height:48px;padding:11px 13px;font-size:16px}
+  .social-input::placeholder{color:#7d90ab}
+  .social-connect,.social-disconnect{min-width:112px;min-height:48px;font-size:15px;border-radius:12px}
   .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
   .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
   .wire-share-btn:active{transform:scale(.94)}
@@ -1047,7 +1054,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 211; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 212; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2076,10 +2083,15 @@ function renderSocials(){
   box.innerHTML = SOCIAL_PLATFORMS.map(pl => {
     const lk = links[pl.id];
     return `<div class="social-row">
-      <span class="social-tile" style="background:${pl.bg}">${esc(pl.tile)}</span>
-      <span class="social-main"><b>${esc(pl.name)}</b><span class="small">${lk ? "Connected as " + esc(lk.handle) : "Not connected"}</span></span>
-      <input class="social-input" data-social-input="${pl.id}" type="text" placeholder="@handle" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" value="${lk ? esc(lk.handle) : ""}">
-      ${lk ? `<button type="button" class="pickbtn" data-social-disconnect="${pl.id}" style="flex:0 0 auto;padding:0 12px">Disconnect</button>` : `<button type="button" class="act social-connect" data-social-connect="${pl.id}" style="flex:0 0 auto;padding:0 14px">Connect</button>`}
+      <div class="social-head">
+        <span class="social-tile" style="background:${pl.bg}">${esc(pl.tile)}</span>
+        <span class="social-main"><b>${esc(pl.name)}</b><span class="social-status">${lk ? "Connected as " + esc(lk.handle) : "Not connected — enter your handle below"}</span></span>
+        <span class="social-pill${lk ? " on" : ""}">${lk ? "● Connected" : "○ Not linked"}</span>
+      </div>
+      <div class="social-controls">
+        <input class="social-input" data-social-input="${pl.id}" type="text" placeholder="Enter your @handle" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(pl.name)} handle" value="${lk ? esc(lk.handle) : ""}">
+        ${lk ? `<button type="button" class="pickbtn social-disconnect" data-social-disconnect="${pl.id}">Disconnect</button>` : `<button type="button" class="act social-connect" data-social-connect="${pl.id}">Connect</button>`}
+      </div>
     </div>`;
   }).join("");
 }

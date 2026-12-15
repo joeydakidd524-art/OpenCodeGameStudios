@@ -1,8 +1,8 @@
 {
-  "build": 211,
+  "build": 212,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 211: splash loading bar made longer - width 190px -> min(340px,78vw), centered under the CONGO wordmark, height/fill animation unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "8ce837b76949f978454584d3866b4555802d0fa11ece0c94c7bbb1beadbe66c7",
-  "sig": "OjGvSaefPKNBBDdLKNGVQPs/Xw3HYHU/j9hZExvQkzXiYSyfHGJwZNIjjC1C0s0VaWs6KaonmXHnJfBbZw8fyQ=="
+  "notes": "Build 212: Connected Accounts made clean and legible - each platform card is now stacked: full platform name (17px, never truncated) + status line + Connected/Not linked pill on top, then a full-width 'Enter your @handle' field (16px text) with a wide Connect/Disconnect button below. Fixes names/status being cut off ('Facebo...', 'Not co...') on narrow screens. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "f30aea7ee214a03e9dd2bd6ea82bf3eb63fbe20f803ae3ab7e71e265296a8159",
+  "sig": "HfktdU2JXIMRBPtdU3/arTbar6OwJmeVwDYSyV/ux2mXCXjuiP4t183bJdtTbP17egxGUB3l/qQ0xXP7lGHBRQ=="
 }
