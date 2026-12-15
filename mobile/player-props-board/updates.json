@@ -1,8 +1,8 @@
 {
-  "build": 196,
+  "build": 197,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 196: chat scale hardening - remote messages are drained in batches of 25 (queue capped at 1000, oldest dropped), renders coalesce to one per frame, localStorage saves debounce to 800ms (flushed on chat close), viewer-count DOM updates throttle to 1/s, presence heartbeats jitter 15-25s to desync the herd, polling fallback caps backlog processing at 300 lines, and chat autoscroll only follows when already near the bottom. Thread storage stays capped at 50/room. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "31404214b494f0689a2962ed41e691e6b3811fe1f7fa7f2ad5ffd8d382257926",
-  "sig": "eMwJA63Wy5N9Lvz6wSIYoiwANj/3BdDQV1FWVEMR0KT3wGghJWsd0loHTDvyzk5/UaLB/8AKAdtP6Y3kyl8Qdg=="
+  "notes": "Build 197: loading-screen CONGO letters are solid midnight black from first paint to finish (no dim/fade phase), and the red diamond now orbits around the wordmark on a 2.8s rotation (completes at least one full revolution inside the splash minimum display time; reduced-motion respected). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "2174c147f15bb629b1ac1368d61b0255b3de1e6a5e6aa0bce1d3a96eb94ba72f",
+  "sig": "HLRg3U1i9kpeSc1+mHMKP+bm58QJp02IiChcRjtwprLSMcd83Yafm5Bt7AcEjjvUMQZ4FZkqrbz1WTYY8JzWXg=="
 }
