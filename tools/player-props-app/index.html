@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 224;
+    var BUNDLED_BUILD = 225;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -647,6 +647,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .social-input{flex:1 1 auto;min-width:0;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.3);border-radius:11px;min-height:42px;padding:8px 11px;font-size:15px}
   .social-input::placeholder{color:#7d90ab}
   .social-connect,.social-disconnect{min-width:96px;min-height:42px;font-size:14px;border-radius:11px}
+  .social-open{min-width:78px;min-height:42px;font-size:14px;border-radius:11px}
   .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
   .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
   .wire-share-btn:active{transform:scale(.94)}
@@ -1076,7 +1077,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 224; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 225; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2241,11 +2242,11 @@ async function openGamePreview(g){
   body.innerHTML = bannerHtml + meetHtml + playersHtml + '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>';
 }
 const SOCIAL_PLATFORMS = [
-  { id: "facebook", name: "Facebook", tile: "f", bg: "#1877F2", login: "https://www.facebook.com/login" },
-  { id: "instagram", name: "Instagram", tile: "◎", bg: "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", login: "https://www.instagram.com/accounts/login/" },
-  { id: "reddit", name: "Reddit", tile: "r/", bg: "#FF4500", login: "https://www.reddit.com/login" },
-  { id: "discord", name: "Discord", tile: "🎮", bg: "#5865F2", login: "https://discord.com/login" },
-  { id: "telegram", name: "Telegram", tile: "✈", bg: "#229ED9", login: "https://web.telegram.org/" }
+  { id: "facebook", name: "Facebook", tile: "f", bg: "#1877F2", login: "https://www.facebook.com/login", open: "https://www.facebook.com/" },
+  { id: "instagram", name: "Instagram", tile: "◎", bg: "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)", login: "https://www.instagram.com/accounts/login/", open: "https://www.instagram.com/" },
+  { id: "reddit", name: "Reddit", tile: "r/", bg: "#FF4500", login: "https://www.reddit.com/login", open: "https://www.reddit.com/" },
+  { id: "discord", name: "Discord", tile: "🎮", bg: "#5865F2", login: "https://discord.com/login", open: "https://discord.com/app" },
+  { id: "telegram", name: "Telegram", tile: "✈", bg: "#229ED9", login: "https://web.telegram.org/", open: "https://web.telegram.org/" }
 ];
 function loadSocials(){ try{ return JSON.parse(localStorage.getItem("pb_socials_v1") || "{}") || {}; }catch(e){ return {}; } }
 function saveSocials(m){ try{ localStorage.setItem("pb_socials_v1", JSON.stringify(m)); }catch(e){} }
@@ -2263,6 +2264,7 @@ function renderSocials(){
       </div>
       <div class="social-controls">
         <input class="social-input" data-social-input="${pl.id}" type="text" placeholder="Enter your @handle" maxlength="60" autocomplete="off" autocapitalize="none" spellcheck="false" aria-label="${esc(pl.name)} handle" value="${lk ? esc(lk.handle) : ""}">
+        <button type="button" class="pickbtn social-open" data-social-open="${pl.id}">↗ Open</button>
         ${lk ? `<button type="button" class="pickbtn social-disconnect" data-social-disconnect="${pl.id}">Disconnect</button>` : `<button type="button" class="act social-connect" data-social-connect="${pl.id}">Connect</button>`}
       </div>
     </div>`;
@@ -2272,6 +2274,12 @@ document.getElementById("socialList")?.addEventListener("click", (e) => {
   const row = e.target.closest && e.target.closest(".social-row");
   const conn = e.target.closest && e.target.closest("[data-social-connect]");
   const disc = e.target.closest && e.target.closest("[data-social-disconnect]");
+  const openB = e.target.closest && e.target.closest("[data-social-open]");
+  if (openB){
+    const plO = SOCIAL_PLATFORMS.find(x => x.id === openB.dataset.socialOpen);
+    if (plO) openInAppBrowser(loadSocials()[plO.id] ? (plO.open || plO.login) : plO.login);
+    return;
+  }
   if (conn){
     const id = conn.dataset.socialConnect;
     const pl = SOCIAL_PLATFORMS.find(x => x.id === id);
