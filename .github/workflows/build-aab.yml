@@ -25,7 +25,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          yes | sdkmanager --licenses >/dev/null    || true
+          yes | sdkmanager --licenses >/dev/null || true
           sdkmanager --update >/dev/null 2>&1 || true
           if sdkmanager "platforms;android-37"; then
             echo "Android platform 37 installed."
