@@ -1,8 +1,8 @@
 {
-  "build": 167,
+  "build": 168,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 167: Congo wording now matches the app cover theme - debossed black lettering with silver rim-light (splash wordmark, main header, login title) and the signature red diamond attached to the wordmark. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "b1516dd29d360113229443cf436c353e68029d29d8101789ec79fa3847570d89",
-  "sig": "v9L/GsCqGcWAvp5dNtQyw1SDCfYAQ6P9ukzkpZSyGtmZvkucus7tAT1R2lk4i9mz+RMy3sHYO9rCtqS1EUNEMg=="
+  "notes": "Build 168: all Congo wording is now solid midnight black, very bold (font-weight 900), with the white/silver outline stroke and rim-light shadows removed - splash wordmark, main header, and login title keep the signature red diamond attached. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ec298298a84e8146521469efb05a5af533fcaf73ce0549bcdadf36bb33589007",
+  "sig": "e1XCm3r+TSw6Uu8SWNUNir4zLEIU+DHhODyEdUMSZwcw8L7NI+RxDBJ96fUsBzZ83NTHYlBS4Bje+IZjgheq4w=="
 }
