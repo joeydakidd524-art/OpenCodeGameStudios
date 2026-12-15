@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 204;
+    var BUNDLED_BUILD = 205;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1039,7 +1039,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 204; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 205; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1222,13 +1222,23 @@ function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList
 /* ---------- ESPN fetching ---------- */
 const API = "https://site.api.espn.com/apis/site/v2/sports/";
 async function fetchJSON(url, timeoutMs){
-  const ctl = new AbortController();
-  const to = setTimeout(()=>ctl.abort(), timeoutMs || 15000);
+  const tryFetch = async (u) => {
+    const ctl = new AbortController();
+    const to = setTimeout(()=>ctl.abort(), timeoutMs || 15000);
+    try{
+      const r = await fetch(u, { signal: ctl.signal });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      return await r.json();
+    } finally { clearTimeout(to); }
+  };
   try{
-    const r = await fetch(url, { signal: ctl.signal });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    return await r.json();
-  } finally { clearTimeout(to); }
+    return await tryFetch(url);
+  }catch(e){
+    if (typeof url === "string" && url.indexOf("site.api.espn.com") >= 0){
+      try{ return await tryFetch(url.replace("site.api.espn.com", "site.web.api.espn.com")); }catch(e2){}
+    }
+    throw e;
+  }
 }
 function ymd(d){ return d.toISOString().slice(0,10).replace(/-/g,""); }
 async function pool(items, limit, fn, onEach){
@@ -4606,6 +4616,25 @@ async function ensureProfileTeams(key){
       }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
     }
     D.teams = map.size;
+    if (!map.size){
+      try{
+        const offs = [0, -1, -7, -30, -90, -180, -365];
+        for (const off of offs){
+          if (map.size >= 14) break;
+          try{
+            const dto = new Date(Date.now() + off * 86400000);
+            const dfrom = new Date(dto.getTime() - 13 * 86400000);
+            const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(dfrom)}-${ymd(dto)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+            for (const ev of (sd.events || [])) for (const comp of ((((ev || {}).competitions || [])[0] || {}).competitors || [])){
+              const tm = (comp || {}).team || {};
+              add(tm.displayName, tm.abbreviation, tm.id);
+            }
+          }catch(e){ D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (map.size && !D.via) D.via = "scoreboard";
+        D.teams = map.size;
+      }catch(e){}
+    }
     if (map.size) profTeamsCache[key] = map;
     return map;
   })();
@@ -4676,7 +4705,23 @@ async function ensureProfilePlayers(key){
         }
         if (!seen.size){
           try{
-            const evs = await fetchEvents(cfg);
+            let evs = await fetchEvents(cfg);
+            if (!evs || evs.length < 2){
+              try{
+                const seenEv = new Set((evs || []).map(e => e && e.id));
+                const merged = [...(evs || [])];
+                for (const off of [30, 90, 180, 365]){
+                  if (merged.length >= 10) break;
+                  try{
+                    const toD = new Date(Date.now() - off * 86400000);
+                    const fromD = new Date(toD.getTime() - 29 * 86400000);
+                    const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(fromD)}-${ymd(toD)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+                    for (const e of (sd.events || [])) if (e && e.id && !seenEv.has(e.id)){ seenEv.add(e.id); merged.push(e); }
+                  }catch(e2){}
+                }
+                evs = merged;
+              }catch(e){}
+            }
             await pool((evs || []).slice(0, 40), 6, async g => {
               try{
                 const sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);

@@ -1,8 +1,8 @@
 {
-  "build": 204,
+  "build": 205,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 204: splash diamond now spins on its culet - planted by the O, rotating around the vertical axis through its bottom tip point (scaleX flip cycle, 2.4s), no left-to-right travel and no center tumble. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "eb53b66a81feb0486761c6739e232a63259d7f6b2869d89443e23d5d23f84c1b",
-  "sig": "/eBUJUj0JR7pjfNinXSkACcssybpPOBT6BdzmE3o/1ekvnDNn6rEUasef4l2fVFScGGJzAkcSNjvCm5NnSW0Ig=="
+  "notes": "Build 205: team/player picker fetch resilience - fetchJSON retries ESPN mirror host (site.web.api.espn.com) on failure; team picker falls back to harvesting teams from past scoreboards (works deep in offseason); player summaries fallback harvests older event windows when the recent window is empty (offseason). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "b7fb1d15ab897c53fdeaf3a53c2299310092d16e5a3e5eb410e768c2a7791006",
+  "sig": "dvAczSg3XpZes3jVPO4I3HrUvSqdrAqiH/No4JBg9bEF1xHT5ZnZNl4fJHmY7Z8/mQGrqgSWUZc+IsMprcrYIg=="
 }
