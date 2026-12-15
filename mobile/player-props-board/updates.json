@@ -1,8 +1,8 @@
 {
-  "build": 155,
+  "build": 156,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 155: Oddsmaker tab simplified to wording only - black plate background and border line removed; blue/silver ODDSMAKER lettering now blends with the rest of the tab bar like every other tab. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "9992ad7d311872894c84cf2c8b36f4aac0ec0bcb3285e7d8eda220a49d6639fd",
-  "sig": "t+PPpm7ODKN7XM8Qu/qQXS9pZPMecpwaecA8Y9kuakk1xBt+3xH6teQ32qamEfznfDW6u260BMUa20LBuY1ExA=="
+  "notes": "Build 156: boards now only show genuinely upcoming games - next-games are future-tipoff-only at fetch, cached 30 minutes (was 6h), re-pulled on the 5-minute refresh cycle, and render-time guarded so a game that has already started/finished never lingers as the next opponent. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "45f2bf7ed1ec6e57c6883fabc6d310d299c6047e402e457225576b323f19b103",
+  "sig": "5OJoNEsktPVBHu4MUnFFS8hjXocjSMCwa5JIrJSX/ayICH677va61jyfeHY3lv3iqLDhm7kfpSL7h7SpxWXV7g=="
 }

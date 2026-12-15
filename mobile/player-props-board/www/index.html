@@ -885,7 +885,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 155; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 156; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1896,19 +1896,19 @@ const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
-  const ck = "propsNext.v4." + key;
-  if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 6*3600000) return nextBySport[key];
+  const ck = "propsNext.v5." + key;
+  if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 30*60000) return nextBySport[key];
   try{
     const c = JSON.parse(localStorage.getItem(ck) || "null");
-    if (c && Date.now() - c.ts < 6*3600000){ nextBySport[key] = c.map; nextTs[key] = c.ts; return c.map; }
+    if (c && Date.now() - c.ts < 30*60000){ nextBySport[key] = c.map; nextTs[key] = c.ts; return c.map; }
   }catch(e){}
   const map = { byTeam:{}, byName:{} };
-  const cutoff = Date.now() - 86400000;
+  const cutoff = Date.now();
   const addTeamEvent = ev => {
     const comps = ev.competitions && ev.competitions[0] && ev.competitions[0].competitors;
     const st = ev.competitions && ev.competitions[0] && ev.competitions[0].status && ev.competitions[0].status.type;
     if (!comps || comps.length < 2 || (st && st.completed)) return;
-    if (new Date(ev.date).getTime() < cutoff) return;
+    if (new Date(ev.date).getTime() <= cutoff) return;
     for (let i = 0; i < 2; i++){
       const team = comps[i].team && comps[i].team.displayName;
       const opp = comps[1-i].team && comps[1-i].team.displayName;
@@ -1922,7 +1922,7 @@ async function fetchNextGames(key){
       const from = ymd(new Date(Date.now() - 86400000));
       const to = ymd(new Date(Date.now() + 35*86400000));
       const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${from}-${to}`);
-      const evs = (d.events || []).sort((a,b)=> new Date(a.date) - new Date(b.date)).slice(0, 5);
+      const evs = (d.events || []).filter(e => new Date(e.date).getTime() > Date.now()).sort((a,b)=> new Date(a.date) - new Date(b.date)).slice(0, 5);
       for (const ev of evs){
         try{
           const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
@@ -2655,7 +2655,8 @@ function buildRows(){
     const _favsNow = loadFavs();
     const _isFavPlayer = favPlayersOf(_favsNow).some(fp => normName(fp.name || "") === normName(player.name));
     const _isFavTeam = favTeamsOf(_favsNow).some(ft => ft.sport === cur && normName(ft.name || "") === normName(_effTeam || ""));
-    const _ng0 = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
+    let _ng0 = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
+    if (_ng0 && !(new Date(_ng0.date).getTime() > Date.now())) _ng0 = null;
     const _histRec0 = _ng0 && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
     const _histVs0 = _histRec0 ? ((_ng0.oppId ? _histRec0.vs["id:" + _ng0.oppId] : null) || _histRec0.vs[normName(_ng0.opp)] || null) : null;
     const _pastGames0 = _histVs0 || (_ng0 ? player.games.filter(gm => normName(gm.opp || "") === normName(_ng0.opp || "")) : []);
@@ -2695,7 +2696,8 @@ const needBase = 0;
       for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
       const _bookLineVals = last5.map(x => (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null));
       const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
-      const _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
+      let _ng = (nextBySport[cur] && (cfg.custom === "ufc" ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
+      if (_ng && !(new Date(_ng.date).getTime() > Date.now())) _ng = null;
       const _histRec = _ng && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
       const _histVs = _histRec ? ((_ng.oppId ? _histRec.vs["id:" + _ng.oppId] : null) || _histRec.vs[normName(_ng.opp)] || null) : null;
       const _histList = _histVs ? _histVs.map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null) : [];
@@ -3267,7 +3269,7 @@ async function refreshRostersEtc(force){
   _rosterRefreshInFlight = true;
   const sp = cur;
   try{
-    await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force)]);
+    await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force), fetchNextGames(sp)]);
     const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !SPORTS[k].offseason);
     for (let i = 0; i < others.length; i += 2) await Promise.allSettled(others.slice(i, i + 2).map(k => fetchInjuries(k, true)));
     if (sp === cur && rowsCache.length) scheduleRebuild();
