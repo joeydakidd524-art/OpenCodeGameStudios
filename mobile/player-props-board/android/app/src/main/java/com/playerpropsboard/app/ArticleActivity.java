@@ -55,6 +55,7 @@ public class ArticleActivity extends Activity {
     private String mobileUa = null;
     private String desktopUa = null;
     private boolean cfRetried = false;
+    private boolean pxResetDone = false;
     private Button modeBtn = null;
     private Button zoomOutBtn = null;
     private Button zoomInBtn = null;
@@ -62,6 +63,20 @@ public class ArticleActivity extends Activity {
     private static final int FILE_CHOOSER_REQUEST = 4713;
     private static final String DESKTOP_UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
     private static final String MOBILE_UA = "Mozilla/5.0 (Linux; Android 14; Pixel 8 Pro) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Mobile Safari/537.36";
+
+    private void clearSiteCookies(String url) {
+        try {
+            android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+            String cookies = cm.getCookie(url);
+            if (cookies != null) {
+                for (String part : cookies.split(";")) {
+                    String name = part.split("=", 2)[0].trim();
+                    if (!name.isEmpty()) cm.setCookie(url, name + "=; Expires=Thu, 01 Jan 1970 00:00:00 GMT; Path=/");
+                }
+            }
+            cm.flush();
+        } catch (Exception ignored) {}
+    }
 
     private void injectMobileViewportFix(WebView v) {
         try {
@@ -440,6 +455,20 @@ public class ArticleActivity extends Activity {
                 if (isBook) {
                     try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 1500); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> probeBookAuthState(v), 3500); }catch(Exception ignored){}
+                try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
+                    try {
+                        if (pxResetDone || web == null) return;
+                        v.evaluateJavascript("(document.body&&document.body.innerText||'').indexOf('Press & Hold')>=0||(document.body&&document.body.innerText||'').indexOf('Before we continue')>=0", r -> {
+                            try {
+                                if (r != null && r.contains("true")) {
+                                    pxResetDone = true;
+                                    clearSiteCookies(v.getUrl());
+                                    web.reload();
+                                }
+                            } catch (Exception ignored) {}
+                        });
+                    } catch (Exception ignored) {}
+                }, 15000); }catch(Exception ignored){}
                 try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(() -> {
                     try {
                         if (cfRetried || web == null) return;
