@@ -63,6 +63,7 @@ jobs:
              sdkmanager --update >/dev/null 2>&1 || true
              sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" && sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle || true
                 sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37.2/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle
+             cd "$GITHUB_WORKSPACE/mobile/player-props-board/android"
           chmod +x gradlew
           ./gradlew bundleRelease
 
