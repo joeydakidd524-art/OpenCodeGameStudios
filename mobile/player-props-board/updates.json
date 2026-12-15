@@ -1,8 +1,8 @@
 {
-  "build": 236,
+  "build": 237,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 236: Cross-book odds comparison + bet-slip builder - with an Odds API key (yours in Profile, or the owner's build-time key) every player row shows each book's next-game line, the best book/price, and a VALUE badge when a book line beats the CONGO median. Add picks with Slip buttons, build a parlay in the slip sheet (stake + payout math), then open your book to place it - CONGO never places bets. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "714110e298dc9f4c2bc88c023c87e13e39556998165f286cb8380d6a4389b7d0",
-  "sig": "49z9jFmq+Vn/olZY+xjO4dOY71NSIxK9HC87clCqYjKiTU9YTSv0KEvrcW/R6eXDH0zzTh0/CZhfBNhhm6kbtQ=="
+  "notes": "Build 237: Earnings & Withdrawals in Profile - marketplace sale proceeds are recorded automatically at transfer (amount, badge/edition, buyer, date), with available/lifetime totals and one-tap Cash out (per sale or all at once, two-tap confirm for bulk) to your saved payout handle. No minimums, holds or CONGO fees; buyers continue to pay sellers directly at the agreed price. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "49f9b02eade7abc494b4b8be8ca88175f97bf9077c3737d11768d982255638f9",
+  "sig": "IkNX6GesgDm8wt9cWZIGd91/ZGgWdfalegYCbdkDhT7yN/LRFZIixP+7koy+JSdKVnijBztl8F7TcO2ToynkKQ=="
 }

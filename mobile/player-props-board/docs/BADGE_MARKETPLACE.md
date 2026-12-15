@@ -41,6 +41,23 @@ Forged transfers without the accepted-offer chain are ignored. Prices are
 bounded ($0.50–$1,000.00), names/payment handles pass the same profanity
 filter as chat, and expired listings/offers are pruned.
 
+## Withdrawals (Earnings & Withdrawals in Profile)
+
+When a seller's badge transfers, the agreed sale amount is recorded
+automatically as a pending earning (badge/edition, buyer, date). The seller
+saves a payout handle (e.g. their $CashApp handle) and can **Cash out** any
+pending earning — or all of them at once (two-tap confirm) — at any time,
+with no minimums, holds or CONGO fees. Cash-out stamps the handle and date
+and moves the amount to the lifetime cashed-out total.
+
+Important: marketplace payments settle **directly buyer → seller** (see
+below), so “cash out” here records/settles the payout the seller has
+received off-app; CONGO is not holding the funds. Moving money *through*
+CONGO (buyer pays CONGO → seller withdraws to bank) requires a server
+ledger plus Stripe Connect payouts with seller KYC/onboarding, fraud and
+chargeback holds, and tax reporting — deliberately not faked client-side.
+See `docs/BALANCE.md` for the same constraint on balance loads.
+
 ## Honest limits (no server = no escrow)
 
 - **CONGO does not hold money, escrow payments, or guarantee trades.**
