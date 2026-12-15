@@ -1,8 +1,8 @@
 {
-  "build": 185,
+  "build": 186,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 185: favorite-player loading hardened with fallbacks (direct rosters -> forced fresh roster fetch -> recent boxscore summaries) and on-screen diagnostics in the empty state (teams/tried/errors) to pinpoint on-device failures for NFL/NCAAF/NCAAB/NHL. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "110fca7d9beef084476260deb3eb3ab6dd9de4ebc5c5ea62e05ec99eacd396fe",
-  "sig": "Aaa079cbKCshGJEu9Dif9CM34RaI92ewXecGpA6gux3Kb7JBFSsJmYL55gdaah7qy4nPzlS2s8JTHpj7iiaagw=="
+  "notes": "Build 186: bottom tab bar no longer shows during the loading splash for returning (saved-login) users - splash raised above the tab bar (z-index 2100) and nav stays hidden until the splash node is removed.",
+  "sha256": "e5d89ed829f02705f8578b4565afb8728bdbf1fedfdfe4db3cd11b6bf2eedde4",
+  "sig": "H4qf/EirD0dL+V/EJ/fJeuyEmcjMQfWyrWpUzM3jjein2msxDTY36cz3VVHxSyw4vjseWysSB49CdANovrVkkQ=="
 }

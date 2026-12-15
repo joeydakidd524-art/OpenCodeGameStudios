@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 185;
+    var BUNDLED_BUILD = 186;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -178,7 +178,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .news-item a{color:var(--txt);text-decoration:none}
   .news-item a:hover{color:#67e8f9}
   .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
-  #splash{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;
+  #splash{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
     transition:opacity .45s ease}
@@ -1000,7 +1000,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 185; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 186; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3936,7 +3936,7 @@ function showAuthGate(){
 async function finishAuth(name){
   window.__needName = false;
   window.__needAuth = false;
-  document.body.classList.remove("nav-locked");
+  if (!document.getElementById("splash")) document.body.classList.remove("nav-locked");
   if (window.__authManual){
     window.__authManual = false;
     try{
