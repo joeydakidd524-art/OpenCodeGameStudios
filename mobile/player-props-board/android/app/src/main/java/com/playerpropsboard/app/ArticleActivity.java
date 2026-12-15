@@ -230,6 +230,38 @@ public class ArticleActivity extends Activity {
             toolbar.addView(zoomInBtn);
         }
 
+        Button closeBtn = new Button(this);
+        closeBtn.setText("✕");
+        closeBtn.setTextColor(Color.WHITE);
+        closeBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        closeBtn.setTypeface(null, android.graphics.Typeface.BOLD);
+        closeBtn.setAllCaps(false);
+        closeBtn.setMinWidth(0);
+        closeBtn.setMinimumHeight(dp(36));
+        closeBtn.setPadding(dp(10), dp(6), dp(10), dp(6));
+        try {
+            android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
+            closeBg.setColor(0xFF1B2133);
+            closeBg.setCornerRadius(dp(10));
+            closeBg.setStroke(dp(1), 0xFFF43F5E);
+            closeBtn.setBackground(closeBg);
+        } catch (Exception ignored) {}
+        closeBtn.setContentDescription("Close page and return to CONGO");
+        closeBtn.setOnTouchListener((v, event) -> {
+            try {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
+                    v.animate().scaleX(0.84f).scaleY(0.84f).setDuration(85).start();
+                } else if (event.getAction() == android.view.MotionEvent.ACTION_UP || event.getAction() == android.view.MotionEvent.ACTION_CANCEL) {
+                    v.animate().scaleX(1.12f).scaleY(1.12f).setInterpolator(new android.view.animation.OvershootInterpolator(3.0f)).setDuration(150).withEndAction(() -> v.animate().scaleX(1f).scaleY(1f).setDuration(170).start()).start();
+                }
+            } catch (Exception ignored) {}
+            return false;
+        });
+        closeBtn.setOnClickListener(v -> finish());
+        LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        closeLp.leftMargin = dp(4);
+        toolbar.addView(closeBtn, closeLp);
+
         bar = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
         bar.setMax(100);
         bar.setProgress(0);
