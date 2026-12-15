@@ -252,8 +252,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .msg .meta{font-size:12.5px;color:var(--mut)}
   .likebtn{margin-top:4px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
   .likebtn.liked{background:rgba(244,114,182,.25);border-color:#f472b6}
-  .chatfoot{padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
-  .chatfoot input{min-height:48px}
+  .chatfoot{padding:7px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px}
+  .chatfoot input{min-height:44px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
   body{padding-top:env(safe-area-inset-top)}
@@ -791,8 +791,7 @@ try{
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><span id="chatReward" class="small"></span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
-    <div class="small" id="chatNameLabel" style="font-weight:700">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
-    <div class="chatrow" id="chatEmojis"><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🚀">🚀</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="⚡">⚡</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🤖">🤖</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🌌">🌌</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="💎">💎</button><button class="pickbtn" style="flex:0 0 auto;padding:0 14px" data-emoji="🏆">🏆</button></div>
+    <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
 </div>
@@ -843,7 +842,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 136; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 137; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3719,7 +3718,7 @@ document.addEventListener("click", e=>{
   const a = e.target.closest(".terms-open");
   if (a){ e.preventDefault(); openTerms(a.dataset.sec); }
 });
-document.getElementById("chatEmojis").addEventListener("click", e=>{
+document.getElementById("chatEmojis")?.addEventListener("click", e=>{
   const b = e.target.closest("[data-emoji]");
   if (!b) return;
   const inp = document.getElementById("chatInput");

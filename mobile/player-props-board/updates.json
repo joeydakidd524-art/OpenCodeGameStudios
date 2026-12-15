@@ -1,8 +1,8 @@
 {
-  "build": 136,
+  "build": 137,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 136: small professional disclaimer added under the board stats summary - live data refreshes automatically in the background; tap Reload live data for the very latest statistics, rosters, and injury updates. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "4a07f9e66a9e77cec0de7b91ddca193e0d99e4916d44a96c2ea270e0f1232ad7",
-  "sig": "QK673IVFbNraxzSqOyHN1MyjrA6tz6K0IgRgk+r1osKuKgYXVIAAibCxGcp2nMX4T32CtTJIbyN3g3zPuUYTUA=="
+  "notes": "Build 137: chat composer slimmed for more comment space - preset emoji row removed entirely (phone keyboard emoji key still available), Chatting-as line made compact, footer spacing/input tightened. Message reactions under comments unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "0fc585140c7d7d58f90201b2bca15c984aa74aca6bdb8a759c06864b2d55aa74",
+  "sig": "ORptnR4JMzQX6wMCUqihZvQmlQ8tQRPuiRf1+SRll0iZAfP/sQt0ML4CeKJOMrXYdaE/7or3Iwqfiz8Nw+Xleg=="
 }
