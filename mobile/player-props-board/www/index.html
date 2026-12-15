@@ -613,6 +613,11 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .player-face{width:34px;height:34px;border-radius:50%;object-fit:cover;vertical-align:-10px;margin-right:9px;border:1.5px solid rgba(103,210,255,.4);background:#141a29}
   .player-face-sm{width:23px;height:23px;border-radius:50%;object-fit:cover;flex:0 0 auto;border:1px solid rgba(103,210,255,.35);background:#141a29}
   .ufc-lead-name{display:inline-flex;align-items:center;gap:7px;min-width:0}
+
+  @property --beam-angle { syntax: '<angle>'; initial-value: 0deg; inherits: false; }
+  .oddsmaker-tab{border-radius:12px;border:1.5px solid transparent;background:linear-gradient(rgba(10,14,26,.92),rgba(10,14,26,.92)) padding-box,conic-gradient(from var(--beam-angle,0deg),transparent 0 62%,#22d3ee 82%,#f472b6 100%) border-box;animation:beamSpin 3.2s linear infinite}
+  @keyframes beamSpin{to{--beam-angle:360deg}}
+  @media (prefers-reduced-motion: reduce){.oddsmaker-tab{animation:none}}
 </style>
 </head>
 <body>
@@ -731,7 +736,7 @@ try{
   </section>
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span>Profile</button>
-  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><span class="oddball-word"><span class="od1">ODDS</span><span class="od2">MAKER</span></span><svg class="oddball-horse" width="26" height="22" viewBox="0 0 48 40" aria-hidden="true"><defs><linearGradient id="silverGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#f8fafc"/><stop offset="45%" stop-color="#94a3b8"/><stop offset="75%" stop-color="#e2e8f0"/><stop offset="100%" stop-color="#64748b"/></linearGradient></defs><path d="M30 3 L25 9 L12 17 L7 22 L9 27 L15 28 L18 27 L21 31 L25 38 L40 38 L38 29 L41 25 L37 21 L40 16 L36 12 L37 7 Z" fill="url(#silverGrad)"/><path d="M30 3 L37 7 L36 12 L40 16 L37 21 L41 25 L38 29 L40 38 L34 38 L35 24 L33 12 L32 6 Z" fill="#475569"/><path d="M28.5 2.5 L32 7 L26.5 7.5 Z" fill="#64748b"/><circle cx="20" cy="14.5" r="1.15" fill="#0f172a"/><circle cx="11.5" cy="23" r="0.9" fill="#0f172a"/></svg></button>
+  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">ODDS</span><span class="od2">MAKER</span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span>Stats</button>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
@@ -864,7 +869,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 148; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 149; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

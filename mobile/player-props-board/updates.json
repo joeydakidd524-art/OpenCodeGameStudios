@@ -1,8 +1,8 @@
 {
-  "build": 148,
+  "build": 149,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 148: athlete and fighter photos now show next to names throughout the stats board - circular headshot faces on every board row (all sports, including roster-seeded players via ESPN roster photos) and on UFC leaderboard rows, with team-logo/glove fallbacks when no photo exists. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "cac81cb6f25dc527ebff219560eb4d435075ba92e4d5bf0de515e20ccd5daa84",
-  "sig": "sw3EzlgusaTgyrNAZmxh2mOzIoA6b4CoVwnOuKW0JdZ+odh78JUYyDC/ld3R0uyl5QetRUYlNUoaopMVjswHwQ=="
+  "notes": "Build 149: Oddsmaker tab logo simplified to bold ODDS/MAKER lettering only, ringed by a continuously stroking light beam around the tab border. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "e77fc820eac155c0913fe908bc05cc8e6d9ca3ed4e523c4460f417419837f428",
+  "sig": "M6ffoPlRJOmUBcVOfhDA0xx9KZB5/5SPSivIGTT00xJKI5WfQEcWfFdgpwOzSPEnGiZq2vZxC9AJC7HB37q5iQ=="
 }
