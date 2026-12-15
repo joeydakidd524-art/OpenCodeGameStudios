@@ -1,8 +1,8 @@
 {
-  "build": 194,
+  "build": 195,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 194: in-app performance meter on the Profile header (live FPS via requestAnimationFrame + JS heap via performance.memory, runs only while Profile is open and self-stops when it closes) - PSS/FPS are not measurable from the build sandbox (meminfo/gfxinfo services unreachable for this UID), so performance is now verifiable in-app. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "8d0461346d5ff0f3efdb393475a00e13b53d33203e35d0248965de93a4aa8cbc",
-  "sig": "2TRRLdSXFG0gImizElrwvXKwUqvOXvl89YBLUvNrxMVmv4qtI+TRSJp8SjVcPYIUnDJPwDYEVldoY2eqUAwrIQ=="
+  "notes": "Build 195: Play-launch compliance - 18+ age gate before Oddsmaker (remembered on device), chat report+block (🚩 hides the author on your device, sends a report relay event, Blocked list with Unblock in Profile), trademark disclaimer on Oddsmaker, Erase-my-local-data in Profile. See docs/PRIVACY_POLICY.md + docs/PLAY_LAUNCH_CHECKLIST.md. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "67a33fabd0d16814baa25e804a43738977ee4932e4cb734ddba0f5fe2447b9a5",
+  "sig": "FwqOGdYNlZw0y5g/ynlAVjsOZNq8Rpb8eHBfldw9Q/FWAD+sltEFqtCa2hV+vMWK1fXRob/RBbu5mPHTXfHAVg=="
 }

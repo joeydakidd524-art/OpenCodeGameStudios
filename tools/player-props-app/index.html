@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 194;
+    var BUNDLED_BUILD = 195;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -729,6 +729,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
 
   .lang-select{width:100%;background:#0d1526;color:var(--txt);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;margin-bottom:12px}
+
+  #ageSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+  #ageSheet.hidden{display:none}
 </style>
 </head>
 <body>
@@ -893,6 +896,7 @@ try{
     <div class="small" style="margin-top:8px;line-height:1.5">Consumables (Fire Ice Block, You're Out, Purple Venom Lows) are charged per use; badges are lifetime. Payments are processed securely by our payment partner — CONGO never sees your card details.</div>
     <div class="profile-sec-title" style="margin-top:22px" data-i18n="myBadgesTitle">🏅 My Badges</div>
     <div id="badgesBox"></div>
+    <div id="blockedBox"></div>
     <div class="profile-sec-title" style="margin-top:22px">🌐 <span data-i18n="langLabel">Language</span></div>
     <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language"></select>
     <div class="profile-bottom-actions">
@@ -900,12 +904,13 @@ try{
       <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px" data-i18n="privacyWord">Privacy</button>
       <button id="profLogout" class="logout-btn" style="flex:1" data-i18n="logoutBtn">🚪 Log out</button>
     </div>
+    <button id="profErase" type="button" class="pickbtn" style="width:100%;margin-top:8px">Erase my local data</button>
   </div>
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
-    <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div>
+    <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div><div style="margin-top:6px">Bookmaker, team and league names and logos are trademarks of their owners. CONGO is an independent stats app and is not affiliated with or endorsed by them.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
   </div>
@@ -939,6 +944,15 @@ try{
   <div class="store-card">
     <div id="storeSheetBody"></div>
     <button type="button" id="storeClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px" data-i18n="closeBtn">Close</button>
+  </div>
+</div>
+<div id="ageSheet" class="hidden">
+  <div class="store-card">
+    <div style="font-size:34px;font-weight:900">18+</div>
+    <div style="font-size:17px;font-weight:900;margin-top:6px">Adults only</div>
+    <div class="small" style="margin-top:8px;line-height:1.55">Oddsmaker links to real-money sportsbooks and prediction markets. You must be 18 or older (or the legal gambling age in your region) to continue.</div>
+    <button type="button" id="ageYes" class="act" style="width:100%;margin-top:16px">I am 18 or older — continue</button>
+    <button type="button" id="ageNo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Exit</button>
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
@@ -989,7 +1003,7 @@ try{
     <h4>Terms &amp; Conditions</h4>
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
-    <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO.</p>
+    <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO. Use the 🚩 button on any message to report it and block that user — blocked users’ messages are hidden on your device.</p>
     <p>Purchased items and badges from the Premium Shop are virtual items inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
@@ -1003,7 +1017,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 194; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 195; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3150,6 +3164,7 @@ function applyRemoteChat(key, payload){
   if (payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
   if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(key)) return;
   if (thread.some(x => x.id === payload.id)) return;
+  if (isBlockedAuthor(payload)) return;
   const blocked = isBlockedText(payload.text);
   thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined });
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -3670,6 +3685,7 @@ function renderMsgs(){
   const _allMsgs = loadComments();
   let msgs = _allMsgs[chatKeyNow] || (_allMsgs[chatKeyNow] = []);
   if (msgs.length > CHAT_CAP){ msgs.splice(0, msgs.length - CHAT_CAP); saveComments(_allMsgs); }
+  msgs = msgs.filter(m => !isBlockedAuthor(m));
   const did = deviceId();
   let myName = "";
   try{ myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
@@ -3698,7 +3714,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-report="${esc(m.id)}" aria-label="Report and block this user">🚩</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -4269,6 +4285,18 @@ document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key 
 document.getElementById("chatClose").addEventListener("click", closeChat);
 document.getElementById("chatReplyCancel")?.addEventListener("click", () => clearChatReply());
 document.getElementById("chatMsgs").addEventListener("click", (e) => {
+  const rpt = e.target.closest && e.target.closest("[data-report]");
+  if (rpt && chatKeyNow){
+    const allB = loadComments();
+    const mB = (allB[chatKeyNow] || []).find(x => x.id === rpt.dataset.report);
+    if (mB){
+      if (blockChatAuthor(mB)) publishChatMsg(chatKeyNow, { kind: "report", mid: mB.id, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
+      renderMsgs();
+      renderBlockedUsers();
+    }
+    e.preventDefault();
+    return;
+  }
   if (window.__freezeArmed){
     const fw = e.target.closest && e.target.closest("[data-mid]");
     if (fw && fw.dataset.mid){ useFreezeComment(fw.dataset.mid); e.preventDefault(); return; }
@@ -4700,7 +4728,7 @@ function showProfile(){
   const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges();
+  renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges(); renderBlockedUsers();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   startPerfMeter();
 }
@@ -4741,9 +4769,59 @@ function adsOddsClosed(){
     }
   }catch(e){}
 }
+function ageOk(){ try{ return localStorage.getItem("pb_age_ok") === "1"; }catch(e){ return false; } }
+function showAgeGate(){ const s = document.getElementById("ageSheet"); if (s) s.classList.remove("hidden"); }
+function loadBlocked(){ try{ return JSON.parse(localStorage.getItem("pb_chat_blocked_v1") || "[]") || []; }catch(e){ return []; } }
+function saveBlocked(list){ try{ localStorage.setItem("pb_chat_blocked_v1", JSON.stringify(list)); }catch(e){} }
+function isBlockedAuthor(m){
+  if (!m) return false;
+  try{ if (m.device && deviceId() && m.device === deviceId()) return false; }catch(e){}
+  return loadBlocked().some(x => (x.device && m.device && x.device === m.device) || (!x.device && normName(x.name || "") === normName(m.name || "")));
+}
+function blockChatAuthor(m){
+  try{ if (m.device && deviceId() && m.device === deviceId()) return false; }catch(e){}
+  const list = loadBlocked();
+  const exists = list.some(x => (x.device && m.device && x.device === m.device) || (!x.device && normName(x.name || "") === normName(m.name || "")));
+  if (!exists){ list.push({ device: m.device || "", name: m.name || "Fan" }); saveBlocked(list); }
+  return true;
+}
+function renderBlockedUsers(){
+  const box = document.getElementById("blockedBox");
+  if (!box) return;
+  const list = loadBlocked();
+  box.innerHTML = list.length ? `<div class="small" style="margin-top:6px;line-height:1.7">Blocked in chat: ` + list.map((x, i) => `${esc(x.name || "user")} <button type="button" class="pickbtn" data-unblock="${i}" style="padding:0 8px">Unblock</button>`).join(" · ") + `</div>` : "";
+  box.querySelectorAll("[data-unblock]").forEach(b => b.addEventListener("click", () => {
+    const l2 = loadBlocked();
+    l2.splice(parseInt(b.dataset.unblock, 10), 1);
+    saveBlocked(l2);
+    renderBlockedUsers();
+    renderMsgs();
+  }));
+}
+document.getElementById("ageYes")?.addEventListener("click", () => {
+  try{ localStorage.setItem("pb_age_ok", "1"); }catch(e){}
+  const s = document.getElementById("ageSheet"); if (s) s.classList.add("hidden");
+  const g = document.querySelector('[data-nav="games"]'); if (g) g.click();
+});
+document.getElementById("ageNo")?.addEventListener("click", () => {
+  const s = document.getElementById("ageSheet"); if (s) s.classList.add("hidden");
+});
+let _eraseArmed2 = false;
+document.getElementById("profErase")?.addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!_eraseArmed2){
+    _eraseArmed2 = true;
+    btn.textContent = "Tap again to erase everything on this device";
+    setTimeout(() => { _eraseArmed2 = false; btn.textContent = "Erase my local data"; }, 4000);
+    return;
+  }
+  try{ Object.keys(localStorage).filter(k => k.startsWith("pb_") || k.startsWith("props")).forEach(k => localStorage.removeItem(k)); }catch(err){}
+  try{ location.reload(); }catch(err){}
+});
 document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   if (window.__needAuth) return;
   const tnav = b.dataset.nav;
+  if (tnav === "games" && !ageOk()){ showAgeGate(); return; }
   if (tnav === "games") adsOddsOpened(); else adsOddsClosed();
   closeProfile();
   document.getElementById("gamePreview")?.classList.add("hidden");

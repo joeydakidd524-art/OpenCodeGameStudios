@@ -1,33 +1,61 @@
-# Privacy Policy — CONGO
+# CONGO Privacy Policy (hosting draft)
 
-_Effective: December 13, 2026. Host this file at a public HTTPS URL (e.g. GitHub Pages) and paste that URL into Play Console. Replace the contact email below before publishing._
+> Owner: host this file at a public HTTPS URL (e.g. GitHub Pages or your site) and
+> paste that URL into Play Console (Privacy policy) and AdMob. Keep the hosted copy
+> in sync with this file. Last reviewed against the app code for build 195.
 
-## Summary
+CONGO is a sports statistics app. **We operate no account server and collect no
+personal data on our own servers.** Your account (username + password) exists only
+on your device.
 
-CONGO does not collect, sell, or share any personal data.
-There are no user accounts, no ads, no analytics or tracking SDKs, and no
-in-app purchases.
+## What stays on your device only
 
-## Data the app accesses
+- Username, salted password hash (never the password itself), optional saved-login
+  token (only if you tick “Save my username & password”), optional recovery
+  email/phone **if you choose to save one**, profile picture (safety-filtered and
+  resized on-device), favorites, purchases/badges, chat history (last 50 messages
+  per room), language and age-confirmation choices.
+- Erasing the app, clearing its storage, or using **Profile → Erase my local data**
+  permanently deletes all of the above. There is nothing to recover from us because
+  we never received it.
 
-- **Network requests to ESPN's public APIs** (`site.api.espn.com`) when you open a sport board, to fetch schedules and boxscores. These requests are made directly from your device to ESPN; the only information transmitted is the standard technical request data (such as IP address and device/browser identifiers) inherent in any HTTPS request. ESPN's own privacy policy governs that data.
-- **On-device cache only:** fetched game data and your filter choices may be stored in the app's local storage on your device (for up to ~20 minutes) so boards reload quickly. This storage never leaves your device and is deleted when you clear the app's storage or uninstall the app.
+## What leaves your device, and why
 
-## Data we collect
+- **Live chat (worldwide rooms):** messages, your chosen username, a random
+  per-device ID used for presence/reactions/blocking, and emoji reactions are sent
+  through a public relay (ntfy.sh) so other CONGO users in the same room can see
+  them in real time. **Treat chat as public — never post personal information.**
+  Profanity/link/spam content is filtered on-device before sending. Use the 🚩
+  button on any message to report it and block that user on your device.
+- **Sports data:** the app fetches public, read-only data from ESPN APIs (scores,
+  schedules, rosters, news, injuries). No personal data is sent; standard HTTPS
+  request metadata (such as IP address) is visible to ESPN as with any web request.
+- **News/live articles and bookmaker sign-in:** tapping a story or a bookmaker opens
+  that publisher/bookmaker’s own page inside the app’s built-in browser. Sign-in
+  happens on their page; **CONGO never asks for or stores your bookmaker/social
+  passwords, bets, balances, or payment details.** Sessions/cookies for those sites
+  are held by the built-in browser on your device.
+- **Location (only inside bookmaker pages):** if a bookmaker page requests your
+  location for its legal geo-check, you choose whether to allow it. CONGO itself
+  does not collect or store location.
+- **Payments (Premium Shop):** checkout is handled by our payment provider’s secure
+  hosted page. Card/payment details go to the provider, never to CONGO.
+- **Advertising (Play Store build only):** the Play build integrates Google AdMob.
+  AdMob may collect and share the advertising ID and ad-interaction/device data as
+  described in Google’s policies (policies.google.com/privacy). The sideload build
+  contains no ad SDK calls. Consent (UMP) is requested where required.
 
-None. The developer receives no personal information from the app:
-no names, emails, locations, device identifiers, advertising IDs, or usage
-analytics are collected or transmitted to the developer.
+## What we never do
 
-## Children's privacy
+- No tracking for cross-app profiles, no sale or sharing of personal data for
+  marketing, no ads in the sideload build, no bookmaker passwords/bets/balances
+  collection, no server-side accounts.
 
-This app is intended for users aged 18 and over and is not directed at children.
+## Children
 
-## Changes
-
-Any material change to this policy will be posted here with a new effective
-date before it takes effect.
+CONGO is an 18+ stats app (Oddsmaker links to real-money sportsbooks). It is not
+directed at children.
 
 ## Contact
 
-Privacy contact: **[REPLACE WITH YOUR CONTACT EMAIL]**
+Questions: contact the app developer via the store listing contact email.
