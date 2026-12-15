@@ -1,8 +1,8 @@
 {
-  "build": 239,
+  "build": 240,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 239: Universal payout destinations in Earnings & Withdrawals - cash out to CONGO balance instantly (spendable in-app, no external account needed) or to saved Cash App, Venmo, PayPal, Zelle, Bank/Wise or custom handles; add/remove methods in Profile, choose per withdrawal. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "f19e6a3b4843d45da5b5ce40975006bdb8e43b8c0022aaf3dd2ed8de4d72c9c2",
-  "sig": "+ftZHl6l1/CltvgvqPgUGmZriQZDJx46YrIrTmVjB504C1vHFfq1R5wPr/NDdAGTW6sMGrN36n53dszDZiykJQ=="
+  "notes": "Build 240: Per-book bet-slip rematching + math engine - switching Book in the slip instantly reprices every leg at that book's own line/price; hit% from last-10 vs opponent against that specific line, implied/fair odds, EV; legs with no line at the selected book are excluded honestly (no fake -110). NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "ae0ff643aa33f0e20d0fc0216275876fd8231a39451b162d8bd26ccd74322044",
+  "sig": "W+iMsF6r5CnGEBkyXYuZ/sTNwZWhhr6Uo3OIcYwAGCKSxTgk1XpMMd/DOUw4gz7o7eKZfioy4WICaBmZpiJp2A=="
 }

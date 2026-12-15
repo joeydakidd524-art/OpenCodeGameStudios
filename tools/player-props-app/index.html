@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 239;
+    var BUNDLED_BUILD = 240;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1116,7 +1116,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 239; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 240; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2670,13 +2670,13 @@ async function fetchOddsBookLines(key, force){
     const dates = [...new Set((gamesCache || []).map(g => String(g.date).slice(0, 10)))].sort().slice(-12);
     for (const day of dates){
       try{
-        const d = await fetchJSON(`https://api.the-odds-api.com/v4/historical/sports/${sportKey}/odds-history?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars&date=${day}T16:00:00Z&oddsFormat=american`);
+        const d = await fetchJSON(`https://api.the-odds-api.com/v4/historical/sports/${sportKey}/odds-history?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365&date=${day}T16:00:00Z&oddsFormat=american`);
         const snaps = Array.isArray(d.data) ? d.data : (d.events ? [d] : []);
         snaps.forEach(s => parseEvents(s.events || []));
       }catch(e){ return; }
     }
     try{
-      const d = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars&oddsFormat=american`);
+      const d = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365&oddsFormat=american`);
       parseEvents(Array.isArray(d) ? d : []);
     }catch(e){}
     const median = arr => { const s = [...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; };
@@ -2691,6 +2691,7 @@ async function fetchOddsBookLines(key, force){
       }
     }
     oddsBySport[cacheId] = { ts: Date.now(), byPD: finalMap, byBook };
+    try{ const _ss = document.getElementById("slipSheet"); if (_ss && !_ss.classList.contains("hidden")) renderSlip(); }catch(e){}
   }catch(e){}
 }
 function bookShortLabel(bkKey){
@@ -2724,28 +2725,108 @@ function updateSlipBtn(){
 }
 function americanToDecimal(p){ p = Number(p) || -110; if (p === 0) p = -110; return p < 0 ? 1 + 100 / Math.abs(p) : 1 + p / 100; }
 function decimalToAmerican(d){ if (!isFinite(d) || d <= 1) return -110; return d >= 2 ? Math.round((d - 1) * 100) : Math.round(-100 / (d - 1)); }
+function impliedProb(p){ p = Number(p); if (!isFinite(p) || p === 0) p = -110; return p < 0 ? Math.abs(p) / (Math.abs(p) + 100) : 100 / (p + 100); }
+function probToAmerican(pr){ if (!isFinite(pr) || pr <= 0) return 0; if (pr >= 1) return -10000; return decimalToAmerican(1 / pr); }
+function empiricalHitProb(values, line){
+  const vals = (values || []).filter(v => isFinite(v));
+  const ln = Number(line);
+  if (!vals.length || !isFinite(ln)) return null;
+  let eff = 0;
+  vals.forEach(v => { if (v > ln) eff += 1; else if (v === ln) eff += 0.5; });
+  return (eff + 1) / (vals.length + 2);
+}
+function slipBookOddsKey(bookId){ const m = { hardrock: "hardrockbet" }; const k = String(bookId || "").toLowerCase(); return m[k] || k; }
+function slipLegBookEntry(pick, bkKey){
+  const oddsKey = slipBookOddsKey(bkKey);
+  if (!oddsKey || !pick) return null;
+  try{
+    const ent = oddsBySport[String(pick.sport || "") + "|" + String(pick.market || "")] || {};
+    const bb = ent.byBook && ent.byBook[oddsKey];
+    if (bb && bb.byPD){
+      const e = bb.byPD[normName(pick.name || "") + "|" + String(pick.date || "").slice(0, 10)];
+      if (e && isFinite(e.line)) return { line: e.line, price: isFinite(e.price) && e.price !== 0 ? e.price : -110, bookKey: oddsKey, live: true };
+    }
+  }catch(e){}
+  if (Array.isArray(pick.bookCompare)){
+    const f = pick.bookCompare.find(b => String(b.book || "").toLowerCase() === oddsKey);
+    if (f && isFinite(f.line)) return { line: f.line, price: isFinite(f.price) && f.price !== 0 ? f.price : -110, bookKey: oddsKey, live: false };
+  }
+  if (String(pick.bookKey || "").toLowerCase() === oddsKey && pick.line != null) return { line: pick.line, price: pick.price || -110, bookKey: oddsKey, live: false };
+  return null;
+}
+function slipBestAlt(pick){
+  const arr = Array.isArray(pick && pick.bookCompare) ? pick.bookCompare.filter(b => isFinite(b.line)) : [];
+  if (arr.length) return [...arr].sort((a,b) => a.line - b.line)[0];
+  if (pick && pick.book && pick.bookKey && pick.line != null) return { book: pick.bookKey, label: pick.book, line: pick.line, price: pick.price };
+  return null;
+}
+function slipLegMath(pick, bkKey){
+  const ent = slipLegBookEntry(pick || {}, bkKey);
+  const median = pick && pick.median != null && isFinite(pick.median) ? Number(pick.median) : null;
+  const hitP = ent ? empiricalHitProb(pick.values, ent.line) : null;
+  const imp = ent ? impliedProb(ent.price) : null;
+  const dec = ent ? americanToDecimal(ent.price) : null;
+  const fair = hitP != null ? probToAmerican(hitP) : null;
+  const edge = (hitP != null && imp != null) ? hitP - imp : null;
+  const ev = (hitP != null && dec != null) ? hitP * dec - 1 : null;
+  let kelly = null;
+  if (hitP != null && dec != null && dec > 1){ const b = dec - 1; kelly = (b * hitP - (1 - hitP)) / b; if (!isFinite(kelly)) kelly = null; }
+  return { entry: ent, matched: !!ent, line: ent ? ent.line : (pick ? pick.line : null), price: ent ? ent.price : (pick ? pick.price : -110), median, hitP, imp, dec, fair, edge, ev, kelly, isValue: !!(ent && median != null && ent.line < median) };
+}
+function slipHasOddsKey(){ try{ return !!(((localStorage.getItem("pb_odds_key") || "").trim()) || ODDS_DEV_KEY); }catch(e){ return !!ODDS_DEV_KEY; } }
+function slipSelectedBook(slip){
+  const norm = v => { const k = String(v || "").toLowerCase(); return k === "hardrockbet" ? "hardrock" : k; };
+  let saved = ""; try{ saved = localStorage.getItem("pb_slip_book_v1") || ""; }catch(e){}
+  let cand = norm(saved);
+  if (!cand && slip.length) cand = norm(slip[0].bookKey);
+  if (cand && BOOKMAKERS.some(b => b.id === cand)) return cand;
+  return "fanduel";
+}
 function renderSlip(){
   const body = document.getElementById("slipSheetBody");
   if (!body) return;
   const slip = loadSlip();
   const stakeInp0 = document.getElementById("slipStake");
   const stake0 = stakeInp0 ? (parseFloat(stakeInp0.value) || 0) : 10;
-  let dec = 1;
-  slip.forEach(p => { dec *= americanToDecimal(p.price); });
   const stake = stake0 > 0 ? stake0 : 0;
-  const payout = slip.length ? stake * dec : 0;
-  const am = decimalToAmerican(dec);
-  const legs = slip.map((p, i) => `<div class="slip-leg"><div style="flex:1;min-width:0;text-align:left"><b>${esc(p.name)}</b> <span class="small">${esc(p.marketLabel || p.market)} o${p.line != null ? p.line : "—"}${p.book ? ` @ ${esc(p.book)}` : ""} (${p.price > 0 ? "+" : ""}${p.price})</span><div class="small">vs ${esc(p.opp || "opponent")} · CONGO median ${p.median != null ? p.median : "—"}</div></div><button type="button" class="pickbtn" data-slip-remove="${i}" style="padding:0 10px">✕</button></div>`).join("");
-  const firstBookKey = slip.length && slip[0].bookKey ? slip[0].bookKey : "";
+  const selBookId = slipSelectedBook(slip);
+  const selBook = BOOKMAKERS.find(b => b.id === selBookId) || BOOKMAKERS[0];
+  const results = slip.map(p => slipLegMath(p, selBookId));
+  const matched = results.filter(r => r.matched);
+  let dec = 1, hitPParlay = 1;
+  matched.forEach(r => { dec *= r.dec; const hp = r.hitP != null ? r.hitP : r.imp; if (hp != null) hitPParlay *= hp; });
+  if (!matched.length){ dec = 1; hitPParlay = null; }
+  const payout = matched.length ? stake * dec : 0;
+  const am = matched.length ? decimalToAmerican(dec) : 0;
+  const evParlay = (matched.length && hitPParlay != null && isFinite(hitPParlay)) ? hitPParlay * dec - 1 : null;
+  const fmtPct = x => x == null || !isFinite(x) ? "—" : (x * 100).toFixed(1) + "%";
+  const fmtPrice = pp => (Number(pp) > 0 ? "+" : "") + pp;
+  const hasKey = slipHasOddsKey();
+  const legs = slip.map((p, i) => {
+    const r = results[i];
+    let line2;
+    if (r.matched){
+      line2 = `vs ${esc(p.opp || "opponent")} · CONGO median ${r.median != null ? r.median : "—"} · hit ${fmtPct(r.hitP)} · implied ${fmtPct(r.imp)}${r.ev != null ? ` · EV ${r.ev >= 0 ? "+" : ""}${(r.ev * 100).toFixed(1)}%` : ""}${r.isValue ? ` · <span class="pill hot">🔥 VALUE</span>` : ""}`;
+    } else {
+      const alt = slipBestAlt(p);
+      line2 = (hasKey || (p.bookCompare && p.bookCompare.length) || p.book) ? `No ${esc(selBook.name)} line${alt ? ` — best ${esc(alt.label || bookShortLabel(alt.book))} o${alt.line} (${fmtPrice(alt.price)})` : ""} · vs ${esc(p.opp || "opponent")} · CONGO median ${r.median != null ? r.median : "—"}` : `CONGO median o${p.line != null ? p.line : "—"} (no book line)`;
+    }
+    return `<div class="slip-leg"><div style="flex:1;min-width:0;text-align:left"><b>${esc(p.name)}</b> <span class="small">${esc(p.marketLabel || p.market)} o${r.line != null ? r.line : "—"}${r.matched ? ` @ ${esc(bookShortLabel(slipBookOddsKey(selBookId)))}` : ""} (${fmtPrice(r.price)})</span><div class="small">${line2}</div></div><button type="button" class="pickbtn" data-slip-remove="${i}" style="padding:0 10px">✕</button></div>`;
+  }).join("");
+  const unavail = slip.length - matched.length;
   const linksNow = loadBooksLinks();
   body.innerHTML = slip.length ? `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip (${slip.length})</div>
-    <div class="small" style="margin-top:6px;line-height:1.55;text-align:left">Parlay estimate only — CONGO never places bets. Open your book and enter these legs there; final odds are set by the book.</div>
+    <div class="small" style="margin-top:6px;line-height:1.55;text-align:left">Parlay estimate only — CONGO never places bets. Open your book and enter these legs there; final odds are set by the book. Lines and prices rematch instantly to the selected book below; legs with no line at that book are excluded from the payout.</div>
+    ${!hasKey ? `<div class="small" style="margin-top:6px;line-height:1.55;text-align:left">ℹ️ Per-book lines need a free Odds API key (Profile → Odds API key). Until then legs show CONGO medians.</div>` : ""}
     ${legs}
     <div class="slip-row"><span>Stake $</span><input id="slipStake" class="fd-input" type="number" min="0" step="1" value="${stake || 10}" inputmode="decimal" style="flex:0 0 110px"></div>
-    <div class="slip-row"><span>Parlay odds</span><b id="slipOddsOut">${am > 0 ? "+" : ""}${am} (${dec.toFixed(2)} decimal)</b></div>
+    <div class="slip-row"><span>Parlay odds</span><b id="slipOddsOut">${matched.length ? `${am > 0 ? "+" : ""}${am} (${dec.toFixed(2)} decimal)` : "—"}</b></div>
     <div class="slip-row"><span>Potential payout</span><b id="slipPayoutOut" style="color:#34d399">$${payout.toFixed(2)}</b></div>
     <div class="slip-row"><span>Profit if all hit</span><b id="slipProfitOut">$${Math.max(0, payout - stake).toFixed(2)}</b></div>
-    <div class="slip-row"><span>Book</span><select id="slipBookSel" class="fd-input" style="flex:1">${BOOKMAKERS.map(bk => `<option value="${bk.id}" ${bk.id === firstBookKey ? "selected" : ""}>${esc(bk.name)}${linksNow[bk.id] && bookIsVerified(linksNow[bk.id]) ? " ● linked" : ""}</option>`).join("")}</select></div>
+    <div class="slip-row"><span>Est. hit chance</span><b id="slipHitOut">${hitPParlay != null ? fmtPct(hitPParlay) : "—"}</b></div>
+    <div class="slip-row"><span>Expected value</span><b id="slipEvOut">${evParlay != null ? `${evParlay >= 0 ? "+" : ""}$${(evParlay * stake).toFixed(2)} (${(evParlay * 100).toFixed(1)}%)` : "—"}</b></div>
+    ${unavail ? `<div class="small" style="margin-top:6px;line-height:1.55;text-align:left">⚠️ ${unavail} leg${unavail > 1 ? "s" : ""} excluded — no line at ${esc(selBook.name)} (payout uses ${matched.length} priced leg${matched.length === 1 ? "" : "s"}).</div>` : ""}
+    <div class="slip-row"><span>Book</span><select id="slipBookSel" class="fd-input" style="flex:1">${BOOKMAKERS.map(bk => `<option value="${bk.id}" ${bk.id === selBookId ? "selected" : ""}>${esc(bk.name)}${linksNow[bk.id] && bookIsVerified(linksNow[bk.id]) ? " ● linked" : ""}</option>`).join("")}</select></div>
     <button type="button" class="act" id="slipOpenBook" style="width:100%;margin-top:12px">Open book to place slip ↗</button>
     <button type="button" class="pickbtn" id="slipClear" style="width:100%;margin-top:8px;padding:0 14px">Clear slip</button>`
   : `<div style="font-size:19px;font-weight:900;text-align:left">🧾 Bet Slip</div><div class="small" style="margin-top:8px;line-height:1.55;text-align:left">Your slip is empty. Tap <b>➕ Slip</b> on any player row to add a pick, then build your parlay here.</div>`;
@@ -2754,6 +2835,7 @@ document.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-add-slip]");
   if (!b) return;
   const pick = { sport: cur, name: b.dataset.slipName || "", team: b.dataset.slipTeam || "", opp: b.dataset.slipOpp || "", market: b.dataset.slipMarket || "", marketLabel: b.dataset.slipMarketlabel || "", median: b.dataset.slipMedian ? parseFloat(b.dataset.slipMedian) : null, line: b.dataset.slipLine ? parseFloat(b.dataset.slipLine) : null, price: parseInt(b.dataset.slipPrice || "-110", 10) || -110, bookKey: b.dataset.slipBookkey || "", book: b.dataset.slipBook || "", date: b.dataset.slipDate || "", ts: Date.now() };
+  try{ const _row = (typeof rowsCache !== "undefined" && Array.isArray(rowsCache)) ? rowsCache.find(r => r.name === pick.name && r.market === pick.market) : null; if (_row){ pick.values = _row.values || []; pick.bookCompare = _row.bookCompare || []; if (_row.medianLine != null) pick.median = _row.medianLine; } }catch(e){}
   if (!pick.name || !pick.market) return;
   toggleSlipPick(pick, b);
 });
@@ -2766,14 +2848,27 @@ document.getElementById("slipClose")?.addEventListener("click", () => { const s 
 document.getElementById("slipSheetBody")?.addEventListener("input", (e) => {
   if (!e.target || e.target.id !== "slipStake") return;
   const slip = loadSlip();
-  let dec = 1;
-  slip.forEach(p => { dec *= americanToDecimal(p.price); });
+  const selEl = document.getElementById("slipBookSel");
+  let bkId = ""; try{ bkId = localStorage.getItem("pb_slip_book_v1") || ""; }catch(err){}
+  if (selEl && selEl.value) bkId = selEl.value;
+  if (!bkId) bkId = slipSelectedBook(slip);
+  let dec = 1, hitP = 1, n = 0;
+  slip.forEach(p => { const r = slipLegMath(p, bkId); if (r.matched){ dec *= r.dec; const hp = r.hitP != null ? r.hitP : r.imp; if (hp != null) hitP *= hp; n++; } });
   const stake = parseFloat(e.target.value) || 0;
-  const payout = stake * dec, am = decimalToAmerican(dec);
+  const payout = n ? stake * dec : 0, am = n ? decimalToAmerican(dec) : 0;
   const o = document.getElementById("slipOddsOut"), po = document.getElementById("slipPayoutOut"), pr = document.getElementById("slipProfitOut");
-  if (o) o.textContent = (am > 0 ? "+" : "") + am + " (" + dec.toFixed(2) + " decimal)";
+  if (o) o.textContent = n ? ((am > 0 ? "+" : "") + am + " (" + dec.toFixed(2) + " decimal)") : "—";
   if (po) po.textContent = "$" + payout.toFixed(2);
   if (pr) pr.textContent = "$" + Math.max(0, payout - stake).toFixed(2);
+  const ho = document.getElementById("slipHitOut");
+  if (ho) ho.textContent = n ? (hitP * 100).toFixed(1) + "%" : "—";
+  const eo = document.getElementById("slipEvOut");
+  if (eo){ const ev = n ? hitP * dec - 1 : null; eo.textContent = ev != null ? ((ev >= 0 ? "+" : "") + "$" + (ev * stake).toFixed(2) + " (" + (ev * 100).toFixed(1) + "%)") : "—"; }
+});
+document.getElementById("slipSheetBody")?.addEventListener("change", (e) => {
+  if (!e.target || e.target.id !== "slipBookSel") return;
+  try{ localStorage.setItem("pb_slip_book_v1", e.target.value); }catch(err){}
+  renderSlip();
 });
 document.getElementById("slipSheetBody")?.addEventListener("click", (e) => {
   const rm = e.target.closest && e.target.closest("[data-slip-remove]");
