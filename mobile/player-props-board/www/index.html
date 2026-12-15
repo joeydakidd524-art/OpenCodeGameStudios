@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 227;
+    var BUNDLED_BUILD = 228;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1076,7 +1076,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 227; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 228; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2305,6 +2305,8 @@ function shareToPlatform(net, title, url){
   if (net === "telegram") return openInAppBrowser("https://t.me/share/url?url=" + U + "&text=" + T);
   if (net === "discord" || net === "instagram"){
     try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){}
+    /* Prefer the native share sheet: it hands the story to the logged-in Instagram/Discord app with no second login in CONGO's separate browser session. */
+    if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text + " " + (url || ""), title); return; }catch(e){} }
     openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/accounts/login/");
     return;
   }

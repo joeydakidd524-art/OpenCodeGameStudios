@@ -1,8 +1,8 @@
 {
-  "build": 227,
+  "build": 228,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 227: Open buttons removed from Connected Accounts cards - the Live Wire Share buttons already provide quick one-touch sharing to Facebook/Instagram/Reddit/Discord/Telegram without needing to open the social account. Connect/Disconnect flows unchanged. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "21ab8836dac232c6aabffbc3bb054c7216b885f3299f947ee252c69b26a2d59f",
-  "sig": "LvkdeF1otrl3fLvbCmfoM4/eSp+78OEeFrbWWUNFdeALdzMgtcTcMBBQ+W0gyR/wxsiUiluFYSrnjdoi/TBqaA=="
+  "notes": "Build 228: Instagram/Discord sharing no longer bounces to a second login - shares now go through Android's native share sheet to the logged-in Instagram/Discord apps in one touch (story text is still auto-copied as backup), with the previous web login/app page only as fallback when native sharing is unavailable. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "20a18f43e132ab3e06a4ce38002f586541a8c0ccb86eb667fc077d2dcdcedb85",
+  "sig": "E7cJnHMRO5KWRTzP5X8x+1OdaaIyeZSjQz9lnzDMALJgXkPMJvnLaWhnvwFxo/wOL6NsGUne+FAf731ekh589w=="
 }

@@ -201,6 +201,17 @@ public class MainActivity extends Activity {
                     return r;
                 }catch(Exception e){ return ""; }
             }
+            @android.webkit.JavascriptInterface public void shareTextNative(String text, String title){
+                try{
+                    android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                    send.setType("text/plain");
+                    send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                    if (title != null && !title.isEmpty()) send.putExtra(android.content.Intent.EXTRA_TITLE, title);
+                    android.content.Intent chooser = android.content.Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Share via");
+                    chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(chooser);
+                }catch(Exception ignored){}
+            }
             @android.webkit.JavascriptInterface public void adsSetBannerVisible(String unitId, boolean visible){
                 try{ AdMobManager.setBannerVisible(MainActivity.this, unitId, visible); }catch(Exception ignored){}
             }
@@ -1021,7 +1032,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java" "$WORK/src/com/playerpropsboard/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 241 --version-name 3.221 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 242 --version-name 3.222 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

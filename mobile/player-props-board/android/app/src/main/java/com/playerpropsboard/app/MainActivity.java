@@ -80,6 +80,18 @@ public class MainActivity extends BridgeActivity {
                     } catch (Exception e) { return ""; }
                 }
                 @android.webkit.JavascriptInterface
+                public void shareTextNative(String text, String title) {
+                    try {
+                        android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                        if (title != null && !title.isEmpty()) send.putExtra(android.content.Intent.EXTRA_TITLE, title);
+                        android.content.Intent chooser = android.content.Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Share via");
+                        chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(chooser);
+                    } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
                 public void adsSetBannerVisible(String unitId, boolean visible) {
                     try { AdMobManager.setBannerVisible(MainActivity.this, unitId, visible); } catch (Exception ignored) {}
                 }
