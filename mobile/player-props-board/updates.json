@@ -1,8 +1,8 @@
 {
-  "build": 193,
+  "build": 194,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 193: app-not-loading fix - password hashing races crypto.subtle against a 2.5s timeout with djb2 fallback (a hanging digest on some WebViews froze auth/splash forever), splash failsafe shortened 180s -> 15s, auth gate has a guarded fallback if gate setup throws. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "489252ad8098ed78c1d8d3a729d5a179bcfcc87f61c9070077bfe051dbe13437",
-  "sig": "eXUA/lymVhPnVpBzZiWXIlmb/sXIixemlcGfAMnled503pjwFhTzbZ6OmBZo7GWmYuyKqncwMbSi9/31DkVTmw=="
+  "notes": "Build 194: in-app performance meter on the Profile header (live FPS via requestAnimationFrame + JS heap via performance.memory, runs only while Profile is open and self-stops when it closes) - PSS/FPS are not measurable from the build sandbox (meminfo/gfxinfo services unreachable for this UID), so performance is now verifiable in-app. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "8d0461346d5ff0f3efdb393475a00e13b53d33203e35d0248965de93a4aa8cbc",
+  "sig": "2TRRLdSXFG0gImizElrwvXKwUqvOXvl89YBLUvNrxMVmv4qtI+TRSJp8SjVcPYIUnDJPwDYEVldoY2eqUAwrIQ=="
 }

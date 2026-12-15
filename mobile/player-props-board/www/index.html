@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 193;
+    var BUNDLED_BUILD = 194;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -858,6 +858,7 @@ try{
       <div style="flex:1;min-width:0">
         <div id="profileName" class="profile-name">Fan</div>
         <div id="profileSince" class="small"></div>
+        <div id="perfStats" class="small" style="opacity:.75"></div>
       </div>
     </div>
     <div style="display:flex;justify-content:flex-end;margin-top:10px"><button id="profileClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px" data-i18n="closeBtn">✕ Close</button></div>
@@ -1002,7 +1003,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 193; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 194; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4658,6 +4659,30 @@ async function handleAvatarFile(file){
     if (chatKeyNow) renderMsgs();
   }catch(e){ return fail("Couldn't process that photo — try another one.", false); }
 }
+let _perfRaf = null, _perfFrames = 0, _perfLast = 0;
+function startPerfMeter(){
+  if (_perfRaf) return;
+  _perfFrames = 0;
+  _perfLast = performance.now();
+  const tick = (t) => {
+    const ps = document.getElementById("profileSheet");
+    if (!ps || ps.classList.contains("hidden")){ _perfRaf = null; return; }
+    _perfFrames++;
+    if (t - _perfLast >= 1000){
+      const fps = Math.round(_perfFrames * 1000 / Math.max(1, t - _perfLast));
+      _perfFrames = 0;
+      _perfLast = t;
+      const el = document.getElementById("perfStats");
+      if (el){
+        let heap = "";
+        try { if (performance.memory && performance.memory.usedJSHeapSize) heap = " · JS heap " + Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB"; } catch(e) {}
+        el.textContent = "⚡ " + fps + " fps" + heap;
+      }
+    }
+    _perfRaf = requestAnimationFrame(tick);
+  };
+  _perfRaf = requestAnimationFrame(tick);
+}
 function showProfile(){
   profSport = cur;
   profPlayerSport = cur;
@@ -4677,6 +4702,7 @@ function showProfile(){
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
   renderProfileFavs(); renderSocials(); renderPremiumShop(); renderBadges();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
+  startPerfMeter();
 }
 
 const ADMOB_BANNER_UNIT = "ca-app-pub-3940256099942544/6300978111"; /* Google TEST banner — owner: replace with the real AdMob unit ID at Play launch (docs/ADMOB.md) */
