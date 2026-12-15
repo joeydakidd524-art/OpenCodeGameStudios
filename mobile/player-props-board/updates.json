@@ -1,8 +1,8 @@
 {
-  "build": 156,
+  "build": 157,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 156: boards now only show genuinely upcoming games - next-games are future-tipoff-only at fetch, cached 30 minutes (was 6h), re-pulled on the 5-minute refresh cycle, and render-time guarded so a game that has already started/finished never lingers as the next opponent. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "45f2bf7ed1ec6e57c6883fabc6d310d299c6047e402e457225576b323f19b103",
-  "sig": "5OJoNEsktPVBHu4MUnFFS8hjXocjSMCwa5JIrJSX/ayICH677va61jyfeHY3lv3iqLDhm7kfpSL7h7SpxWXV7g=="
+  "notes": "Build 157: offseason card reordered for a better experience - Latest Headlines and Latest Moves now sit directly under the countdown where the long disclaimer used to be; the full offseason context moves to small print at the bottom of the card. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "edabc095cb2ff0ce02e41d4e962c25505df159b2a15f7d2f706fcbaf942609eb",
+  "sig": "GvvEWXqckdcIdp/DI/9l1/JZKDkzn0SWgYeAOxF5rqtF4tOz1R+GNdXH6dVie64zOqYYXtI5CQV6PLhmqxMyQA=="
 }
