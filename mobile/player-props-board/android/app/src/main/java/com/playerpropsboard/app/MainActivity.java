@@ -85,11 +85,25 @@ public class MainActivity extends BridgeActivity {
                         android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
                         send.setType("text/plain");
                         send.putExtra(android.content.Intent.EXTRA_TEXT, text);
-                        if (title != null && !title.isEmpty()) send.putExtra(android.content.Intent.EXTRA_TITLE, title);
+                        if (title != null && !title.isEmpty()) send.putExtra(android.content.Intent.EXTRA_TITLE, title); if (title != null && !title.isEmpty()) send.putExtra(android.content.Intent.EXTRA_SUBJECT, title);
                         android.content.Intent chooser = android.content.Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Share via");
                         chooser.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                         startActivity(chooser);
                     } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
+                public boolean shareTextToApp(String text, String title, String pkg) {
+                    try {
+                        if (pkg == null || pkg.isEmpty()) return false;
+                        android.content.Intent send = new android.content.Intent(android.content.Intent.ACTION_SEND);
+                        send.setType("text/plain");
+                        send.putExtra(android.content.Intent.EXTRA_TEXT, text);
+                        if (title != null && !title.isEmpty()){ send.putExtra(android.content.Intent.EXTRA_TITLE, title); send.putExtra(android.content.Intent.EXTRA_SUBJECT, title); }
+                        send.setPackage(pkg);
+                        send.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(send);
+                        return true;
+                    } catch (Exception ignored) { return false; }
                 }
                 @android.webkit.JavascriptInterface
                 public void adsSetBannerVisible(String unitId, boolean visible) {

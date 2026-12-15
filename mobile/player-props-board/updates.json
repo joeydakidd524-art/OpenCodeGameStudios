@@ -1,8 +1,8 @@
 {
-  "build": 229,
+  "build": 230,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 229: PSA 10 is now a numbered limited edition of 10 - purchases are numbered 1-10 in order (synced claim ledger), the shop shows remaining count and sells out at 10, My Badges shows your edition number, marketplace resale preserves the edition, and a slab reveal animation shows buyers their number after purchase. Existing owners are grandfathered into the ledger. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "fd65a75abf5e1b475a47dce6cd7d8cafa4ebee7f9d5af43a6550bb48a2111b4a",
-  "sig": "h/fgEzwqjZpN3yPFNlTpvskpzQ+LUy+qDxidn+nS4Vu/yCrnUIHYwCXfDtkGETbJjXuRkaIljpmRs00ZGFUQCA=="
+  "notes": "Build 230: True one-touch sharing - tapping a platform share button now hands the story directly to that platform's native app (Instagram/Discord/Facebook/Reddit/Telegram packages) where the user is already logged in, skipping both the Android chooser and any second web login. Falls back to the generic chooser, then the previous web share dialogs, only when the native app is absent. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "6784cb74fcf6522e9666464e8c924ce3b2faa4046f1790f1f7baac59d84df599",
+  "sig": "x0FfoNf5awP5fnIMu0sZ3De6FI4PNE6/PpdY6nSxypbwSSOrAafhWi0zO1ZtbaYY8mUle2yNUUE3eLwiPjQLzA=="
 }
