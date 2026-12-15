@@ -1,8 +1,8 @@
 {
-  "build": 168,
+  "build": 169,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 168: all Congo wording is now solid midnight black, very bold (font-weight 900), with the white/silver outline stroke and rim-light shadows removed - splash wordmark, main header, and login title keep the signature red diamond attached. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ec298298a84e8146521469efb05a5af533fcaf73ce0549bcdadf36bb33589007",
-  "sig": "e1XCm3r+TSw6Uu8SWNUNir4zLEIU+DHhODyEdUMSZwcw8L7NI+RxDBJ96fUsBzZ83NTHYlBS4Bje+IZjgheq4w=="
+  "notes": "Build 169: Heisman Gold slot reworked into Fire Ice Block ($2.99 consumable, pay-first) - ice-block + flaming hockey-stick art; one charge freezes any tapped comment for everyone for 30 seconds with a slow-down/blur animation and an igloo dome + countdown chip around the comment; with 3+ comments frozen at once they all thaw 2 seconds faster. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "9cde97c3eefe7a9863ff6622497f81a042a7a55c97f3bb7c1f0f1e85f8ab2870",
+  "sig": "tATG9srTDqbTbm9BbBGwhqXjJsrO3cvkERbmnR4VZ8O4lEO0OqewtKkzXZk4KPzL5C1mQ2cu6tfpN9m0b0SIsA=="
 }

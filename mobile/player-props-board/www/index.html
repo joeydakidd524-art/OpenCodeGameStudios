@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 168;
+    var BUNDLED_BUILD = 169;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -675,6 +675,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   #splash .splash-letter.on{color:#000 !important;-webkit-text-fill-color:#000;opacity:1;-webkit-text-stroke:0;text-shadow:none;font-weight:900}
   #splash .congo-diamond{position:absolute;right:-34px;top:-16px;width:28px;height:35px;vertical-align:baseline;margin:0}
   #splash .splash-word{padding-right:36px}
+
+  .prem-tray-btn.armed-ice{border-color:#38bdf8 !important;background:rgba(56,189,248,.25) !important;color:#bae6fd;font-weight:900}
+  .prem-count{font-size:11px;color:#fbbf24;font-weight:900;margin-left:4px}
+  #freezeHint{background:rgba(8,47,73,.9);border:1px solid #38bdf8;color:#e0f2fe;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;margin:4px 0}
+  #freezeHint.hidden{display:none}
+  .bubble.frozen-bubble{position:relative;border:2px solid #7dd3fc;background:linear-gradient(165deg,rgba(125,211,252,.30),rgba(14,42,67,.94));animation:freezeSlow 1.15s ease-out both}
+  .bubble.frozen-bubble::after{content:"";position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);width:46px;height:32px;border:3px solid rgba(165,243,252,.95);border-bottom:none;border-radius:999px 999px 0 0;pointer-events:none;animation:iglooBuild .85s ease-out both}
+  .igloo-dome{pointer-events:none;position:absolute;left:4px;right:4px;top:-15px;height:60%;border:3px solid rgba(165,243,252,.95);border-bottom-width:1px;border-radius:999px 999px 10px 10px;background:repeating-linear-gradient(0deg,transparent 0 9px,rgba(186,230,253,.45) 9px 11px),repeating-linear-gradient(90deg,transparent 0 16px,rgba(186,230,253,.35) 16px 18px),linear-gradient(rgba(186,230,253,.16),rgba(186,230,253,.03));animation:iglooBuild .85s ease-out both;transform-origin:bottom}
+  @keyframes freezeSlow{0%{filter:blur(2.5px) saturate(.55);transform:scale(1.05) translateY(8px)}55%{filter:blur(1px) saturate(.8);transform:scale(1.015) translateY(2px)}100%{filter:none;transform:none}}
+  @keyframes iglooBuild{from{transform:scaleY(0);opacity:0}to{transform:scaleY(1);opacity:1}}
+  .freeze-chip{display:inline-block;background:rgba(8,47,73,.92);border:1px solid #38bdf8;color:#bae6fd;border-radius:99px;padding:1px 8px;font-size:10.5px;font-weight:900;margin-left:6px}
+  @media (prefers-reduced-motion: reduce){.bubble.frozen-bubble,.igloo-dome,.bubble.frozen-bubble::after{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -889,6 +901,7 @@ try{
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
     <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
+    <div id="freezeHint" class="hidden"></div>
     <div id="premiumTray" class="hidden"></div>
     <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off"><button id="chatSend" class="act">Send</button></div>
   </div>
@@ -940,7 +953,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 168; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 169; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3032,6 +3045,14 @@ function applyRemoteChat(key, payload){
     applyRoomClear(key, payload);
     return;
   }
+  if (payload.kind === "freeze" && payload.mid){
+    const thawAt = isFinite(payload.thawAt) ? Number(payload.thawAt) : Date.now() + 30000;
+    if (applyFreezeEvent(thread, String(payload.mid).slice(0, 40), thawAt)){
+      saveComments(all);
+      if (chatKeyNow === key){ renderMsgs(); ensureFreezeTicker(); }
+    }
+    return;
+  }
   if (payload.kind !== "msg" || !payload.id || typeof payload.text !== "string") return;
   if (isFinite(payload.ts) && Number(payload.ts) <= chatClearedBefore(key)) return;
   if (thread.some(x => x.id === payload.id)) return;
@@ -3099,6 +3120,7 @@ function openChat(key, title){
   const nmt = document.getElementById("chatNameText");
   try{ if (nmt) nmt.textContent = (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){}
   clearChatReply();
+  setFreezeArmed(false);
   renderPremiumTray();
   updateRewardUI();
   renderMsgs();
@@ -3117,7 +3139,7 @@ function closeChat(){
 }
 const REACTIONS = ["❤️", "😢", "🔥", "🚀", "👑"];
 const PREMIUM_ITEMS = [
-  { id: "heisman", name: "Heisman Gold", price: "$9.99", purpose: "The ultimate status trophy. Animated gold emote, prismatic nameplate, and +50% XP on every message you send." },
+  { id: "heisman", name: "Fire Ice Block", price: "$2.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
   { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "The rarest flex in chat — a gem-mint slab emote with diamond flair, glowing messages, and +50% XP." },
   { id: "belt", name: "Champ Belt", price: "$4.99", purpose: "Carry the belt into every room: animated belt emote + golden nameplate + +50% XP." },
   { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer, and +50% XP." },
@@ -3130,7 +3152,7 @@ function premiumSvg(id, size){
   const s = size || 22;
   const gid = "pg" + id;
   const arts = {
-    heisman: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="55%" stop-color="#f59e0b"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs><path d="M18 6h28v12c0 9-6 15-14 15S18 27 18 18z" fill="url(#${gid})"/><path d="M18 10H8c0 8 4 13 11 14M46 10h10c0 8-4 13-11 14" fill="none" stroke="#f59e0b" stroke-width="4"/><rect x="28" y="33" width="8" height="6" fill="#b45309"/><rect x="20" y="39" width="24" height="5" rx="1.5" fill="#92400e"/><path d="M32 17l2.2 4.5 5 .7-3.6 3.5.9 5L32 28.2l-4.5 2.5.9-5-3.6-3.5 5-.7z" fill="#fff7ed"/>`,
+    heisman: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><polygon points="7,20 24,13 34,24 31,44 9,44" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.6"/><polygon points="7,20 24,13 20,27 10,30" fill="#f0f9ff" opacity="0.9"/><polygon points="24,13 34,24 31,44 22,36 20,27" fill="#0284c7" opacity="0.75"/><path d="M13 27l5 4-3 6M26 30l4 3-2 7" stroke="#e0f7ff" stroke-width="1.3" fill="none"/><path d="M51 9 L26 37" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/><path d="M26 37 L12 41" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/><path d="M52 2 C56 7 59 10 57 15 C55.6 19 49.5 19.5 47.5 15.5 C46 12 48.5 7 52 2 Z" fill="url(#${gid}f)"/><path d="M52 8 C53.8 10.2 54.6 11.6 53.8 13.8 C53.2 15.4 51.1 15.6 50.2 14 C49.5 12.7 50.4 10.2 52 8 Z" fill="#fef08a"/>`,
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
     belt: `<rect x="4" y="18" width="56" height="13" rx="6" fill="#292524"/><circle cx="32" cy="24.5" r="11" fill="url(#${gid})"/><circle cx="32" cy="24.5" r="6.5" fill="#fef3c7"/><path d="M32 20l1.4 2.8 3.1.4-2.3 2.2.6 3.1-2.8-1.5-2.8 1.5.6-3.1-2.3-2.2 3.1-.4z" fill="#b45309"/><circle cx="12" cy="24.5" r="5" fill="url(#${gid})"/><circle cx="52" cy="24.5" r="5" fill="url(#${gid})"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#b45309"/></linearGradient></defs>`,
     crown: `<path d="M10 38V18l9 8 13-14 13 14 9-8v20z" fill="url(#${gid})"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="10" cy="15" r="3.2" fill="#fde68a"/><circle cx="32" cy="9" r="3.6" fill="#fde68a"/><circle cx="54" cy="15" r="3.2" fill="#fde68a"/><circle cx="21" cy="30" r="3" fill="#e11d2e"/><circle cx="32" cy="27" r="3.4" fill="#2563eb"/><circle cx="43" cy="30" r="3" fill="#059669"/><rect x="10" y="38" width="44" height="5" rx="2" fill="#92400e"/>`,
@@ -3143,7 +3165,7 @@ function premiumSvg(id, size){
 }
 function loadPremium(){ try{ return JSON.parse(localStorage.getItem("pb_premium_v2") || "{}") || {}; }catch(e){ return {}; } }
 function savePremium(m){ lsSetWithEviction("pb_premium_v2", JSON.stringify(m)); }
-function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return it.id === "venom" ? (e && e.count > 0) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
+function ownedPremiumItems(){ const m = loadPremium(); return PREMIUM_ITEMS.filter(it => { const e = m[it.id]; return isConsumablePrem(it.id) ? (e && (typeof e.count === "number" ? e.count > 0 : true)) : !!e; }).sort((a,b) => (m[b.id].ts||0) - (m[a.id].ts||0)); }
 function hasPremium(){ return ownedPremiumItems().length > 0; }
 function premiumForMsg(m, mine){
   if (m.premium && PREMIUM_ITEMS.some(x => x.id === m.premium)) return m.premium;
@@ -3159,10 +3181,11 @@ function renderPremiumShop(){
   const owned = loadPremium();
   box.innerHTML = `<div class="prem-grid">` + PREMIUM_ITEMS.map(it => {
     const ownE = owned[it.id];
-    const isVenom = it.id === "venom";
-    const has = isVenom ? !!(ownE && ownE.count > 0) : !!ownE;
-    const priceLine = has ? (isVenom ? `Owned ×${ownE.count} ✓` : "Owned ✓") : esc(it.price);
-    const btnLine = isVenom
+    const isCons = isConsumablePrem(it.id);
+    const stock = isCons ? (ownE ? (typeof ownE.count === "number" ? ownE.count : 1) : 0) : 0;
+    const has = isCons ? stock > 0 : !!ownE;
+    const priceLine = has ? (isCons ? `Owned ×${stock} ✓` : "Owned ✓") : esc(it.price);
+    const btnLine = isCons
       ? `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${has ? "Buy another" : "Buy"} ${esc(it.price)}</button>`
       : (has ? `<div class="prem-owned">In your chat tray below</div>` : `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 Buy ${esc(it.price)}</button>`);
     return `<div class="prem-card"><div class="prem-art">${premiumSvg(it.id, 56)}</div><div class="prem-name">${esc(it.name)}</div><div class="prem-purpose">${esc(it.purpose)}</div><div class="prem-price">${priceLine}</div>${btnLine}</div>`;
@@ -3188,11 +3211,13 @@ function openStoreSheet(id){
   const sheet = document.getElementById("storeSheet");
   const body = document.getElementById("storeSheetBody");
   if (!it || !sheet || !body) return;
-  const owned = !!loadPremium()[id];
+  const isConsSheet = isConsumablePrem(id);
+  const stockSheet = isConsSheet ? premStock(id) : 0;
+  const owned = isConsSheet ? false : !!loadPremium()[id];
   body.innerHTML = `<div class="prem-art" style="height:84px">${premiumSvg(id, 84)}</div>
     <div style="font-size:20px;font-weight:900;margin-top:8px">${esc(it.name)}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">${esc(it.purpose)}</div>
-    <div class="prem-price" style="font-size:18px;margin-top:10px">${owned ? "Owned ✓ — in your premium tray in chat" : esc(it.price)}</div>
+    <div class="prem-price" style="font-size:18px;margin-top:10px">${isConsSheet ? (stockSheet > 0 ? `In stock ×${stockSheet} ✓` : esc(it.price)) : (owned ? "Owned ✓ — in your premium tray in chat" : esc(it.price))}</div>
     <div class="small" style="margin-top:8px;line-height:1.55">Pay securely by credit/debit card or Google Pay via our payment partner. CONGO never sees or stores your card details. Your item unlocks automatically the moment payment completes — before that, it stays locked.</div>
     <div id="storePayNote" class="small" style="margin-top:8px;color:#fbbf24"></div>
     ${owned ? "" : `<button type="button" class="act" id="storeBuyNow" style="width:100%;margin-top:14px">🔒 Secure checkout</button><button type="button" class="pickbtn" id="storeRestore" style="width:100%;margin-top:8px;padding:0 14px">I completed payment — restore purchase</button>`}`;
@@ -3218,7 +3243,7 @@ function openStoreSheet(id){
 }
 function completePremiumPurchase(id){
   const m = loadPremium();
-  if (id === "venom"){ const prev = m.venom || {}; m.venom = { ts: Date.now(), count: (prev.count || 0) + 1 }; }
+  if (isConsumablePrem(id)){ const prev = m[id] || {}; const pc = typeof prev.count === "number" ? prev.count : (prev.ts ? 1 : 0); m[id] = { ts: Date.now(), count: pc + 1 }; }
   else if (!m[id]) m[id] = { ts: Date.now() };
   savePremium(m);
   const sheet = document.getElementById("storeSheet");
@@ -3233,7 +3258,7 @@ function renderPremiumTray(){
   const owned = ownedPremiumItems();
   if (!owned.length){ tray.classList.add("hidden"); tray.innerHTML = ""; return; }
   tray.classList.remove("hidden");
-  tray.innerHTML = owned.map(it => `<button type="button" class="prem-tray-btn" data-prem-item="${it.id}" aria-label="Insert ${esc(it.name)}">${premiumSvg(it.id, 26)}</button>`).join("");
+  tray.innerHTML = owned.map(it => `<button type="button" class="prem-tray-btn" data-prem-item="${it.id}" aria-label="${isConsumablePrem(it.id) ? "Use " : "Insert "}${esc(it.name)}">${premiumSvg(it.id, 26)}${isConsumablePrem(it.id) ? `<span class="prem-count">×${premStock(it.id)}</span>` : ""}</button>`).join("");
 }
 document.getElementById("premiumShop")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-buy-prem]");
@@ -3243,6 +3268,10 @@ document.getElementById("storeClose")?.addEventListener("click", () => { const s
 document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-prem-item]");
   if (!b) return;
+  if (b.dataset.premItem === "heisman"){
+    setFreezeArmed(!window.__freezeArmed);
+    return;
+  }
   if (b.dataset.premItem === "venom"){
     if (!window.__venomArmed){
       window.__venomArmed = true;
@@ -3265,6 +3294,82 @@ document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   }catch(err){ inp.value += tok; }
   inp.focus();
 });
+function isConsumablePrem(id){ return id === "venom" || id === "heisman"; }
+function premStock(id){
+  const e = loadPremium()[id];
+  if (!e) return 0;
+  if (typeof e.count === "number") return e.count;
+  return 1; /* legacy permanent heisman ownership from before the freeze rework = one charge */
+}
+function applyFreezeEvent(thread, mid, thawAt){
+  const now = Date.now();
+  const m = (thread || []).find(x => x.id === mid);
+  if (!m || m.system || m.blocked) return 0;
+  const others = thread.filter(x => x.id !== mid && x.frozenUntil && x.frozenUntil > now);
+  let effective = isFinite(thawAt) ? Number(thawAt) : now + 30000;
+  effective = Math.min(effective, now + 31000);
+  if (effective <= now) effective = now + 1000;
+  if (others.length >= 2){
+    /* 3+ frozen at once: every frozen comment thaws 2 seconds faster */
+    others.forEach(x => { x.frozenUntil = Math.max(now + 1000, x.frozenUntil - 2000); });
+    effective = Math.min(effective, now + 28000);
+  }
+  m.frozenUntil = effective;
+  return effective;
+}
+let _freezeTimer = null;
+function ensureFreezeTicker(){
+  if (_freezeTimer) return;
+  _freezeTimer = setInterval(() => {
+    if (!chatKeyNow) return;
+    const all = loadComments();
+    const thread = all[chatKeyNow] || [];
+    const now = Date.now();
+    let changed = false;
+    thread.forEach(m => {
+      if (m.frozenUntil && m.frozenUntil <= now){ delete m.frozenUntil; changed = true; }
+      else if (m.frozenUntil){
+        const el = document.querySelector(`[data-freeze-left="${m.id}"]`);
+        if (el) el.textContent = Math.ceil((m.frozenUntil - now) / 1000) + "s";
+      }
+    });
+    if (changed){ saveComments(all); renderMsgs(); }
+  }, 500);
+}
+function setFreezeArmed(on){
+  window.__freezeArmed = !!on;
+  const hint = document.getElementById("freezeHint");
+  if (hint){
+    hint.classList.toggle("hidden", !on);
+    if (on) hint.textContent = "❄ Freeze mode: tap any comment to freeze it for 30 seconds (" + premStock("heisman") + " charge" + (premStock("heisman") === 1 ? "" : "s") + " left) — tap the ice block again to cancel.";
+  }
+  document.querySelectorAll("[data-prem-item='heisman']").forEach(b => b.classList.toggle("armed-ice", !!on));
+}
+function useFreezeComment(mid){
+  if (!chatKeyNow || !mid) return;
+  if (!premStock("heisman")){ setFreezeArmed(false); return; }
+  const all = loadComments();
+  const thread = all[chatKeyNow] || [];
+  const m = thread.find(x => x.id === mid);
+  if (!m || m.system || m.blocked) return;
+  const now = Date.now();
+  if (m.frozenUntil && m.frozenUntil > now) return; /* already frozen — no charge burned */
+  const prem = loadPremium();
+  const e = prem.heisman || { ts: now, count: 1 };
+  e.count = Math.max(0, (typeof e.count === "number" ? e.count : 1) - 1);
+  if (!e.count) delete prem.heisman; else prem.heisman = e;
+  savePremium(prem);
+  const thawAt = applyFreezeEvent(thread, mid, now + 30000);
+  saveComments(all);
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(err){}
+  publishChatMsg(chatKeyNow, { kind: "freeze", fid: "frz" + now, mid: String(mid), thawAt, ts: now, name: myName, device: deviceId() });
+  setFreezeArmed(false);
+  renderPremiumShop();
+  renderPremiumTray();
+  renderMsgs();
+  ensureFreezeTicker();
+}
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const _allMsgs = loadComments();
@@ -3280,6 +3385,8 @@ function renderMsgs(){
     try{ avatarData = mine ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
     const initial = esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
     const flair = premiumForMsg(m, mine);
+    const frozenUntil = (m.frozenUntil && m.frozenUntil > Date.now()) ? m.frozenUntil : 0;
+    if (frozenUntil) ensureFreezeTicker();
     if (m.system) return `<div class="chat-system">${esc(m.text)}</div>`;
     const body = m.blocked ? '<div class="bubble-text">💣 <i>message removed</i></div>' : `<div class="bubble-text">${richText(m.text)}</div>`;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
@@ -3287,7 +3394,7 @@ function renderMsgs(){
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
           return `<button type="button" class="reactbtn${rset.has(did) ? " on" : ""}" data-react="${e}" data-mid="${esc(m.id)}">${e}${rset.size ? " " + rset.size : ""}</button>`;
         }).join("");
-    return `<div class="msg${mine ? " mine" : ""}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}"><div class="meta">${flair ? premiumSvg(flair, 15) : ""}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${flair ? premiumSvg(flair, 15) : ""}<b${flair ? ' class="prem-name"' : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">↩ Reply</button></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   box.scrollTop = box.scrollHeight;
 }
@@ -3808,6 +3915,10 @@ document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key 
 document.getElementById("chatClose").addEventListener("click", closeChat);
 document.getElementById("chatReplyCancel")?.addEventListener("click", () => clearChatReply());
 document.getElementById("chatMsgs").addEventListener("click", (e) => {
+  if (window.__freezeArmed){
+    const fw = e.target.closest && e.target.closest("[data-mid]");
+    if (fw && fw.dataset.mid){ useFreezeComment(fw.dataset.mid); e.preventDefault(); return; }
+  }
   const rp = e.target.closest && e.target.closest("[data-reply]");
   if (rp && chatKeyNow){
     const allR = loadComments();

@@ -15,7 +15,7 @@ Premium Chat Shop items unlock **only** after a completed hosted checkout:
 4. The in-app browser detects that redirect (`ArticleActivity` store-success
    detection), the app consumes it on return (`takeStoreResult()` +
    `checkStoreReturn()`), and only then is the item granted
-   (`pb_premium_v2`; venom increments consumable stock).
+   (`pb_premium_v2`; consumables venom and heisman/Fire Ice Block increment stock).
 
 Ownership is device-local in this build. Before charging real money at scale,
 add server-side verification (Stripe webhook → signed receipt checked by the
