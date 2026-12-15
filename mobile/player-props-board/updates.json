@@ -1,8 +1,8 @@
 {
-  "build": 240,
+  "build": 241,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 240: Per-book bet-slip rematching + math engine - switching Book in the slip instantly reprices every leg at that book's own line/price; hit% from last-10 vs opponent against that specific line, implied/fair odds, EV; legs with no line at the selected book are excluded honestly (no fake -110). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "ae0ff643aa33f0e20d0fc0216275876fd8231a39451b162d8bd26ccd74322044",
-  "sig": "W+iMsF6r5CnGEBkyXYuZ/sTNwZWhhr6Uo3OIcYwAGCKSxTgk1XpMMd/DOUw4gz7o7eKZfioy4WICaBmZpiJp2A=="
+  "notes": "Build 241: Grabbable persistent scrollbars (14px thumb, no fade) + Odds API key fixes - live odds fetched free-plan-safe first with per-event fallback, historical best-effort; key Save now validates the key and shows credits remaining. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "c83c31dff74cc9af995beef65bf3bd99903ece86b8aa4d52648a47da1fafe604",
+  "sig": "UmxvJviygvCpC3ydWnIgEanD1XKtOznB8XwRYKwxIJdt3UCcjyIjvh6fxhVNHFiw+xVc2mC3LlFQx2m0IjX4Pw=="
 }

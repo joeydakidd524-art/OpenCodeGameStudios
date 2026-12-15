@@ -22,6 +22,7 @@ public class MainActivity extends BridgeActivity {
             }catch(Exception ignored){}
             getBridge().getWebView().setFocusable(true);
             getBridge().getWebView().setFocusableInTouchMode(true);
+            getBridge().getWebView().setScrollbarFadingEnabled(false);
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface
                 public void openArticle(String url) {

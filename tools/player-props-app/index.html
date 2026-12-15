@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 240;
+    var BUNDLED_BUILD = 241;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -89,7 +89,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
     --glow:0 0 24px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.05);
   }
   *{box-sizing:border-box}
-  html{scrollbar-color:#312e81 #04050d}
+  html{scrollbar-color:#312e81 #04050d;scrollbar-width:thin;scrollbar-gutter:stable}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
     background:
       radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.24), transparent 60%),
@@ -97,8 +97,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
       radial-gradient(760px 520px at 50% 112%, rgba(244,114,182,.13), transparent 60%),
       var(--bg);
     background-attachment:fixed}
-  ::-webkit-scrollbar{width:9px;height:9px}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a78bfa);border-radius:99px}
+  ::-webkit-scrollbar{width:14px;height:14px}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a78bfa);border-radius:99px;border:2px solid #070b1a}
+  ::-webkit-scrollbar-thumb:active{background:linear-gradient(#67e8f9,#c4b5fd)}
   ::-webkit-scrollbar-track{background:#070b1a}
   header{padding:20px 16px 8px;max-width:1180px;margin:0 auto}
   h1{font-size:23px;margin:0 0 6px;letter-spacing:.06em;text-transform:uppercase;font-weight:900;color:var(--txt,#eaf6ff)}
@@ -943,7 +944,7 @@ try{
     </div>
     <div class="profile-sec-title" style="margin-top:22px">📚 Odds comparison key</div>
     <div id="oddsKeyBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Optional: paste your own free <b>The Odds API</b> key to compare live book lines against CONGO medians on every player row. Stored only on this device. Without a key, boards show CONGO medians only.</div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Optional: get a free key at <b>the-odds-api.com</b> (Starter plan — 500 credits/month, no card, key arrives by email), paste it here, and CONGO compares live per-book lines against your medians on every row and in the bet slip. Stored only on this device; your own key means your own quota. Without a key, boards show CONGO medians only.</div>
     <div class="profile-sec-title" style="margin-top:22px">💳 Account Balance</div>
     <div id="balanceBox"></div>
     <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting, transferred, or cashed out. Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
@@ -1116,7 +1117,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 240; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 241; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2667,18 +2668,34 @@ async function fetchOddsBookLines(key, force){
         }
       }
     };
-    const dates = [...new Set((gamesCache || []).map(g => String(g.date).slice(0, 10)))].sort().slice(-12);
+    const BOOKS_Q = "bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365";
+    let _curCount = 0;
+    try{
+      const d = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&${BOOKS_Q}&oddsFormat=american`);
+      parseEvents(Array.isArray(d) ? d : []);
+      _curCount = Object.values(byBookRaw).reduce((a,b) => a + Object.keys(b).length, 0);
+    }catch(e){}
+    if (!_curCount){
+      try{
+        const evs = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/events?apiKey=${encodeURIComponent(apiKey)}`);
+        const wantDays = new Set((gamesCache || []).map(g => String(g.date).slice(0, 10)));
+        const list = (Array.isArray(evs) ? evs : []).filter(ev => { const dd = String(ev.commence_time || "").slice(0, 10); return !wantDays.size || wantDays.has(dd); }).slice(0, 12);
+        for (const ev of list){
+          try{
+            const ed = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/events/${encodeURIComponent(ev.id)}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&${BOOKS_Q}&oddsFormat=american`);
+            parseEvents(ed && ed.bookmakers ? [ed] : []);
+          }catch(e){}
+        }
+      }catch(e){}
+    }
+    const dates = [...new Set((gamesCache || []).map(g => String(g.date).slice(0, 10)))].sort().slice(-4);
     for (const day of dates){
       try{
-        const d = await fetchJSON(`https://api.the-odds-api.com/v4/historical/sports/${sportKey}/odds-history?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365&date=${day}T16:00:00Z&oddsFormat=american`);
+        const d = await fetchJSON(`https://api.the-odds-api.com/v4/historical/sports/${sportKey}/odds-history?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&${BOOKS_Q}&date=${day}T16:00:00Z&oddsFormat=american`);
         const snaps = Array.isArray(d.data) ? d.data : (d.events ? [d] : []);
         snaps.forEach(s => parseEvents(s.events || []));
-      }catch(e){ return; }
+      }catch(e){ break; }
     }
-    try{
-      const d = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365&oddsFormat=american`);
-      parseEvents(Array.isArray(d) ? d : []);
-    }catch(e){}
     const median = arr => { const s = [...arr].sort((a,b)=>a-b); return s[Math.floor(s.length/2)]; };
     const finalMap = {};
     for (const kk in byPD) finalMap[kk] = median(byPD[kk]);
@@ -3063,15 +3080,28 @@ function renderOddsKey(){
   try{ saved = localStorage.getItem("pb_odds_key") || ""; }catch(e){}
   box.innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="oddsKeyInp" class="fd-input" type="password" placeholder="Paste your Odds API key (optional)" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0" value="${esc(saved)}"><button type="button" class="pickbtn" data-odds-save style="padding:0 14px">Save</button></div><div id="oddsKeyNote" class="small" style="margin-top:6px;color:#fbbf24;min-height:16px"></div>`;
 }
-document.getElementById("oddsKeyBox")?.addEventListener("click", (e) => {
+document.getElementById("oddsKeyBox")?.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-odds-save]");
   if (!b) return;
   const inp = document.getElementById("oddsKeyInp");
   const v = inp ? inp.value.trim() : "";
-  try{ if (v) localStorage.setItem("pb_odds_key", v); else localStorage.removeItem("pb_odds_key"); }catch(err){}
   const nt = document.getElementById("oddsKeyNote");
-  if (nt) nt.textContent = v ? "✅ Key saved on this device — book lines will load on the boards." : "Key removed.";
-  if (v){ fetchOddsBookLines(cur, true).then(() => scheduleRebuild()); }
+  if (!v){
+    try{ localStorage.removeItem("pb_odds_key"); }catch(err){}
+    if (nt) nt.textContent = "Key removed.";
+    return;
+  }
+  if (nt) nt.textContent = "⏳ Checking key…";
+  let ok = false, rem = null, errMsg = "";
+  try{
+    const r = await fetch(`https://api.the-odds-api.com/v4/sports/?apiKey=${encodeURIComponent(v)}`);
+    try{ rem = r.headers.get("x-requests-remaining"); }catch(e2){}
+    if (r.ok) ok = true;
+    else { try{ const ej = await r.json(); errMsg = (ej && ej.message) || ("HTTP " + r.status); }catch(e3){ errMsg = "HTTP " + r.status; } }
+  }catch(err){ errMsg = "network error — will retry on the boards."; }
+  try{ localStorage.setItem("pb_odds_key", v); }catch(err){}
+  if (nt) nt.textContent = ok ? `✅ Valid key saved on this device${rem != null ? ` — ${rem} credits left this month` : ""}. Book lines will load on the boards.` : `⚠️ Saved, but check failed: ${errMsg}`;
+  fetchOddsBookLines(cur, true).then(() => scheduleRebuild());
 });
 const vsHistBySport = {}, vsHistTs = {};
 function seasonYearsFor(key){

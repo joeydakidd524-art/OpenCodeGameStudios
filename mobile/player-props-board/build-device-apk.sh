@@ -236,6 +236,7 @@ public class MainActivity extends Activity {
             }
         }, "CongoNative");
         web.getSettings().setBuiltInZoomControls(false);
+        web.setScrollbarFadingEnabled(false);
         web.getSettings().setDisplayZoomControls(false);
         web.getSettings().setTextZoom(100);
         web.loadUrl("file:///android_asset/index.html");
@@ -1045,7 +1046,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/congoappdev/app/MainActivity.java" "$WORK/src/com/congoappdev/app/ArticleActivity.java" "$WORK/src/com/congoappdev/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 254 --version-name 3.234 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 255 --version-name 3.235 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"
