@@ -1,8 +1,8 @@
 {
-  "build": 180,
+  "build": 182,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 180: PSA 10 Gem Slab First Edition repriced to $29.99 (lifetime badge, purchase window to Dec 15, 2027 unchanged). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "29458c388ea4e7f2c7298573daef383464773e9f292dc6267713fd0e15a8db58",
-  "sig": "MBk3lF4BfBNEl48dsW5v2soaBO6zWXZfKEnRZ0ajKp+cJ2Hw3JCoQpbWpNR2Jc7dbAxkUEf+0fSMU+s/8jqQNg=="
+  "notes": "Build 182: college favorite-player picker falls back to loading rosters for the top 40 college teams when no tracked next-games teams exist (deep offseason), so NCAAB/NCAAF players are always pickable.",
+  "sha256": "e834afec2d5776563983bfe67442d6c36b24bc0c235e24a9dc56b64c875903c3",
+  "sig": "xyrsZsKlC6pVzr7s/EGXzMO91JLKOKw5pNJdppFAlIye3RXSNPa4u1uFPH5K03ymjaFWJncQb3Jxh/yLQwE2ig=="
 }

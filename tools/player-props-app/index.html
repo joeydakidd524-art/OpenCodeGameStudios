@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 180;
+    var BUNDLED_BUILD = 182;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -866,6 +866,7 @@ try{
       <div id="favPlayerNote" class="small" style="color:#fda4af;min-height:16px"></div>
       <button type="button" id="favPlayerToggle" class="pickbtn" style="width:100%" data-i18n="findFavPlayers">🔍 Find favorite players</button>
       <div id="favPlayerPicker" class="fav-picker" hidden>
+        <div id="favPlayerSports" class="wire-sports" style="padding-top:8px"></div>
         <input type="search" id="favPlayerSearch" placeholder="Search players in this sport…" autocomplete="off" style="width:100%" data-i18n-ph="favPlayerSearchPh">
         <div id="favPlayerList" class="fav-list"></div>
       </div>
@@ -999,7 +1000,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 180; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 182; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4266,6 +4267,9 @@ function lsSetWithEviction(key, raw){
 }
 function saveFavs(f){ lsSetWithEviction("pb_favs", JSON.stringify(f)); }
 let profSport = "nba";
+let profPlayerSport = "nba";
+const profPlayersCache = {};
+const profPlayersInflight = {};
 const profTeamsCache = {};
 const profTeamsInflight = {};
 async function ensureProfileTeams(key){
@@ -4293,6 +4297,55 @@ async function ensureProfileTeams(key){
   try{ return await run; } finally { delete profTeamsInflight[key]; }
 }
 
+async function ensureProfilePlayers(key){
+  if (profPlayersCache[key] && profPlayersCache[key].length) return profPlayersCache[key];
+  const fromGames = profilePlayersFor(key);
+  if (fromGames.length){ profPlayersCache[key] = fromGames; return fromGames; }
+  const cfg = SPORTS[key];
+  if (!cfg) return [];
+  if (profPlayersInflight[key]) return profPlayersInflight[key];
+  const run = (async () => {
+    let out = [];
+    try{
+      if (cfg.custom === "ufc"){
+        const evs = await fetchEvents(cfg);
+        const seen = new Map();
+        for (const e of (evs || [])){
+          for (const comp of ((((e || {}).competitions || [])[0] || {}).competitors || [])){
+            const a = (comp || {}).athlete || {};
+            const nm = a.displayName || a.fullName || "";
+            const aid = String(a.id || "");
+            if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: "", headshot: (a.headshot && a.headshot.href) || "" });
+          }
+        }
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      } else {
+        await fetchRosters(key, false);
+        let rb = rosterBySport[key] || {};
+        if (!Object.keys(rb).length){
+          try{
+            const tmap = await ensureProfileTeams(key);
+            const tlist = [...tmap.values()].slice(0, 40);
+            await pool(tlist, 10, async tm => {
+              try{
+                const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
+                for (const a of (r.athletes || [])){ const aid = String(a.id || ""); if (aid && !rb[aid]) rb[aid] = { name: a.displayName || "", team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }; }
+              }catch(e){}
+            });
+            rosterBySport[key] = rb;
+          }catch(e){}
+        }
+        const seen = new Map();
+        for (const pid in rb){ const r = rb[pid]; if (r && r.name && !seen.has(pid)) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      }
+    }catch(e){}
+    if (out.length) profPlayersCache[key] = out;
+    return out;
+  })();
+  profPlayersInflight[key] = run;
+  try{ return await run; } finally { delete profPlayersInflight[key]; }
+}
 function profilePlayersFor(key){
   const seen = new Map();
   const src = (key === cur) ? (gamesCache || []) : ((sportMem[key] && sportMem[key].games) || []);
@@ -4302,11 +4355,14 @@ function profilePlayersFor(key){
   }
   return [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
 }
-function renderFavPlayers(filter){
+async function renderFavPlayers(filter){
   const box = document.getElementById("favPlayerList");
   if (!box) return;
+  const key = profPlayerSport || profSport || cur;
   const q = normName(filter || "");
-  const all = profilePlayersFor(profSport);
+  box.innerHTML = '<div class="small">Loading players…</div>';
+  const all = await ensureProfilePlayers(key);
+  if ((profPlayerSport || profSport || cur) !== key) return;
   const matches = q ? all.filter(pl => normName(pl.name).includes(q) || normName(pl.team).includes(q)) : all;
   const favs = loadFavs();
   const favNames = new Set(favPlayersOf(favs).map(x => normName(x.name || "")));
@@ -4315,7 +4371,7 @@ function renderFavPlayers(filter){
   if (typed && !matches.some(pl => normName(pl.name) === normName(typed))){
     html += `<button type="button" class="fav-item" data-favplayer="${esc(typed)}" data-favteam="">➕ Use “${esc(typed)}” as favorite</button>`;
   }
-  box.innerHTML = html || '<div class="small">No players loaded for this sport yet — search still works: type a name above and use the ➕ option.</div>';
+  box.innerHTML = html || '<div class="small">No players found for this sport right now — try another sport above, or type a name and use the ➕ option.</div>';
   box.querySelectorAll("[data-favplayer]").forEach(b => b.addEventListener("click", () => {
     const f = loadFavs();
     const plist = favPlayersOf(f).slice();
@@ -4328,7 +4384,7 @@ function renderFavPlayers(filter){
       if (note) note.textContent = "Maximum 5 favorite players — remove one to add another.";
       return;
     } else {
-      plist.push({ name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: profSport, id: b.dataset.favid || "", headshot: b.dataset.favheadshot || "" });
+      plist.push({ name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: key, id: b.dataset.favid || "", headshot: b.dataset.favheadshot || "" });
       if (note) note.textContent = "";
     }
     f.players = plist;
@@ -4338,6 +4394,7 @@ function renderFavPlayers(filter){
     if (rowsCache.length) scheduleRebuild();
   }));
 }
+
 async function renderFavTeams(key){
   const box = document.getElementById("favTeamList");
   if (!box) return;
@@ -4429,6 +4486,14 @@ function renderProfileFavs(){
       renderProfileFavs();
     }));
   }
+  const pSportsBox = document.getElementById("favPlayerSports");
+  if (pSportsBox){
+    pSportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === (profPlayerSport || profSport) ? " on" : ""}" data-profplayersport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${SPORTS[k].offseason ? " OFFSEASON" : ""}</button>`).join("");
+    pSportsBox.querySelectorAll("[data-profplayersport]").forEach(b => b.addEventListener("click", () => {
+      profPlayerSport = b.dataset.profplayersport;
+      renderProfileFavs();
+    }));
+  }
   const vt = document.getElementById("profViewTeam");
   if (vt) vt.disabled = !favTeamsOf(favs).length;
   const vp = document.getElementById("profViewPlayer");
@@ -4511,6 +4576,7 @@ async function handleAvatarFile(file){
 }
 function showProfile(){
   profSport = cur;
+  profPlayerSport = cur;
   let nm = "Fan";
   try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
   const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
