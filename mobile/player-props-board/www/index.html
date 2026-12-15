@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 172;
+    var BUNDLED_BUILD = 173;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -702,6 +702,27 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
   .badge-life{color:#fbbf24;font-weight:900;font-size:11px;letter-spacing:.06em;text-transform:uppercase}
   .badge-life.ended{color:#f87171}
   .badge-toggle{flex:0 0 auto}
+
+  .prem-tray-btn.armed-thunder{border-color:#38bdf8 !important;background:rgba(2,132,199,.35) !important;color:#e0f2fe;font-weight:900}
+  #thunderHint{background:rgba(8,47,73,.94);border:1px solid #38bdf8;color:#e0f2fe;border-radius:12px;padding:7px 10px;font-size:12px;font-weight:700;margin:4px 0}
+  #thunderHint.hidden{display:none}
+  .tor-wrap{position:absolute;left:50%;top:0;width:240px;height:100%;pointer-events:none;z-index:60;will-change:transform,opacity;animation:torRise 2.6s cubic-bezier(.22,.7,.3,1) both}
+  @keyframes torRise{0%{transform:translate(-50%,106%);opacity:0}12%{opacity:1}55%{transform:translate(-53%,38%);opacity:1}84%{opacity:1}100%{transform:translate(-47%,-26%);opacity:0}}
+  .tor-funnel{position:absolute;left:50%;bottom:4%;width:210px;height:auto;margin-left:-105px;animation:torSway 1.05s ease-in-out infinite alternate;will-change:transform}
+  @keyframes torSway{from{transform:rotate(-3.2deg) translateX(-4px)}to{transform:rotate(3.2deg) translateX(4px)}}
+  .tor-swirl path{stroke-dasharray:16 11;animation:torFlow .9s linear infinite}
+  @keyframes torFlow{to{stroke-dashoffset:-27}}
+  .tor-bolt{animation:torFlash .5s steps(1,end) infinite}
+  @keyframes torFlash{0%,55%{opacity:1}56%,100%{opacity:.12}}
+  .tor-dust{transform-box:fill-box;transform-origin:center;animation:torDust 1s ease-in-out infinite alternate}
+  @keyframes torDust{from{transform:scaleX(.86);opacity:.4}to{transform:scaleX(1.1);opacity:.62}}
+  .tor-debris{position:absolute;left:50%;top:56%;width:0;height:0}
+  .tor-debris i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#e2e8f0;animation:torOrbit 1.05s linear infinite;animation-delay:var(--d,0s);will-change:transform}
+  .tor-debris i:nth-child(2){background:#f97316}.tor-debris i:nth-child(3){background:#38bdf8}
+  .tor-debris i:nth-child(4){background:#fde047}.tor-debris i:nth-child(5){background:#94a3b8}
+  .tor-debris i:nth-child(6){background:#f8fafc}
+  @keyframes torOrbit{from{transform:rotate(0deg) translateX(58px) scale(.65)}to{transform:rotate(360deg) translateX(58px) scale(1.2)}}
+  @media (prefers-reduced-motion: reduce){.tor-wrap,.tor-funnel,.tor-swirl path,.tor-bolt,.tor-dust,.tor-debris i{animation-duration:.01s}}
 </style>
 </head>
 <body>
@@ -915,6 +936,7 @@ try{
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8">Chatting as: <b id="chatNameText">Fan</b> · name locked</div>
     <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
+    <div id="thunderHint" class="hidden"></div>
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
     <div id="premiumTray" class="hidden"></div>
@@ -968,7 +990,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 172; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 173; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -3067,6 +3089,13 @@ function applyRemoteChat(key, payload){
     }
     return;
   }
+  if (payload.kind === "tornado" && payload.fid){
+    if (_torSeen[payload.fid]) return;
+    _torSeen[payload.fid] = 1;
+    if (chatKeyNow === key) playTornadoAnimation();
+    scheduleTornadoApply(key, payload.order);
+    return;
+  }
   if (payload.kind === "freeze" && payload.mid){
     const thawAt = isFinite(payload.thawAt) ? Number(payload.thawAt) : Date.now() + 30000;
     if (applyFreezeEvent(thread, String(payload.mid).slice(0, 40), thawAt)){
@@ -3144,6 +3173,7 @@ function openChat(key, title){
   clearChatReply();
   setFreezeArmed(false);
   setOutArmed(false);
+  setThunderArmed(false);
   renderPremiumTray();
   updateChatNameBadge();
   renderMsgs();
@@ -3155,6 +3185,7 @@ function closeChat(){
   sendPresence(true);
   stopPresence();
   document.getElementById("chatSheet").classList.add("hidden");
+  const tw = document.querySelector(".tor-wrap"); if (tw) tw.remove();
   chatKeyNow = null;
   closeChatSocket();
   _chatRoomNow = null;
@@ -3165,7 +3196,7 @@ const PREMIUM_ITEMS = [
   { id: "heisman", name: "Fire Ice Block", price: "$0.99", purpose: "Freeze any comment for 30 seconds inside a glowing igloo that slows it right down. One charge per freeze — and with 3+ comments frozen at once, every one thaws 2 seconds faster." },
   { id: "psa10", name: "PSA 10 Gem Slab", price: "$14.99", purpose: "Lifetime badge: once bought it sits locked next to your name in chat — yours forever. On sale until Dec 15, 2027 only; after that it is gone forever and can never be bought again." },
   { id: "belt", name: "You're Out", price: "$0.99", purpose: "The umpire's call: tap You're Out in the tray, then tap any comment — it's destroyed for the whole room. One charge per call." },
-  { id: "crown", name: "MVP Crown", price: "$7.99", purpose: "Chat royalty: crown emote, rainbow nameplate shimmer." },
+  { id: "crown", name: "OKC Thunder", price: "$1.99", purpose: "Unleash the tornado: a spinning funnel rips vertically through the chat and re-scrambles every live comment into a new order for the whole room. One charge per storm." },
   { id: "bolt", name: "Thunder Bolt", price: "$2.99", purpose: "Pure electric energy — animated bolt emote, charged nameplate." },
   { id: "baller", name: "Flame Baller", price: "$3.99", purpose: "For hoop heads: flaming ball emote, heated nameplate." },
   { id: "venom", name: "Purple Venom Lows", price: "$9.99", purpose: "Single-use power move: clear the ENTIRE room's chat history for everyone. Pay first, then use it from your chat tray — it burns on use." }
@@ -3178,7 +3209,7 @@ function premiumSvg(id, size){
     heisman: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e0f2fe"/><stop offset="55%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient><linearGradient id="${gid}f" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde047"/><stop offset="55%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><polygon points="7,20 24,13 34,24 31,44 9,44" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.6"/><polygon points="7,20 24,13 20,27 10,30" fill="#f0f9ff" opacity="0.9"/><polygon points="24,13 34,24 31,44 22,36 20,27" fill="#0284c7" opacity="0.75"/><path d="M13 27l5 4-3 6M26 30l4 3-2 7" stroke="#e0f7ff" stroke-width="1.3" fill="none"/><path d="M51 9 L26 37" stroke="#92400e" stroke-width="3.4" stroke-linecap="round"/><path d="M26 37 L12 41" stroke="#78350f" stroke-width="4.2" stroke-linecap="round"/><path d="M52 2 C56 7 59 10 57 15 C55.6 19 49.5 19.5 47.5 15.5 C46 12 48.5 7 52 2 Z" fill="url(#${gid}f)"/><path d="M52 8 C53.8 10.2 54.6 11.6 53.8 13.8 C53.2 15.4 51.1 15.6 50.2 14 C49.5 12.7 50.4 10.2 52 8 Z" fill="#fef08a"/>`,
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
     belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
-    crown: `<path d="M10 38V18l9 8 13-14 13 14 9-8v20z" fill="url(#${gid})"/><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fde68a"/><stop offset="100%" stop-color="#d97706"/></linearGradient></defs><circle cx="10" cy="15" r="3.2" fill="#fde68a"/><circle cx="32" cy="9" r="3.6" fill="#fde68a"/><circle cx="54" cy="15" r="3.2" fill="#fde68a"/><circle cx="21" cy="30" r="3" fill="#e11d2e"/><circle cx="32" cy="27" r="3.4" fill="#2563eb"/><circle cx="43" cy="30" r="3" fill="#059669"/><rect x="10" y="38" width="44" height="5" rx="2" fill="#92400e"/>`,
+    crown: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="32" cy="10" rx="25" ry="7.5" fill="#cbd5e1"/><ellipse cx="21" cy="7" rx="11" ry="5" fill="#e2e8f0"/><ellipse cx="43" cy="7" rx="12" ry="5" fill="#e2e8f0"/><path d="M13 14 L51 14" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M13 15 C20 26 26 34 30 44 L34 44 C38 34 44 26 51 15 Z" fill="url(#${gid})"/><path d="M18 23 C26 19 38 19 46 23" stroke="#f8fafc" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 32 C28 29 36 29 41 32" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="39,17 34,27 37,27 33,35 42,25 39,25 43,17" fill="#fde047"/>`,
     bolt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M36 3L13 28h11l-4 17 23-25H32z" fill="url(#${gid})" stroke="#e0f7ff" stroke-width="1.4"/>`,
     baller: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#fbbf24"/><stop offset="60%" stop-color="#f97316"/><stop offset="100%" stop-color="#dc2626"/></linearGradient></defs><path d="M32 3c3 7-3 9-1 14 1.6 4 6 3 6 9a10 10 0 11-20 0c0-3 1.6-5.4 3-7 1.2-1.4 3-3.4 3-6 0-1-.5-2-1.2-3.2C23.6 7 28 4 32 3z" fill="url(#${gid})"/><circle cx="32" cy="36" r="8" fill="#ea580c"/><path d="M24 36h16M32 28v16M26.5 30.5c3.5 2 7.5 2 11 0M26.5 41.5c3.5-2 7.5-2 11 0" stroke="#111827" stroke-width="1.4" fill="none"/>`,
     venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
@@ -3307,6 +3338,17 @@ document.getElementById("storeClose")?.addEventListener("click", () => { const s
 document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-prem-item]");
   if (!b) return;
+  if (b.dataset.premItem === "crown"){
+    setFreezeArmed(false);
+    setOutArmed(false);
+    if (!window.__thunderArmed){
+      setThunderArmed(true);
+      setTimeout(() => { if (window.__thunderArmed) setThunderArmed(false); }, 4000);
+    } else {
+      useThunder();
+    }
+    return;
+  }
   if (b.dataset.premItem === "heisman"){
     setOutArmed(false);
     setFreezeArmed(!window.__freezeArmed);
@@ -3339,7 +3381,7 @@ document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   }catch(err){ inp.value += tok; }
   inp.focus();
 });
-function isConsumablePrem(id){ return id === "venom" || id === "heisman" || id === "belt"; }
+function isConsumablePrem(id){ return id === "venom" || id === "heisman" || id === "belt" || id === "crown"; }
 function premStock(id){
   const e = loadPremium()[id];
   if (!e) return 0;
@@ -3382,6 +3424,7 @@ function ensureFreezeTicker(){
   }, 500);
 }
 function setFreezeArmed(on){
+  if (on) setThunderArmed(false);
   window.__freezeArmed = !!on;
   const hint = document.getElementById("freezeHint");
   if (hint){
@@ -3416,6 +3459,7 @@ function useFreezeComment(mid){
   ensureFreezeTicker();
 }
 function setOutArmed(on){
+  if (on) setThunderArmed(false);
   window.__outArmed = !!on;
   const hint = document.getElementById("outHint");
   if (hint){
@@ -3505,6 +3549,76 @@ document.getElementById("badgesBox")?.addEventListener("click", (e) => {
   renderBadges();
   renderMsgs();
 });
+let _torSeen = {};
+function torReduced(){ try{ return !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches); }catch(e){ return false; } }
+function shuffledIds(ids){
+  const a = ids.slice();
+  for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+  return a;
+}
+function applyTornadoOrder(thread, order){
+  if (!Array.isArray(order) || !order.length || !thread || !thread.length) return false;
+  const systems = thread.filter(x => x.system);
+  const byId = {};
+  thread.forEach(x => { if (!x.system && !byId[x.id]) byId[x.id] = x; });
+  const rest = [], used = {};
+  order.forEach(id => { const m = byId[String(id)]; if (m && !used[m.id]){ used[m.id] = 1; rest.push(m); } });
+  thread.forEach(x => { if (!x.system && !used[x.id]){ used[x.id] = 1; rest.push(x); } });
+  thread.length = 0;
+  systems.concat(rest).forEach(x => thread.push(x));
+  return true;
+}
+function scheduleTornadoApply(key, order){
+  setTimeout(() => {
+    const all = loadComments();
+    const th = all[key] || [];
+    if (applyTornadoOrder(th, order)){ saveComments(all); if (chatKeyNow === key) renderMsgs(); }
+  }, torReduced() ? 150 : 900);
+}
+function playTornadoAnimation(){
+  const sheet = document.getElementById("chatSheet");
+  if (!sheet || sheet.querySelector(".tor-wrap")) return;
+  const div = document.createElement("div");
+  div.className = "tor-wrap";
+  div.setAttribute("aria-hidden", "true");
+  div.innerHTML = `<svg class="tor-funnel" viewBox="0 0 200 260" aria-hidden="true"><defs><linearGradient id="torGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="35%" stop-color="#94a3b8"/><stop offset="68%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="100" cy="34" rx="80" ry="26" fill="#cbd5e1" opacity="0.95"/><ellipse cx="60" cy="22" rx="40" ry="20" fill="#e2e8f0"/><ellipse cx="142" cy="20" rx="44" ry="22" fill="#e2e8f0"/><path d="M24 46 L176 46" stroke="#f97316" stroke-width="5" stroke-linecap="round" opacity="0.9"/><path d="M26 48 C58 96 84 154 96 226 L104 226 C116 154 142 96 174 48 Z" fill="url(#torGrad)" opacity="0.94"/><path d="M54 52 C76 96 92 150 98 212 L102 212 C108 150 124 96 146 52 Z" fill="#0ea5e9" opacity="0.32"/><g class="tor-swirl" fill="none" stroke-linecap="round"><path d="M44 82 C80 64 120 64 156 82" stroke="#f8fafc" stroke-width="6"/><path d="M60 120 C86 106 114 106 140 120" stroke="#bae6fd" stroke-width="5"/><path d="M74 158 C92 148 108 148 126 158" stroke="#f8fafc" stroke-width="5"/><path d="M86 192 C95 186 105 186 114 192" stroke="#e0f2fe" stroke-width="4"/></g><polygon class="tor-bolt" points="122,62 106,100 116,100 102,134 132,94 121,94 134,62" fill="#fde047"/><path d="M36 70 L46 96 M164 74 L154 100 M52 130 L60 150" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" opacity="0.65"/><ellipse class="tor-dust" cx="100" cy="240" rx="68" ry="13" fill="#94a3b8"/></svg><div class="tor-debris"><i style="--d:0s"></i><i style="--d:-.18s"></i><i style="--d:-.36s"></i><i style="--d:-.54s"></i><i style="--d:-.72s"></i><i style="--d:-.9s"></i></div>`;
+  sheet.appendChild(div);
+  setTimeout(() => { try{ div.remove(); }catch(e){} }, torReduced() ? 500 : 2650);
+}
+function setThunderArmed(on){
+  window.__thunderArmed = !!on;
+  const hint = document.getElementById("thunderHint");
+  if (hint){
+    hint.classList.toggle("hidden", !on);
+    if (on) hint.textContent = "🌪 OKC Thunder: tap OKC Thunder again to unleash the tornado — it will re-scramble every live comment (" + premStock("crown") + " charge" + (premStock("crown") === 1 ? "" : "s") + " left).";
+  }
+  document.querySelectorAll("[data-prem-item='crown']").forEach(b => b.classList.toggle("armed-thunder", !!on));
+}
+function useThunder(){
+  if (!chatKeyNow) return;
+  if (!premStock("crown")){ setThunderArmed(false); return; }
+  const key = chatKeyNow;
+  const all = loadComments();
+  const thread = all[key] || [];
+  const liveIds = thread.filter(x => !x.system).map(x => x.id);
+  if (liveIds.length < 2){ setThunderArmed(false); return; } /* nothing to scramble — no charge burned */
+  const prem = loadPremium();
+  const e = prem.crown || { ts: Date.now(), count: 1 };
+  e.count = Math.max(0, (typeof e.count === "number" ? e.count : 1) - 1);
+  if (!e.count) delete prem.crown; else prem.crown = e;
+  savePremium(prem);
+  const order = shuffledIds(liveIds);
+  const fid = "tor" + Date.now() + Math.random().toString(36).slice(2, 7);
+  _torSeen[fid] = 1;
+  let myName = "Fan";
+  try{ myName = (localStorage.getItem("pb_name") || "").trim() || myName; }catch(err){}
+  publishChatMsg(key, { kind: "tornado", fid, order, ts: Date.now(), name: myName, device: deviceId() });
+  playTornadoAnimation();
+  scheduleTornadoApply(key, order);
+  setThunderArmed(false);
+  renderPremiumShop();
+  renderPremiumTray();
+}
 function renderMsgs(){
   const box = document.getElementById("chatMsgs");
   const _allMsgs = loadComments();
