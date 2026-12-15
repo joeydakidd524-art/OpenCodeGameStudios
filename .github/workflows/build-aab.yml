@@ -20,16 +20,15 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-  
-
-            - name: Install Android SDK platform 37
+      - name: Install Android SDK platform 37
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager --licenses >/dev/null
           sdkmanager "platforms;android-37"
-            - name: Decode upload keystore (if configured)
+
+      - name: Decode upload keystore (if configured)
         env:
           UPLOAD_KEYSTORE_BASE64: ${{ secrets.UPLOAD_KEYSTORE_BASE64 }}
         run: |
