@@ -25,8 +25,7 @@ on your device.
   per-device ID used for presence/reactions/blocking, and emoji reactions are sent
   through a public relay (ntfy.sh) so other CONGO users in the same room can see
   them in real time. **Treat chat as public — never post personal information.**
-  Profanity/link/spam content is filtered on-device before sending. Use the 🚩
-  button on any message to report it and block that user on your device.
+  Profanity/link/spam content is filtered on-device before sending. Tap ··· on any message to report it or block that user on your device.
 - **Sports data:** the app fetches public, read-only data from ESPN APIs (scores,
   schedules, rosters, news, injuries). No personal data is sent; standard HTTPS
   request metadata (such as IP address) is visible to ESPN as with any web request.
