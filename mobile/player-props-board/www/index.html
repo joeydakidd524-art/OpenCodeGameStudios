@@ -581,6 +581,13 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 180000
 
   .stats-bolt{display:inline-flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 5px rgba(129,140,248,.65))}
   .stats-bolt svg{display:block}
+
+  .oddsmaker-tab{gap:1px !important}
+  .oddball-hat{display:block}
+  .oddball-word{display:flex;flex-direction:column;align-items:center;line-height:1.08;font-weight:900;letter-spacing:.07em;font-size:8.5px}
+  .oddball-word .od1{color:#67e8f9}
+  .oddball-word .od2{color:#c4b5fd}
+  .oddball-title{display:inline-flex;align-items:center;gap:9px}
 </style>
 </head>
 <body>
@@ -689,7 +696,7 @@ try{
   </section>
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span>Profile</button>
-  <button data-nav="games" class="nav-on"><span class="bic"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#dc2626" stroke="#ffffff" stroke-width="3.2" stroke-dasharray="4.5 3.2"/><circle cx="12" cy="12" r="4.2" fill="#ffffff"/></svg></span>Books</button>
+  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><svg class="oddball-hat" width="27" height="19" viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="24" width="44" height="6" rx="3" fill="#050505"/><path d="M12 24 V11 Q12 4 19 4 H29 Q36 4 36 11 V24 Z" fill="#050505"/><rect x="12" y="18.5" width="24" height="3.6" fill="#334155"/><path d="M16.5 8 V20" stroke="rgba(255,255,255,0.28)" stroke-width="2.4" stroke-linecap="round"/></svg><span class="oddball-word"><span class="od1">ODDS</span><span class="od2">MAKER</span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span>Stats</button>
   <button data-nav="chat"><span class="bic">💬</span>Chat</button>
   <button data-nav="streams"><span class="bic">📺</span>Streams</button><button data-nav="news"><span class="bic">📰</span>Wire</button>
@@ -736,7 +743,7 @@ try{
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title" style="font-size:17px">🪙 BOOKS</div>
+    <div class="profile-sec-title oddball-title" style="font-size:17px"><svg width="36" height="25" viewBox="0 0 48 32" aria-hidden="true"><rect x="2" y="24" width="44" height="6" rx="3" fill="#050505"/><path d="M12 24 V11 Q12 4 19 4 H29 Q36 4 36 11 V24 Z" fill="#050505"/><rect x="12" y="18.5" width="24" height="3.6" fill="#334155"/><path d="M16.5 8 V20" stroke="rgba(255,255,255,0.28)" stroke-width="2.4" stroke-linecap="round"/></svg><span><span style="color:#67e8f9">ODDS</span><span style="color:#c4b5fd">MAKER</span></span></div>
     <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div>
     <div id="bookList"></div>
     <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
@@ -823,7 +830,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 131; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 132; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

@@ -1,8 +1,8 @@
 {
-  "build": 131,
+  "build": 132,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 131: five more books added to the BOOKS tab with real bundled logos - theScore Bet, Onyx Odds, ProphetX, Novig, OG Prediction Market (15 total). Same verified-link flow and in-app mobile dashboards; ProphetX (desktop-only web) uses the wide-layout presentation like Underdog. NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "97622c8ea52dad11cb3b0d607feaaf1040ab21345cfa19f6d80c6dc5ef9c46ff",
-  "sig": "2Ko8LO2H4CvlqHiJ6bUpMQ/CI4MxSFbJtNR/fmpKtpeBI5snYkB9k5FClxTnteasaaYwHaIGEa0+KMdiI+YETQ=="
+  "notes": "Build 132: Books tab renamed to Oddsmaker - short solid-black top-hat logo lockup (hat over stacked ODDS/MAKER wordmark) in the tab bar and sheet header, same size as other tabs and fully legible. NOTE: re-sign updates.json with sign-update.mjs after this build (index.html changed).",
+  "sha256": "2d77db9ca354d7ea2191501666afe360dda5e08be48e72eb1de8d5f201a4d7a2",
+  "sig": "JZPxgLQffZwMTWvqJU3EliLkXNCTnI9T3dfuQ/sX6on6HOBvtKUhbswH42y3zlQNre8cLJdDp3wDOIhjglZCbw=="
 }
