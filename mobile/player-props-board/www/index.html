@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 182;
+    var BUNDLED_BUILD = 183;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1000,7 +1000,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 182; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 183; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2281,12 +2281,12 @@ async function fetchTransactions(key, force){
 async function fetchRosters(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.roster) return;
-  if (!force && rosterBySport[key] && Date.now() - rosterTs[key] < 2*3600000) return;
-  const rck = "propsRoster.v3." + key;
+  if (!force && rosterBySport[key] && Object.keys(rosterBySport[key]).length && Date.now() - rosterTs[key] < 2*3600000) return;
+  const rck = "propsRoster.v4." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(rck) || "null");
-      if (c && Date.now() - c.ts < 12*3600000 && c.map){ rosterBySport[key] = c.map; rosterTs[key] = c.ts; if (c.teams) rosterTeamsBySport[key] = c.teams; return; }
+      if (c && Date.now() - c.ts < 12*3600000 && c.map && Object.keys(c.map).length){ rosterBySport[key] = c.map; rosterTs[key] = c.ts; if (c.teams) rosterTeamsBySport[key] = c.teams; return; }
     }catch(e){}
   }
   const map = {};
@@ -2310,16 +2310,20 @@ async function fetchRosters(key, force){
     await pool(teamObjs, 10, async tm => {
       try{
         const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
-        for (const a of (r.athletes || [])){
+        const flatAth = [];
+        for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
+        for (const a of flatAth){
           const aid = String(a.id || "");
           if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || ""), name: a.displayName || "", status: (a.status && (a.status.abbreviation || a.status.name)) || "", headshot: (a.headshot && a.headshot.href) || "" };
         }
       }catch(e){}
     });
   }catch(e){}
-  rosterBySport[key] = map;
-  rosterTs[key] = Date.now();
-  try{ localStorage.setItem(rck, JSON.stringify({ ts: Date.now(), map, teams: teamsByName })); }catch(e){}
+  if (Object.keys(map).length){
+    rosterBySport[key] = map;
+    rosterTs[key] = Date.now();
+    try{ localStorage.setItem(rck, JSON.stringify({ ts: Date.now(), map, teams: teamsByName })); }catch(e){}
+  }
 }
 function resolveTeam(player){
   const txm = txBySport[cur];
@@ -4320,23 +4324,28 @@ async function ensureProfilePlayers(key){
         }
         out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
       } else {
-        await fetchRosters(key, false);
-        let rb = rosterBySport[key] || {};
-        if (!Object.keys(rb).length){
-          try{
-            const tmap = await ensureProfileTeams(key);
-            const tlist = [...tmap.values()].slice(0, 40);
-            await pool(tlist, 10, async tm => {
+        const seen = new Map();
+        const rb0 = rosterBySport[key] || {};
+        for (const pid in rb0){ const r = rb0[pid]; if (r && r.name) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+        if (seen.size < 300){
+          const tmap = await ensureProfileTeams(key);
+          const tracked = new Set();
+          const nm = nextBySport[key];
+          if (nm && nm.byTeam) for (const tk in nm.byTeam){ tracked.add(tk); const e = nm.byTeam[tk]; if (e && e.opp) tracked.add(normName(e.opp)); }
+          const ordered = [...tmap.values()].sort((a,b) => ((tracked.has(normName(b.name)) ? 1 : 0) - (tracked.has(normName(a.name)) ? 1 : 0)) || a.name.localeCompare(b.name));
+          for (let s0 = 0; s0 < ordered.length && seen.size < 300; s0 += 25){
+            const chunk = ordered.slice(s0, s0 + 25);
+            await pool(chunk, 8, async tm => {
+              if (!tm.id) return;
               try{
                 const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
-                for (const a of (r.athletes || [])){ const aid = String(a.id || ""); if (aid && !rb[aid]) rb[aid] = { name: a.displayName || "", team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }; }
+                const flatAth = [];
+                for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
+                for (const a of flatAth){ const aid = String(a.id || ""); const nm2 = a.displayName || a.fullName || ""; if (nm2 && !seen.has(aid || normName(nm2))) seen.set(aid || normName(nm2), { id: aid, name: nm2, team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }); }
               }catch(e){}
             });
-            rosterBySport[key] = rb;
-          }catch(e){}
+          }
         }
-        const seen = new Map();
-        for (const pid in rb){ const r = rb[pid]; if (r && r.name && !seen.has(pid)) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
         out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
       }
     }catch(e){}

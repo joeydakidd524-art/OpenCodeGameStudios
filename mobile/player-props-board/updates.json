@@ -1,8 +1,8 @@
 {
-  "build": 182,
+  "build": 183,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 182: college favorite-player picker falls back to loading rosters for the top 40 college teams when no tracked next-games teams exist (deep offseason), so NCAAB/NCAAF players are always pickable.",
-  "sha256": "e834afec2d5776563983bfe67442d6c36b24bc0c235e24a9dc56b64c875903c3",
-  "sig": "xyrsZsKlC6pVzr7s/EGXzMO91JLKOKw5pNJdppFAlIye3RXSNPa4u1uFPH5K03ymjaFWJncQb3Jxh/yLQwE2ig=="
+  "notes": "Build 183: favorite-player picker fixed on-device for all sports - direct chunked ESPN roster loading (tracked teams first, stops at 300 players; handles flat and position-grouped athlete shapes so NFL/NCAAF rosters parse), and fetchRosters no longer caches empty results (cache bumped to v4, non-empty required). Fixes empty NCAAB/NFL/NCAAF player lists incl. offseason. NOTE: re-sign updates.json with sign-update.mjs after this build.",
+  "sha256": "5fc9a2752c2ac484bf3d8c760440609ff8ea2f1d3f5f909455b1a156b99aa1b2",
+  "sig": "qPaMYZJwHeJ61GZDZzRtlzhkEmQ1YUlHM3N0AaWC0akTjgSXanXRnMjjonCf+t5q8gWaoFZ+MQAaxX1Zg2QZ9w=="
 }
