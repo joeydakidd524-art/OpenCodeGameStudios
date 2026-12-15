@@ -8,10 +8,20 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
+mkdir -p "$OUT_DIR" "$WORK/src/com/playerpropsboard/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">CONGO</string></resources>' > "$WORK/res/values/strings.xml"
 cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"
+cat > "$WORK/res/xml/network_security_config.xml" <<'EOF'
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
+EOF
 cat > "$WORK/res/drawable/window_bg.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/splash_bg" android:gravity="fill" />
@@ -40,7 +50,8 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
-        android:theme="@style/AppTheme" android:allowBackup="false">
+        android:theme="@style/AppTheme" android:allowBackup="false"
+        android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config">
         <activity android:name=".MainActivity" android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden">
             <intent-filter>
@@ -72,7 +83,10 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
-        s.setAllowUniversalAccessFromFileURLs(true);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSafeBrowsingEnabled(true);
         s.setLoadWithOverviewMode(false);
         s.setUseWideViewPort(false);
         getWindow().setStatusBarColor(0xFF04050D);
@@ -133,6 +147,7 @@ public class MainActivity extends Activity {
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         web.addJavascriptInterface(new Object(){
             @android.webkit.JavascriptInterface public void openArticle(String url){
+                if (url == null || !url.startsWith("https://")) return;
                 try{
                     android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                     i.putExtra("url", url);
@@ -140,6 +155,7 @@ public class MainActivity extends Activity {
                 }catch(Exception ignored){}
             }
             @android.webkit.JavascriptInterface public void openExternal(String url){
+                if (url == null || !url.startsWith("https://")) return;
                 try{
                     android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
                     startActivity(i);
@@ -152,6 +168,7 @@ public class MainActivity extends Activity {
                 }
             }
             @android.webkit.JavascriptInterface public void openBook(String url, String title, String bookId, String dashboard){
+                if (url == null || !url.startsWith("https://")) return;
                 try{
                     android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                     i.putExtra("url", url);
@@ -358,6 +375,11 @@ public class ArticleActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowContentAccess(false);
+        s.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSafeBrowsingEnabled(true);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
@@ -421,7 +443,10 @@ public class ArticleActivity extends Activity {
                     }catch(Exception ignored){}
                     return true;
                 }
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                String sch2 = u.getScheme();
+                if ("https".equals(sch2) || "http".equals(sch2) || "tel".equals(sch2) || "mailto".equals(sch2)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                }
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
@@ -549,7 +574,7 @@ EOF
 javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/playerpropsboard/app/MainActivity.java" "$WORK/src/com/playerpropsboard/app/ArticleActivity.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 128 --version-name 3.108 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 129 --version-name 3.109 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
   -A "$WORK/assets" --min-sdk-version 26 --target-sdk-version 35 --auto-add-overlay "$WORK/res.zip"
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 KS="$OUT_DIR/debug.keystore"

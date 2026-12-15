@@ -1,6 +1,8 @@
 {
-  "build": 127,
+  "build": 128,
   "version": "2.0",
   "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 127: scrolling hardened on every tab and Games renamed to BOOKS (poker-chip icon) - removed body overscroll-behavior:none that could trap the root scroller in WebViews, explicit pan-y touch scrolling on the main page and every sheet/list container, and background board rebuilds/enrichment now pause whenever any sheet (Books, Streams, Chat, Profile, Wire, previews) is open so they never fight your scroll."
+  "notes": "Build 128: security hardening - auto-updates are now ECDSA-signed and SHA-256 pinned (unsigned payloads rejected, bundled app unaffected), Content-Security-Policy added, WebView file/mixed-content access locked down, HTTPS-only bridges, cleartext traffic disabled, backups off.",
+  "sha256": "7642f320d2850744306333d61293a8f3f91dc5812a33f5612683210c88133769",
+  "sig": "VY9ZLHkRHz4YC2TOskuLk22g+eNU9gzwK9XQ0Y7WeKWDxiX9yYEESgEVjF8lU9gcHfmdWQaXkk2BtPP7OHQ/Kg=="
 }

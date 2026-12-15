@@ -133,6 +133,11 @@ public class ArticleActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(false);
+        s.setAllowUniversalAccessFromFileURLs(false);
+        s.setAllowFileAccessFromFileURLs(false);
+        s.setAllowContentAccess(false);
+        s.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        s.setSafeBrowsingEnabled(true);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
         s.setTextZoom(100);
@@ -196,7 +201,10 @@ public class ArticleActivity extends Activity {
                     }catch(Exception ignored){}
                     return true;
                 }
-                try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                String sch2 = u.getScheme();
+                if ("https".equals(sch2) || "http".equals(sch2) || "tel".equals(sch2) || "mailto".equals(sch2)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception ignored) {}
+                }
                 return true;
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {

@@ -44,6 +44,30 @@ Until the first successful push, the local commit exists on `master` but the
 manifest URL serves the previous/absent state — the app simply keeps using
 its bundled payload, so nothing breaks.
 
+## Security (signed updates, build 128+)
+
+Remote payloads are accepted **only** when all of these hold (fail-closed —
+any failure keeps the bundled app):
+
+1. `updates.json.url` exactly equals the pinned payload URL
+   (`raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html`)
+2. SHA-256 of the fetched HTML equals `updates.json.sha256`
+3. ECDSA-P256 signature over `"<build>\n<url>\n<sha256>"` verifies against the
+   public key embedded in `www/index.html` (bootstrapper/updater)
+
+Signing (required after **every** `www/index.html` change, including build bumps):
+
+```sh
+node mobile/player-props-board/sign-update.mjs
+```
+
+The private key lives outside the repo at `~/.congo-update-signing.pem`
+(override with `CONGO_SIGN_KEY`). **Never commit it.** If it is lost, remote
+updates stop verifying until a new public key is shipped in an APK update;
+the bundled app keeps working either way. Verified payloads are cached under
+`pb_remote_html_v2` / `pb_remote_build_v2`; legacy unsigned cache keys are
+deleted on sight.
+
 ## Play Store note
 For a Play submission, consider shipping with remote payload fetching
 disabled (the downloadable-code policy is aimed at executable code; JS/CSS

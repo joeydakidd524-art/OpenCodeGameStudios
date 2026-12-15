@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; connect-src 'self' https: wss:; font-src 'self' data:; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'">
 <script>
 /* Remote-payload gate (build 5): if a newer payload was cached by a previous
    session, swap to it via Blob URL before anything renders. Bundled path
@@ -9,8 +10,9 @@
 (function(){
   try{
     var BUNDLED_BUILD = 127;
-    var rb = parseInt(localStorage.getItem("pb_remote_build") || "0", 10);
-    var remote = localStorage.getItem("pb_remote_html");
+    try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
+    var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
+    var remote = localStorage.getItem("pb_remote_html_v2");
     if (remote && rb > BUNDLED_BUILD && remote.indexOf("APP_BUILD = " + rb) > -1
         && typeof URL !== "undefined" && URL.createObjectURL
         && !sessionStorage.getItem("pb_blob_tried")){
@@ -816,7 +818,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 127; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 128; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -832,16 +834,33 @@ function replaceWithRemote(html){
 (function checkForUpdate(){
   try{
     var MANIFEST_URL = "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/updates.json";
+    var EXPECTED_URL = "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html";
+    var PUB_JWK = {"kty":"EC","x":"YVIRaAZ_sbzIOETizVKwYIVlYT6I_UEr6ZnHK4i2ViU","y":"C8M_hVzhSknWvH-YU__C860to6NaUyIb9sLxSCmOhWY","crv":"P-256"};
+    function verifyRemote(m, html){
+      return (async function(){
+        try{
+          if (!html || html.indexOf("APP_BUILD = " + m.build) < 0) return false;
+          var buf = new TextEncoder().encode(html);
+          var digest = await crypto.subtle.digest("SHA-256", buf);
+          var hex = Array.from(new Uint8Array(digest)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+          if (hex !== String(m.sha256 || "").toLowerCase()) return false;
+          var pub = await crypto.subtle.importKey("jwk", PUB_JWK, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+          var sigBytes = Uint8Array.from(atob(String(m.sig || "")), function(c){ return c.charCodeAt(0); });
+          var data = new TextEncoder().encode(m.build + "\n" + m.url + "\n" + m.sha256);
+          return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, pub, sigBytes, data);
+        }catch(e){ return false; }
+      })();
+    }
     fetch(MANIFEST_URL + "?v=" + Date.now(), {cache:"no-store"})
       .then(function(r){ return r.ok ? r.json() : null; })
       .then(function(m){
-        if (!m || !(m.build > APP_BUILD) || !m.url) return null;
+        if (!m || !(m.build > APP_BUILD) || m.url !== EXPECTED_URL || !m.sha256 || !m.sig) return null;
         return fetch(m.url + "?v=" + Date.now(), {cache:"no-store"})
           .then(function(r){ return r.ok ? r.text() : null; })
-          .then(function(html){
-            if (html && html.indexOf("APP_BUILD = " + m.build) > -1){
-              localStorage.setItem("pb_remote_html", html);
-              localStorage.setItem("pb_remote_build", String(m.build));
+          .then(async function(html){
+            if (html && await verifyRemote(m, html)){
+              localStorage.setItem("pb_remote_html_v2", html);
+              localStorage.setItem("pb_remote_build_v2", String(m.build));
               replaceWithRemote(html);
             }
           });

@@ -12,11 +12,19 @@ public class MainActivity extends BridgeActivity {
         EdgeToEdge.enable(this);
         getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
         try {
+            try{
+                android.webkit.WebSettings ws = getBridge().getWebView().getSettings();
+                ws.setMixedContentMode(android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+                ws.setSafeBrowsingEnabled(true);
+                ws.setAllowUniversalAccessFromFileURLs(false);
+                ws.setAllowFileAccessFromFileURLs(false);
+            }catch(Exception ignored){}
             getBridge().getWebView().setFocusable(true);
             getBridge().getWebView().setFocusableInTouchMode(true);
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface
                 public void openArticle(String url) {
+                    if (url == null || !url.startsWith("https://")) return;
                     try {
                         android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                         i.putExtra("url", url);
@@ -25,6 +33,7 @@ public class MainActivity extends BridgeActivity {
                 }
                 @android.webkit.JavascriptInterface
                 public void openExternal(String url) {
+                    if (url == null || !url.startsWith("https://")) return;
                     try {
                         android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse(url));
                         startActivity(i);
@@ -38,6 +47,7 @@ public class MainActivity extends BridgeActivity {
                 }
                 @android.webkit.JavascriptInterface
                 public void openBook(String url, String title, String bookId, String dashboard) {
+                    if (url == null || !url.startsWith("https://")) return;
                     try {
                         android.content.Intent i = new android.content.Intent(MainActivity.this, ArticleActivity.class);
                         i.putExtra("url", url);
