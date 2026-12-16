@@ -1,4 +1,32 @@
-cd /data/user/0/ai.antigem/files/home/projects/OpenCodeGameStudios
-git add .github/workflows/deploy-congo-pages.yml .github/workflows/build-aab.yml
-git commit -m "ci: add congo web deploy workflow + build-aab fixes"
-git push origin main
+name: Deploy CONGO web to GitHub Pages
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/player-props-board/www/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: mobile/player-props-board/www
+      - uses: actions/deploy-pages@v4
+        id: deployment
