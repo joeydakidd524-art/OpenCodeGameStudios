@@ -15,8 +15,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         try { AdMobManager.init(this); } catch (Exception ignored) {}
-        EdgeToEdge.enable(this);
-        getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE);
+        try { EdgeToEdge.enable(this); } catch (Exception ignored) {}
+        try { getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE); } catch (Exception ignored) {}
         try {
             try{
                 android.webkit.WebSettings ws = getBridge().getWebView().getSettings();
