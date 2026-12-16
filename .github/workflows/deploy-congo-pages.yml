@@ -1,0 +1,4 @@
+cd /data/user/0/ai.antigem/files/home/projects/OpenCodeGameStudios
+git add .github/workflows/deploy-congo-pages.yml .github/workflows/build-aab.yml
+git commit -m "ci: add congo web deploy workflow + build-aab fixes"
+git push origin master
