@@ -123,6 +123,30 @@ public class MainActivity extends BridgeActivity {
                 public void adsShowInterstitial() {
                     try { AdMobManager.showInterstitialIfReady(MainActivity.this); } catch (Exception ignored) {}
                 }
+                @android.webkit.JavascriptInterface
+                public void openPlayStore() {
+                    try {
+                        String pkg = getPackageName();
+                        android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("market://details?id=" + pkg));
+                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception ignored) {
+                        try {
+                            String pkg = getPackageName();
+                            android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW, android.net.Uri.parse("https://play.google.com/store/apps/details?id=" + pkg));
+                            startActivity(i);
+                        } catch (Exception ignored2) {}
+                    }
+                }
+                @android.webkit.JavascriptInterface
+                public int getNativeVersionCode() {
+                    try {
+                        if (android.os.Build.VERSION.SDK_INT >= 28) {
+                            return (int) getPackageManager().getPackageInfo(getPackageName(), 0).getLongVersionCode();
+                        }
+                        return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
+                    } catch (Exception e) { return 0; }
+                }
                 @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
                     if (url == null || !url.startsWith("https://")) return;
                     try{ runOnUiThread(() -> showMiniStream(url, title)); }catch(Exception ignored){}

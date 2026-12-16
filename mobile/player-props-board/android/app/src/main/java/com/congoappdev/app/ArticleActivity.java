@@ -467,9 +467,25 @@ public class ArticleActivity extends Activity {
                         || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false);
                 } else {
-                    pendingGeoCallback = callback;
-                    pendingGeoOrigin = origin;
-                    try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
+                    final String o = origin;
+                    final android.webkit.GeolocationPermissions.Callback cb = callback;
+                    try {
+                        new android.app.AlertDialog.Builder(ArticleActivity.this)
+                            .setTitle("Allow location access?")
+                            .setMessage("CONGO uses your location only when a bookmaker page asks to confirm you\u2019re in a legal betting state. CONGO does not store your location.")
+                            .setPositiveButton("Allow", (d, w) -> {
+                                pendingGeoCallback = cb;
+                                pendingGeoOrigin = o;
+                                try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception e){ try{ cb.invoke(o, false, false); }catch(Exception ignored){} }
+                            })
+                            .setNegativeButton("Not now", (d, w) -> { try{ cb.invoke(o, false, false); }catch(Exception ignored){} })
+                            .setOnCancelListener(d -> { try{ cb.invoke(o, false, false); }catch(Exception ignored){} })
+                            .show();
+                    } catch (Exception e) {
+                        pendingGeoCallback = cb;
+                        pendingGeoOrigin = o;
+                        try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored2){ try{ cb.invoke(o, false, false); }catch(Exception ignored){} }
+                    }
                 }
             }
             @Override public void onReceivedTitle(WebView v, String t) {

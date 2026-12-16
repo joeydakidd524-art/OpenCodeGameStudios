@@ -1136,7 +1136,7 @@ try{
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
     <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO. Tap ··· on any message to report it or block that user — reported messages are hidden for you and blocked users’ messages stay hidden on your device.</p>
-    <p>Purchased items and badges from the Premium Shop are virtual items inside the app. They have no cash value, cannot be transferred or exchanged, and may be reset at any time.</p>
+    <p>Purchased items and badges from the Premium Shop are digital in-app items. Buying, gifting, resale, and any earnings or withdrawal options work only as described inside the app. CONGO may update or reset virtual items/features as needed for service, security, or legal reasons.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
     <p>CONGO collects no personal data. There are no accounts on a server, no ads, no analytics, and no trackers — we save nothing about you and track nothing. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, purchased items and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
@@ -1148,7 +1148,15 @@ try{
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/terms.html" target="_blank" rel="noopener">Terms</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/delete-account.html" target="_blank" rel="noopener">Delete Account/Data</a> &bull;
-<a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/child-safety.html" target="_blank" rel="noopener">Child Safety</a></p></footer>
+<a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/child-safety.html" target="_blank" rel="noopener">Child Safety</a> &bull;
+<a href="#" id="checkUpdateLink">Check for updates</a></p></footer>
+<div id="updateBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:3000;background:#111827;color:#fff;border:1px solid #334155;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif">
+  <div id="updateBannerText" style="font-weight:700;margin-bottom:8px">A new version of CONGO is available.</div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <button id="updateBannerAction" type="button" style="background:#22c55e;color:#052e16;border:0;border-radius:10px;padding:10px 14px;font-weight:800">Update</button>
+    <button id="updateBannerLater" type="button" style="background:#334155;color:#fff;border:0;border-radius:10px;padding:10px 14px;font-weight:700">Later</button>
+  </div>
+</div>
 
 <script>
 "use strict";
@@ -7005,6 +7013,45 @@ document.getElementById("chatEmojis")?.addEventListener("click", e=>{
   inp.focus();
 });
 if (window.__needAuth || window.__needName) initAuth();
+
+/* --- Simple update prompt (Play Store/native + web refresh) --- */
+async function checkForAppUpdates(manual){
+  try{
+    const r = await fetch('./app-version.json?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('no manifest');
+    const m = await r.json();
+    const playUrl = m.playUrl || 'https://play.google.com/store/apps/details?id=com.congoappdev.app';
+    let nativeCode = 0;
+    try{ if(window.CongoNative && CongoNative.getNativeVersionCode) nativeCode = Number(CongoNative.getNativeVersionCode()||0); }catch(e){}
+    const latestNative = Number(m.nativeVersionCode || 0);
+    const latestWeb = Number(m.webBuild || 0);
+    const banner = document.getElementById('updateBanner');
+    const text = document.getElementById('updateBannerText');
+    const action = document.getElementById('updateBannerAction');
+    if(!banner||!text||!action) return;
+    if(nativeCode && latestNative > nativeCode){
+      text.textContent = (m.message || 'A new version of CONGO is available.') + ' (v' + (m.nativeVersionName||latestNative) + ')';
+      action.textContent = 'Update';
+      action.onclick = function(){ try{ if(window.CongoNative && CongoNative.openPlayStore) return window.CongoNative.openPlayStore(); }catch(e){} window.open(playUrl,'_blank'); };
+      banner.style.display = 'block';
+    } else if(latestWeb > (typeof APP_BUILD!=='undefined'?APP_BUILD:0)){
+      text.textContent = 'New CONGO update available. Refresh to get the latest version.';
+      action.textContent = 'Refresh';
+      action.onclick = function(){ try{ location.reload(); }catch(e){ location.href = location.href; } };
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+      if(manual) alert('CONGO is up to date.');
+    }
+    const later = document.getElementById('updateBannerLater');
+    if(later) later.onclick = function(){ banner.style.display='none'; };
+  }catch(e){ if(manual) alert('Could not check for updates right now.'); }
+}
+document.addEventListener('DOMContentLoaded', function(){
+  const link = document.getElementById('checkUpdateLink');
+  if(link) link.addEventListener('click', function(e){ e.preventDefault(); checkForAppUpdates(true); });
+  setTimeout(function(){ checkForAppUpdates(false); }, 2500);
+});
 
 buildTabs();
 fillMarkets();
