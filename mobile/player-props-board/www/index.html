@@ -2571,6 +2571,37 @@ function editionLabel(n){ return n === 1 ? "1/1" : (n ? "Edition of " + n : "");
 const REGISTRY_TOPIC = "congo-card-registry-v1";
 const EDITIONS_URL = "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/data/editions.json";
 let editionsData = null, editionsTs = 0;
+const _relayClaims = {};
+let _registryWS = null;
+function addRelayClaim(cid, device, ts, rar, mid, time){
+  if (!cid || !device) return;
+  const arr = _relayClaims[cid] = _relayClaims[cid] || [];
+  if (arr.some(x => (mid && x.mid === mid) || (x.device === device && x.ts === ts))) return;
+  arr.push({ device, ts: Number(ts) || 0, rar: rar || "common", mid: mid || "", time: Number(time) || Number(ts) || 0 });
+}
+function registryPayload(env){
+  try{
+    const m = JSON.parse(env.message || "{}");
+    if (!m || m.kind !== "cardclaim" || !m.cid) return;
+    addRelayClaim(String(m.cid), String(m.device || ""), m.ts, m.rar, String(env.id || ""), env.time);
+  }catch(e){}
+}
+async function openRegistryFeed(){
+  try{
+    const r = await fetch(`https://ntfy.sh/${REGISTRY_TOPIC}/json?poll=1&since=1h`);
+    const txt = await r.text();
+    txt.split("\n").forEach(line => { if (!line.trim()) return; try{ const env = JSON.parse(line); if (env && env.event === "message") registryPayload(env); }catch(e){} });
+    renderCards();
+  }catch(e){}
+  if (_registryWS || typeof WebSocket === "undefined") return;
+  try{ _registryWS = new WebSocket(`wss://ntfy.sh/${REGISTRY_TOPIC}/ws`); }catch(e){ _registryWS = null; return; }
+  _registryWS.addEventListener("message", (ev) => {
+    try{ const env = JSON.parse(ev.data); if (env && env.event === "message"){ registryPayload(env); const s = document.getElementById("cardsSheet"); if (s && !s.classList.contains("hidden")) renderCards(); } }catch(e){}
+  });
+  _registryWS.addEventListener("close", () => { _registryWS = null; });
+  _registryWS.addEventListener("error", () => { try{ _registryWS.close(); }catch(e){} });
+}
+function closeRegistryFeed(){ if (_registryWS){ try{ _registryWS.close(); }catch(e){} _registryWS = null; } }
 async function fetchEditions(force){
   if (!force && editionsData && Date.now() - editionsTs < 10*60000) return editionsData;
   if (!force){
@@ -2587,17 +2618,26 @@ async function fetchEditions(force){
 function publishCardClaim(cid, rar){
   try{
     const card = loadCards().find(x => x.id === cid) || {};
-    fetch(`https://ntfy.sh/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardclaim", cid, rar: rar || card.rar || "common", sty: card.sty || null, name: witnessName(), device: deviceId(), ts: Date.now() }) });
+    const rr = rar || card.rar || "common";
+    const ts = Date.now();
+    addRelayClaim(cid, deviceId(), ts, rr, "", ts);
+    fetch(`https://ntfy.sh/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardclaim", cid, rar: rr, sty: card.sty || null, name: witnessName(), device: deviceId(), ts }) });
   }catch(e){}
 }
 function editionRegistryHTML(c){
   const reg = editionsData && editionsData.cards && editionsData.cards[c.id];
-  if (!reg || !reg.edition) return "";
-  const claims = Array.isArray(reg.claims) ? reg.claims : [];
-  let mine = null;
-  try{ mine = claims.find(x => x.device === deviceId()); }catch(e){}
-  const txt = mine ? `#${mine.serial} of ${reg.edition}` : `${claims.length} of ${reg.edition} claimed`;
-  return `<div class="mcard-reg">🏷️ ${esc(txt)}</div>`;
+  const edition = (reg && reg.edition) || editionSizeFor(c.id, cardRar(c));
+  if (!edition) return "";
+  const offClaims = Array.isArray(reg && reg.claims) ? reg.claims : [];
+  let myDev = "";
+  try{ myDev = deviceId(); }catch(e){}
+  const mineOff = offClaims.find(x => x.device === myDev);
+  if (mineOff) return `<div class="mcard-reg">🏷️ #${mineOff.serial} of ${edition}</div>`;
+  const live = (_relayClaims[c.id] || []).slice().sort((a,b) => (a.time - b.time) || (a.ts - b.ts));
+  const myIdx = myDev ? live.findIndex(x => x.device === myDev) : -1;
+  if (myIdx >= 0 && myIdx < edition) return `<div class="mcard-reg">🏷️ ≈#${myIdx + 1} of ${edition} · live</div>`;
+  const n = Math.min(Math.max(offClaims.length, live.length), edition);
+  return `<div class="mcard-reg">🏷️ ${n} of ${edition} claimed${live.length > offClaims.length ? " · live" : ""}</div>`;
 }
 function capCards(cards){
   if (cards.length <= 300) return cards;
@@ -2769,8 +2809,8 @@ function renderCards(){
   if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
   updateCardsCount();
 }
-function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); fetchEditions(false).then(() => { if (s && !s.classList.contains("hidden")) renderCards(); }); }
-function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); }
+function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); fetchEditions(false).then(() => { if (s && !s.classList.contains("hidden")) renderCards(); }); openRegistryFeed(); }
+function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); closeRegistryFeed(); }
 function openHighlight(id){
   const it = _hlItems[id];
   if (!it || !it.mp4) return;

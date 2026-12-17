@@ -4,7 +4,7 @@ name: Card editions registry
 # and commits data/editions.json, which the CONGO app reads.
 on:
   schedule:
-    - cron: "*/15 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
