@@ -1,8 +1,8 @@
 {
-  "build": 273,
+  "build": 274,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 273: Real AdMob app ID and ad units are wired in (banner + interstitial).",
-  "sha256": "7c727398a77a5758f12374f43f7f09bc8814d456c7f45c1439c3a50b3a33847a",
-  "sig": "UF7vENil4ObZ9ysc1RierbGQD04yBQ63G248lPfjPKIXMk26BkoTdeDOoTNB9RJFuAV5XlKTIwhNNi/jbOId6Q=="
+  "notes": "Build 274: Play builds now hard-disable money entry points (store sheet, withdrawals, send-money) at runtime in addition to hiding them, so a free Play release has no merchant functionality.",
+  "sha256": "459ce77b64eec3e67847370fa51d6aee0117c026975e6f28c5a964c140d895ee",
+  "sig": "S4dZkeCFYcu8jY7gEXK6v888fWxRzl7dg74P0NPIwT1Cx7eeoXwSF5Y8vGVY7FrkNRJgSYfOJO5/qJMTO7p/2g=="
 }

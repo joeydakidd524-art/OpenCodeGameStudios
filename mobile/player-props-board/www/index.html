@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 270;
+    var BUNDLED_BUILD = 274;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1418,7 +1418,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 273; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 274; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3703,6 +3703,7 @@ document.getElementById("earningsBox")?.addEventListener("click", (e) => {
   };
   const oneBtn = closest("[data-earn-withdraw]");
   if (oneBtn){
+    if (PLAY_BUILD) return; /* Play build: no money transfers */
     const st = loadEarnings();
     const en = st.entries.find(x => x.id === oneBtn.dataset.earnWithdraw);
     if (en && en.status === "pending"){
@@ -5557,6 +5558,7 @@ function checkStoreReturn(){
   }catch(e){}
 }
 function openStoreSheet(id){
+  if (PLAY_BUILD) return; /* Play build: no external checkout (Play Billing only) */
   const it = PREMIUM_ITEMS.find(x => x.id === id);
   const sheet = document.getElementById("storeSheet");
   const body = document.getElementById("storeSheetBody");
@@ -6925,6 +6927,7 @@ document.getElementById("userProfilePay")?.addEventListener("click", () => {
   }
 });
 document.getElementById("paySendGo")?.addEventListener("click", () => {
+  if (PLAY_BUILD) return; /* Play build: no money transfers */
   const btn = document.getElementById("userProfilePay");
   const mv = document.getElementById("userProfileMsg");
   const dev = btn && btn.dataset ? (btn.dataset.dmDev || "") : "";
