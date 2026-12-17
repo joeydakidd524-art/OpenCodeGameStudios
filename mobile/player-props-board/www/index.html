@@ -1550,6 +1550,7 @@ function showNativeUpdateBanner(title, url, code){
   if (go) go.onclick = function(){
     try{
       if (window.CongoNative && CongoNative.isPlayInstall && CongoNative.isPlayInstall() && CongoNative.openPlayStore){ CongoNative.openPlayStore(); return; }
+      if (window.CongoNative && CongoNative.installUpdate && !PLAY_BUILD){ go.textContent = "Downloading… (the installer will open)"; CongoNative.installUpdate(url); return; }
       if (window.CongoNative && CongoNative.openExternal){ CongoNative.openExternal(url); return; }
     }catch(e){}
     try{ window.open(url, "_blank"); }catch(e){}

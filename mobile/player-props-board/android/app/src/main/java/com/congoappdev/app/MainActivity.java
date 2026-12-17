@@ -236,6 +236,26 @@ public class MainActivity extends BridgeActivity {
                         return "com.android.vending".equals(installer);
                     } catch (Throwable e) { return false; }
                 }
+                @android.webkit.JavascriptInterface
+                public void installUpdate(final String url){
+                    if (url == null || !url.startsWith("https://")) return;
+                    new Thread(new Runnable(){ public void run(){
+                        try{
+                            java.io.File dir = new java.io.File(getCacheDir(), "apk");
+                            if (!dir.exists()) dir.mkdirs();
+                            java.io.File out = new java.io.File(dir, "congo-update.apk");
+                            java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL(url).openConnection();
+                            c.setInstanceFollowRedirects(true);
+                            c.connect();
+                            java.io.InputStream in = c.getInputStream();
+                            java.io.FileOutputStream fos = new java.io.FileOutputStream(out);
+                            byte[] buf = new byte[65536]; int n;
+                            while ((n = in.read(buf)) > 0) fos.write(buf, 0, n);
+                            fos.close(); in.close();
+                            installApkFile(out);
+                        }catch(Exception ignored){}
+                    }}).start();
+                }
                 @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
                     if (url == null || !url.startsWith("https://")) return;
                     try{ runOnUiThread(() -> showMiniStream(url, title)); }catch(Exception ignored){}
@@ -250,6 +270,29 @@ public class MainActivity extends BridgeActivity {
     }
 
     private int miniDp(float v){ return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
+    private void installApkFile(final java.io.File apk){
+        runOnUiThread(new Runnable(){ public void run(){
+            try{
+                android.content.Intent i = new android.content.Intent(android.content.Intent.ACTION_VIEW);
+                if (android.os.Build.VERSION.SDK_INT >= 29){
+                    android.content.ContentValues cv = new android.content.ContentValues();
+                    cv.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "congo-update.apk");
+                    cv.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/vnd.android.package-archive");
+                    android.net.Uri uri = getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, cv);
+                    java.io.OutputStream os = getContentResolver().openOutputStream(uri);
+                    java.io.FileInputStream fis = new java.io.FileInputStream(apk);
+                    byte[] buf = new byte[65536]; int n;
+                    while ((n = fis.read(buf)) > 0) os.write(buf, 0, n);
+                    fis.close(); os.close();
+                    i.setDataAndType(uri, "application/vnd.android.package-archive");
+                } else {
+                    i.setDataAndType(android.net.Uri.fromFile(apk), "application/vnd.android.package-archive");
+                }
+                i.addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(i);
+            }catch(Exception ignored){}
+        }});
+    }
     private void toggleMiniExpand(){
         try{
             if (miniRoot == null) return;
