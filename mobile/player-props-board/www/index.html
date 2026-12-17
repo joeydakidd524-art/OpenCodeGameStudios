@@ -1842,7 +1842,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 277; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 278; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3079,12 +3079,12 @@ function updateCardsCount(){
 }
 function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Deterministic edition size so every device agrees on the same card.
-   Keep in sync with tools/editions-registry.mjs. */
+   1/1 is reserved for the very top of the legendary tier (1% of legendaries)
+   so a 1/1 stays a true chase. Keep in sync with tools/editions-registry.mjs. */
 function editionSizeFor(cid, rar){
   const roll = (hashCode(cid) % 1000) / 1000;
-  if (roll < 0.05) return 1; /* any tier can be a 1/1 */
-  if (rar === "legendary") return 1;
-  if (rar === "epic") return roll < 0.20 ? 3 : 5;
+  if (rar === "legendary") return roll < 0.01 ? 1 : (roll < 0.30 ? 3 : 5);
+  if (rar === "epic") return roll < 0.10 ? 3 : 5;
   if (rar === "rare") return roll < 0.30 ? 5 : 10;
   return roll < 0.35 ? 10 : 25; /* common: numbered too, capped */
 }
@@ -5776,6 +5776,7 @@ function renderOracleVault(){
       <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
   }).join("");
   const pk = loadPacks();
+  const eng = packEngine();
   const world = seasonSkinOf(currentSeasonTag());
   const seasonOn = !!currentSeasonTag();
   const sets = cardSets();
@@ -5787,6 +5788,7 @@ function renderOracleVault(){
         <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div></div>
         <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
       </div>
+      <div class="small" style="margin-top:8px;opacity:.7;line-height:1.5">🎲 Progressive odds · luck ${eng.luck}/${PACK_LUCK_MAX} · legendary guarantee in ${Math.max(0, PACK_PITY.legendary - eng.pityLegend)} cards</div>
       ${packRevealHTML()}
     </div>
     <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
@@ -5834,8 +5836,8 @@ const SEASON_WORLDS = {
 function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
 function loadPacks(){
-  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0 }; }catch(e){}
-  return { tokens: 0, opened: 0, lastEarn: 0 };
+  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0, engine: (d.engine && typeof d.engine === "object") ? d.engine : {} }; }catch(e){}
+  return { tokens: 0, opened: 0, lastEarn: 0, engine: {} };
 }
 function savePacks(d){ try{ lsSetWithEviction("pb_packs_v1", JSON.stringify(d)); }catch(e){} }
 function grantPackToken(why){
@@ -5847,17 +5849,65 @@ function grantPackToken(why){
   if (_oracleSec === "vault") renderOracleVault();
   return true;
 }
-function packRarityRoll(){
-  const roll = Math.random();
-  if (roll < 0.03) return "legendary";
-  if (roll < 0.15) return "epic";
-  if (roll < 0.45) return "rare";
+/* --- Progressive pack engine ---
+   Every pack card rolls a weighted rarity table that improves over time:
+   - depth: packs opened over the account's life (slow, permanent progress)
+   - luck:  builds on every non-rare pull, spent when a rare+ hits
+   - pity:  hard floors after dry streaks, so nobody can stay unlucky forever
+   The last card of a pack is the prime slot with boosted weights, and the
+   rarity feeds editionSizeFor(), where 1/1 only exists at the top of legendary. */
+const PACK_RAR_ORDER = ["common", "rare", "epic", "legendary"];
+const PACK_BASE_WEIGHTS = { common: 1000, rare: 90, epic: 12, legendary: 1 };
+const PACK_PITY = { rare: 4, epic: 25, legendary: 120 };
+const PACK_LUCK_MAX = 100;
+function packEngine(){
+  const e = loadPacks().engine || {};
+  return {
+    luck: Math.max(0, Math.min(PACK_LUCK_MAX, Number(e.luck) || 0)),
+    pityRare: Math.max(0, Math.floor(Number(e.pityRare) || 0)),
+    pityEpic: Math.max(0, Math.floor(Number(e.pityEpic) || 0)),
+    pityLegend: Math.max(0, Math.floor(Number(e.pityLegend) || 0)),
+    pulls: Math.max(0, Math.floor(Number(e.pulls) || 0))
+  };
+}
+function savePackEngine(e){ const d = loadPacks(); d.engine = e; savePacks(d); }
+function packDepth(){ return Math.min(1, (loadPacks().opened || 0) / 100); }
+function packWeights(e, slot){
+  const depth = packDepth();
+  const w = {
+    common: PACK_BASE_WEIGHTS.common,
+    rare: PACK_BASE_WEIGHTS.rare * (1 + depth * 0.8 + e.luck * 0.02),
+    epic: PACK_BASE_WEIGHTS.epic * (1 + depth * 1.5 + e.luck * 0.06),
+    legendary: PACK_BASE_WEIGHTS.legendary * (1 + depth * 3 + e.luck * 0.15)
+  };
+  if (slot === PACK_SIZE - 1){ w.rare *= 2.2; w.epic *= 2.5; w.legendary *= 2; }
+  return w;
+}
+function packPickWeighted(w){
+  let total = 0; for (const k in w) total += w[k];
+  let roll = Math.random() * total;
+  for (const k in w){ roll -= w[k]; if (roll < 0) return k; }
   return "common";
+}
+function packRarityRoll(slot){
+  const e = packEngine();
+  const rar = e.pityLegend >= PACK_PITY.legendary ? "legendary"
+    : e.pityEpic >= PACK_PITY.epic ? "epic"
+    : e.pityRare >= PACK_PITY.rare ? "rare"
+    : packPickWeighted(packWeights(e, slot));
+  const tier = PACK_RAR_ORDER.indexOf(rar);
+  e.pulls += 1;
+  e.pityRare = tier >= 1 ? 0 : e.pityRare + 1;
+  e.pityEpic = tier >= 2 ? 0 : e.pityEpic + 1;
+  e.pityLegend = tier >= 3 ? 0 : e.pityLegend + 1;
+  e.luck = tier >= 1 ? Math.max(0, e.luck - 10) : Math.min(PACK_LUCK_MAX, e.luck + 4);
+  savePackEngine(e);
+  return rar;
 }
 function makePackCard(i){
   const rows = rowsCache || [];
   const r = rows.length ? rows[Math.floor(Math.random() * rows.length)] : null;
-  const rar = packRarityRoll();
+  const rar = packRarityRoll(i);
   const id = "pack|" + Date.now() + "|" + i + "|" + Math.random().toString(36).slice(2, 7);
   return { id: id, ts: Date.now(), sport: cur, eventId: (r && r.eventId) || "", playerId: (r && String(r.id)) || "",
     playerName: (r && r.name) || "Pack pull", head: (r && r.headshot) || "", market: (r && r.market) || "",

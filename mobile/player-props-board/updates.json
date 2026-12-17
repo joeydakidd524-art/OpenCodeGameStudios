@@ -1,8 +1,8 @@
 {
-  "build": 277,
-  "version": "2.3",
+  "build": 278,
+  "version": "2.4",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 277: photos must pass the on-device safety check before they can be sent (retry when the check is unavailable), and the Callout feature was removed.",
-  "sha256": "4bcf584237b4f9a9cd37861ec56a3e015aaeba693b4757b69e736b2ba1bc472f",
-  "sig": "Ch6QApqJ+09EJ4yhEr1+KC8mmMAd5Xfu06tdS4JV6lBjBKYrISQDXcBwhkHcdYwOd/qFYc8MlWJvaPn52TSQpw=="
+  "notes": "Build 278: progressive pack engine (depth + luck + pity) and 1/1 editions reserved for the top of the Legendary tier.",
+  "sha256": "9e67941482d94ee228adf0d5e75008a3ceefd94ddf90b0cd78cbbbb039fdfe73",
+  "sig": "CXcQDZMQRulUfT4a/0Wqw7bMPzDHdtQBS6jQr4RjNWs4Y3aJQwVTI/mtmaIPSEVprmlOsk400B3/pqz8jV3quQ=="
 }

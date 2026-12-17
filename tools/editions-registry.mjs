@@ -20,12 +20,12 @@ export function hashCode(s){
   return h >>> 0;
 }
 /* Deterministic edition size - keep in sync with
-   mobile/player-props-board/www/index.html (editionSizeFor). */
+   mobile/player-props-board/www/index.html (editionSizeFor).
+   1/1 is reserved for the very top of the legendary tier. */
 export function editionSizeFor(cid, rar){
   const roll = (hashCode(cid) % 1000) / 1000;
-  if (roll < 0.05) return 1; /* any tier can be a 1/1 */
-  if (rar === "legendary") return 1;
-  if (rar === "epic") return roll < 0.20 ? 3 : 5;
+  if (rar === "legendary") return roll < 0.01 ? 1 : (roll < 0.30 ? 3 : 5);
+  if (rar === "epic") return roll < 0.10 ? 3 : 5;
   if (rar === "rare") return roll < 0.30 ? 5 : 10;
   return roll < 0.35 ? 10 : 25; /* common: numbered too, capped */
 }
