@@ -59,7 +59,7 @@ window.setSplashProgress = function(p){
     if (window.__splashBarW !== wpct){ window.__splashBarW = wpct; bf.style.width = wpct + "%"; }
   }
 };
-document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); document.documentElement.classList.add("splash-lock"); window.setSplashProgress(1); });
+document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); document.documentElement.classList.add("splash-lock"); window.setSplashProgress(1); try{ if (history && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){} try{ window.scrollTo(0, 0); }catch(e){} });
 window.hideSplash = function(force){
   if ((window.__needName || window.__needAuth) && !force) return;
   var el = document.getElementById("splash");
@@ -340,7 +340,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatMsgs .msg{font-size:16px;line-height:1.5}
   .news-item{padding:5px 0;font-size:15px}
   /* === Name picker, terms sheet, rewards, fixed zoom === */
-  html,body{max-width:100%;overflow-x:hidden}
+  html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:none}
   body{touch-action:pan-y pinch-zoom}
   #namePicker{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   #namePicker.hidden{display:none}
@@ -2036,11 +2036,13 @@ async function fetchEvents(cfg){
   }
   return completed.slice(0, cfg.cap);
 }
+const _logoURLCache = {};
 function teamLogoURL(cfg, abbr, id){
   if (!cfg || !cfg.logo) return null;
   const v = cfg.logo.key === "id" ? String(id || "") : String(abbr || "").toLowerCase();
   if (!v) return null;
-  return "https://a.espncdn.com/i/teamlogos/" + cfg.logo.league + "/500/" + v + ".png";
+  const k = cfg.logo.league + "|" + v;
+  return _logoURLCache[k] || (_logoURLCache[k] = "https://a.espncdn.com/i/teamlogos/" + cfg.logo.league + "/500/" + v + ".png");
 }
 function parseBoxscore(summary, event, cfg2){
   const out = [];
@@ -4437,7 +4439,9 @@ function computePairFlags(H, allVals){
 }
 /* Build the pair-flag index: pid -> oppKey -> mkey -> flags.
    Data sources: gamesCache (boxscore players) and vsHistBySport[cur] (enriched vs-history). */
+let _pairIdxCache = null, _pairIdxTs = 0;
 function buildPairFlagIndex(){
+  if (_pairIdxCache && Date.now() - _pairIdxTs < 10000) return _pairIdxCache;
   const cfg = SPORTS[cur];
   if (!cfg || !cfg.markets || !cfg.markets.length) return {};
   const gameMap = {};
@@ -4519,6 +4523,7 @@ function buildPairFlagIndex(){
       }
     }
   }
+  _pairIdxCache = index; _pairIdxTs = Date.now();
   return index;
 }
 async function loadSport(force){
