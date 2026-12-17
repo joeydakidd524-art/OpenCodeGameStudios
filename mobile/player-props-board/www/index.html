@@ -2563,6 +2563,73 @@ function mintHighlightCard(g, it){
   saveCards(capCards(cards));
   updateCardsCount();
 }
+/* Claimable card drops: a detected moment appears in the room with a countdown; tap to claim it. */
+const CLAIM_WINDOW_MS = 60000;
+const _claims = [];
+let _claimTimer = null, _claimSeq = 0;
+function claimLabelOf(type, data){
+  if (type !== "stat") return data.label || "Highlight";
+  const k = data.kind === "cross" ? "crossed median" : data.kind === "double" ? "doubled median" : "new high";
+  return (data.marketLabel || "Stat") + " · " + k;
+}
+function offerCardClaim(g, type, data){
+  if (!g || !data) return;
+  const cid = type === "stat" ? g.id + "|" + data.pid + "|" + data.market + "|" + data.kind
+    : type === "hl" ? g.id + "|hl|" + data.id
+    : g.id + "|play|" + data.id;
+  if (_claims.some(c => c.cid === cid)) return;
+  try{ if (loadCards().some(c => c.id === cid)) return; }catch(e){}
+  const rar = type === "stat" ? (_RAR_MIGRATE[data.kind] || "common") : (data.rar || "rare");
+  _claims.unshift({ uk: "cl" + (++_claimSeq), cid, g, type, data, rar, label: claimLabelOf(type, data), expires: Date.now() + CLAIM_WINDOW_MS, claimed: false, expired: false });
+  while (_claims.length > 8) _claims.pop();
+  ensureClaimTimer();
+  renderGameTicker();
+}
+function ensureClaimTimer(){
+  if (_claimTimer) return;
+  _claimTimer = setInterval(claimTick, 1000);
+}
+function claimTick(){
+  const now = Date.now();
+  let changed = false;
+  for (const c of _claims){
+    if (c.claimed) continue;
+    if (!c.expired && now >= c.expires){ c.expired = true; changed = true; }
+    const sp = document.getElementById("claimSec-" + c.uk);
+    if (sp && !c.expired) sp.textContent = String(Math.max(0, Math.ceil((c.expires - now) / 1000)));
+  }
+  if (changed) renderGameTicker();
+  if (!_claims.some(c => !c.claimed && !c.expired)){ clearInterval(_claimTimer); _claimTimer = null; }
+}
+function claimCardByUk(uk){
+  const c = _claims.find(x => x.uk === uk);
+  if (!c || c.claimed || c.expired) return;
+  c.claimed = true;
+  if (c.type === "stat") mintMomentCard(c.g, c.data);
+  else if (c.type === "hl") mintHighlightCard(c.g, c.data);
+  else mintPlayCard(c.g, c.data);
+  announceClaim(c);
+  renderGameTicker();
+}
+function announceClaim(c){
+  try{
+    if (!chatKeyNow) return;
+    const nm = witnessName();
+    publishChatMsg(chatKeyNow, { kind: "msg", id: "cardclaim-" + c.uk + "-" + deviceId(), name: nm, device: deviceId(), text: `🎴 ${nm} claimed a ${((CARD_RARITY[c.rar] || {}).label) || "moment"} card: ${c.label}`, ts: Date.now() });
+  }catch(e){}
+}
+function claimRowHTML(c){
+  const R = CARD_RARITY[c.rar] || CARD_RARITY.common;
+  let tail;
+  if (c.claimed) tail = `<span style="color:#34f5c5;font-weight:800">✅ Claimed</span>`;
+  else if (c.expired) tail = `<span style="opacity:.5">⌛ Missed</span>`;
+  else tail = `<button type="button" class="pickbtn claimbtn" data-claim="${c.uk}">Claim <span id="claimSec-${c.uk}">${Math.max(0, Math.ceil((c.expires - Date.now()) / 1000))}</span>s</button>`;
+  return `<div class="tk-line tk-claim">🎴 <b style="color:${R.color}">${R.icon} ${R.label}</b> · ${esc(c.label)} ${tail}</div>`;
+}
+function clearClaims(){
+  _claims.length = 0;
+  if (_claimTimer){ clearInterval(_claimTimer); _claimTimer = null; }
+}
 function momentCardHTML(c){
   const R = CARD_RARITY[cardRar(c)] || CARD_RARITY.common;
   const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
@@ -2612,6 +2679,8 @@ document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
 document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-claim]");
+  if (b){ claimCardByUk(b.dataset.claim); return; }
   const el = e.target.closest && e.target.closest("[data-hl]");
   if (el) openHighlight(el.dataset.hl);
 });
