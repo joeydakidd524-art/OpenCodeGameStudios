@@ -1,8 +1,8 @@
 {
-  "build": 269,
+  "build": 267,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 269: Extra-slender chat pass - smaller bubbles, avatars, reaction row, callout Ride/Fade buttons, header chips and composer.",
-  "sha256": "6412e2b864ad6c9d1f407814fac1626b661408474845e1dd36d05d680e0d7642",
-  "sig": "rE3uN/kBm/iHlpXN2gtha+Wg+Pz7ewNNMBx7EmO+utZ4/Ie9Pv4Ia8+c78U06IrQT006G1S1O8Oo5WKhDN9Axw=="
+  "notes": "Build 267: Updates are applied on the next launch instead of mid-session, so the app always finishes its startup properly (fixes the 'build ?' footer and skipped init).",
+  "sha256": "b98face915b635852050159b10f8390334e8bd21e091a092d6bf7a5097520acd",
+  "sig": "EP16OPIpGbyv8+r8KUzJ0ZnkdqWg1z/NbNZjBR/WEbyaoBtqlX9XbTX+x3svpvKJmvEgRDX/JMnFbS8oxAgh/w=="
 }

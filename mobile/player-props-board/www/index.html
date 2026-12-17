@@ -1452,7 +1452,9 @@ function replaceWithRemote(html){
             if (html && await verifyRemote(m, html)){
               localStorage.setItem("pb_remote_html_v2", html);
               localStorage.setItem("pb_remote_build_v2", String(m.build));
-              replaceWithRemote(html);
+              // Do NOT swap the page at runtime: document.write() after load skips
+              // DOMContentLoaded init. The bootstrapper applies the cached payload
+              // at the next launch (parse time), where lifecycle is correct.
             }
           });
       }).catch(function(){});
