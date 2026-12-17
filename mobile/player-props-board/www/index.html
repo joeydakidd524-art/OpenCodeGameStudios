@@ -773,14 +773,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
 
   /* === Smooth scrolling (all sheets) === */
-  #gamesSheet,#streamsSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail,#newsCard,.fav-list,.fav-grid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
+  #gamesSheet,#oracleSheet,#chatMsgs,.terms-body,#profileSheet,#gamePreview,#playerDetail,#newsCard,.fav-list,.fav-grid{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y pinch-zoom}
   body.games-open .card{backdrop-filter:none;-webkit-backdrop-filter:none}
   body.games-open .bar>i{animation-play-state:paused}
 
 
   /* === STREAMS tab (legal watch listings) === */
-  #streamsSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
-  #streamsSheet.hidden{display:none}
+  #oracleSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #oracleSheet.hidden{display:none}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
   .stream-game{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;padding:13px 14px}
   .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -1051,6 +1051,46 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .cards-note{margin-top:18px;font-size:11px;line-height:1.55;opacity:.78;border-top:1px solid rgba(103,210,255,.15);padding-top:12px}
   .cards-note b{color:#e3f2ff}
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
+  /* === Oracle tab === */
+  .oracle-seg{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
+  .oracle-seg-btn{flex:0 0 auto;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#dbeafe;font-weight:800;font-size:12px}
+  .oracle-seg-btn.on{background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(167,139,250,.22));border-color:rgba(34,211,238,.55);color:#fff}
+  .oracle-cards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+  .oracle-card{border-radius:14px;padding:11px 13px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.18)}
+  .oracle-card b{font-size:13px}
+  .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
+  .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
+  .oracle-log{margin-top:10px}
+  .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
+  .oracle-msg b{color:#a5f3fc;font-size:12.5px}
+  .radar-wrap{display:flex;justify-content:center;margin-top:14px}
+  .radar{position:relative;width:min(78vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(34,211,238,.12)}
+  .radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(103,210,255,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
+  .radar-ring.r1{width:33%;height:33%} .radar-ring.r2{width:66%;height:66%} .radar-ring.r3{width:92%;height:92%}
+  .radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(34,211,238,.25) 360deg);animation:radarSpin 4s linear infinite}
+  @keyframes radarSpin{to{transform:rotate(360deg)}}
+  .radar-blip{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:1px;font-size:8.5px;font-weight:800;color:#eaf6ff;text-shadow:0 1px 2px #000;white-space:nowrap;z-index:2}
+  .radar-blip i{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:blipPulse 1.8s ease-in-out infinite}
+  .radar-blip.hot i{background:#f472b6;box-shadow:0 0 12px #f472b6;animation-duration:.7s}
+  .radar-blip b{font-size:8.5px;opacity:.9}
+  .radar-blip em{font-style:normal;font-size:8px;opacity:.7}
+  .radar-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  @keyframes blipPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
+  .sim-controls select,.sim-controls input{border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:10px 14px;font:inherit;font-size:13px}
+  .sim-result{margin-top:12px;border-radius:16px;padding:12px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.2)}
+  .sim-numbers{display:flex;gap:10px;justify-content:space-between;text-align:center}
+  .sim-numbers b{display:block;font-size:22px;font-weight:900}
+  .sim-numbers em{display:block;font-style:normal;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-top:2px}
+  .sim-over b{color:#34f5c5} .sim-under b{color:#fb7185} .sim-push b{color:#fbbf24}
+  .sim-hist{display:flex;align-items:flex-end;gap:3px;height:60px;margin-top:12px;padding:0 2px}
+  .sim-hist i{flex:1;border-radius:3px 3px 0 0;background:rgba(103,210,255,.35)}
+  .sim-hist i.over{background:linear-gradient(180deg,#34f5c5,#0e7490)}
+  .sim-hist i.under{background:linear-gradient(180deg,#fb7185,#7f1d1d)}
+  .sim-hist i.push{background:#fbbf24}
+  .vault-tiers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .vault-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(17,26,46,.6);border:1px solid rgba(255,255,255,.07);font-size:13px}
+  .vault-card{transition:transform .15s ease}
+  @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
   #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)}
   .trade-page{max-width:640px;margin:0 auto;padding:0 16px}
   .trade-offer{border:1px solid rgba(103,210,255,.20);border-radius:14px;padding:10px 12px;margin-top:10px;background:rgba(17,26,46,.65)}
@@ -1422,7 +1462,7 @@ try{
   <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Live Cards"><span class="oddball-inner"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">LIVE</span><span class="od2">CARDS</span></span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span><span data-i18n="navStats">Stats</span></button>
   <button data-nav="chat"><span class="bic">💬</span><span data-i18n="navChat">Chat</span></button>
-  <button data-nav="streams"><span class="bic">📺</span><span data-i18n="navStreams">Streams</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
+  <button data-nav="oracle"><span class="bic">🔮</span><span>Oracle</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
 </nav>
 <div id="pickSheet" class="hidden" role="dialog" aria-label="Choose option">
   <div class="pick-card">
@@ -1551,11 +1591,20 @@ try{
     </div>
   </div>
 </div>
-<div id="streamsSheet" class="hidden">
+<div id="oracleSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title" style="font-size:17px" data-i18n="streamsTitle">📺 STREAMS</div>
-    <div class="small" style="margin-top:8px;line-height:1.5" data-i18n="streamsNote">Tonight’s games through official broadcasters — nothing extra to load. Tap Watch and you’ll land on the official game page inside CONGO.</div>
-    <div id="streamsBody"><div class="small" style="margin-top:14px">Loading games…</div></div>
+    <div class="profile-sec-title" style="font-size:19px">🔮 ORACLE</div>
+    <div class="oracle-seg" id="oracleSeg">
+      <button type="button" class="oracle-seg-btn on" data-oracle-sec="ask">🔮 Oracle</button>
+      <button type="button" class="oracle-seg-btn" data-oracle-sec="radar">📡 Radar</button>
+      <button type="button" class="oracle-seg-btn" data-oracle-sec="sim">🎲 Simulate</button>
+      <button type="button" class="oracle-seg-btn" data-oracle-sec="vault">🃏 Vault</button>
+    </div>
+    <div id="oracleAsk" class="oracle-panel"></div>
+    <div id="oracleRadar" class="oracle-panel hidden"></div>
+    <div id="oracleSim" class="oracle-panel hidden"></div>
+    <div id="oracleVault" class="oracle-panel hidden"></div>
+    <div class="small" style="margin-top:14px;opacity:.6;line-height:1.5">Ambient presence (home-screen widgets and Live Updates) is planned as a native release - it can't run inside the web app.</div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -2663,60 +2712,6 @@ function wireImgFor(a, cls){
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
-const STREAM_SERVICES = [
-  { name: "ESPN+", url: "https://www.espn.com/espnplus/" },
-  { name: "Paramount+", url: "https://www.paramountplus.com/" },
-  { name: "Peacock", url: "https://www.peacocktv.com/" },
-  { name: "Max", url: "https://www.max.com/" },
-  { name: "Prime Video", url: "https://www.primevideo.com/" },
-  { name: "YouTube TV", url: "https://tv.youtube.com/" },
-  { name: "NBA.com", url: "https://www.nba.com/" },
-  { name: "NFL.com", url: "https://www.nfl.com/" },
-  { name: "MLB.com", url: "https://www.mlb.com/" }
-];
-/* Official streaming apps: if one is installed, hand off to it (the user is already
-   signed in there) - CONGO never handles broadcaster credentials. */
-const WATCH_APPS = [
-  { name: "YouTube TV", url: "https://tv.youtube.com/", pkg: "com.google.android.apps.youtube.unplugged", match: /youtube tv|youtubetv/i },
-  { name: "YouTube", url: "https://www.youtube.com/", pkg: "com.google.android.youtube", match: /youtube/i },
-  { name: "ESPN", url: "https://www.espn.com/", pkg: "com.espn.score_center", match: /espn/i },
-  { name: "NBA", url: "https://www.nba.com/", pkg: "com.nba.app", match: /\bnba\b/i },
-  { name: "NFL", url: "https://www.nfl.com/", pkg: "com.nfl.mobile", match: /\bnfl\b/i },
-  { name: "MLB", url: "https://www.mlb.com/", pkg: "com.mlb.android", match: /\bmlb\b/i },
-  { name: "NHL", url: "https://www.nhl.com/", pkg: "com.nhl.gc1112.free", match: /\bnhl\b/i },
-  { name: "Peacock", url: "https://www.peacocktv.com/", pkg: "com.peacocktv.peacockandroid", match: /peacock/i },
-  { name: "Prime Video", url: "https://www.primevideo.com/", pkg: "com.amazon.avod.thirdpartyclient", match: /prime/i },
-  { name: "Max", url: "https://www.max.com/", pkg: "com.wbd.stream", match: /max|tnt|tbs/i },
-  { name: "Hulu", url: "https://www.hulu.com/", pkg: "com.hulu.plus", match: /hulu/i },
-  { name: "FOX Sports", url: "https://www.foxsports.com/", pkg: "com.foxsports.android", match: /fox/i },
-  { name: "Paramount+", url: "https://www.paramountplus.com/", pkg: "com.cbs.app", match: /cbs|paramount/i }
-];
-let _installedApps = null;
-function installedMediaApps(){
-  if (_installedApps) return _installedApps;
-  _installedApps = {};
-  try{
-    const b = window.CongoNative;
-    if (b && b.installedApps){
-      const raw = b.installedApps(WATCH_APPS.map(x => x.pkg).join(","));
-      JSON.parse(raw || "[]").forEach(x => { if (x && x.pkg) _installedApps[x.pkg] = x.label || "App"; });
-    }
-  }catch(e){ _installedApps = {}; }
-  return _installedApps;
-}
-function watchServicesFor(broadcast){
-  const bc = String(broadcast || "");
-  const inst = installedMediaApps();
-  return WATCH_APPS.map(x => ({ name: x.name, url: x.url, pkg: x.pkg, app: inst[x.pkg] || "", rank: (bc && x.match.test(bc)) ? 0 : 1 }))
-    .sort((a,b) => (a.rank - b.rank) || ((b.app ? 1 : 0) - (a.app ? 1 : 0)))
-    .slice(0, 8);
-}
-function openWatchService(pkg, url, title){
-  if (pkg){
-    try{ if (window.CongoNative && window.CongoNative.openApp && window.CongoNative.openApp(pkg)) return; }catch(e){}
-  }
-  watchInCongo(url, title);
-}
 function openInAppBrowser(url){
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
@@ -2745,137 +2740,6 @@ const STREAM_LEAGUES = [
   { label: "UFC", emoji: "🥊", path: "mma/ufc", web: "mma", kind: "schedule", logoLeague: "", logoKey: "" }
 ];
 let streamsAllCache = null, streamsAllTs = 0, streamsAllInFlight = null;
-async function fetchStreamsAll(force){
-  const now = Date.now();
-  if (!force && streamsAllCache && now - streamsAllTs < 5*60000) return streamsAllCache;
-  if (!force){
-    try{
-      const c = JSON.parse(localStorage.getItem("propsStreamsAll.v1") || "null");
-      if (c && now - c.ts < 5*60000 && Array.isArray(c.data)){ streamsAllCache = c.data; streamsAllTs = c.ts; return c.data; }
-    }catch(e){}
-  }
-  if (streamsAllInFlight) return streamsAllInFlight;
-  streamsAllInFlight = (async () => {
-    const today = ymd(new Date());
-    const out = [];
-    await pool(STREAM_LEAGUES.map((lg, idx) => ({ lg, idx })), 6, async ({ lg, idx }) => {
-      try{
-        const d = await fetchJSON(`${API}${lg.path}/scoreboard?dates=${today}${lg.groups ? `&groups=${lg.groups}` : ""}`, 20000);
-        const evs = [];
-        for (const e of (d.events || [])){
-          const comp = (e.competitions || [])[0] || {};
-          const st = (comp.status && comp.status.type) || {};
-          if (st.completed) continue;
-          const sides = (comp.competitors || []).map(c => {
-            const tm = c.team || {};
-            const ath = c.athlete || {};
-            return { label: tm.abbreviation || ath.displayName || tm.displayName || "", abbr: tm.abbreviation || "", tid: String(tm.id || "") };
-          }).filter(s => s.label);
-          const bcs = [];
-          for (const b of (comp.broadcasts || [])){
-            const v = b.names || b.name || "";
-            if (Array.isArray(v)) v.forEach(x => { if (x) bcs.push(String(x)); });
-            else if (v) bcs.push(String(v));
-          }
-          evs.push({ id: e.id || "", date: e.date || "", name: e.name || "", live: st.state === "in", detail: st.shortDetail || st.detail || "", sides, broadcasts: [...new Set(bcs)].slice(0, 4) });
-        }
-        evs.sort((a,b) => (a.live === b.live ? new Date(a.date) - new Date(b.date) : a.live ? -1 : 1));
-        if (evs.length) out.push({ idx, league: lg, events: evs });
-      }catch(e){}
-    });
-    out.sort((a,b) => a.idx - b.idx);
-    const data = out.map(o => ({ league: o.league, events: o.events }));
-    streamsAllCache = data;
-    streamsAllTs = Date.now();
-    try{ localStorage.setItem("propsStreamsAll.v1", JSON.stringify({ ts: streamsAllTs, data })); }catch(e){}
-    streamsAllInFlight = null;
-    return data;
-  })();
-  return streamsAllInFlight;
-}
-function streamEventURL(lg, ev){
-  if (lg.kind === "game" && ev.id) return "https://www.espn.com/" + lg.web + "/game/_/gameId/" + ev.id;
-  if (lg.kind === "match" && ev.id) return "https://www.espn.com/soccer/match/_/gameId/" + ev.id;
-  return "https://www.espn.com/" + lg.web + "/schedule";
-}
-function streamLogoURL(lg, side){
-  if (!lg.logoLeague || !side) return "";
-  const v = lg.logoKey === "id" ? String(side.tid || "") : String(side.abbr || side.label || "").toLowerCase();
-  if (!v) return "";
-  return "https://a.espncdn.com/i/teamlogos/" + lg.logoLeague + "/500/" + v + ".png";
-}
-async function renderStreams(force){
-  const body = document.getElementById("streamsBody");
-  if (!body) return;
-  const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}" data-stream-title="${esc(sv.name)}">${esc(sv.name)}</button>`).join("");
-  const servicesOnly = `<div class="profile-sec-title" style="margin-top:14px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div>`;
-  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster full-screen inside CONGO — shrink it to a mini player, drag it, or close it while you keep browsing. Subscriptions or fees may apply on those services.</div>`;
-  body.innerHTML = servicesOnly + `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>`;
-  let groups = [];
-  try{ groups = await fetchStreamsAll(!!force); }catch(e){ groups = []; }
-  if (!document.getElementById("streamsSheet") || document.getElementById("streamsSheet").classList.contains("hidden")) return;
-  let liveCount = 0, totalCount = 0;
-  const groupsHtml = groups.map(g => {
-    const lg = g.league;
-    const cards = g.events.map(ev => {
-      if (ev.live) liveCount++;
-      totalCount++;
-      const sidesHtml = (ev.sides || []).slice(0, 2).map((sd, si) => {
-        const lu = streamLogoURL(lg, sd);
-        return `${si ? '<span class="stream-at">@</span>' : ""}<span class="stream-side">${lu ? `<img class="stream-logo" src="${esc(lu)}" loading="lazy" decoding="async" alt="" onerror="this.remove()">` : ""}<b>${esc(sd.label || "")}</b></span>`;
-      }).join("");
-      const title = ev.name || (ev.sides || []).map(s => s.label).filter(Boolean).join(" vs ");
-      return `<div class="stream-game">
-        ${sidesHtml ? `<div class="stream-match">${sidesHtml}</div>` : ""}
-        <div style="text-align:center;margin-top:5px;font-weight:800">${esc(title)}</div>
-        <div class="small" style="text-align:center;margin-top:3px">${ev.live ? '<span class="stream-live">🔴 LIVE</span> ' : ""}${esc(fmtDate(ev.date))}${ev.detail ? " · " + esc(ev.detail) : ""}${(ev.broadcasts && ev.broadcasts.length) ? ` · <span class="stream-bcast">📡 ${esc(ev.broadcasts.join(", "))}</span>` : ""}</div>
-        <button type="button" class="act stream-watch" data-stream-url="${esc(streamEventURL(lg, ev))}" data-stream-title="${esc(title)}">▶ Watch</button>
-      </div>`;
-    }).join("");
-    return `<div class="profile-sec-title" style="margin-top:18px">${esc(lg.emoji || "")} ${esc(lg.label)}</div><div class="stream-games">${cards}</div>`;
-  }).join("");
-  const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services at the top.</div>`;
-  body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + groupsHtml + servicesNote;
-}
-let _streamPopupUrl = "", _streamPopupTitle = "";
-function openStreamPopup(url, title, services){
-  const pop = document.getElementById("streamPopup");
-  if (!pop) return false;
-  _streamPopupUrl = url || ""; _streamPopupTitle = title || "Stream";
-  const tt = document.getElementById("streamPopupTitle"); if (tt) tt.textContent = _streamPopupTitle;
-  const hh = document.getElementById("streamPopupHost");
-  if (hh){ let host = ""; try{ host = new URL(url).hostname.replace(/^www\./, ""); }catch(e){} hh.textContent = host ? "From " + host : ""; }
-  const sv = document.getElementById("streamPopupServices");
-  if (sv) sv.innerHTML = (services || []).map(s => s && s.app
-    ? `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.pkg || "")}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">📱 ${esc(s.app)}</button>`
-    : `<button type="button" class="pickbtn stream-svc" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">${esc(s.name)}</button>`).join("");
-  pop.classList.remove("hidden");
-  return true;
-}
-function closeStreamPopup(){ document.getElementById("streamPopup")?.classList.add("hidden"); }
-function watchInCongo(url, title){
-  const uu = url || _streamPopupUrl, tt = title || _streamPopupTitle;
-  closeStreamPopup();
-  if (!uu) return;
-  let doneMini = false;
-  if (window.CongoNative && window.CongoNative.openMiniStream){
-    /* Ask for the small floating player first (stays over chat); older builds ignore the flag. */
-    try{ window.CongoNative.openMiniStream(uu, tt, false); doneMini = true; }
-    catch(err){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err2){} }
-  }
-  if (!doneMini) openInAppBrowser(uu);
-}
-document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
-  if (e.target.closest && e.target.closest("[data-streams-refresh]")){ renderStreams(true); return; }
-  const b = e.target.closest && e.target.closest("[data-stream-url]");
-  if (b){
-    const uu = b.dataset.streamUrl, tt = b.dataset.streamTitle || "Stream";
-    if (openStreamPopup(uu, tt)) return;
-    let doneMini = false;
-    if (window.CongoNative && window.CongoNative.openMiniStream){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err){} }
-    if (!doneMini) openInAppBrowser(uu);
-  }
-});
 try{
   document.getElementById("streamPopupGo")?.addEventListener("click", () => watchInCongo());
   document.getElementById("streamPopupBrowser")?.addEventListener("click", () => {
@@ -3098,11 +2962,16 @@ async function pollGameTicker(){
         if (cur == null) continue;
         const kk = pl.id + "|" + mk.key;
         const seen = _tickerSeen[kk] || (_tickerSeen[kk] = { v: 0, crossed: false, doubled: false, high: false });
+        if (seen.prevCur != null && seen.prevTs && cur > seen.prevCur){
+          const mins = (Date.now() - seen.prevTs) / 60000;
+          if (mins > 0.2){ seen.rate = (cur - seen.prevCur) / mins; seen.rateTs = Date.now(); }
+        }
+        seen.prevCur = cur; seen.prevTs = Date.now();
         seen.name = pl.name; seen.mlabel = mk.label; seen.cur = cur; seen.med = med;
         const mx = Math.max(...vals);
         const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
         const mintOf = kind => ({ pid: pl.id, name: pl.name, head: pl.headshot || "", market: mk.key, marketLabel: mk.label, med, cur, kind });
-        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; fresh.push({ w: 1, mint: mintOf("cross"), html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; congoHaptic([12, 50, 12]); congoBeep(780, 0.12); fresh.push({ w: 1, mint: mintOf("cross"), html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
         if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, mint: mintOf("double"), html: `💥 <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
         if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, mint: mintOf("high"), html: `🏆 <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
         if (cur > seen.v) seen.v = cur;
@@ -3751,7 +3620,9 @@ function mintMomentCard(g, m){
   saveCards(capCards(cards));
   updateCardsCount();
 
+  congoHaptic([10, 40, 10]); congoBeep(880, 0.14, "triangle");
   showToast("NEW CARD EARNED");
+  congoHaptic([10, 40, 10]); congoBeep(880, 0.14, "triangle");
   showToast("NEW CARD EARNED");}
 function classifyHighlight(headline){
   const s = String(headline || "").toLowerCase();
@@ -3842,6 +3713,7 @@ function claimCardByUk(uk){
   const c = _claims.find(x => x.uk === uk);
   if (!c || c.claimed || c.expired) return;
   c.claimed = true;
+  congoHaptic(35); congoBeep(990, 0.16, "triangle");
   if (c.type === "stat") mintMomentCard(c.g, c.data);
   else if (c.type === "hl") mintHighlightCard(c.g, c.data);
   else mintPlayCard(c.g, c.data);
@@ -5703,6 +5575,282 @@ function applyTennisPhotos(found){
   }catch(e){}
   if (changed){ try{ render(); }catch(e){} }
 }
+/* ---------- Oracle tab: insights, radar, simulation, vault ---------- */
+function congoHaptic(pattern){ try{ if (navigator.vibrate) navigator.vibrate(pattern || 15); }catch(e){} }
+function congoBeep(freq, dur, type){
+  try{
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return;
+    window.__congoAC = window.__congoAC || new AC();
+    const ac = window.__congoAC;
+    if (ac.state === "suspended") { try{ ac.resume(); }catch(e){} }
+    const o = ac.createOscillator(), gn = ac.createGain();
+    o.type = type || "sine"; o.frequency.value = freq || 660;
+    gn.gain.value = 0.05;
+    o.connect(gn); gn.connect(ac.destination);
+    o.start(); o.stop(ac.currentTime + (dur || 0.12));
+  }catch(e){}
+}
+let _oracleSec = "ask";
+const _oracleLog = [];
+function openOracle(){ renderOracle(); }
+function oracleSetSec(sec){
+  _oracleSec = sec || "ask";
+  document.querySelectorAll(".oracle-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.oracleSec === _oracleSec));
+  [["ask","oracleAsk"],["radar","oracleRadar"],["sim","oracleSim"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
+  renderOracle();
+}
+function renderOracle(){
+  try{
+    if (_oracleSec === "radar") renderOracleRadar();
+    else if (_oracleSec === "sim") renderOracleSim();
+    else if (_oracleSec === "vault") renderOracleVault();
+    else renderOracleAsk();
+  }catch(e){}
+}
+function fmtMed(v){ const n = Number(v); return isFinite(n) ? (n % 1 ? n.toFixed(1) : String(n)) : "–"; }
+
+/* --- Oracle: proactive insights + ask --- */
+function oracleInsights(){
+  const out = [];
+  const cfg = SPORTS[cur] || {};
+  const rows = rowsCache;
+  if (!rows.length){ out.push({ icon:"⏳", title:"Loading the board", text:"Insights appear as soon as " + (cfg.label || "the sport") + " data loads." }); return out; }
+  const byId = new Map();
+  rows.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
+  rows.filter(r => r.vsOppAvg != null && r.l5avg != null && (r.vsOppN || 0) >= 3)
+    .map(r => ({ r, d: r.vsOppAvg - r.l5avg }))
+    .sort((a,b) => b.d - a.d).slice(0, 3)
+    .forEach(e => out.push({ icon:"🎯", title: e.r.name + " · " + (e.r.marketLabel || ""), text: "vs-opponent median " + fmtMed(e.r.vsOppAvg) + " over " + e.r.vsOppN + " meetings · last-5 avg " + fmtMed(e.r.l5avg) + " (" + (e.d >= 0 ? "+" : "") + fmtMed(e.d) + ")" }));
+  if (cfg.custom === "ufc" || cfg.custom === "tennis"){
+    const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
+    if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
+  }
+  const inj = rows.filter(r => r.injury && r.injury.cls);
+  if (inj.length) out.push({ icon:"🩹", title: inj.length + " injured player" + (inj.length > 1 ? "s" : ""), text: inj.slice(0,4).map(r => r.name + (r.injury.cls === "out" ? " (out)" : " (GTD)")).join(", ") });
+  try{ const pend = pendingTradesIn(); if (pend) out.push({ icon:"🔄", title: pend + " trade offer" + (pend > 1 ? "s" : "") + " waiting", text: "Open Profile → Trades to accept or decline." }); }catch(e){}
+  try{ const cards = loadCards(); if (cards.length) out.push({ icon:"🃏", title: cards.length + " cards in your vault", text: "Vault tab: browse them and trade up 5 of a tier for the next." }); }catch(e){}
+  if (_gameRoom && _tickerScore) out.push({ icon:"📡", title: "Live: " + (_tickerScore.awayAbbr || "") + " " + (_tickerScore.awayScore || "") + " @ " + (_tickerScore.homeAbbr || "") + " " + (_tickerScore.homeScore || ""), text: (_tickerScore.status || "") + " · Radar tab tracks your players." });
+  return out.slice(0, 8);
+}
+function oracleAnswer(q){
+  const lower = String(q || "").toLowerCase();
+  const cfg = SPORTS[cur] || {};
+  const lines = [];
+  const uniq = [...new Set(rowsCache.map(r => r.name))];
+  const named = uniq.find(n => normName(n).length > 4 && lower.includes(normName(n)));
+  if (named){
+    const rs = rowsCache.filter(r => r.name === named);
+    const r0 = rs[0] || {};
+    lines.push("🎾 " + named + (r0.team ? " · " + r0.team : ""));
+    rs.slice(0, 4).forEach(r => lines.push("• " + (r.marketLabel || r.market) + ": median " + fmtMed(r.vsOppAvg) + " over " + (r.vsOppN || 0) + " meetings vs " + ((r.nextGame && r.nextGame.opp) || "next opponent")));
+    if (r0.careerFights) lines.push("• Record " + r0.careerW + "W–" + r0.careerL + "L (" + r0.careerWinPct + "%) · last 10 " + (r0.careerStreak || "–"));
+    return lines;
+  }
+  if (/injur|hurt|out\b/.test(lower)){
+    const inj = rowsCache.filter(r => r.injury && r.injury.cls);
+    return inj.length ? ["🩹 " + inj.length + " injured in " + (cfg.label || cur) + ":"] .concat(inj.slice(0,8).map(r => "• " + r.name + " · " + (r.injury.cls === "out" ? "OUT" : "GTD") + (r.injury.status ? " (" + r.injury.status + ")" : ""))) : ["No injuries reported on the board right now."];
+  }
+  if (/hot|form|streak/.test(lower)){
+    const top = [...new Map(rowsCache.map(r => [r.id, r])).values()].filter(r => r.careerStreak).sort((a,b) => formScore(b.careerStreak) - formScore(a.careerStreak)).slice(0,5);
+    return top.length ? ["🔥 Best form right now:"] .concat(top.map(r => "• " + r.name + " · last 10: " + r.careerStreak)) : ["No form data loaded for this sport yet."];
+  }
+  if (/median|edge|best|matchup/.test(lower)){
+    const top = rowsCache.filter(r => r.vsOppAvg != null).sort((a,b) => b.vsOppAvg - a.vsOppAvg).slice(0,5);
+    return top.length ? ["🎯 Highest vs-opponent medians:"] .concat(top.map(r => "• " + r.name + " · " + (r.marketLabel || "") + " " + fmtMed(r.vsOppAvg) + " (" + r.vsOppN + " meetings)")) : ["No meetings loaded yet - try Reload live data."];
+  }
+  if (/trade/.test(lower)){
+    const pend = pendingTradesIn();
+    return [pend ? "🔄 You have " + pend + " trade offer" + (pend > 1 ? "s" : "") + " - Profile → Trades." : "No pending trades.", "Quick trade: Profile → Trades → pick a friend."];
+  }
+  if (/card|vault|chase/.test(lower)){
+    const cards = loadCards();
+    const chase = cards.filter(c => c.sty).length;
+    return ["🃏 " + cards.length + " cards in your vault · " + chase + " chase pulls.", "Open the Vault section to browse and trade up duplicates."];
+  }
+  if (/sim|chance|probability|odds of/.test(lower)) return ["🎲 Use the Simulate section: pick a player, market and line, and CONGO runs 10,000 simulations from their real history."];
+  if (/who.*(play|game)|next game/.test(lower)){
+    const withNext = rowsCache.filter(r => r.nextGame).slice(0, 6);
+    return withNext.length ? ["🕒 Upcoming games:"] .concat(withNext.map(r => "• " + r.name + " vs " + r.nextGame.opp + " · " + fmtDate(r.nextGame.date))) : ["No upcoming games found for " + (cfg.label || cur) + " right now."];
+  }
+  return ["I can answer about players, medians, form, injuries, trades, cards and simulations in " + (cfg.label || cur) + ". Try: \"hot players\", \"injuries\", \"Ja Morant\", or use Simulate for probabilities."];
+}
+function renderOracleAsk(){
+  const el = document.getElementById("oracleAsk");
+  if (!el) return;
+  const insights = oracleInsights();
+  el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}</div>
+    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask the Oracle… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
+    <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>`;
+}
+function oracleAskNow(){
+  const inp = document.getElementById("oracleQ");
+  const q = inp ? inp.value.trim() : "";
+  if (!q) return;
+  const a = oracleAnswer(q);
+  _oracleLog.unshift({ q: q, a: a });
+  if (_oracleLog.length > 6) _oracleLog.length = 6;
+  renderOracleAsk();
+}
+
+/* --- Radar --- */
+function renderOracleRadar(){
+  const el = document.getElementById("oracleRadar");
+  if (!el) return;
+  if (!_gameRoom){
+    el.innerHTML = `<div class="small" style="margin-top:12px;line-height:1.5">Radar needs a live table. Open Live Cards and tap <b>Join table</b> on a game - your tracked players then show up here as blips.</div>
+      <button type="button" class="act" style="margin-top:12px;width:100%" data-oracle-go="games">Open Live Cards</button>`;
+    return;
+  }
+  const entries = Object.keys(_tickerSeen).map(k => Object.assign({ key: k }, _tickerSeen[k])).filter(x => x.med > 0 && x.cur != null && x.name);
+  const top = entries.sort((a,b) => (b.cur/b.med) - (a.cur/a.med)).slice(0, 7);
+  const blips = top.map((x, i) => {
+    const p = Math.max(0, Math.min(1, x.cur / x.med));
+    const ang = (i / Math.max(1, top.length)) * Math.PI * 2 - Math.PI / 2;
+    const rad = 12 + p * 76;
+    const left = 50 + Math.cos(ang) * rad * 0.46;
+    const topP = 50 + Math.sin(ang) * rad * 0.46;
+    const freshRate = x.rate && x.rateTs && (Date.now() - x.rateTs < 5*60000);
+    const eta = (freshRate && x.cur < x.med) ? Math.max(1, Math.round((x.med - x.cur) / x.rate)) : null;
+    return `<span class="radar-blip${p >= .9 ? " hot" : ""}" style="left:${left.toFixed(1)}%;top:${topP.toFixed(1)}%"><i></i><b>${esc(String(x.name).split(" ").slice(-1)[0])}</b><em>${esc(String(x.cur))}/${esc(String(x.med))}${eta ? " · ~" + eta + "m" : ""}</em></span>`;
+  }).join("");
+  el.innerHTML = `<div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for live stats…</div>`}</div></div>
+    <div class="small" style="margin-top:10px;line-height:1.5">Closer to the edge = closer to a card drop. <b>~min</b> is estimated from the live pace while the game runs.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" style="flex:1" data-oracle-go="chat">Open room chat</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="watch">📺 Watch game</button></div>`;
+  if (top.some(x => x.cur / x.med >= .9)) congoHaptic(18);
+}
+
+/* --- Simulation --- */
+function simulateProp(vals, line, runs){
+  const clean = (vals || []).filter(v => v != null && v !== "" && isFinite(Number(v))).map(Number);
+  if (!clean.length) return null;
+  let over = 0, under = 0, push = 0;
+  const N = runs || 10000;
+  for (let i = 0; i < N; i++){
+    const v = clean[Math.floor(Math.random() * clean.length)];
+    if (v > line) over++; else if (v < line) under++; else push++;
+  }
+  const denom = Math.max(1, N - push);
+  return { over: over, under: under, push: push, runs: N, pOver: over / denom, pUnder: under / denom, pPush: push / N, n: clean.length };
+}
+function simHistogram(vals, line){
+  const clean = (vals || []).filter(v => v != null && v !== "" && isFinite(Number(v))).map(Number);
+  if (!clean.length) return "";
+  const lo = Math.min(...clean), hi = Math.max(...clean);
+  const bins = 12, span = Math.max(1e-9, hi - lo);
+  const counts = new Array(bins).fill(0);
+  clean.forEach(v => { const b = Math.min(bins - 1, Math.floor((v - lo) / span * bins)); counts[b]++; });
+  const maxC = Math.max(...counts, 1);
+  return `<div class="sim-hist" aria-hidden="true">${counts.map((c, i) => {
+    const mid = lo + (i + 0.5) * span / bins;
+    const cls = mid > line ? "over" : mid < line ? "under" : "push";
+    return `<i class="${cls}" style="height:${Math.max(4, Math.round(c / maxC * 56))}px"></i>`;
+  }).join("")}</div>`;
+}
+let _simPlayer = "", _simMarket = "", _simLine = null;
+function renderOracleSim(){
+  const el = document.getElementById("oracleSim");
+  if (!el) return;
+  const cfg = SPORTS[cur] || {};
+  const names = [...new Set(rowsCache.map(r => r.name))].sort();
+  if (!names.includes(_simPlayer)) _simPlayer = names[0] || "";
+  const mkts = [];
+  rowsCache.filter(r => r.name === _simPlayer).forEach(r => { if (!mkts.some(m => m.key === r.market)) mkts.push({ key: r.market, label: r.marketLabel || r.market }); });
+  if (!mkts.some(m => m.key === _simMarket)) _simMarket = (mkts[0] || {}).key || "";
+  const row = rowsCache.find(r => r.name === _simPlayer && r.market === _simMarket);
+  const vals = row && Array.isArray(row.values) ? row.values : [];
+  const med = vals.length ? medianOf(vals.map(Number)) : 0;
+  if (_simLine == null || !isFinite(Number(_simLine))) _simLine = Math.round(med * 10) / 10;
+  const line = Number(_simLine);
+  const res = vals.length >= 3 ? simulateProp(vals, line, 10000) : null;
+  el.innerHTML = `<div class="sim-controls">
+      <select id="simPlayer" class="sel" style="max-width:100%;width:100%">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
+      <input id="simLine" class="fd-input" type="number" step="0.5" value="${esc(String(line))}" style="flex:0 0 96px" aria-label="Line"></div>
+      <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>
+    </div>
+    ${res ? `<div class="sim-result">
+      <div class="sim-numbers"><span class="sim-over"><b>${(res.pOver * 100).toFixed(1)}%</b><em>over ${esc(String(line))}</em></span><span class="sim-under"><b>${(res.pUnder * 100).toFixed(1)}%</b><em>under</em></span><span class="sim-push"><b>${(res.pPush * 100).toFixed(1)}%</b><em>push</em></span></div>
+      ${simHistogram(vals, line)}
+      <div class="small" style="margin-top:8px;line-height:1.45">Seeded from ${res.n} real performances${med ? " · board median " + fmtMed(med) : ""}. A line below the median makes the over likely; above it, the under.</div>
+    </div>` : `<div class="small" style="margin-top:12px;line-height:1.5">Not enough history for this player/market yet - pick another player or wait for the board to finish loading.</div>`}`;
+}
+
+/* --- Vault --- */
+function renderOracleVault(){
+  const el = document.getElementById("oracleVault");
+  if (!el) return;
+  const cards = loadCards();
+  const counts = {};
+  cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
+  const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
+  const tiers = ["common","rare","epic","legendary"].map(r => {
+    const R = CARD_RARITY[r] || CARD_RARITY.common;
+    const next = nextOf[r];
+    return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0}</div>
+      <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${(counts[r] || 0) < 5 || !next ? ";opacity:.4" : ""}" data-tradeup="${r}"${(counts[r] || 0) < 5 || !next ? " disabled" : ""}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
+  }).join("");
+  el.innerHTML = `<div class="small" style="margin-top:10px;line-height:1.5">Your collection (${cards.length}). Touch a card to tilt it; trade up 5 cards of a tier for one of the next tier.</div>
+    <div class="vault-tiers">${tiers}</div>
+    <div class="cards-grid" style="margin-top:12px">${cards.slice(0, 30).map(c => `<div class="vault-card">${momentCardHTML(c)}</div>`).join("") || `<div class="small">No cards yet - join a live table to collect moments.</div>`}</div>`;
+}
+function doTradeUp(rar){
+  const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
+  const nextRar = nextOf[rar];
+  if (!nextRar) return;
+  const cards = loadCards();
+  const idx = [];
+  cards.forEach((c, i) => { if (idx.length < 5 && cardRar(c) === rar) idx.push(i); });
+  if (idx.length < 5) return;
+  idx.slice().reverse().forEach(i => cards.splice(i, 1));
+  const id = "tradeup|" + Date.now() + "|" + Math.random().toString(36).slice(2, 7);
+  const sty = rollCardStyle();
+  cards.unshift({ id: id, ts: Date.now(), sport: cur, eventId: "", playerId: "", playerName: "Trade-up", head: "", market: "", marketLabel: (CARD_RARITY[rar] || {}).label + " trade-up", value: null, median: null, game: {}, witness: witnessName(), kind: "tradeup", rar: nextRar, edition: editionSizeFor(id, nextRar), sty: sty });
+  saveCards(capCards(cards));
+  updateCardsCount(); renderOracleVault();
+  congoHaptic(30); congoBeep(880, 0.15, "triangle");
+  showToast("⇪ Trade-up: " + ((CARD_RARITY[nextRar] || {}).label) + " card" + (sty ? " · " + ((CARD_STYLES[sty] || {}).label) : ""));
+}
+
+/* --- Oracle wiring --- */
+try{
+  document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
+    const t = e.target; if (!t || !t.closest) return;
+    const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
+    const go = t.closest("[data-oracle-go]");
+    if (go){
+      const what = go.dataset.oracleGo;
+      if (what === "games") document.querySelector('[data-nav="games"]')?.click();
+      else if (what === "chat") document.querySelector('[data-nav="chat"]')?.click();
+      else if (what === "watch" && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, watchServicesFor(_gameRoom.broadcast))) openInAppBrowser(wu); }
+      return;
+    }
+    if (t.closest("#oracleSend")){ oracleAskNow(); return; }
+    if (t.closest("#simRun")){ renderOracleSim(); return; }
+    const tu = t.closest("[data-tradeup]"); if (tu){ doTradeUp(tu.dataset.tradeup); return; }
+  });
+  document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
+  });
+  document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
+    else if (t.id === "simMarket"){ _simMarket = t.value; _simLine = null; renderOracleSim(); }
+    else if (t.id === "simLine"){ _simLine = t.value; renderOracleSim(); }
+  });
+  document.getElementById("oracleVault")?.addEventListener("pointermove", (e) => {
+    const card = e.target.closest && e.target.closest(".vault-card .mcard");
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5, py = (e.clientY - r.top) / r.height - 0.5;
+    card.style.transform = `perspective(600px) rotateY(${(px * 14).toFixed(1)}deg) rotateX(${(-py * 14).toFixed(1)}deg)`;
+  });
+  document.getElementById("oracleVault")?.addEventListener("pointerout", (e) => {
+    const card = e.target.closest && e.target.closest(".vault-card .mcard");
+    if (card) card.style.transform = "";
+  });
+}catch(e){}
+
 /* ---------- controls & rendering ---------- */
 function fillMarkets(){
   const sel = $("market"); sel.innerHTML = "";
@@ -8677,7 +8825,7 @@ function openTerms(sec){
 function anySheetOpen(){
   try{
     if (document.body.classList.contains("wire-open")) return true;
-    const ids = ["gamesSheet","streamsSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet"];
+    const ids = ["gamesSheet","oracleSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet"];
     for (const id of ids){ const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) return true; }
   }catch(e){}
   return false;
@@ -9630,8 +9778,8 @@ try{ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("cl
   if (tnav !== "chat") closeChat();
   document.body.classList.toggle("wire-open", tnav === "news");
   document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
-  document.getElementById("streamsSheet")?.classList.toggle("hidden", tnav !== "streams");
-  if (tnav === "streams") renderStreams();
+  document.getElementById("oracleSheet")?.classList.toggle("hidden", tnav !== "oracle");
+  if (tnav === "oracle") openOracle();
   document.body.classList.toggle("games-open", tnav === "games");
   if (tnav === "games") loadOddsmaker();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
