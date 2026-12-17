@@ -7375,6 +7375,1483 @@ function initPredictionContest(){
   predSportSel.addEventListener('change', renderPredForm);
   renderPredForm();
 }
+
+/* ===== Restored from build before the parallel rewrite (see git 6e7e312c) ===== */
+const CONGO_DIAMOND_SVG = '<svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/></svg>';
+const LANGS = {
+en:{name:"English",strings:{createYour:"Create your",profileWord:"profile",setPassword:"Set your password",welcomeBack:"Welcome back",forgotTitle:"🔐 Forgot password?",authSubCreate:"Pick a username and password — this username is your locked chat identity on this device.",authSubLogin:"Log in with your username and password to enter CONGO.",authSubSetpw:"Review or change your username below, then choose a password to secure it.",authSubRecover:"Forgot it? Enter the recovery email/phone saved on this device (or a new one if you never saved one), then set a new password.",createAccount:"Create account",loginBtn:"Log in",savePwEnter:"Save password & enter",resetPwEnter:"Reset password & enter",usernameLabel:"Username",passwordLabel:"Password",createPwLabel:"Create password",newPwLabel:"New password",confirmLabel:"Confirm password",pwPh:"Min. 6 characters",pw2Ph:"Repeat password",forgotPassword:"Forgot password?",backToLogin:"← Back to login",saveLoginLabel:"Save my username & password on this device (skip typing next time)",recoveryLabel:"Recovery email or phone (optional)",recoveryPh:"Email or phone number",recHintSaved:"Recovery contact on file: {v}",recHintNone:"No recovery contact saved yet — enter one now and it will be saved on this device only.",eraseProfile:"Erase local profile completely",eraseConfirm:"Tap again to erase everything on this device",privacyNote:"🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — stats app only.",privacyHow:"How your data stays private",byContinuing:"By continuing you agree to the",termsWord:"Terms & Conditions",privacyWord:"Privacy",langLabel:"Language",navProfile:"Profile",navStats:"Stats",navChat:"Chat",navStreams:"Streams",navWire:"Wire",reloadBtn:"↻ Reload live data",disclaimerNote:"ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.",marketLabel:"Market",teamLabel:"Team",sortLabel:"Sort",allTeams:"All teams",sortMedian:"Highest vs-opp median",sortLine:"Highest line",sortLowline:"Lowest line",sortMeetings:"Most meetings",sortName:"Player A–Z",sortNextGame:"Next upcoming game",searchPh:"Search player or team…",thPlayer:"Player",thTeam:"Team",thLine:"Next game line",thMeetings:"Meetings",thLast5:"Last 5 vs opponent",thPast:"Past matchups",pickSport:"Pick a sport above. In-season boards load automatically.",loadingHeadlines:"Loading headlines…",favPlayer:"⭐ Favorite player",favTeam:"🏟️ Favorite team",findFavPlayers:"🔍 Find favorite players",chooseFavTeam:"🏟️ Choose favorite team",favPlayerSearchPh:"Search players in this sport…",connectedTitle:"🔗 Connected accounts",premiumShopTitle:"💎 Premium Chat Shop",myBadgesTitle:"🏅 My Badges",logoutBtn:"🚪 Log out",closeBtn:"✕ Close",memberSince:"Member since",chatPh:"Message…",sendBtn:"Send",chattingAs:"Chatting as:",nameLocked:"· name locked",replyBtn:"↩ Reply",buy:"Buy",buyAnother:"Buy another",owned:"Owned",inTray:"In your chat tray below",saleEnded:"Sale ended — gone forever 🚫",noLongerAvail:"No longer available — ever",secureCheckout:"🔒 Secure checkout",badgeShow:"✓ Next to my name",badgeHide:"Show next to my name",badgeLifetime:"Lifetime",boughtOn:"bought",badgeLocked:"Locked next to your name in chat.",badgeTakenOut:"Taken out — hidden next to your name in chat.",badgesEmpty:"No badges yet — only badges you buy appear here. Badges sit locked next to your name in chat, and you can take one out any time from here.",saleEndedBadge:"sale ended Apr 1, 2027 — yours forever",streamsTitle:"📺 STREAMS",streamsNote:"Tonight’s games through official broadcasters — nothing extra to load. Tap Watch and you’ll land on the official game page inside CONGO."}},
+es:{name:"Español",strings:{createYour:"Crea tu",profileWord:"perfil",setPassword:"Establece tu contraseña",welcomeBack:"Bienvenido de nuevo",forgotTitle:"🔐 ¿Olvidaste tu contraseña?",authSubCreate:"Elige un nombre de usuario y una contraseña: este nombre será tu identidad en el chat en este dispositivo.",authSubLogin:"Inicia sesión con tu nombre de usuario y contraseña para entrar a CONGO.",authSubSetpw:"Revisa o cambia tu nombre de usuario abajo y elige una contraseña para protegerlo.",authSubRecover:"¿La olvidaste? Ingresa el correo/teléfono de recuperación guardado en este dispositivo (o uno nuevo si nunca guardaste uno) y establece una nueva contraseña.",createAccount:"Crear cuenta",loginBtn:"Iniciar sesión",savePwEnter:"Guardar contraseña y entrar",resetPwEnter:"Restablecer contraseña y entrar",usernameLabel:"Nombre de usuario",passwordLabel:"Contraseña",createPwLabel:"Crear contraseña",newPwLabel:"Nueva contraseña",confirmLabel:"Confirmar contraseña",pwPh:"Mín. 6 caracteres",pw2Ph:"Repite la contraseña",forgotPassword:"¿Olvidaste tu contraseña?",backToLogin:"← Volver a iniciar sesión",saveLoginLabel:"Guardar mi nombre de usuario y contraseña en este dispositivo (saltar el paso la próxima vez)",recoveryLabel:"Correo o teléfono de recuperación (opcional)",recoveryPh:"Correo o número de teléfono",recHintSaved:"Contacto de recuperación guardado: {v}",recHintNone:"Aún no hay contacto de recuperación guardado: ingresa uno ahora y se guardará solo en este dispositivo.",eraseProfile:"Borrar el perfil local por completo",eraseConfirm:"Toca otra vez para borrar todo en este dispositivo",privacyNote:"🔒 Cifrado en este dispositivo · No guardamos nada en ningún servidor · Sin rastreo ni anuncios: CONGO es solo una app de estadísticas.",privacyHow:"Cómo se protegen tus datos",byContinuing:"Al continuar aceptas los",termsWord:"Términos y condiciones",privacyWord:"Privacidad",langLabel:"Idioma",navProfile:"Perfil",navStats:"Estadísticas",navChat:"Chat",navStreams:"Transmisiones",navWire:"Noticias",reloadBtn:"↻ Recargar datos en vivo",disclaimerNote:"ℹ️ Las estadísticas se actualizan automáticamente en segundo plano. Para ver los datos más recientes, toca «Recargar datos en vivo» arriba.",marketLabel:"Mercado",teamLabel:"Equipo",sortLabel:"Ordenar",allTeams:"Todos los equipos",sortMedian:"Mayor mediana vs rival",sortLine:"Línea más alta",sortLowline:"Línea más baja",sortMeetings:"Más enfrentamientos",sortName:"Jugador A–Z",sortNextGame:"Próximo partido",searchPh:"Buscar jugador o equipo…",thPlayer:"Jugador",thTeam:"Equipo",thLine:"Línea del próximo partido",thMeetings:"Enfrentamientos",thLast5:"Últimos 5 vs rival",thPast:"Historial",pickSport:"Elige un deporte arriba. Los tableros en temporada se cargan automáticamente.",loadingHeadlines:"Cargando titulares…",favPlayer:"⭐ Jugador favorito",favTeam:"🏟️ Equipo favorito",findFavPlayers:"🔍 Buscar jugadores favoritos",chooseFavTeam:"🏟️ Elige tu equipo favorito",favPlayerSearchPh:"Buscar jugadores en este deporte…",connectedTitle:"🔗 Cuentas conectadas",premiumShopTitle:"💎 Tienda Premium",myBadgesTitle:"🏅 Mis insignias",logoutBtn:"🚪 Cerrar sesión",closeBtn:"✕ Cerrar",memberSince:"Miembro desde",chatPh:"Mensaje…",sendBtn:"Enviar",chattingAs:"Chateando como:",nameLocked:"· nombre fijo",replyBtn:"↩ Responder",buy:"Comprar",buyAnother:"Comprar otro",owned:"Comprado",inTray:"En tu bandeja de chat abajo",saleEnded:"Venta terminada — desapareció para siempre 🚫",noLongerAvail:"Ya no disponible — nunca",secureCheckout:"🔒 Pago seguro",badgeShow:"✓ Junto a mi nombre",badgeHide:"Mostrar junto a mi nombre",badgeLifetime:"De por vida",boughtOn:"comprada",badgeLocked:"Fijada junto a tu nombre en el chat.",badgeTakenOut:"Retirada: oculta junto a tu nombre en el chat.",badgesEmpty:"Aún no tienes insignias: solo aparecen aquí las insignias que compras. Van fijadas junto a tu nombre en el chat y puedes quitarlas cuando quieras desde aquí.",saleEndedBadge:"venta terminada el 1 abr 2027 — tuya para siempre",streamsTitle:"📺 TRANSMISIONES",streamsNote:"Partidos de hoy a través de canales oficiales, sin carga extra. Toca Ver y llegarás a la página oficial del partido dentro de CONGO."}},
+fr:{name:"Français",strings:{createYour:"Créez votre",profileWord:"profil",setPassword:"Définissez votre mot de passe",welcomeBack:"Bon retour",forgotTitle:"🔐 Mot de passe oublié ?",authSubCreate:"Choisissez un nom d’utilisateur et un mot de passe : ce nom sera votre identité de chat sur cet appareil.",authSubLogin:"Connectez-vous avec votre nom d’utilisateur et votre mot de passe pour entrer dans CONGO.",authSubSetpw:"Vérifiez ou modifiez votre nom d’utilisateur ci-dessous, puis choisissez un mot de passe pour le protéger.",authSubRecover:"Oublié ? Saisissez l’e-mail/téléphone de récupération enregistré sur cet appareil (ou un nouveau si vous n’en avez jamais enregistré), puis définissez un nouveau mot de passe.",createAccount:"Créer un compte",loginBtn:"Se connecter",savePwEnter:"Enregistrer et entrer",resetPwEnter:"Réinitialiser et entrer",usernameLabel:"Nom d’utilisateur",passwordLabel:"Mot de passe",createPwLabel:"Créer un mot de passe",newPwLabel:"Nouveau mot de passe",confirmLabel:"Confirmer le mot de passe",pwPh:"6 caractères min.",pw2Ph:"Répétez le mot de passe",forgotPassword:"Mot de passe oublié ?",backToLogin:"← Retour à la connexion",saveLoginLabel:"Enregistrer mon nom d’utilisateur et mon mot de passe sur cet appareil (sauter la saisie la prochaine fois)",recoveryLabel:"E-mail ou téléphone de récupération (optionnel)",recoveryPh:"E-mail ou numéro de téléphone",recHintSaved:"Contact de récupération enregistré : {v}",recHintNone:"Aucun contact de récupération enregistré pour le moment — saisissez-en un maintenant, il ne sera conservé que sur cet appareil.",eraseProfile:"Effacer complètement le profil local",eraseConfirm:"Touchez encore une fois pour tout effacer sur cet appareil",privacyNote:"🔒 Chiffré sur cet appareil · Rien n’est conservé sur un serveur · Aucun suivi ni publicité — CONGO est uniquement une app de statistiques.",privacyHow:"Comment vos données restent privées",byContinuing:"En continuant, vous acceptez les",termsWord:"Conditions d’utilisation",privacyWord:"Confidentialité",langLabel:"Langue",navProfile:"Profil",navStats:"Stats",navChat:"Chat",navStreams:"Flux",navWire:"Fil info",reloadBtn:"↻ Recharger les données",disclaimerNote:"ℹ️ Les statistiques se mettent à jour automatiquement en arrière-plan. Pour les dernières données, touchez « Recharger les données » ci-dessus.",marketLabel:"Marché",teamLabel:"Équipe",sortLabel:"Trier",allTeams:"Toutes les équipes",sortMedian:"Médiane la plus élevée vs adversaire",sortLine:"Ligne la plus haute",sortLowline:"Ligne la plus basse",sortMeetings:"Plus de confrontations",sortName:"Joueur A–Z",sortNextGame:"Prochain match",searchPh:"Rechercher un joueur ou une équipe…",thPlayer:"Joueur",thTeam:"Équipe",thLine:"Ligne du prochain match",thMeetings:"Confrontations",thLast5:"5 derniers vs adversaire",thPast:"Historique",pickSport:"Choisissez un sport ci-dessus. Les tableaux de saison se chargent automatiquement.",loadingHeadlines:"Chargement des titres…",favPlayer:"⭐ Joueur favori",favTeam:"🏟️ Équipe favorite",findFavPlayers:"🔍 Trouver des joueurs favoris",chooseFavTeam:"🏟️ Choisir votre équipe favorite",favPlayerSearchPh:"Rechercher des joueurs dans ce sport…",connectedTitle:"🔗 Comptes connectés",premiumShopTitle:"💎 Boutique Premium",myBadgesTitle:"🏅 Mes badges",logoutBtn:"🚪 Se déconnecter",closeBtn:"✕ Fermer",memberSince:"Membre depuis",chatPh:"Message…",sendBtn:"Envoyer",chattingAs:"Discussion en tant que :",nameLocked:"· nom verrouillé",replyBtn:"↩ Répondre",buy:"Acheter",buyAnother:"Acheter encore",owned:"Possédé",inTray:"Dans votre barre de chat ci-dessous",saleEnded:"Vente terminée — disparu pour toujours 🚫",noLongerAvail:"Plus jamais disponible",secureCheckout:"🔒 Paiement sécurisé",badgeShow:"✓ À côté de mon nom",badgeHide:"Afficher à côté de mon nom",badgeLifetime:"À vie",boughtOn:"acheté",badgeLocked:"Verrouillé à côté de votre nom dans le chat.",badgeTakenOut:"Retiré — masqué à côté de votre nom dans le chat.",badgesEmpty:"Pas encore de badges — seuls les badges achetés apparaissent ici. Ils restent à côté de votre nom dans le chat et vous pouvez les retirer ici à tout moment.",saleEndedBadge:"vente terminée le 1er avr. 2027 — à vous pour toujours",streamsTitle:"📺 FLUX",streamsNote:"Les matchs du jour via les diffuseurs officiels, sans chargement supplémentaire. Touchez Regarder pour ouvrir la page officielle du match dans CONGO."}},
+pt:{name:"Português",strings:{createYour:"Crie seu",profileWord:"perfil",setPassword:"Defina sua senha",welcomeBack:"Bem-vindo de volta",forgotTitle:"🔐 Esqueceu a senha?",authSubCreate:"Escolha um nome de usuário e uma senha — esse nome será sua identidade no chat neste dispositivo.",authSubLogin:"Faça login com seu nome de usuário e senha para entrar no CONGO.",authSubSetpw:"Revise ou altere seu nome de usuário abaixo e escolha uma senha para protegê-lo.",authSubRecover:"Esqueceu? Digite o e-mail/telefone de recuperação salvo neste dispositivo (ou um novo, se nunca salvou um) e defina uma nova senha.",createAccount:"Criar conta",loginBtn:"Entrar",savePwEnter:"Salvar senha e entrar",resetPwEnter:"Redefinir senha e entrar",usernameLabel:"Nome de usuário",passwordLabel:"Senha",createPwLabel:"Criar senha",newPwLabel:"Nova senha",confirmLabel:"Confirmar senha",pwPh:"Mín. 6 caracteres",pw2Ph:"Repita a senha",forgotPassword:"Esqueceu a senha?",backToLogin:"← Voltar ao login",saveLoginLabel:"Salvar meu nome de usuário e senha neste dispositivo (pular a digitação na próxima vez)",recoveryLabel:"E-mail ou telefone de recuperação (opcional)",recoveryPh:"E-mail ou número de telefone",recHintSaved:"Contato de recuperação salvo: {v}",recHintNone:"Nenhum contato de recuperação salvo ainda — digite um agora e ele ficará salvo apenas neste dispositivo.",eraseProfile:"Apagar o perfil local completamente",eraseConfirm:"Toque novamente para apagar tudo neste dispositivo",privacyNote:"🔒 Criptografado neste dispositivo · Não salvamos nada em nenhum servidor · Sem rastreamento nem anúncios — o CONGO é apenas um app de estatísticas.",privacyHow:"Como seus dados ficam privados",byContinuing:"Ao continuar, você aceita os",termsWord:"Termos e condições",privacyWord:"Privacidade",langLabel:"Idioma",navProfile:"Perfil",navStats:"Estatísticas",navChat:"Chat",navStreams:"Transmissões",navWire:"Notícias",reloadBtn:"↻ Recarregar dados ao vivo",disclaimerNote:"ℹ️ As estatísticas são atualizadas automaticamente em segundo plano. Para ver os dados mais recentes, toque em “Recarregar dados ao vivo” acima.",marketLabel:"Mercado",teamLabel:"Equipe",sortLabel:"Ordenar",allTeams:"Todas as equipes",sortMedian:"Maior mediana contra o adversário",sortLine:"Linha mais alta",sortLowline:"Linha mais baixa",sortMeetings:"Mais confrontos",sortName:"Jogador A–Z",sortNextGame:"Próximo jogo",searchPh:"Buscar jogador ou equipe…",thPlayer:"Jogador",thTeam:"Equipe",thLine:"Linha do próximo jogo",thMeetings:"Confrontos",thLast5:"Últimos 5 contra o adversário",thPast:"Histórico",pickSport:"Escolha um esporte acima. Os quadros da temporada carregam automaticamente.",loadingHeadlines:"Carregando manchetes…",favPlayer:"⭐ Jogador favorito",favTeam:"🏟️ Equipe favorita",findFavPlayers:"🔍 Encontrar jogadores favoritos",chooseFavTeam:"🏟️ Escolher sua equipe favorita",favPlayerSearchPh:"Buscar jogadores neste esporte…",connectedTitle:"🔗 Contas conectadas",premiumShopTitle:"💎 Loja Premium",myBadgesTitle:"🏅 Meus emblemas",logoutBtn:"🚪 Sair",closeBtn:"✕ Fechar",memberSince:"Membro desde",chatPh:"Mensagem…",sendBtn:"Enviar",chattingAs:"Conversando como:",nameLocked:"· nome fixo",replyBtn:"↩ Responder",buy:"Comprar",buyAnother:"Comprar outro",owned:"Comprado",inTray:"Na sua bandeja de chat abaixo",saleEnded:"Venda encerrada — sumiu para sempre 🚫",noLongerAvail:"Não disponível — nunca mais",secureCheckout:"🔒 Checkout seguro",badgeShow:"✓ Ao lado do meu nome",badgeHide:"Mostrar ao lado do meu nome",badgeLifetime:"Para sempre",boughtOn:"comprado",badgeLocked:"Fixado ao lado do seu nome no chat.",badgeTakenOut:"Removido — oculto ao lado do seu nome no chat.",badgesEmpty:"Nenhum emblema ainda — só os emblemas comprados aparecem aqui. Eles ficam ao lado do seu nome no chat e você pode removê-los daqui quando quiser.",saleEndedBadge:"venda encerrada em 1º abr 2027 — seu para sempre",streamsTitle:"📺 TRANSMISSÕES",streamsNote:"Jogos de hoje pelos canais oficiais, sem carregamento extra. Toque em Assistir e você chegará à página oficial do jogo dentro do CONGO."}},
+de:{name:"Deutsch",strings:{createYour:"Erstelle dein",profileWord:"Profil",setPassword:"Lege dein Passwort fest",welcomeBack:"Willkommen zurück",forgotTitle:"🔐 Passwort vergessen?",authSubCreate:"Wähle einen Benutzernamen und ein Passwort — dieser Name ist deine Chat-Identität auf diesem Gerät.",authSubLogin:"Melde dich mit Benutzernamen und Passwort bei CONGO an.",authSubSetpw:"Prüfe oder ändere deinen Benutzernamen unten und wähle ein Passwort zum Schutz.",authSubRecover:"Vergessen? Gib die auf diesem Gerät gespeicherte Wiederherstellungs-E-Mail/-Nummer ein (oder eine neue, falls noch keine gespeichert ist) und lege ein neues Passwort fest.",createAccount:"Konto erstellen",loginBtn:"Anmelden",savePwEnter:"Passwort speichern & eintreten",resetPwEnter:"Passwort zurücksetzen & eintreten",usernameLabel:"Benutzername",passwordLabel:"Passwort",createPwLabel:"Passwort erstellen",newPwLabel:"Neues Passwort",confirmLabel:"Passwort bestätigen",pwPh:"Min. 6 Zeichen",pw2Ph:"Passwort wiederholen",forgotPassword:"Passwort vergessen?",backToLogin:"← Zurück zur Anmeldung",saveLoginLabel:"Meinen Benutzernamen & mein Passwort auf diesem Gerät speichern (nächstes Mal tippen überspringen)",recoveryLabel:"Wiederherstellungs-E-Mail oder -Nummer (optional)",recoveryPh:"E-Mail oder Telefonnummer",recHintSaved:"Gespeicherter Wiederherstellungskontakt: {v}",recHintNone:"Noch kein Wiederherstellungskontakt gespeichert — gib jetzt einen ein, er bleibt nur auf diesem Gerät gespeichert.",eraseProfile:"Lokales Profil vollständig löschen",eraseConfirm:"Tippe erneut, um alles auf diesem Gerät zu löschen",privacyNote:"🔒 Auf diesem Gerät verschlüsselt · Wir speichern nichts auf einem Server · Kein Tracking, keine Werbung — CONGO ist nur eine Statistik-App.",privacyHow:"Wie deine Daten privat bleiben",byContinuing:"Wenn du fortfährst, stimmst du den",termsWord:"Allgemeinen Geschäftsbedingungen",privacyWord:"Datenschutzbestimmungen",langLabel:"Sprache",navProfile:"Profil",navStats:"Statistiken",navChat:"Chat",navStreams:"Streams",navWire:"News",reloadBtn:"↻ Live-Daten neu laden",disclaimerNote:"ℹ️ Statistiken werden automatisch im Hintergrund aktualisiert. Für die neuesten Live-Daten tippe oben auf „Live-Daten neu laden“.",marketLabel:"Markt",teamLabel:"Team",sortLabel:"Sortieren",allTeams:"Alle Teams",sortMedian:"Höchster Median vs. Gegner",sortLine:"Höchste Linie",sortLowline:"Niedrigste Linie",sortMeetings:"Meiste Duelle",sortName:"Spieler A–Z",sortNextGame:"Nächstes Spiel",searchPh:"Spieler oder Team suchen…",thPlayer:"Spieler",thTeam:"Team",thLine:"Linie des nächsten Spiels",thMeetings:"Duelle",thLast5:"Letzte 5 vs. Gegner",thPast:"Vergangenheit",pickSport:"Wähle oben eine Sportart. Saison-Tabellen laden automatisch.",loadingHeadlines:"Schlagzeilen werden geladen…",favPlayer:"⭐ Lieblingsspieler",favTeam:"🏟️ Lieblingsteam",findFavPlayers:"🔍 Lieblingsspieler finden",chooseFavTeam:"🏟️ Lieblingsteam wählen",favPlayerSearchPh:"Spieler in dieser Sportart suchen…",connectedTitle:"🔗 Verknüpfte Konten",premiumShopTitle:"💎 Premium-Shop",myBadgesTitle:"🏅 Meine Abzeichen",logoutBtn:"🚪 Abmelden",closeBtn:"✕ Schließen",memberSince:"Mitglied seit",chatPh:"Nachricht…",sendBtn:"Senden",chattingAs:"Chat als:",nameLocked:"· Name gesperrt",replyBtn:"↩ Antworten",buy:"Kaufen",buyAnother:"Noch einen kaufen",owned:"Im Besitz",inTray:"In deiner Chat-Leiste unten",saleEnded:"Verkauf beendet — für immer weg 🚫",noLongerAvail:"Nie wieder verfügbar",secureCheckout:"🔒 Sichere Kaufabwicklung",badgeShow:"✓ Neben meinem Namen",badgeHide:"Neben meinem Namen anzeigen",badgeLifetime:"Lebenslang",boughtOn:"gekauft",badgeLocked:"Neben deinem Namen im Chat fixiert.",badgeTakenOut:"Entfernt — neben deinem Namen im Chat verborgen.",badgesEmpty:"Noch keine Abzeichen — nur gekaufte Abzeichen erscheinen hier. Sie sitzen neben deinem Namen im Chat und du kannst sie hier jederzeit entfernen.",saleEndedBadge:"Verkauf endete am 01.04.2027 — für immer deins",streamsTitle:"📺 STREAMS",streamsNote:"Heutige Spiele über offizielle Sender — ohne Extra-Ladung. Tippe auf Ansehen und du landest auf der offiziellen Spielseite in CONGO."}},
+it:{name:"Italiano",strings:{createYour:"Crea il tuo",profileWord:"profilo",setPassword:"Imposta la tua password",welcomeBack:"Bentornato",forgotTitle:"🔐 Password dimenticata?",authSubCreate:"Scegli un nome utente e una password: questo nome sarà la tua identità in chat su questo dispositivo.",authSubLogin:"Accedi con nome utente e password per entrare in CONGO.",authSubSetpw:"Controlla o cambia il nome utente qui sotto, poi scegli una password per proteggerlo.",authSubRecover:"Dimenticata? Inserisci l’e-mail/telefono di recupero salvato su questo dispositivo (o uno nuovo se non ne hai mai salvato uno), poi imposta una nuova password.",createAccount:"Crea account",loginBtn:"Accedi",savePwEnter:"Salva password ed entra",resetPwEnter:"Reimposta password ed entra",usernameLabel:"Nome utente",passwordLabel:"Password",createPwLabel:"Crea password",newPwLabel:"Nuova password",confirmLabel:"Conferma password",pwPh:"Min. 6 caratteri",pw2Ph:"Ripeti la password",forgotPassword:"Password dimenticata?",backToLogin:"← Torna al login",saveLoginLabel:"Salva nome utente e password su questo dispositivo (salta la digitazione la prossima volta)",recoveryLabel:"E-mail o telefono di recupero (facoltativo)",recoveryPh:"E-mail o numero di telefono",recHintSaved:"Contatto di recupero salvato: {v}",recHintNone:"Nessun contatto di recupero salvato finora: inseriscine uno ora, resterà salvato solo su questo dispositivo.",eraseProfile:"Cancella completamente il profilo locale",eraseConfirm:"Tocca di nuovo per cancellare tutto su questo dispositivo",privacyNote:"🔒 Critturato su questo dispositivo · Non salviamo nulla su alcun server · Nessun tracciamento né pubblicità — CONGO è solo un’app di statistiche.",privacyHow:"Come i tuoi dati restano privati",byContinuing:"Continuando accetti i",termsWord:"Termini e condizioni",privacyWord:"Privacy",langLabel:"Lingua",navProfile:"Profilo",navStats:"Statistiche",navChat:"Chat",navStreams:"Stream",navWire:"Notizie",reloadBtn:"↻ Ricarica dati live",disclaimerNote:"ℹ️ Le statistiche si aggiornano automaticamente in background. Per i dati live più recenti, tocca “Ricarica dati live” qui sopra.",marketLabel:"Mercato",teamLabel:"Squadra",sortLabel:"Ordina",allTeams:"Tutte le squadre",sortMedian:"Mediana più alta vs avversario",sortLine:"Linea più alta",sortLowline:"Linea più bassa",sortMeetings:"Più incontri",sortName:"Giocatore A–Z",sortNextGame:"Prossima partita",searchPh:"Cerca giocatore o squadra…",thPlayer:"Giocatore",thTeam:"Squadra",thLine:"Linea della prossima partita",thMeetings:"Incontri",thLast5:"Ultime 5 vs avversario",thPast:"Storici",pickSport:"Scegli uno sport qui sopra. Le tabelle stagionali si caricano automaticamente.",loadingHeadlines:"Caricamento titoli…",favPlayer:"⭐ Giocatore preferito",favTeam:"🏟️ Squadra preferita",findFavPlayers:"🔍 Trova giocatori preferiti",chooseFavTeam:"🏟️ Scegli la tua squadra preferita",favPlayerSearchPh:"Cerca giocatori in questo sport…",connectedTitle:"🔗 Account collegati",premiumShopTitle:"💎 Negozio Premium",myBadgesTitle:"🏅 I miei badge",logoutBtn:"🚪 Esci",closeBtn:"✕ Chiudi",memberSince:"Membro dal",chatPh:"Messaggio…",sendBtn:"Invia",chattingAs:"Chat come:",nameLocked:"· nome bloccato",replyBtn:"↩ Rispondi",buy:"Acquista",buyAnother:"Acquista ancora",owned:"Posseduto",inTray:"Nella barra chat qui sotto",saleEnded:"Vendita terminata — sparito per sempre 🚫",noLongerAvail:"Mai più disponibile",secureCheckout:"🔒 Pagamento sicuro",badgeShow:"✓ Accanto al mio nome",badgeHide:"Mostra accanto al mio nome",badgeLifetime:"A vita",boughtOn:"acquistato",badgeLocked:"Bloccato accanto al tuo nome in chat.",badgeTakenOut:"Rimosso — nascosto accanto al tuo nome in chat.",badgesEmpty:"Ancora nessun badge: qui compaiono solo i badge acquistati. Restano accanto al tuo nome in chat e puoi rimuoverli qui quando vuoi.",saleEndedBadge:"vendita terminata il 1 apr 2027 — tuo per sempre",streamsTitle:"📺 STREAM",streamsNote:"Le partite di oggi tramite i canali ufficiali, senza caricamenti extra. Tocca Guarda e arriverai alla pagina ufficiale della partita in CONGO."}},
+ja:{name:"日本語",strings:{createYour:"あなたの",profileWord:"プロフィールを作成",setPassword:"パスワードを設定",welcomeBack:"おかえりなさい",forgotTitle:"🔐 パスワードをお忘れですか？",authSubCreate:"ユーザー名とパスワードを選んでください。このユーザー名がこの端末でのチャットのアイデンティティになります。",authSubLogin:"ユーザー名とパスワードでログインしてCONGOに入りましょう。",authSubSetpw:"下のユーザー名を確認または変更して、保護するパスワードを選んでください。",authSubRecover:"お忘れですか？この端末に保存された復旧用メール/電話（保存したことがない場合は新しいもの）を入力し、新しいパスワードを設定してください。",createAccount:"アカウントを作成",loginBtn:"ログイン",savePwEnter:"パスワードを保存して入る",resetPwEnter:"パスワードをリセットして入る",usernameLabel:"ユーザー名",passwordLabel:"パスワード",createPwLabel:"パスワードを作成",newPwLabel:"新しいパスワード",confirmLabel:"パスワードを確認",pwPh:"6文字以上",pw2Ph:"パスワードをもう一度",forgotPassword:"パスワードをお忘れですか？",backToLogin:"← ログインに戻る",saveLoginLabel:"ユーザー名とパスワードをこの端末に保存する（次回から入力を省略）",recoveryLabel:"復旧用メールまたは電話（任意）",recoveryPh:"メールまたは電話番号",recHintSaved:"保存済みの復旧先：{v}",recHintNone:"復旧先はまだ保存されていません。今入力すれば、この端末にのみ保存されます。",eraseProfile:"ローカルプロフィールを完全に消去",eraseConfirm:"もう一度タップするとこの端末のすべてが消去されます",privacyNote:"🔒 この端末で暗号化 · サーバーには何も保存されません · トラッキングや広告なし — CONGOは統計アプリのみです。",privacyHow:"データのプライバシーの仕組み",byContinuing:"続行することで、以下に同意したものとみなされます：",termsWord:"利用規約",privacyWord:"プライバシー",langLabel:"言語",navProfile:"プロフィール",navStats:"統計",navChat:"チャット",navStreams:"配信",navWire:"ニュース",reloadBtn:"↻ ライブデータを再読み込み",disclaimerNote:"ℹ️ 統計はバックグラウンドで自動更新されます。最新のライブデータを見るには、上の「ライブデータを再読み込み」をタップしてください。",marketLabel:"市場",teamLabel:"チーム",sortLabel:"並び替え",allTeams:"すべてのチーム",sortMedian:"対戦相手への最高中央値",sortLine:"最高ライン",sortLowline:"最低ライン",sortMeetings:"対戦数が最多",sortName:"選手 A–Z",sortNextGame:"次の試合",searchPh:"選手またはチームを検索…",thPlayer:"選手",thTeam:"チーム",thLine:"次戦ライン",thMeetings:"対戦数",thLast5:"直近5試合（対戦相手）",thPast:"過去の対戦",pickSport:"上のスポーツを選んでください。シーズン中のボードは自動で読み込まれます。",loadingHeadlines:"見出しを読み込み中…",favPlayer:"⭐ お気に入り選手",favTeam:"🏟️ お気に入りチーム",findFavPlayers:"🔍 お気に入り選手を探す",chooseFavTeam:"🏟️ お気に入りチームを選ぶ",favPlayerSearchPh:"このスポーツの選手を検索…",connectedTitle:"🔗 連携アカウント",premiumShopTitle:"💎 プレミアムショップ",myBadgesTitle:"🏅 マイバッジ",logoutBtn:"🚪 ログアウト",closeBtn:"✕ 閉じる",memberSince:"メンバー登録",chatPh:"メッセージ…",sendBtn:"送信",chattingAs:"チャット名：",nameLocked:"· 名前固定",replyBtn:"↩ 返信",buy:"購入",buyAnother:"もう1つ購入",owned:"所持中",inTray:"下のチャットトレイにあります",saleEnded:"販売終了 — 永遠に消滅 🚫",noLongerAvail:"二度と入手できません",secureCheckout:"🔒 安全な決済",badgeShow:"✓ 名前の横に表示",badgeHide:"名前の横に表示する",badgeLifetime:"永続",boughtOn:"購入済み",badgeLocked:"チャットでは名前の横に固定されています。",badgeTakenOut:"取り外し済み — チャットでは名前の横に非表示です。",badgesEmpty:"バッジはまだありません。購入したバッジのみここに表示されます。チャットでは名前の横に固定され、いつでもここから取り外せます。",saleEndedBadge:"2027年4月1日に販売終了 — 一生あなたのもの",streamsTitle:"📺 配信",streamsNote:"公式放送局による本日の試合。余分な読み込みはありません。「視聴する」をタップするとCONGO内の公式試合ページが開きます。"}},
+ko:{name:"한국어",strings:{createYour:"나의",profileWord:"프로필 만들기",setPassword:"비밀번호 설정",welcomeBack:"다시 오신 것을 환영합니다",forgotTitle:"🔐 비밀번호를 잊으셨나요?",authSubCreate:"사용자 이름과 비밀번호를 선택하세요. 이 이름이 이 기기에서 사용하는 채팅 신원이 됩니다.",authSubLogin:"사용자 이름과 비밀번호로 로그인하여 CONGO에 입장하세요.",authSubSetpw:"아래 사용자 이름을 확인하거나 변경한 뒤, 보호할 비밀번호를 선택하세요.",authSubRecover:"잊으셨나요? 이 기기에 저장된 복구 이메일/전화(저장한 적이 없으면 새 것)를 입력하고 새 비밀번호를 설정하세요.",createAccount:"계정 만들기",loginBtn:"로그인",savePwEnter:"비밀번호 저장하고 입장",resetPwEnter:"비밀번호 재설정하고 입장",usernameLabel:"사용자 이름",passwordLabel:"비밀번호",createPwLabel:"비밀번호 만들기",newPwLabel:"새 비밀번호",confirmLabel:"비밀번호 확인",pwPh:"최소 6자",pw2Ph:"비밀번호 반복",forgotPassword:"비밀번호를 잊으셨나요?",backToLogin:"← 로그인으로 돌아가기",saveLoginLabel:"이 기기에 사용자 이름과 비밀번호 저장 (다음부터 입력 생략)",recoveryLabel:"복구 이메일 또는 전화 (선택)",recoveryPh:"이메일 또는 전화번호",recHintSaved:"저장된 복구 연락처: {v}",recHintNone:"아직 저장된 복구 연락처가 없습니다. 지금 입력하면 이 기기에만 저장됩니다.",eraseProfile:"로컬 프로필 완전히 지우기",eraseConfirm:"다시 탭하면 이 기기의 모든 내용이 지워집니다",privacyNote:"🔒 이 기기에 암호화 저장 · 서버에 아무것도 저장하지 않음 · 추적/광고 없음 — CONGO는 통계 전용 앱입니다.",privacyHow:"데이터가 안전하게 보호되는 방식",byContinuing:"계속 진행하면 다음에 동의하는 것입니다:",termsWord:"이용약관",privacyWord:"개인정보처리방침",langLabel:"언어",navProfile:"프로필",navStats:"통계",navChat:"채팅",navStreams:"중계",navWire:"뉴스",reloadBtn:"↻ 실시간 데이터 새로고침",disclaimerNote:"ℹ️ 통계는 백그라운드에서 자동으로 새로고침됩니다. 가장 최신 실시간 데이터를 보려면 위의 “실시간 데이터 새로고침”을 탭하세요.",marketLabel:"시장",teamLabel:"팀",sortLabel:"정렬",allTeams:"모든 팀",sortMedian:"상대팀 최고 중간값",sortLine:"최고 라인",sortLowline:"최저 라인",sortMeetings:"대결 횟수 최다",sortName:"선수 A–Z",sortNextGame:"다음 경기",searchPh:"선수 또는 팀 검색…",thPlayer:"선수",thTeam:"팀",thLine:"다음 경기 라인",thMeetings:"대결 횟수",thLast5:"최근 5경기 (상대팀)",thPast:"과거 대결",pickSport:"위에서 스포츠를 선택하세요. 시즌 중 보드는 자동으로 로드됩니다.",loadingHeadlines:"헤드라인 로딩 중…",favPlayer:"⭐ 즐겨찾는 선수",favTeam:"🏟️ 즐겨찾는 팀",findFavPlayers:"🔍 즐겨찾는 선수 찾기",chooseFavTeam:"🏟️ 즐겨찾는 팀 선택",favPlayerSearchPh:"이 종목 선수 검색…",connectedTitle:"🔗 연결된 계정",premiumShopTitle:"💎 프리미엄 상점",myBadgesTitle:"🏅 내 배지",logoutBtn:"🚪 로그아웃",closeBtn:"✕ 닫기",memberSince:"가입일",chatPh:"메시지…",sendBtn:"보내기",chattingAs:"채팅 이름:",nameLocked:"· 이름 고정",replyBtn:"↩ 답장",buy:"구매",buyAnother:"추가 구매",owned:"보유 중",inTray:"아래 채팅 트레이에 있습니다",saleEnded:"판매 종료 — 영원히 사라짐 🚫",noLongerAvail:"다시는 구매할 수 없음",secureCheckout:"🔒 안전한 결제",badgeShow:"✓ 내 이름 옆에 표시",badgeHide:"내 이름 옆에 표시",badgeLifetime:"평생",boughtOn:"구매함",badgeLocked:"채팅에서 이름 옆에 고정됨.",badgeTakenOut:"제거됨 — 채팅에서 이름 옆에 숨겨짐.",badgesEmpty:"아직 배지가 없습니다. 구매한 배지만 여기에 표시됩니다. 채팅에서 이름 옆에 고정되며 언제든 여기서 제거할 수 있습니다.",saleEndedBadge:"2027년 4월 1일 판매 종료 — 평생 yours",streamsTitle:"📺 중계",streamsNote:"공식 중계사를 통한 오늘의 경기 — 추가 로딩 없음. 시청을 탭하면 CONGO 내 공식 경기 페이지가 열립니다."}},
+zh:{name:"简体中文",strings:{createYour:"创建你的",profileWord:"个人资料",setPassword:"设置你的密码",welcomeBack:"欢迎回来",forgotTitle:"🔐 忘记密码？",authSubCreate:"请选个用户名和密码——这个用户名将是你在这台设备上的聊天身份。",authSubLogin:"用用户名和密码登录，进入 CONGO。",authSubSetpw:"在下方查看或更改用户名，然后选择一个密码来保护它。",authSubRecover:"忘记了？请输入保存在此设备上的恢复邮箱/手机号（若从未保存过，请输入新的），然后设置新密码。",createAccount:"创建账号",loginBtn:"登录",savePwEnter:"保存密码并进入",resetPwEnter:"重置密码并进入",usernameLabel:"用户名",passwordLabel:"密码",createPwLabel:"创建密码",newPwLabel:"新密码",confirmLabel:"确认密码",pwPh:"至少6个字符",pw2Ph:"再输一次密码",forgotPassword:"忘记密码？",backToLogin:"← 返回登录",saveLoginLabel:"在此设备上保存我的用户名和密码（下次免输入）",recoveryLabel:"恢复邮箱或手机号（可选）",recoveryPh:"邮箱或手机号",recHintSaved:"已保存的恢复联系方式：{v}",recHintNone:"尚未保存恢复联系方式——现在输入将仅保存在此设备上。",eraseProfile:"完全清除本地个人资料",eraseConfirm:"再点一次即可清除此设备上的全部内容",privacyNote:"🔒 在此设备上加密 · 我们不在任何服务器上保存任何内容 · 无跟踪、无广告——CONGO 只是个统计应用。",privacyHow:"你的数据如何保持私密",byContinuing:"继续即表示你同意",termsWord:"条款与条件",privacyWord:"隐私",langLabel:"语言",navProfile:"个人资料",navStats:"统计",navChat:"聊天",navStreams:"直播",navWire:"资讯",reloadBtn:"↻ 刷新实时数据",disclaimerNote:"ℹ️ 统计数据会在后台自动刷新。要查看最新的实时数据，请点上方的“刷新实时数据”。",marketLabel:"市场",teamLabel:"球队",sortLabel:"排序",allTeams:"全部球队",sortMedian:"对该对手最高中位数",sortLine:"最高线",sortLowline:"最低线",sortMeetings:"交手最多",sortName:"球员 A–Z",sortNextGame:"下一场比赛",searchPh:"搜索球员或球队…",thPlayer:"球员",thTeam:"球队",thLine:"下一场线",thMeetings:"交手次数",thLast5:"最近5场对该对手",thPast:"历史交锋",pickSport:"在上方选择一项运动。赛季中的数据板会自动加载。",loadingHeadlines:"正在加载头条…",favPlayer:"⭐ 喜爱的球员",favTeam:"🏟️ 喜爱的球队",findFavPlayers:"🔍 查找喜爱球员",chooseFavTeam:"🏟️ 选择喜爱球队",favPlayerSearchPh:"搜索此项目中的球员…",connectedTitle:"🔗 已关联的账号",premiumShopTitle:"💎 高级商店",myBadgesTitle:"🏅 我的徽章",logoutBtn:"🚪 退出登录",closeBtn:"✕ 关闭",memberSince:"注册于",chatPh:"消息…",sendBtn:"发送",chattingAs:"聊天身份：",nameLocked:"· 名称已锁定",replyBtn:"↩ 回复",buy:"购买",buyAnother:"再买一个",owned:"已拥有",inTray:"在下方的聊天栏中",saleEnded:"已停售——永久消失 🚫",noLongerAvail:"永远无法再购买",secureCheckout:"🔒 安全结账",badgeShow:"✓ 显示在我的名字旁",badgeHide:"显示在我的名字旁",badgeLifetime:"终身",boughtOn:"已购买",badgeLocked:"已固定在聊天中你的名字旁。",badgeTakenOut:"已取下——在聊天中隐藏。",badgesEmpty:"还没有徽章——这里只显示你购买过的徽章。它们会固定在聊天中你名字的旁边，你可以随时在这里取下。",saleEndedBadge:"2027年4月1日停售——终身属于你",streamsTitle:"📺 直播",streamsNote:"通过官方转播商观看今日比赛，无额外加载。点击观看即可在 CONGO 内打开官方比赛页面。"}},
+ar:{name:"العربية",dir:"rtl",strings:{createYour:"أنشئ",profileWord:"ملفك الشخصي",setPassword:"عيّن كلمة المرور الخاصة بك",welcomeBack:"مرحباً بعودتك",forgotTitle:"🔐 نسيت كلمة المرور؟",authSubCreate:"اختر اسم مستخدم وكلمة مرور — سيكون هذا الاسم هويتك في الدردشة على هذا الجهاز.",authSubLogin:"سجّل الدخول باسم المستخدم وكلمة المرور للدخول إلى CONGO.",authSubSetpw:"راجع اسم المستخدم أدناه أو غيّره، ثم اختر كلمة مرور لحمايته.",authSubRecover:"نسيتها؟ أدخل البريد/رقم الاسترداد المحفوظ على هذا الجهاز (أو جديداً إن لم تحفظ واحداً أبداً)، ثم عيّن كلمة مرور جديدة.",createAccount:"إنشاء حساب",loginBtn:"تسجيل الدخول",savePwEnter:"حفظ كلمة المرور والدخول",resetPwEnter:"إعادة تعيين كلمة المرور والدخول",usernameLabel:"اسم المستخدم",passwordLabel:"كلمة المرور",createPwLabel:"إنشاء كلمة المرور",newPwLabel:"كلمة مرور جديدة",confirmLabel:"تأكيد كلمة المرور",pwPh:"6 أحرف على الأقل",pw2Ph:"كرّر كلمة المرور",forgotPassword:"نسيت كلمة المرور؟",backToLogin:"← العودة إلى تسجيل الدخول",saveLoginLabel:"حفظ اسم المستخدم وكلمة المرور على هذا الجهاز (تخطّي الإدخال في المرة القادمة)",recoveryLabel:"بريد أو هاتف الاسترداد (اختياري)",recoveryPh:"البريد الإلكتروني أو رقم الهاتف",recHintSaved:"جهة اتصال الاسترداد المحفوظة: {v}",recHintNone:"لا توجد جهة اتصال استرداد محفوظة بعد — أدخل واحدة الآن وستُحفظ على هذا الجهاز فقط.",eraseProfile:"مسح الملف الشخصي المحلي بالكامل",eraseConfirm:"اضغط مرة أخرى لمسح كل شيء على هذا الجهاز",privacyNote:"🔒 مشفّر على هذا الجهاز · لا نحفظ شيئاً على أي خادم · لا تتبع ولا إعلانات — CONGO تطبيق إحصائيات فقط.",privacyHow:"كيف تبقى بياناتك خاصة",byContinuing:"بالمتابعة أنت توافق على",termsWord:"الشروط والأحكام",privacyWord:"الخصوصية",langLabel:"اللغة",navProfile:"الملف الشخصي",navStats:"الإحصائيات",navChat:"الدردشة",navStreams:"البث",navWire:"الأخبار",reloadBtn:"↻ إعادة تحميل البيانات المباشرة",disclaimerNote:"ℹ️ تتحدث الإحصائيات تلقائياً في الخلفية. لعرض أحدث البيانات المباشرة، اضغط «إعادة تحميل البيانات المباشرة» في الأعلى.",marketLabel:"السوق",teamLabel:"الفريق",sortLabel:"فرز",allTeams:"كل الفرق",sortMedian:"أعلى وسيط ضد المنافس",sortLine:"أعلى خط",sortLowline:"أدنى خط",sortMeetings:"أكثر المواجهات",sortName:"اللاعب أ–ي",sortNextGame:"المباراة القادمة",searchPh:"ابحث عن لاعب أو فريق…",thPlayer:"اللاعب",thTeam:"الفريق",thLine:"خط المباراة القادمة",thMeetings:"المواجهات",thLast5:"آخر 5 ضد المنافس",thPast:"المواجهات السابقة",pickSport:"اختر رياضة في الأعلى. تُحمّل لوحات الموسم تلقائياً.",loadingHeadlines:"جارٍ تحميل العناوين…",favPlayer:"⭐ اللاعب المفضل",favTeam:"🏟️ الفريق المفضل",findFavPlayers:"🔍 اعثر على لاعبين مفضلين",chooseFavTeam:"🏟️ اختر فريقك المفضل",favPlayerSearchPh:"ابحث عن لاعبين في هذه الرياضة…",connectedTitle:"🔗 الحسابات المتصلة",premiumShopTitle:"💎 متجر Premium",myBadgesTitle:"🏅 شاراتي",logoutBtn:"🚪 تسجيل الخروج",closeBtn:"✕ إغلاق",memberSince:"عضو منذ",chatPh:"رسالة…",sendBtn:"إرسال",chattingAs:"الدردشة باسم:",nameLocked:"· الاسم مقفل",replyBtn:"↩ رد",buy:"شراء",buyAnother:"شراء آخر",owned:"مملوك",inTray:"في شريط الدردشة بالأسفل",saleEnded:"انتهى البيع — ذهب إلى الأبد 🚫",noLongerAvail:"غير متاح من جديد أبداً",secureCheckout:"🔒 دفع آمن",badgeShow:"✓ بجانب اسمي",badgeHide:"إظهار بجانب اسمي",badgeLifetime:"مدى الحياة",boughtOn:"تم الشراء",badgeLocked:"مثبت بجانب اسمك في الدردشة.",badgeTakenOut:"تمت إزالته — مخفي بجانب اسمك في الدردشة.",badgesEmpty:"لا شارات بعد — تظهر هنا الشارات التي اشتريتها فقط. تبقى بجانب اسمك في الدردشة ويمكنك إزالتها من هنا في أي وقت.",saleEndedBadge:"انتهى البيع في 1 أبريل 2027 — لك إلى الأبد",streamsTitle:"📺 البث",streamsNote:"مباريات الليلة عبر المذيعين الرسميين — دون تحميل إضافي. اضغط شاهد وستصل إلى صفحة المباراة الرسمية داخل CONGO."}},
+hi:{name:"हिन्दी",strings:{createYour:"अपنا",profileWord:"प्रोफ़ाइल बनाएं",setPassword:"अपना पासवर्ड सेट करें",welcomeBack:"वापसी पर स्वागत है",forgotTitle:"🔐 पासवर्ड भूल गए?",authSubCreate:"यूज़रनेम और पासवर्ड चुनें — यह यूज़रनेम इस डिवाइस पर आपकी चैट पहचान होगा।",authSubLogin:"CONGO में प्रवेश के लिए यूज़रनेम और पासवर्ड से लॉग इन करें।",authSubSetpw:"नीचे अपना यूज़रनेम देखें या बदलें, फिर उसे सुरक्षित करने के लिए पासवर्ड चुनें।",authSubRecover:"भूल गए? इस डिवाइस पर सहेजा गया रिकवरी ईमेल/फ़ोन डालें (या यदि कभी सहेजा नहीं तो नया डालें), फिर नया पासवर्ड सेट करें।",createAccount:"खाता बनाएं",loginBtn:"लॉग इन",savePwEnter:"पासवर्ड सहेजें और प्रवेश करें",resetPwEnter:"पासवर्ड रीसेट करें और प्रवेश करें",usernameLabel:"यूज़रनेम",passwordLabel:"पासवर्ड",createPwLabel:"पासवर्ड बनाएं",newPwLabel:"नया पासवर्ड",confirmLabel:"पासवर्ड की पुष्टि करें",pwPh:"कम से कम 6 अक्षर",pw2Ph:"पासवर्ड दोहराएं",forgotPassword:"पासवर्ड भूल गए?",backToLogin:"← लॉगिन पर वापस",saveLoginLabel:"मेरा यूज़रनेम और पासवर्ड इस डिवाइस पर सहेजें (अगली बार टाइपिंग छोड़ें)",recoveryLabel:"रिकवरी ईमेल या फ़ोन (वैकल्पिक)",recoveryPh:"ईमेल या फ़ोन नंबर",recHintSaved:"सहेजा गया रिकवरी संपर्क: {v}",recHintNone:"अभी कोई रिकवरी संपर्क सहेजा नहीं गया है — अभी डालें, यह केवल इस डिवाइस पर सहेजा जाएगा।",eraseProfile:"स्थानीय प्रोफ़ाइल पूरी तरह मिटाएं",eraseConfirm:"इस डिवाइस पर सब कुछ मिटाने के लिए फिर टैप करें",privacyNote:"🔒 इस डिवाइस पर एन्क्रिप्टेड · हम किसी सर्वर पर कुछ नहीं सहेजते · कोई ट्रैकिंग या विज्ञापन नहीं — CONGO केवल एक आँकड़ा ऐप है।",privacyHow:"आपका डेटा निजी कैसे रहता है",byContinuing:"जारी रखकर आप सहमत होते हैं:",termsWord:"नियम और शर्तें",privacyWord:"गोपनीयता",langLabel:"भाषा",navProfile:"प्रोफ़ाइल",navStats:"आँकड़े",navChat:"चैट",navStreams:"स्ट्रीम",navWire:"समाचार",reloadBtn:"↻ लाइव डेटा फिर लोड करें",disclaimerNote:"ℹ️ आँकड़े पृष्ठभूमि में स्वतः ताज़ा होते हैं। नवीनतम लाइव डेटा देखने के लिए ऊपर “लाइव डेटा फिर लोड करें” टैप करें।",marketLabel:"बाज़ार",teamLabel:"टीम",sortLabel:"क्रमबद्ध करें",allTeams:"सभी टीमें",sortMedian:"विरोधी के विरुद्ध उच्चतम माध्यिका",sortLine:"उच्चतम रेखा",sortLowline:"न्यूनतम रेखा",sortMeetings:"सर्वाधिक मुक़ाबले",sortName:"खिलाड़ी क–ज्ञ",sortNextGame:"अगला खेल",searchPh:"खिलाड़ी या टीम खोजें…",thPlayer:"खिलाड़ी",thTeam:"टीम",thLine:"अगले खेल की रेखा",thMeetings:"मुक़ाबले",thLast5:"विरोधी के विरुद्ध अंतिम 5",thPast:"पिछले मुक़ाबले",pickSport:"ऊपर कोई खेल चुनें। सीज़न बोर्ड स्वतः लोड होते हैं।",loadingHeadlines:"शीर्षक लोड हो रहे हैं…",favPlayer:"⭐ पसंदीदा खिलाड़ी",favTeam:"🏟️ पसंदीदा टीम",findFavPlayers:"🔍 पसंदीदा खिलाड़ी खोजें",chooseFavTeam:"🏟️ अपनी पसंदीदा टीम चुनें",favPlayerSearchPh:"इस खेल में खिलाड़ी खोजें…",connectedTitle:"🔗 जुड़े खाते",premiumShopTitle:"💎 प्रीमियम दुकान",myBadgesTitle:"🏅 मेरे बैज",logoutBtn:"🚪 लॉग आउट",closeBtn:"✕ बंद करें",memberSince:"सदस्यता",chatPh:"संदेश…",sendBtn:"भेजें",chattingAs:"इस नाम से चैट:",nameLocked:"· नाम लॉक है",replyBtn:"↩ जवाब",buy:"खरीदें",buyAnother:"एक और खरीदें",owned:"स्वामित्व",inTray:"नीचे आपकी चैट ट्रे में",saleEnded:"बिक्री समाप्त — हमेशा के लिए गया 🚫",noLongerAvail:"फिर कभी उपलब्ध नहीं",secureCheckout:"🔒 सुरक्षित चेकआउट",badgeShow:"✓ मेरे नाम के पास",badgeHide:"मेरे नाम के पास दिखाएं",badgeLifetime:"आजीवन",boughtOn:"खरीदा गया",badgeLocked:"चैट में आपके नाम के पास लॉक है।",badgeTakenOut:"निकाला गया — चैट में नाम के पास छिपा है।",badgesEmpty:"अभी कोई बैज नहीं — यहाँ केवल आपके खरीदे बैज दिखते हैं। वे चैट में आपके नाम के पास रहते हैं और आप यहाँ से कभी भी हटा सकते हैं।",saleEndedBadge:"1 अप्रैल 2027 को बिक्री समाप्त — हमेशा के लिए आपका",streamsTitle:"📺 स्ट्रीम",streamsNote:"आधिकारिक प्रसारकों द्वारा आज के खेल — कोई अतिरिक्त लोडिंग नहीं। देखें टैप करें और आप CONGO के अंदर आधिकारिक खेल पृष्ठ पर पहुँचेंगे।"}}
+};
+let _lang = (function(){
+  try{
+    const s = (localStorage.getItem("pb_lang") || "").trim().toLowerCase();
+    if (LANGS[s]) return s;
+    const n = ((navigator.language || "en").slice(0, 2)).toLowerCase();
+    return LANGS[n] ? n : "en";
+  }catch(e){ return "en"; }
+})();
+let _rebuildQueued = false;
+let _scrollIdleTimer = null;
+let _lastRebuildAt = 0;
+let _rosterRefreshInFlight = false;
+let _injuryLiveInFlight = false;
+let showAllRows = false;
+let _qTimer = null;
+let profSport = "nba";
+let profPlayerSport = "nba";
+const profPlayersCache = {};
+const profPlayersInflight = {};
+const profTeamsCache = {};
+const profTeamsInflight = {};
+let _perfRaf = null, _perfFrames = 0, _perfLast = 0;
+const ADMOB_BANNER_UNIT = "ca-app-pub-6561268823734922/3668012063";
+const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-6561268823734922/8657769818";
+const ADMOB_IS_TEST = /3940256099942544/.test(ADMOB_BANNER_UNIT + ADMOB_INTERSTITIAL_UNIT);
+const ADMOB_MIN_DWELL_MS = 20000, ADMOB_MIN_GAP_MS = 180000;
+let _adsOddsOpen = false, _adsOddsOpenedAt = 0, _adsShownThisOpen = false;
+let _logoutArmed = false;
+function collectProfileBackup(){
+  const data = {};
+  try{
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith("pb_") || BACKUP_SKIP.includes(k)) continue;
+      data[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  return { app: "CONGO", kind: "profile-backup", v: 1, ts: Date.now(), data };
+}
+function openBackupSheet(mode){
+  const sh = document.getElementById("backupSheet");
+  if (!sh) return;
+  const title = document.getElementById("backupTitle"), hint = document.getElementById("backupHint"), ta = document.getElementById("backupText");
+  const shareB = document.getElementById("backupShare"), copyB = document.getElementById("backupCopy"), applyB = document.getElementById("backupApply");
+  _restoreArmed = false;
+  if (hint) hint.style.color = "";
+  if (mode === "export"){
+    if (ta){ ta.value = JSON.stringify(collectProfileBackup()); ta.readOnly = true; }
+    if (title) title.textContent = "💾 Back up my profile";
+    if (hint) hint.textContent = "Save this text somewhere safe (email, notes, cloud). Anyone with it can restore your profile, so keep it private.";
+    if (shareB) shareB.style.display = "";
+    if (copyB) copyB.style.display = "";
+    if (applyB){ applyB.style.display = "none"; applyB.textContent = "📥 Restore"; }
+  } else {
+    if (ta){ ta.value = ""; ta.readOnly = false; }
+    if (title) title.textContent = "📥 Restore from backup";
+    if (hint) hint.textContent = "Paste the backup text below. This replaces the data on this device with the backup.";
+    if (shareB) shareB.style.display = "none";
+    if (copyB) copyB.style.display = "none";
+    if (applyB){ applyB.style.display = ""; applyB.textContent = "📥 Restore"; }
+  }
+  sh.classList.remove("hidden");
+  if (mode === "import" && ta){ try{ ta.focus(); }catch(e){} }
+}
+function closeBackupSheet(){ const sh = document.getElementById("backupSheet"); if (sh) sh.classList.add("hidden"); }
+function openFlagHelp(){ const sh = document.getElementById("flagHelpSheet"); if (sh) sh.classList.remove("hidden"); }
+function closeFlagHelp(){ const sh = document.getElementById("flagHelpSheet"); if (sh) sh.classList.add("hidden"); }
+function backupSheetText(){ const ta = document.getElementById("backupText"); return (ta && ta.value) || ""; }
+async function copyBackupText(){
+  const text = backupSheetText();
+  const hint = document.getElementById("backupHint");
+  if (!text) return;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){}
+  if (!ok){
+    const ta = document.getElementById("backupText");
+    if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; }
+  }
+  if (hint){ hint.textContent = ok ? "✅ Copied. Paste it somewhere safe." : "⚠️ Copy failed — select the text and copy it manually."; hint.style.color = ok ? "" : "#fda4af"; }
+}
+function copyShortlinkText(){
+  const text = backupSheetText();
+  const hint = document.getElementById("backupHint");
+  if (!text) return;
+  // Create a shortened version: just the key profile data (app version + timestamps)
+  try{
+    const data = JSON.parse(text);
+    const app = data.app || "CONGO";
+    const v = data.v || "1";
+    const ts = data.ts || Date.now();
+    const short = `${app}|${v}|${Math.floor(ts / 86400000)}d`;
+    let ok = false;
+    try{ const ta = document.getElementById("backupText"); if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; } }catch(e){}
+    if (hint){ hint.textContent = ok ? "✅ Shortlink copied: " + short : "⚠️ Copy failed"; hint.style.color = ok ? "" : "#fda4af"; }
+  }catch(e){ if (hint){ hint.textContent = "⚠️ Shortlink failed"; hint.style.color = "#fda4af"; } }
+}
+function shareBackupText(){
+  const text = backupSheetText();
+  if (!text) return;
+  if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text, "CONGO profile backup"); return; }catch(e){} }
+  copyBackupText();
+}
+function applyProfileBackup(btn){
+  const ta = document.getElementById("backupText");
+  const hint = document.getElementById("backupHint");
+  let payload = null;
+  try{ payload = JSON.parse(((ta && ta.value) || "").trim()); }catch(e){}
+  if (!payload || payload.kind !== "profile-backup" || !payload.data || typeof payload.data !== "object"){
+    if (hint){ hint.textContent = "⚠️ That doesn't look like a CONGO backup. Paste the full backup text."; hint.style.color = "#fda4af"; }
+    return;
+  }
+  if (!_restoreArmed){
+    _restoreArmed = true;
+    if (btn) btn.textContent = "Tap again to replace my data";
+    setTimeout(() => { _restoreArmed = false; if (btn) btn.textContent = "📥 Restore"; }, 4000);
+    return;
+  }
+  _restoreArmed = false;
+  try{
+    Object.keys(localStorage).filter(k => k.startsWith("pb_") && !BACKUP_SKIP.includes(k)).forEach(k => localStorage.removeItem(k));
+    Object.keys(payload.data).forEach(k => { if (k.startsWith("pb_") && !BACKUP_SKIP.includes(k)) localStorage.setItem(k, String(payload.data[k])); });
+  }catch(e){}
+  try{ location.reload(); }catch(e){}
+}
+async function initAuth(){
+  try{
+    const tok = localStorage.getItem("pb_token") || "";
+    const th = localStorage.getItem("pb_token_hash") || "";
+    const nm = (localStorage.getItem("pb_name") || "").trim();
+    if (tok && th && nm && (await hashPassword("tok:" + tok)) === th){
+      return finishAuth(nm);
+    }
+  }catch(e){}
+  try{ showAuthGate(); }catch(e){
+    try{ const pk = document.getElementById("namePicker"); if (pk) pk.classList.remove("hidden"); }catch(e2){}
+    try{ if (window.hideSplash) window.hideSplash(true); }catch(e2){}
+  }
+}
+function t(key){
+  const L = LANGS[_lang] || LANGS.en;
+  return (L.strings && L.strings[key]) || LANGS.en.strings[key] || key;
+}
+function applyAuthModeStrings(mode){
+  const title = document.getElementById("authTitle"), sub = document.getElementById("authSub"), go = document.getElementById("authGo"), pwLabel = document.getElementById("authPwLabel"), recLabel = document.getElementById("authRecoveryLabel");
+  if (title) title.innerHTML = mode === "create" ? '🔐 ' + t("createYour") + ' <span class="congo-brand">CONGO' + CONGO_DIAMOND_SVG + '</span> ' + t("profileWord") : (mode === "setpw" ? "🔐 " + t("setPassword") : "🔐 " + t("welcomeBack"));
+  if (sub) sub.textContent = mode === "create" ? t("authSubCreate") : (mode === "setpw" ? t("authSubSetpw") : t("authSubLogin"));
+  if (go) go.textContent = mode === "create" ? t("createAccount") : (mode === "setpw" ? t("savePwEnter") : t("loginBtn"));
+  if (pwLabel) pwLabel.textContent = mode === "login" ? t("passwordLabel") : t("createPwLabel");
+  if (recLabel) recLabel.textContent = t("recoveryLabel");
+}
+function applyRecoveryStrings(){
+  const title = document.getElementById("authTitle"), sub = document.getElementById("authSub"), go = document.getElementById("authGo"), pl = document.getElementById("authPwLabel");
+  if (title) title.textContent = t("forgotTitle");
+  if (pl) pl.textContent = t("newPwLabel");
+  if (go) go.textContent = t("resetPwEnter");
+  if (sub) sub.textContent = t("authSubRecover");
+}
+function refreshAuthI18n(){
+  const mode = window.__authMode || "create";
+  if (mode === "recover") applyRecoveryStrings(); else applyAuthModeStrings(mode);
+}
+function applyLang(code){
+  code = (code || "en").toLowerCase();
+  if (!LANGS[code]) code = "en";
+  _lang = code;
+  try{ localStorage.setItem("pb_lang", code); }catch(e){}
+  const L = LANGS[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = L.dir || "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t(el.getAttribute("data-i18n")); });
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.setAttribute("placeholder", t(el.getAttribute("data-i18n-ph"))); });
+  document.querySelectorAll("[data-lang-select]").forEach(s => { s.value = code; });
+  try{ refreshAuthI18n(); }catch(e){}
+  try{ if (typeof renderPremiumShop === "function") renderPremiumShop(); }catch(e){}
+  try{ if (typeof renderBadges === "function") renderBadges(); }catch(e){}
+  try{ if (typeof renderMsgs === "function") renderMsgs(); }catch(e){}
+  try{ if (typeof updateChatNameBadge === "function") updateChatNameBadge(); }catch(e){}
+}
+function showAuthGate(){
+  const picker = document.getElementById("namePicker");
+  if (!picker) return;
+  document.body.classList.add("nav-locked");
+  const rem0 = document.getElementById("authRemember");
+  if (rem0) rem0.checked = false;
+  const existing = authExistingName();
+  let hasHash = "";
+  try{ hasHash = (localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){}
+  const mode = !existing ? "create" : (!hasHash ? "setpw" : "login");
+  window.__authMode = mode;
+  applyAuthModeStrings(mode);
+  const title = document.getElementById("authTitle");
+  const userEl = document.getElementById("authUser");
+  const pwLabel = document.getElementById("authPwLabel");
+  const confirmWrap = document.getElementById("authConfirmWrap");
+  const suggestBtn = document.getElementById("authSuggest");
+  const resetBtn = document.getElementById("authReset");
+  if (confirmWrap) confirmWrap.style.display = mode === "login" ? "none" : "";
+  if (suggestBtn) suggestBtn.style.display = mode === "create" ? "" : "none";
+  const backBtn0 = document.getElementById("authBack");
+  if (backBtn0) backBtn0.hidden = true;
+  const recoverWrap = document.getElementById("authRecoverWrap");
+  if (recoverWrap) recoverWrap.hidden = (mode === "login");
+  const recLabel = document.getElementById("authRecoveryLabel");
+  if (resetBtn) resetBtn.style.display = mode === "create" ? "none" : "";
+  if (userEl){
+    userEl.value = existing || "";
+    userEl.disabled = false;
+    userEl.readOnly = false;
+  }
+  const err = document.getElementById("authError");
+  if (err){ err.hidden = true; err.textContent = ""; }
+  ["authPw", "authPw2"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+  picker.classList.remove("hidden");
+  if (window.hideSplash) window.hideSplash(true);
+  /* No programmatic autofocus: Android only raises the keyboard on a real tap. */
+}
+async function finishAuth(name){
+  window.__needName = false;
+  window.__needAuth = false;
+  if (!document.getElementById("splash")) document.body.classList.remove("nav-locked");
+  if (window.__authManual){
+    window.__authManual = false;
+    try{
+      const rem = document.getElementById("authRemember");
+      if (rem && rem.checked){
+        let tok = "";
+        try{ tok = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, "0")).join(""); }catch(e){ tok = "tok" + Date.now().toString(36) + Math.random().toString(36).slice(2); }
+        localStorage.setItem("pb_token", tok);
+        localStorage.setItem("pb_token_hash", await hashPassword("tok:" + tok));
+      } else {
+        localStorage.removeItem("pb_token");
+        localStorage.removeItem("pb_token_hash");
+      }
+    }catch(e){}
+  }
+  const picker = document.getElementById("namePicker");
+  if (picker) picker.classList.add("hidden");
+  const cnt = document.getElementById("chatNameText");
+  if (cnt) cnt.textContent = name;
+  if (window.hideSplash) window.hideSplash();
+}
+async function submitAuth(){
+  const mode = window.__authMode || "create";
+  window.__authManual = true;
+  const userEl = document.getElementById("authUser");
+  const pwEl = document.getElementById("authPw");
+  const pw2El = document.getElementById("authPw2");
+  if (!userEl || !pwEl) return;
+  const user = (userEl.value || "").trim();
+  const pw = pwEl.value || "";
+  if (mode === "create"){
+    if (!/^[\p{L}\p{N}_.\-]{3,15}$/u.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only.");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const recVal = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (recVal && !validContact(recVal)) return authError("Recovery contact must look like an email or phone number — or leave it blank.");
+    const hash = await hashPassword(pw);
+    try{
+      localStorage.setItem("pb_name", user);
+      localStorage.setItem("pb_pw_hash", hash);
+      if (recVal) localStorage.setItem("pb_recovery", recVal);
+      if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString());
+    }catch(e){}
+    return finishAuth(user);
+  }
+  if (mode === "setpw"){
+    if (normName(user) !== normName(authExistingName()) && !/^[\p{L}\p{N}_.\-]{3,15}$/u.test(user)) return authError("Username must be 3–15 characters — letters, numbers, _ . - only (or keep your current name).");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const recVal2 = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (recVal2 && !validContact(recVal2)) return authError("Recovery contact must look like an email or phone number — or leave it blank.");
+    const hash = await hashPassword(pw);
+    try{ localStorage.setItem("pb_name", user); localStorage.setItem("pb_pw_hash", hash); if (recVal2) localStorage.setItem("pb_recovery", recVal2); }catch(e){}
+    return finishAuth(user);
+  }
+  if (mode === "recover"){
+    const contact = ((document.getElementById("authRecovery") || {}).value || "").trim();
+    if (!validContact(contact)) return authError("Enter the recovery email or phone you saved on this device (or a new one if you never saved one).");
+    let savedRec = "";
+    try{ savedRec = (localStorage.getItem("pb_recovery") || "").trim(); }catch(e){}
+    const digitsOf = s => String(s || "").replace(/\D/g, "");
+    const matchesSaved = !savedRec || normName(contact) === normName(savedRec) || (digitsOf(contact).length >= 7 && digitsOf(contact) === digitsOf(savedRec));
+    if (!matchesSaved) return authError("That doesn't match the recovery contact saved on this device.");
+    if (pw.length < 6) return authError("Password must be at least 6 characters.");
+    if (!pw2El || pw !== pw2El.value) return authError("Passwords do not match.");
+    const hash = await hashPassword(pw);
+    try{ localStorage.setItem("pb_recovery", contact); localStorage.setItem("pb_pw_hash", hash); }catch(e){}
+    return finishAuth(authExistingName() || user);
+  }
+  const existing = authExistingName();
+  if (normName(user) !== normName(existing)) return authError("That username doesn't match this device's profile.");
+  let stored = "";
+  try{ stored = (localStorage.getItem("pb_pw_hash") || "").trim(); }catch(e){}
+  const hash = await hashPassword(pw);
+  if (!stored || hash !== stored) return authError("Incorrect password — try again.");
+  return finishAuth(existing);
+}
+function resetAuthProfile(){ startRecovery(); }
+function openTerms(sec){
+  const sh = document.getElementById("termsSheet");
+  sh.classList.remove("hidden");
+    // Initialize shortlink button
+    const shortlinkBtn = document.getElementById("backupShortlink");
+    if (shortlinkBtn){
+      shortlinkBtn.addEventListener("click", () => { copyShortlinkText(); })
+    }
+
+  document.getElementById("termsTitle").textContent = sec === "privacy" ? "Privacy" : "Terms & Conditions";
+  if (sec === "privacy"){
+    const a = document.getElementById("privacyAnchor");
+    if (a) a.scrollIntoView();
+  }
+}
+function anySheetOpen(){
+  try{
+    if (document.body.classList.contains("wire-open")) return true;
+    const ids = ["gamesSheet","streamsSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet"];
+    for (const id of ids){ const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) return true; }
+  }catch(e){}
+  return false;
+}
+async function refreshRostersEtc(force){
+  if (_rosterRefreshInFlight || window.__needAuth) return;
+  _rosterRefreshInFlight = true;
+  const sp = cur;
+  try{
+    await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force), fetchNextGames(sp)]);
+    const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !isOffseasonSport(k));
+    for (let i = 0; i < others.length; i += 2) await Promise.allSettled(others.slice(i, i + 2).map(k => fetchInjuries(k, true)));
+    if (sp === cur && rowsCache.length) scheduleRebuild();
+    if (SPORTS[sp] && isOffseasonSport(sp) && sp === cur){ renderOffseasonFeeds(sp); fetchNews(sp, true).then(() => renderOffseasonFeeds(sp)).catch(() => {}); }
+  }catch(e){}
+  _rosterRefreshInFlight = false;
+}
+async function refreshInjuriesLive(){
+  if (_injuryLiveInFlight || window.__needAuth || document.hidden) return;
+  _injuryLiveInFlight = true;
+  const before = JSON.stringify(injuriesBySport[cur] || {});
+  try{ await fetchInjuries(cur, true); }catch(e){}
+  _injuryLiveInFlight = false;
+  if (rowsCache.length && JSON.stringify(injuriesBySport[cur] || {}) !== before) scheduleRebuild();
+}
+function scheduleRebuild(){
+  if (_rebuildQueued) return;
+  _rebuildQueued = true;
+  requestAnimationFrame(()=>{
+    if (anySheetOpen()){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 800); return; }
+    if (window.__userHold){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 450); return; }
+    const sinceLast = Date.now() - _lastRebuildAt;
+    if (_lastRebuildAt && sinceLast < 2500){ setTimeout(() => { _rebuildQueued = false; scheduleRebuild(); }, 2500 - sinceLast); return; }
+    _rebuildQueued = false;
+    _lastRebuildAt = Date.now();
+    if (rowsCache.length){ buildRows(); fillTeams(); render(); }
+  });
+}
+function hideSearchSuggest(){
+  const b = $("searchSuggest");
+  if (b){ b.hidden = true; b.innerHTML = ""; }
+}
+function searchSuggestions(){
+  const box = $("searchSuggest"); const inp = $("q");
+  if (!box || !inp) return;
+  const q = inp.value.trim().toLowerCase();
+  if (q.length < 1 || !rowsCache.length){ hideSearchSuggest(); return; }
+  const players = new Map(), teams = new Map();
+  for (const r of rowsCache){
+    if (!players.has(r.name) && (normName(r.name).includes(q) || normName(r.team).includes(q))) players.set(r.name, r);
+    if (!teams.has(r.team) && normName(r.team).includes(q)) teams.set(r.team, r);
+  }
+  const starts = s => normName(s).startsWith(q) ? 0 : 1;
+  const items = [
+    ...[...players.values()].map(r => ({ kind: "PLAYER", label: r.name, sub: r.team, val: r.name, logo: r.logo, s: starts(r.name) * 2 + starts(r.team) })),
+    ...[...teams.values()].map(r => ({ kind: "TEAM", label: r.team, sub: "all players", val: r.team, logo: r.logo, s: starts(r.team) }))
+  ].sort((a,b) => (a.s - b.s) || a.label.localeCompare(b.label)).slice(0, 8);
+  if (!items.length){ hideSearchSuggest(); return; }
+  box.innerHTML = items.map(it => `<button type="button" class="suggest-item" data-sg="${esc(it.val)}">${it.logo ? `<img class="ws-logo" src="${esc(it.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span><b>${esc(it.label)}</b> <span class="sg-team">${esc(it.sub)}</span></span><span class="sg-kind">${it.kind}</span></button>`).join("");
+  box.hidden = false;
+  box.querySelectorAll("[data-sg]").forEach(b => b.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    inp.value = b.dataset.sg;
+    hideSearchSuggest();
+    inp.blur();
+    clearTimeout(_qTimer);
+    render();
+  }));
+}
+function renderUfcLeaderboard(){
+  const el = document.getElementById("ufcLeaderboard");
+  if (!el) return;
+  if (cur !== "ufc"){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const byId = new Map();
+  rowsCache.filter(r => r.market === "win").forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
+  const fighters = [...byId.values()].filter(r => (r.careerFights || 0) >= 3);
+  if (!fighters.length){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const byWins = [...fighters].sort((a,b) => (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name)).slice(0, 8);
+  const byLosses = [...fighters].sort((a,b) => (b.careerL||0)-(a.careerL||0) || (a.careerWinPct||0)-(b.careerWinPct||0)).slice(0, 5);
+  const byPct = fighters.filter(r => (r.careerFights||0) >= 5).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerW||0)-(a.careerW||0)).slice(0, 5);
+  const rowLine = (r, nums) => `<button type="button" class="ufc-lead-row" data-ufc-fighter="${esc(r.name)}"><span class="ufc-lead-name">${r.headshot ? `<img class="player-face-sm" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}${esc(r.name)}</span><b>${esc(nums)}</b></button>`;
+  el.innerHTML = `<div class="profile-sec-title">🏆 UFC Leaderboard — most wins</div>`
+    + byWins.map((r,i) => rowLine(r, `#${i+1} · ${r.careerW}W–${r.careerL}L · ${r.careerWinPct}%`)).join("")
+    + `<div class="profile-sec-title" style="margin-top:14px">📉 Most losses</div>`
+    + byLosses.map((r,i) => rowLine(r, `#${i+1} · ${r.careerL}L · ${r.careerW}W–${r.careerL}L`)).join("")
+    + `<div class="profile-sec-title" style="margin-top:14px">🎯 Best win rate (5+ fights)</div>`
+    + byPct.map((r,i) => rowLine(r, `#${i+1} · ${r.careerWinPct}% · ${r.careerW}W–${r.careerL}L`)).join("")
+    + `<div class="small" style="margin-top:8px">Tap a fighter to filter the board to them. Records built from the ~200 UFC events in CONGO’s window.</div>`;
+  el.classList.remove("hidden");
+}
+function render(){
+  renderUfcLeaderboard();
+  const market = $("market").value;
+  const team = $("team").value;
+  const q = $("q").value.trim().toLowerCase();
+  const sort = $("sort").value;
+  let rows = rowsCache.filter(r=> r.market===market);
+  if (team) rows = rows.filter(r=> r.team===team);
+  if (q) rows = rows.filter(r=> (r.name+" "+r.team).toLowerCase().includes(q));
+  let noMeetRows = [];
+  if (SPORTS[cur].custom !== "ufc" && rows.some(r=> r.histReady)){
+    noMeetRows = rows.filter(r=> r.histReady && !r.vsOppN);
+    rows = rows.filter(r=> !r.histReady || r.vsOppN);
+  }
+  rows.sort((a,b)=>{
+    if (sort==="line") return b.line - a.line;
+    if (sort==="lowline") return a.line - b.line;
+    if (sort==="meetings") return (b.vsOppN || 0) - (a.vsOppN || 0) || ((b.vsOppAvg || 0) - (a.vsOppAvg || 0));
+    if (sort==="wins") return (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name);
+    if (sort==="losses") return (b.careerL||0)-(a.careerL||0) || (b.careerW||0)-(a.careerW||0) || a.name.localeCompare(b.name);
+    if (sort==="winpct") return (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerFights||0)-(a.careerFights||0);
+    if (sort==="fights") return (b.careerFights||0)-(a.careerFights||0) || (b.careerW||0)-(a.careerW||0);
+    if (sort==="nextgame"){
+      const ta = a.nextGame && a.nextGame.date ? new Date(a.nextGame.date).getTime() : Infinity;
+      const tb = b.nextGame && b.nextGame.date ? new Date(b.nextGame.date).getTime() : Infinity;
+      if (ta !== tb) return ta - tb;
+      return (b.vsOppAvg || 0) - (a.vsOppAvg || 0) || a.name.localeCompare(b.name);
+    }
+    if (sort==="name") return a.name.localeCompare(b.name);
+    return (b.vsOppAvg || 0) - (a.vsOppAvg || 0);
+  });
+  let hiddenCount = 0;
+  if (!showAllRows && rows.length > 120){ hiddenCount = rows.length - 120; rows = rows.slice(0, 120); }
+  const tbody = $("rows"); tbody.innerHTML = "";
+  rows.forEach(r=>{
+    const tr = document.createElement("tr");
+    const lastVal = r.values[r.values.length-1];
+    const l5 = r.values.map((v,i)=>{
+      const cls = r.vsList ? "l5chip" : (r.marks[i]==="o" ? "o" : r.marks[i]==="u" ? "u" : "p");
+      const sym = r.marks[i]==="o" ? "▲" : r.marks[i]==="u" ? "▼" : "■";
+      const disp = (SPORTS[cur].custom === "ufc" && r.market === "win") ? (v ? "W" : "L") : v;
+      return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
+    }).join(" · ");
+    tr.innerHTML = `
+      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
+      <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
+      <td data-label="Next game line"><div class="nextline-row"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b>${r.nextGame ? `${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="callout-mini" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</div><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}</td>
+      <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
+      <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
+      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
+      `;
+    tbody.appendChild(tr);
+  });
+  if (hiddenCount){
+    const trAll = document.createElement("tr");
+    trAll.innerHTML = `<td colspan="9"><button class="act" id="showAllBtn" style="width:100%">Show all ${hiddenCount + rows.length} players</button></td>`;
+    tbody.appendChild(trAll);
+    const bAll = document.getElementById("showAllBtn");
+    if (bAll) bAll.onclick = ()=>{ showAllRows = true; render(); };
+  }
+  const nmSec = $("noMeetSection"), nmBody = $("noMeetRows");
+  if (nmBody){
+    if (noMeetRows.length){
+      nmSec.style.display = "";
+      $("noMeetCount").textContent = noMeetRows.length;
+      nmBody.innerHTML = "";
+      [...noMeetRows].sort((a,b)=> a.name.localeCompare(b.name)).forEach(r=>{
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td class="p">${r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}${esc(r.name)}${r.pairFlag && r.pairFlag.emblem ? `<span class="pill oam" data-flag-help="emblem" style="cursor:pointer;margin-left:6px">OAM</span>` : ""}${injuryPillHTML(r)}</td><td data-label="Team">${esc(r.team)}</td><td data-label="Market">${esc(r.marketLabel)}</td><td data-label="Next game">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : "—"}</td><td data-label="Meetings">0 vs ${r.nextGame ? esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "opponent"}</td>`;
+        nmBody.appendChild(tr);
+      });
+    } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }
+  }
+  $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
+  $("emptyMsg").textContent = rows.length ? "" : "No players match — try another team or search.";
+  if (document.activeElement === $("q")) searchSuggestions();
+}
+function loadFavs(){ try{ const f = JSON.parse(localStorage.getItem("pb_favs") || "{}"); if (f && typeof f === "object"){ if (!Array.isArray(f.players) && f.player) f.players = [f.player]; if (!Array.isArray(f.teams) && f.team) f.teams = [f.team]; return f; } }catch(e){} return {}; }
+function favPlayersOf(favs){ return (favs && Array.isArray(favs.players) && favs.players.length) ? favs.players : (favs && favs.player ? [favs.player] : []); }
+function favTeamsOf(favs){ return (favs && Array.isArray(favs.teams) && favs.teams.length) ? favs.teams : (favs && favs.team ? [favs.team] : []); }
+function lsSetWithEviction(key, raw){
+  try{ localStorage.setItem(key, raw); return true; }catch(e){}
+  try{
+    const ks = [];
+    for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && (k.indexOf("propsVsHist.") === 0 || k.indexOf("propsApp.") === 0 || k.indexOf("propsStreamsAll.") === 0)) ks.push(k); }
+    for (const k of ks){ try{ localStorage.removeItem(k); }catch(e){} }
+    localStorage.setItem(key, raw);
+    return true;
+  }catch(e){ return false; }
+}
+function saveFavs(f){ lsSetWithEviction("pb_favs", JSON.stringify(f)); }
+function expectedProfileTeams(key){
+  const exact = { nba: 30, nfl: 32, nhl: 32, mlb: 30, wnba: 13, cricket: 12 };
+  if (exact[key]) return exact[key];
+  const cfg0 = SPORTS[key];
+  return cfg0 && cfg0.path && cfg0.path.includes("college") ? 100 : 12;
+}
+async function ensureProfileTeams(key){
+  if (profTeamsCache[key] && profTeamsCache[key].size >= expectedProfileTeams(key)) return profTeamsCache[key];
+  if (profTeamsInflight[key]) return profTeamsInflight[key];
+  const run = (async () => {
+    const cfg = SPORTS[key];
+    const map = new Map();
+    if (!cfg || (!cfg.path && cfg.custom !== "cricket") || cfg.custom === "ufc" || cfg.custom === "tennis") return map;
+    const add = (name, abbr, id) => { const k = normName(name || ""); if (k && !map.has(k)) map.set(k, { name: name || "", abbr: abbr || "", id: id || "" }); };
+    const nm = nextBySport[key];
+    if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
+    if (key === cur) for (const g of (gamesCache || [])) for (const pl of (g.players || [])) add(pl.team, pl.teamAbbr, pl.teamId);
+    if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+    const expectedTeams = expectedProfileTeams(key);
+    const dbgAll = window.__profTeamsDebug = window.__profTeamsDebug || {};
+    const D = dbgAll[key] = { teams: 0, err: "", via: "" };
+    if (cfg.custom === "cricket"){
+      try{
+        const series = await fetchCricketSeries();
+        await pool(series.slice(0, 6), 3, async sr => {
+          for (const u of [`${API}cricket/${sr.id}/scoreboard`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date(Date.now() - 86400000))}`]){
+            try{
+              const d = await fetchJSON(u, 30000);
+              for (const ev of (d.events || [])) for (const comp of ((((ev || {}).competitions || [])[0] || {}).competitors || [])){ const tm = (comp || {}).team || {}; add(tm.displayName, tm.abbreviation, tm.id); }
+            }catch(e){}
+          }
+        });
+        if (map.size) D.via = "series";
+        D.teams = map.size;
+      }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+      if (map.size >= expectedTeams) profTeamsCache[key] = map;
+      return map;
+    }
+    const addTeamsPayload = (d) => {
+      const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
+      teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
+      return teams.length;
+    };
+    try{
+      const lim = cfg.path.includes("college") ? 1000 : 100;
+      const d = await fetchJSON(`${API}${cfg.path}/teams?limit=${lim}`, 30000);
+      if (!addTeamsPayload(d)) throw new Error("empty teams payload");
+      D.via = "limit";
+    }catch(e){
+      if (!D.err) D.err = String((e && e.message) || e).slice(0, 90);
+      try{
+        const d2 = await fetchJSON(`${API}${cfg.path}/teams`, 30000);
+        if (addTeamsPayload(d2)) D.via = "plain";
+      }catch(e2){ if (!D.err) D.err = String((e2 && e2.message) || e2).slice(0, 90); }
+    }
+    if (map.size < expectedTeams){
+      try{
+        const nmx = await fetchNextGames(key);
+        if (nmx && nmx.byTeam) for (const tk in nmx.byTeam){ const e = nmx.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); add(e.team, e.teamAbbr, e.teamId); }
+        if (rosterTeamsBySport[key]) for (const tk in rosterTeamsBySport[key]){ const tm = rosterTeamsBySport[key][tk]; add(tm.displayName, tm.abbreviation, tm.id); }
+        if (map.size && !D.via) D.via = "nextGames";
+      }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+    }
+    D.teams = map.size;
+    if (map.size < expectedTeams){
+      const beforeHarvest = map.size;
+      try{
+        const offs = [0, -1, -3, -7, -14, -30, -60, -90, -120, -150, -180, -210, -270, -365];
+        for (const off of offs){
+          if (map.size >= expectedTeams) break;
+          try{
+            const dto = new Date(Date.now() + off * 86400000);
+            const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(dto)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+            for (const ev of (sd.events || [])) for (const comp of ((((ev || {}).competitions || [])[0] || {}).competitors || [])){
+              const tm = (comp || {}).team || {};
+              add(tm.displayName, tm.abbreviation, tm.id);
+            }
+          }catch(e){ D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (map.size > beforeHarvest) D.via = D.via ? D.via + "+scoreboard" : "scoreboard";
+        D.teams = map.size;
+      }catch(e){}
+    }
+    if (map.size >= expectedTeams) profTeamsCache[key] = map;
+    else if (map.size) D.via = (D.via ? D.via + "+partial" : "partial");
+    D.teams = map.size;
+    return map;
+  })();
+  profTeamsInflight[key] = run;
+  try{ return await run; } finally { delete profTeamsInflight[key]; }
+}
+async function ensureProfilePlayers(key){
+  if (profPlayersCache[key] && profPlayersCache[key].length) return profPlayersCache[key];
+  const fromGames = profilePlayersFor(key);
+  if (fromGames.length){ profPlayersCache[key] = fromGames; return fromGames; }
+  const cfg = SPORTS[key];
+  if (!cfg) return [];
+  if (profPlayersInflight[key]) return profPlayersInflight[key];
+  const run = (async () => {
+    let out = [];
+    try{
+      if (cfg.custom === "tennis"){
+        const seen = new Map();
+        try{
+          const d = await fetchJSON(`${API}${cfg.path}/rankings`, 30000);
+          const ranks = ((((d.rankings || [])[0] || {}).ranks) || []);
+          for (const rk of ranks){
+            const a = (rk && rk.athlete) || {};
+            const nm = a.displayName || a.fullName || "";
+            const aid = String(a.id || "");
+            if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (a.flag && a.flag.alt) || cfg.label, headshot: (a.headshot && a.headshot.href) || ((a.flag && a.flag.href) || "") });
+          }
+        }catch(e){}
+        try{
+          const evsT = await fetchEvents(cfg);
+          for (const e of (evsT || [])){
+            for (const comp of ((((e || {}).competitions || [])[0] || {}).competitors || [])){
+              const a = (comp || {}).athlete || {};
+              const nm = a.displayName || a.fullName || "";
+              const aid = String(a.id || "");
+              if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (a.flag && a.flag.alt) || cfg.label, headshot: (a.headshot && a.headshot.href) || ((a.flag && a.flag.href) || "") });
+            }
+          }
+        }catch(e){}
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      } else if (cfg.custom === "cricket"){
+        const seen = new Map();
+        try{
+          const evsC = await fetchEvents(cfg);
+          await pool((evsC || []).slice(0, 8), 3, async ev => {
+            try{
+              const sm = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
+              for (const r of (sm.rosters || [])) for (const ra of (r.roster || [])){
+                const a = (ra && ra.athlete) || {};
+                const nm = a.displayName || a.fullName || "";
+                const aid = String(a.id || "");
+                const hs = (a.headshot && a.headshot.href) || "";
+                if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (r.team && r.team.displayName) || "", headshot: /default/i.test(hs) ? "" : hs });
+              }
+            }catch(e){}
+          });
+        }catch(e){}
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      } else if (cfg.custom === "ufc"){
+        const evs = await fetchEvents(cfg);
+        const seen = new Map();
+        for (const e of (evs || [])){
+          for (const comp of ((((e || {}).competitions || [])[0] || {}).competitors || [])){
+            const a = (comp || {}).athlete || {};
+            const nm = a.displayName || a.fullName || "";
+            const aid = String(a.id || "");
+            if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: "", headshot: (a.headshot && a.headshot.href) || "" });
+          }
+        }
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      } else {
+        const seen = new Map();
+        const dbgAll = window.__profDebug = window.__profDebug || {};
+        const D = dbgAll[key] = { teams: 0, tried: 0, errs: 0, err: "", via: "" };
+        const rb0 = rosterBySport[key] || {};
+        for (const pid in rb0){ const r = rb0[pid]; if (r && r.name) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+        if (seen.size) D.via = "rosterCache";
+        if (seen.size < 300){
+          try{
+            const tmap = await ensureProfileTeams(key);
+            D.teams = tmap ? tmap.size : 0;
+            const tracked = new Set();
+            const nm = nextBySport[key];
+            if (nm && nm.byTeam) for (const tk in nm.byTeam){ tracked.add(tk); const e = nm.byTeam[tk]; if (e && e.opp) tracked.add(normName(e.opp)); }
+            const ordered = [...tmap.values()].sort((a,b) => ((tracked.has(normName(b.name)) ? 1 : 0) - (tracked.has(normName(a.name)) ? 1 : 0)) || a.name.localeCompare(b.name));
+            for (let s0 = 0; s0 < ordered.length && seen.size < 300; s0 += 25){
+              const chunk = ordered.slice(s0, s0 + 25);
+              await pool(chunk, 8, async tm => {
+                if (!tm.id) return;
+                D.tried++;
+                try{
+                  const r = await fetchJSON(`${API}${cfg.path}/teams/${tm.id}/roster`);
+                  const flatAth = [];
+                  for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
+                  for (const a of flatAth){ const aid = String(a.id || ""); const nm2 = a.displayName || a.fullName || ""; if (nm2 && !seen.has(aid || normName(nm2))) seen.set(aid || normName(nm2), { id: aid, name: nm2, team: tm.name || "", headshot: (a.headshot && a.headshot.href) || "" }); }
+                }catch(e){ D.errs++; if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+              });
+            }
+            if (seen.size && !D.via) D.via = "rosters";
+          }catch(e){ D.errs++; if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (!seen.size){
+          try{
+            await fetchRosters(key, true);
+            const rb2 = rosterBySport[key] || {};
+            for (const pid in rb2){ const r = rb2[pid]; if (r && r.name && !seen.has(pid)) seen.set(pid, { id: pid, name: r.name, team: r.team || "", headshot: r.headshot || "" }); }
+            if (seen.size) D.via = "fetchRostersForce";
+          }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        if (!seen.size){
+          try{
+            let evs = await fetchEvents(cfg);
+            if (!evs || evs.length < 2){
+              try{
+                const seenEv = new Set((evs || []).map(e => e && e.id));
+                const merged = [...(evs || [])];
+                for (const off of [30, 60, 90, 180, 365]){
+                  if (merged.length >= 10) break;
+                  try{
+                    const toD = new Date(Date.now() - off * 86400000);
+                    const sd = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymd(toD)}${cfg.groups ? `&groups=${cfg.groups}` : ""}`, 30000);
+                    for (const e of (sd.events || [])) if (e && e.id && !seenEv.has(e.id)){ seenEv.add(e.id); merged.push(e); }
+                  }catch(e2){}
+                }
+                evs = merged;
+              }catch(e){}
+            }
+            await pool((evs || []).slice(0, 40), 6, async g => {
+              try{
+                const sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);
+                const pp = parseBoxscore(sm, { date: g.date, id: g.id }, cfg);
+                for (const pl of (pp || [])){ const nm3 = pl.name || pl.displayName || ""; const pid3 = String(pl.id || ""); if (nm3 && !seen.has(pid3 || normName(nm3))) seen.set(pid3 || normName(nm3), { id: pid3, name: nm3, team: pl.team || pl.teamName || "", headshot: pl.headshot || "" }); }
+              }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+            });
+            if (seen.size) D.via = "summaries";
+          }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
+        }
+        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+      }
+    }catch(e){}
+    if (out.length) profPlayersCache[key] = out;
+    return out;
+  })();
+  profPlayersInflight[key] = run;
+  try{ return await run; } finally { delete profPlayersInflight[key]; }
+}
+function profilePlayersFor(key){
+  const seen = new Map();
+  const src = (key === cur) ? (gamesCache || []) : ((sportMem[key] && sportMem[key].games) || []);
+  for (const g of src) for (const pl of (g.players || [])){
+    const id = String(pl.id);
+    if (!seen.has(id)) seen.set(id, { id, name: pl.name, team: pl.team || "", headshot: pl.headshot || "" });
+  }
+  return [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
+}
+async function renderFavPlayers(filter){
+  const box = document.getElementById("favPlayerList");
+  if (!box) return;
+  const key = profPlayerSport || profSport || cur;
+  const q = normName(filter || "");
+  box.innerHTML = '<div class="small">Loading players…</div>';
+  const all = await ensureProfilePlayers(key);
+  if ((profPlayerSport || profSport || cur) !== key) return;
+  const matches = q ? all.filter(pl => normName(pl.name).includes(q) || normName(pl.team).includes(q)) : all;
+  const favs = loadFavs();
+  const favNames = new Set(favPlayersOf(favs).map(x => normName(x.name || "")));
+  let html = matches.slice(0, 30).map(pl => `<button type="button" class="fav-item" data-favplayer="${esc(pl.name)}" data-favteam="${esc(pl.team)}" data-favid="${esc(pl.id || "")}" data-favheadshot="${esc(pl.headshot || "")}">${favNames.has(normName(pl.name)) ? "⭐ " : ""}<span><b>${esc(pl.name)}</b> <span class="sg-team">${esc(pl.team)}</span></span></button>`).join("");
+  const typed = (filter || "").trim();
+  if (typed && !matches.some(pl => normName(pl.name) === normName(typed))){
+    html += `<button type="button" class="fav-item" data-favplayer="${esc(typed)}" data-favteam="">➕ Use “${esc(typed)}” as favorite</button>`;
+  }
+  const dbg = window.__profDebug && window.__profDebug[key];
+  box.innerHTML = html || `<div class="small">No players found for this sport right now — try another sport above, or type a name and use the ➕ option.${dbg ? `<br><span style="opacity:.75;font-size:11px">diag: teams=${dbg.teams || 0} tried=${dbg.tried || 0} errs=${dbg.errs || 0}${dbg.err ? " · " + esc(dbg.err) : ""}${dbg.via ? " · via " + esc(dbg.via) : ""}</span>` : ""}</div>`;
+  box.querySelectorAll("[data-favplayer]").forEach(b => b.addEventListener("click", () => {
+    const f = loadFavs();
+    const plist = favPlayersOf(f).slice();
+    const nm = normName(b.dataset.favplayer);
+    const idx = plist.findIndex(x => normName(x.name || "") === nm);
+    const note = document.getElementById("favPlayerNote");
+    if (idx >= 0){
+      plist.splice(idx, 1);
+    } else if (plist.length >= 5){
+      if (note) note.textContent = "Maximum 5 favorite players — remove one to add another.";
+      return;
+    } else {
+      plist.push({ name: b.dataset.favplayer, team: b.dataset.favteam || "", sport: key, id: b.dataset.favid || "", headshot: b.dataset.favheadshot || "" });
+      if (note) note.textContent = "";
+    }
+    f.players = plist;
+    f.player = plist[0] || null;
+    saveFavs(f);
+    renderProfileFavs();
+    if (rowsCache.length) scheduleRebuild();
+  }));
+}
+async function renderFavTeams(key){
+  const box = document.getElementById("favTeamList");
+  if (!box) return;
+  const cfg = SPORTS[key];
+  if (cfg && (cfg.custom === "ufc" || cfg.custom === "tennis")){
+    box.innerHTML = `<div class="small">${cfg.custom === "tennis" ? "Tennis players represent themselves — pick a favorite player above." : "UFC has fighters, not teams — pick a favorite fighter above."}</div>`;
+    return;
+  }
+  box.innerHTML = '<div class="small">Loading teams…</div>';
+  const map = await ensureProfileTeams(key);
+  if (profSport !== key) return;
+  const favs = loadFavs();
+  const allTeams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
+  const tq = normName((document.getElementById("favTeamSearch") || {}).value || "");
+  const teams = tq ? allTeams.filter(tm => normName(tm.name).includes(tq) || normName(tm.abbr).includes(tq)) : allTeams;
+  const shownTeams = tq ? teams : teams.slice(0, 200);
+  box.innerHTML = teams.length ? shownTeams.map(tm => {
+    const on = favTeamsOf(favs).some(ft => ft.sport === key && normName(ft.name || "") === normName(tm.name));
+    return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
+  }).join("") + (teams.length > shownTeams.length ? `<div class="small" style="grid-column:1/-1">Showing ${shownTeams.length} of ${teams.length} teams — type above to search all.</div>` : "") : `<div class="small">${tq ? "No teams match your search." : "No teams found for this sport right now."}</div>` + (() => { const dbg = window.__profTeamsDebug && window.__profTeamsDebug[key]; return dbg ? `<div class="small" style="margin-top:6px;opacity:.75">diag: teams=${dbg.teams || 0}${dbg.via ? " · via " + esc(dbg.via) : ""}${dbg.err ? " · " + esc(dbg.err) : ""} <button type="button" class="pickbtn" data-teamretry="1" style="padding:0 10px">Retry</button></div>` : ""; })();
+  box.querySelectorAll("[data-teamretry]").forEach(b => b.addEventListener("click", () => {
+    delete profTeamsCache[key];
+    delete profTeamsInflight[key];
+    renderFavTeams(key);
+  }));
+  box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
+    const f = loadFavs();
+    const tl = favTeamsOf(f).slice();
+    const nm = normName(b.dataset.favteamname);
+    const idx = tl.findIndex(x => x.sport === key && normName(x.name || "") === nm);
+    const note = document.getElementById("favTeamNote");
+    if (idx >= 0){
+      tl.splice(idx, 1);
+    } else if (tl.length >= 5){
+      if (note) note.textContent = "Maximum 5 favorite teams — remove one to add another.";
+      return;
+    } else {
+      tl.push({ sport: key, name: b.dataset.favteamname, abbr: b.dataset.favteamabbr, id: b.dataset.favteamid });
+      if (note) note.textContent = "";
+    }
+    f.teams = tl;
+    f.team = tl[0] || null;
+    saveFavs(f);
+    renderProfileFavs();
+    renderFavTeams(key);
+  }));
+}
+function renderProfileFavs(){
+  const favs = loadFavs();
+  const plistNow = favPlayersOf(favs);
+  const pc = document.getElementById("favPlayerCurrent");
+  if (pc){
+    pc.innerHTML = [0, 1, 2, 3, 4].map(si => {
+      const fp = plistNow[si];
+      if (!fp) return `<div class="fav-slot empty"><span class="slot-plus">＋</span><span class="slot-label">Slot ${si + 1}</span></div>`;
+      const face = fp.headshot ? `<img class="slot-face" src="${esc(fp.headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="slot-initials">${esc((fp.name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
+      return `<div class="fav-slot"><button type="button" class="slot-remove" data-unfav="${si}" aria-label="Remove favorite">✕</button>${face}<span class="slot-name">${esc(fp.name)}</span><span class="slot-team">${esc(fp.team || "")}</span></div>`;
+    }).join("");
+    pc.querySelectorAll("[data-unfav]").forEach(b => b.addEventListener("click", () => {
+      const f = loadFavs();
+      const pl = favPlayersOf(f).slice();
+      pl.splice(parseInt(b.dataset.unfav, 10), 1);
+      f.players = pl;
+      f.player = pl[0] || null;
+      saveFavs(f);
+      renderProfileFavs();
+      if (rowsCache.length) scheduleRebuild();
+    }));
+  }
+  const tc = document.getElementById("favTeamCurrent");
+  if (tc){
+    const teamsNow = favTeamsOf(favs);
+    tc.innerHTML = [0, 1, 2, 3, 4].map(si => {
+      const ft = teamsNow[si];
+      if (!ft) return `<div class="fav-slot empty"><span class="slot-plus">＋</span><span class="slot-label">Slot ${si + 1}</span></div>`;
+      const logo = ft.id ? `<img class="slot-logo" src="${esc(teamLogoURL(SPORTS[ft.sport] || SPORTS[cur], ft.abbr || "", ft.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
+      return `<div class="fav-slot"><button type="button" class="slot-remove" data-unfavteam="${si}" aria-label="Remove favorite team">✕</button>${logo}<span class="slot-name">${esc(ft.name)}</span><span class="slot-team">${esc(ft.abbr || "")}</span></div>`;
+    }).join("");
+    tc.querySelectorAll("[data-unfavteam]").forEach(b => b.addEventListener("click", () => {
+      const f = loadFavs();
+      const tl = favTeamsOf(f).slice();
+      tl.splice(parseInt(b.dataset.unfavteam, 10), 1);
+      f.teams = tl;
+      f.team = tl[0] || null;
+      saveFavs(f);
+      renderProfileFavs();
+    }));
+  }
+  const sportsBox = document.getElementById("favTeamSports");
+  if (sportsBox){
+    sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
+    sportsBox.querySelectorAll("[data-profsport]").forEach(b => b.addEventListener("click", () => {
+      profSport = b.dataset.profsport;
+      renderProfileFavs();
+    }));
+  }
+  const pSportsBox = document.getElementById("favPlayerSports");
+  if (pSportsBox){
+    pSportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === (profPlayerSport || profSport) ? " on" : ""}" data-profplayersport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
+    pSportsBox.querySelectorAll("[data-profplayersport]").forEach(b => b.addEventListener("click", () => {
+      profPlayerSport = b.dataset.profplayersport;
+      renderProfileFavs();
+    }));
+  }
+  const vt = document.getElementById("profViewTeam");
+  if (vt) vt.disabled = !favTeamsOf(favs).length;
+  const vp = document.getElementById("profViewPlayer");
+  if (vp) vp.disabled = !plistNow.length;
+  renderFavPlayers((document.getElementById("favPlayerSearch") || {}).value || "");
+  renderFavTeams(profSport);
+}
+function closeProfile(){
+  const ps = document.getElementById("profileSheet");
+  if (ps) ps.classList.add("hidden");
+}
+function applyAvatar(){
+  let data = "";
+  try{ data = localStorage.getItem("pb_avatar") || ""; }catch(e){}
+  const img = document.getElementById("profileAvatarImg");
+  const icon = document.getElementById("profileAvatarIcon");
+  if (img){
+    if (data){ img.src = data; img.hidden = false; }
+    else { img.hidden = true; img.removeAttribute("src"); }
+  }
+  if (icon) icon.style.display = data ? "none" : "";
+  const navImg = document.getElementById("navAvatarImg");
+  const navIcon = document.getElementById("navAvatarIcon");
+  if (navImg){
+    if (data){ navImg.src = data; navImg.hidden = false; }
+    else { navImg.hidden = true; navImg.removeAttribute("src"); }
+  }
+  if (navIcon) navIcon.style.display = data ? "none" : "";
+}
+async function handleAvatarFile(file){
+  const msgEl = document.getElementById("avatarMsg");
+  const fail = (m, bomb) => { if (msgEl) msgEl.innerHTML = bomb ? '<span class="avatar-msg-bomb">💣</span> <b>' + esc(m) + '</b>' : esc(m); };
+  if (!file) return;
+  if (!/^image\//.test(file.type || "")) return fail("That doesn't look like an image file.", false);
+  if (file.size > 8 * 1024 * 1024) return fail("Photo is too large (max 8 MB).", false);
+  if (isBlockedText(file.name || "")) return fail("That photo was blocked by the safety filter.", true);
+  let bmp = null, objUrl = null;
+  try{
+    if (window.createImageBitmap){ bmp = await createImageBitmap(file); }
+    else {
+      objUrl = URL.createObjectURL(file);
+      bmp = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = objUrl; });
+    }
+  }catch(e){ return fail("Couldn't read that photo — try another one.", false); }
+  const w = bmp.width || bmp.naturalWidth || 0, h = bmp.height || bmp.naturalHeight || 0;
+  if (w < 64 || h < 64) return fail("Photo is too small (min 64×64).", false);
+  let skinRatio = 0, avgLum = 128;
+  try{
+    const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+    const ctx = c.getContext("2d");
+    ctx.drawImage(bmp, 0, 0, 64, 64);
+    const px = ctx.getImageData(0, 0, 64, 64).data;
+    let skin = 0, lumSum = 0;
+    const n = 64 * 64;
+    for (let i = 0; i < px.length; i += 4){
+      const r = px[i], g = px[i + 1], b = px[i + 2];
+      lumSum += 0.299 * r + 0.587 * g + 0.114 * b;
+      const cr = 128 + 0.5 * r - 0.419 * g - 0.081 * b;
+      const cb = 128 - 0.168 * r - 0.331 * g + 0.5 * b;
+      if (r > 95 && g > 40 && b > 20 && r > g && r > b && (r - Math.min(r, g, b)) > 15 && cr > 133 && cr < 173 && cb > 77 && cb < 127) skin++;
+    }
+    skinRatio = skin / n; avgLum = lumSum / n;
+  }catch(e){}
+  if (objUrl){ try{ URL.revokeObjectURL(objUrl); }catch(e){} }
+  if (skinRatio > 0.60 || avgLum < 12 || avgLum > 243) return fail("That photo was blocked by the safety filter.", true);
+  try{
+    const c2 = document.createElement("canvas"); c2.width = 256; c2.height = 256;
+    const x2 = c2.getContext("2d");
+    const side = Math.min(w, h), sx = (w - side) / 2, sy = (h - side) / 2;
+    x2.drawImage(bmp, sx, sy, side, side, 0, 0, 256, 256);
+    const data = c2.toDataURL("image/jpeg", 0.85);
+    try{ localStorage.setItem("pb_avatar", data); }
+    catch(e){ return fail("Photo too large to save on this device.", false); }
+    applyAvatar();
+    if (msgEl) msgEl.innerHTML = "✅ Profile picture updated";
+    if (chatKeyNow) renderMsgs();
+  }catch(e){ return fail("Couldn't process that photo — try another one.", false); }
+}
+function startPerfMeter(){
+  if (_perfRaf) return;
+  _perfFrames = 0;
+  _perfLast = performance.now();
+  const tick = (t) => {
+    const ps = document.getElementById("profileSheet");
+    if (!ps || ps.classList.contains("hidden")){ _perfRaf = null; return; }
+    _perfFrames++;
+    if (t - _perfLast >= 1000){
+      const fps = Math.round(_perfFrames * 1000 / Math.max(1, t - _perfLast));
+      _perfFrames = 0;
+      _perfLast = t;
+      const el = document.getElementById("perfStats");
+      if (el){
+        let heap = "";
+        try { if (performance.memory && performance.memory.usedJSHeapSize) heap = " · JS heap " + Math.round(performance.memory.usedJSHeapSize / 1048576) + " MB"; } catch(e) {}
+        el.textContent = "⚡ " + fps + " fps" + heap;
+      }
+    }
+    _perfRaf = requestAnimationFrame(tick);
+  };
+  _perfRaf = requestAnimationFrame(tick);
+}
+function showProfile(){
+  profSport = cur;
+  profPlayerSport = cur;
+  let nm = "Fan";
+  try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
+  const pn = document.getElementById("profileName"); if (pn) pn.textContent = nm;
+  applyAvatar();
+  const sinceEl = document.getElementById("profileSince");
+  if (sinceEl){
+    let since = "";
+    try{ since = localStorage.getItem("pb_since") || ""; }catch(e){}
+    sinceEl.textContent = since ? t("memberSince") + " " + fmtDate(since) : "";
+  }
+  const pkP = document.getElementById("favPlayerPicker"); if (pkP) pkP.hidden = true;
+  const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
+  const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
+  const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
+  renderProfileFavs(); renderProfileAbout(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
+  startPerfMeter();
+}
+function adsBridge(){ try{ return window.CongoNative || null; }catch(e){ return null; } }
+function adsOddsOpened(){
+  const b = adsBridge();
+  if (!b || typeof b.adsSetBannerVisible !== "function") return;
+  try{
+    if (!_adsOddsOpen){ _adsOddsOpenedAt = Date.now(); _adsShownThisOpen = false; }
+    _adsOddsOpen = true;
+    b.adsSetBannerVisible(ADMOB_BANNER_UNIT, true);
+    if (typeof b.adsLoadInterstitial === "function") b.adsLoadInterstitial(ADMOB_INTERSTITIAL_UNIT);
+  }catch(e){}
+}
+function adsOddsClosed(){
+  const b = adsBridge();
+  const wasOpen = _adsOddsOpen;
+  _adsOddsOpen = false;
+  const openedAt = _adsOddsOpenedAt;
+  _adsOddsOpenedAt = 0;
+  if (!b) return;
+  try{ if (typeof b.adsSetBannerVisible === "function") b.adsSetBannerVisible(ADMOB_BANNER_UNIT, false); }catch(e){}
+  if (!wasOpen || _adsShownThisOpen) return;
+  if (Date.now() - openedAt < ADMOB_MIN_DWELL_MS) return;
+  let last = 0;
+  try{ last = parseInt(localStorage.getItem("pb_ad_last_interstitial") || "0", 10) || 0; }catch(e){}
+  if (Date.now() - last < ADMOB_MIN_GAP_MS) return;
+  try{
+    if (typeof b.adsShowInterstitial === "function"){
+      _adsShownThisOpen = true;
+      try{ localStorage.setItem("pb_ad_last_interstitial", String(Date.now())); }catch(e){}
+      b.adsShowInterstitial();
+    }
+  }catch(e){}
+}
+function ageOk(){ try{ return localStorage.getItem("pb_age_ok") === "1"; }catch(e){ return false; } }
+function showAgeGate(){ const s = document.getElementById("ageSheet"); if (s) s.classList.remove("hidden"); }
+function loadHiddenMsgs(){ try{ return JSON.parse(localStorage.getItem("pb_chat_hidden_v1") || "[]") || []; }catch(e){ return []; } }
+function saveHiddenMsgs(list){ try{ localStorage.setItem("pb_chat_hidden_v1", JSON.stringify(list)); }catch(e){} }
+function hideChatMessage(id){ const l = loadHiddenMsgs(); if (!l.includes(id)){ l.push(id); if (l.length > 200) l.splice(0, l.length - 200); saveHiddenMsgs(l); } }
+function isHiddenMsg(id){ return loadHiddenMsgs().includes(id); }
+function loadBlocked(){ try{ return JSON.parse(localStorage.getItem("pb_chat_blocked_v1") || "[]") || []; }catch(e){ return []; } }
+function saveBlocked(list){ try{ localStorage.setItem("pb_chat_blocked_v1", JSON.stringify(list)); }catch(e){} }
+function isBlockedAuthor(m){
+  if (!m) return false;
+  try{ if (m.device && deviceId() && m.device === deviceId()) return false; }catch(e){}
+  return loadBlocked().some(x => (x.device && m.device && x.device === m.device) || (!x.device && normName(x.name || "") === normName(m.name || "")));
+}
+function blockChatAuthor(m){
+  try{ if (m.device && deviceId() && m.device === deviceId()) return false; }catch(e){}
+  const list = loadBlocked();
+  const exists = list.some(x => (x.device && m.device && x.device === m.device) || (!x.device && normName(x.name || "") === normName(m.name || "")));
+  if (!exists){ list.push({ device: m.device || "", name: m.name || "Fan" }); saveBlocked(list); }
+  return true;
+}
+function renderBlockedUsers(){
+  const box = document.getElementById("blockedBox");
+  if (!box) return;
+  const list = loadBlocked();
+  box.innerHTML = list.length ? `<div class="small" style="margin-top:6px;line-height:1.7">Blocked in chat: ` + list.map((x, i) => `${esc(x.name || "user")} <button type="button" class="pickbtn" data-unblock="${i}" style="padding:0 8px">Unblock</button>`).join(" · ") + `</div>` : "";
+  box.querySelectorAll("[data-unblock]").forEach(b => b.addEventListener("click", () => {
+    const l2 = loadBlocked();
+    l2.splice(parseInt(b.dataset.unblock, 10), 1);
+    saveBlocked(l2);
+    renderBlockedUsers();
+    renderMsgs();
+  }));
+}
+async function checkForAppUpdates(manual){
+  try{
+    const r = await fetch('./app-version.json?v=' + Date.now(), {cache:'no-store'});
+    if(!r.ok) throw new Error('no manifest');
+    const m = await r.json();
+    const playUrl = m.playUrl || 'https://play.google.com/store/apps/details?id=com.congoappdev.app';
+    let nativeCode = 0;
+    try{ if(window.CongoNative && CongoNative.getNativeVersionCode) nativeCode = Number(CongoNative.getNativeVersionCode()||0); }catch(e){}
+    const latestNative = Number(m.nativeVersionCode || 0);
+    const latestWeb = Number(m.webBuild || 0);
+    const banner = document.getElementById('updateBanner');
+    const text = document.getElementById('updateBannerText');
+    const action = document.getElementById('updateBannerAction');
+    if(!banner||!text||!action) return;
+    if(nativeCode && latestNative > nativeCode){
+      text.textContent = (m.message || 'A new version of CONGO is available.') + ' (v' + (m.nativeVersionName||latestNative) + ')';
+      action.textContent = 'Update';
+      action.onclick = function(){ try{ if(window.CongoNative && CongoNative.openPlayStore) return window.CongoNative.openPlayStore(); }catch(e){} window.open(playUrl,'_blank'); };
+      banner.style.display = 'block';
+    } else if(latestWeb > (typeof APP_BUILD!=='undefined'?APP_BUILD:0)){
+      text.textContent = 'New CONGO update available. Refresh to get the latest version.';
+      action.textContent = 'Refresh';
+      action.onclick = function(){ try{ location.reload(); }catch(e){ location.href = location.href; } };
+      banner.style.display = 'block';
+    } else {
+      banner.style.display = 'none';
+      if(manual) alert('CONGO is up to date.');
+    }
+    const later = document.getElementById('updateBannerLater');
+    if(later) later.onclick = function(){ banner.style.display='none'; };
+  }catch(e){ if(manual) alert('Could not check for updates right now.'); }
+}
+try{ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ function addRelayClaim(cid, device, ts, rar, mid, time){
+  if (!cid || !device) return;
+  const arr = _relayClaims[cid] = _relayClaims[cid] || [];
+  if (arr.some(x => (mid && x.mid === mid) || (x.device === device && x.ts === ts))) return;
+  arr.push({ device, ts: Number(ts) || 0, rar: rar || "common", mid: mid || "", time: Number(time) || Number(ts) || 0 });
+} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ window.__applyLang = applyLang; }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ (function initLang(){
+  document.querySelectorAll("[data-lang-select]").forEach(s => {
+    Object.keys(LANGS).forEach(c => {
+      const o = document.createElement("option");
+      o.value = c;
+      o.textContent = LANGS[c].name;
+      s.appendChild(o);
+    });
+    s.value = _lang;
+    s.addEventListener("change", () => applyLang(s.value));
+  });
+  applyLang(_lang);
+})(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ window.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ window.addEventListener("touchstart", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); }, { passive: true }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ window.addEventListener("touchend", () => { clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("gamesSheet")?.addEventListener("scroll", () => { window.__userHold = true; clearTimeout(_scrollIdleTimer); _scrollIdleTimer = setTimeout(() => { window.__userHold = false; }, 700); }, { passive: true }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ setInterval(() => { if (!document.hidden) refreshInjuriesLive(); }, 60000); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ setInterval(() => { if (!document.hidden) refreshRostersEtc(true); }, 5*60000); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener("visibilitychange", () => { if (!document.hidden){ refreshRostersEtc(false); refreshInjuriesLive(); } }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("ufcLeaderboard")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-ufc-fighter]");
+  if (!b) return;
+  const q = document.getElementById("q");
+  if (q){ q.value = b.dataset.ufcFighter; q.dispatchEvent(new Event("input", { bubbles: true })); }
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ ["market","team","sort"].forEach(id=> $(id).addEventListener("change", render)); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ $("market").addEventListener("change", ()=>{ fetchOddsBookLines(cur, false).then(()=> scheduleRebuild()); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ $("q").addEventListener("input", ()=>{ clearTimeout(_qTimer); _qTimer = setTimeout(render, 200); searchSuggestions(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ $("q").addEventListener("blur", ()=>{ setTimeout(hideSearchSuggest, 180); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ $("q").addEventListener("keydown", (e)=>{ if (e.key === "Escape") hideSearchSuggest(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ $("reload").addEventListener("click", ()=> loadSport(true)); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatSend").addEventListener("click", sendChat); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatInput")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key === "Enter") sendChat(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatClose").addEventListener("click", closeChat); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatReplyCancel")?.addEventListener("click", () => clearChatReply()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatMsgs").addEventListener("click", (e) => {
+  const mmBtn = e.target.closest && e.target.closest("[data-msgmenu]");
+  if (mmBtn && chatKeyNow){
+    const allM = loadComments();
+    const mM = (allM[chatKeyNow] || []).find(x => x.id === mmBtn.dataset.msgmenu);
+    if (mM){
+      window.__msgMenuMid = mM.id;
+      window.__msgMenuDev = mM.device || "";
+      window.__msgMenuName = mM.name || "Fan";
+      const mt = document.getElementById("msgMenuText");
+      if (mt) mt.textContent = "“" + String(mM.text || "").slice(0, 120) + "” — " + (mM.name || "Fan");
+      const _canCall = !!(mM.device && friendStateOf({ device: mM.device }) === "friend");
+      const _vb = document.getElementById("msgMenuVideo"), _ab = document.getElementById("msgMenuAudio");
+      if (_vb) _vb.style.display = _canCall ? "" : "none";
+      if (_ab) _ab.style.display = _canCall ? "" : "none";
+      const sh = document.getElementById("msgMenuSheet"); if (sh) sh.classList.remove("hidden");
+    }
+    e.preventDefault();
+    return;
+  }
+  if (window.__freezeArmed){
+    const fw = e.target.closest && e.target.closest("[data-mid]");
+    if (fw && fw.dataset.mid){ useFreezeComment(fw.dataset.mid); e.preventDefault(); return; }
+  }
+  if (window.__outArmed){
+    const ow = e.target.closest && e.target.closest("[data-mid]");
+    if (ow && ow.dataset.mid){ useOutComment(ow.dataset.mid); e.preventDefault(); return; }
+  }
+  const pv = e.target.closest && e.target.closest("[data-profileview]");
+  if (pv && pv.dataset.profileview){
+    openUserProfile(pv.dataset.profileview);
+    e.preventDefault();
+    return;
+  }
+  const fb = e.target.closest && e.target.closest("[data-friendbtn]");
+  if (fb && chatKeyNow){
+    const dev = fb.dataset.friendbtn || "";
+    const nm = fb.dataset.friendname || "Fan";
+    if (dev){
+      const data = loadFriendsData();
+      if (data.friends.some(x => x.device === dev)){
+        data.friends = data.friends.filter(x => x.device !== dev);
+        saveFriendsData(data);
+        publishFriendEvent("friendremove", dev);
+      } else if (data.outgoing.some(x => x.device === dev)){
+        data.outgoing = data.outgoing.filter(x => x.device !== dev);
+        saveFriendsData(data);
+        publishFriendEvent("friendcancel", dev);
+      } else if (data.incoming.some(x => x.device === dev)){
+        const pn = document.querySelector('[data-nav="profile"]'); if (pn) pn.click();
+        e.preventDefault();
+        return;
+      } else {
+        data.outgoing.push({ device: dev, name: nm, ts: Date.now() });
+        saveFriendsData(data);
+        publishFriendEvent("friendreq", dev);
+      }
+      renderMsgs();
+      renderFriends();
+    }
+    e.preventDefault();
+    return;
+  }
+  const rp = e.target.closest && e.target.closest("[data-reply]");
+  if (rp && chatKeyNow){
+    const allR = loadComments();
+    const mR = (allR[chatKeyNow] || []).find(x => x.id === rp.dataset.reply);
+    if (mR){ setChatReply(mR); e.preventDefault(); return; }
+  }
+  const rb = e.target.closest && e.target.closest("[data-react]");
+  if (!rb || !chatKeyNow) return;
+  const all = loadComments();
+  const m = (all[chatKeyNow] || []).find(x => x.id === rb.dataset.mid);
+  if (!m) return;
+  const did = deviceId();
+  const emo = rb.dataset.react;
+  m.reactions = m.reactions || {};
+  if (emo === "❤️") m.likes = m.likes || [];
+  const list = emo === "❤️" ? [...new Set([...(m.likes || []), ...(m.reactions[emo] || [])])] : (m.reactions[emo] || []);
+  const i = list.indexOf(did);
+  let on;
+  if (i >= 0){ list.splice(i, 1); on = false; } else { list.push(did); on = true; }
+  m.reactions[emo] = list;
+  if (emo === "❤️") m.likes = [...list];
+  saveComments(all);
+  publishChatMsg(chatKeyNow, { kind: "react", mid: m.id, emoji: emo, device: did, on });
+  renderMsgs();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener("DOMContentLoaded", () => applyAvatar()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ applyAvatar(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ if (ADMOB_IS_TEST) console.warn("[ADMOB] Google TEST ad units in use - replace with real AdMob units before the Play release (docs/ADMOB.md)."); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("ageYes")?.addEventListener("click", () => {
+  try{ localStorage.setItem("pb_age_ok", "1"); }catch(e){}
+  const s = document.getElementById("ageSheet"); if (s) s.classList.add("hidden");
+  const g = document.querySelector('[data-nav="games"]'); if (g) g.click();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("ageNo")?.addEventListener("click", () => {
+  const s = document.getElementById("ageSheet"); if (s) s.classList.add("hidden");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuCancel")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuReport")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  const mid = window.__msgMenuMid || "";
+  const k = chatKeyNow || window.__lastChatKey;
+  if (!mid || !k) return;
+  hideChatMessage(mid);
+  publishChatMsg(k, { kind: "report", mid, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
+  renderMsgs();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuBlock")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  const m = { id: window.__msgMenuMid || "", device: window.__msgMenuDev || "", name: window.__msgMenuName || "Fan" };
+  if (!m.id) return;
+  const k = chatKeyNow || window.__lastChatKey;
+  if (blockChatAuthor(m) && k) publishChatMsg(k, { kind: "report", mid: m.id, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
+  renderMsgs();
+  renderBlockedUsers();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuVideo")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  startCall(window.__msgMenuDev || "", window.__msgMenuName || "", "video");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuAudio")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  startCall(window.__msgMenuDev || "", window.__msgMenuName || "", "audio");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profBackup")?.addEventListener("click", () => openBackupSheet("export")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profRestore")?.addEventListener("click", () => openBackupSheet("import")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authRestore")?.addEventListener("click", () => openBackupSheet("import")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("backupClose")?.addEventListener("click", closeBackupSheet); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("backupCopy")?.addEventListener("click", copyBackupText); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("backupShare")?.addEventListener("click", shareBackupText); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("backupApply")?.addEventListener("click", (e) => applyProfileBackup(e.currentTarget)); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("flagHelpClose")?.addEventListener("click", closeFlagHelp); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener("click", (e) => {
+  const t = e.target.closest && e.target.closest("[data-flag-help]");
+  if (t){ e.preventDefault(); e.stopPropagation(); openFlagHelp(); }
+}, true); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profErase")?.addEventListener("click", () => {
+  const c = document.getElementById("eraseConfirm");
+  if (c){ c.classList.remove("hidden"); try{ c.scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){} }
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("eraseNo")?.addEventListener("click", () => {
+  const c = document.getElementById("eraseConfirm");
+  if (c) c.classList.add("hidden");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("eraseYes")?.addEventListener("click", () => {
+  try{ Object.keys(localStorage).filter(k => k.startsWith("pb_") || k.startsWith("props")).forEach(k => localStorage.removeItem(k)); }catch(err){}
+  try{ location.reload(); }catch(err){}
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
+  if (window.__needAuth) return;
+  const tnav = b.dataset.nav;
+  if (tnav === "games" && !ageOk()){ showAgeGate(); return; }
+  if (tnav === "games") adsOddsOpened(); else adsOddsClosed();
+  closeProfile();
+  document.getElementById("gamePreview")?.classList.add("hidden");
+  document.getElementById("playerDetail")?.classList.add("hidden");
+  document.getElementById("termsSheet")?.classList.add("hidden");
+  if (tnav !== "news") stopWireAutoRefresh();
+  if (tnav !== "chat") closeChat();
+  document.body.classList.toggle("wire-open", tnav === "news");
+  document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
+  document.getElementById("streamsSheet")?.classList.toggle("hidden", tnav !== "streams");
+  if (tnav === "streams") renderStreams();
+  document.body.classList.toggle("games-open", tnav === "games");
+  if (tnav === "games") loadOddsmaker();
+  if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
+  if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
+  else if (tnav === "profile") showProfile();
+  else if (tnav === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+  document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
+})); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profileAvatarBtn")?.addEventListener("click", ()=> document.getElementById("avatarInput")?.click()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("avatarInput")?.addEventListener("change", (e)=>{ const f = e.target.files && e.target.files[0]; handleAvatarFile(f); e.target.value = ""; }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("favPlayerSearch")?.addEventListener("input", (e)=> renderFavPlayers(e.target.value)); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("favPlayerToggle")?.addEventListener("click", (e) => {
+  const pk = document.getElementById("favPlayerPicker");
+  if (!pk) return;
+  pk.hidden = !pk.hidden;
+  e.currentTarget.textContent = pk.hidden ? t("findFavPlayers") : "Hide player picker ▲";
+  if (!pk.hidden) document.getElementById("favPlayerSearch")?.focus();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("favTeamSearch")?.addEventListener("input", () => { renderFavTeams(profSport); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("favTeamToggle")?.addEventListener("click", (e) => {
+  const pk = document.getElementById("favTeamPicker");
+  if (!pk) return;
+  pk.hidden = !pk.hidden;
+  e.currentTarget.textContent = pk.hidden ? t("chooseFavTeam") : "Hide team picker ▲";
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profViewTeam")?.addEventListener("click", () => {
+  const favs = loadFavs();
+  const ft0 = favTeamsOf(favs)[0];
+  if (!ft0) return;
+  favs.team = ft0;
+  closeProfile();
+  document.body.classList.remove("wire-open");
+  window.__favTeamPending = favs.team;
+  if (cur !== favs.team.sport){ cur = favs.team.sport; buildTabs(); }
+  loadSport(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profViewPlayer")?.addEventListener("click", () => {
+  const favs = loadFavs();
+  const fp0 = favPlayersOf(favs)[0];
+  if (!fp0) return;
+  closeProfile();
+  document.body.classList.remove("wire-open");
+  const qEl = document.getElementById("q");
+  if (qEl) qEl.value = fp0.name;
+  hideSearchSuggest();
+  if (fp0.sport && SPORTS[fp0.sport] && !isOffseasonSport(fp0.sport) && cur !== fp0.sport){ cur = fp0.sport; buildTabs(); }
+  loadSport(false);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profLogout")?.addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  if (!_logoutArmed){
+    _logoutArmed = true;
+    btn.textContent = "Tap again to log out";
+    btn.classList.add("armed");
+    setTimeout(() => { _logoutArmed = false; btn.textContent = "🚪 Log out"; btn.classList.remove("armed"); }, 4000);
+    return;
+  }
+  _logoutArmed = false;
+  btn.textContent = "🚪 Log out";
+  btn.classList.remove("armed");
+  closeProfile();
+  document.body.classList.remove("wire-open");
+  try{ localStorage.removeItem("pb_token"); localStorage.removeItem("pb_token_hash"); }catch(e){}
+  window.__needAuth = true;
+  showAuthGate();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-preview-player]");
+  if (b) openPlayerDetail(b.dataset.previewPlayer);
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("playerDetailBack")?.addEventListener("click", () => document.getElementById("playerDetail")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
+  const card = e.target.closest && e.target.closest("[data-gameidx]");
+  if (!card) return;
+  const g = (wireScoresBySport[cur] || [])[parseInt(card.dataset.gameidx, 10)];
+  if (g) openGamePreview(g);
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener("click", (e) => {
+  const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");
+  if (!link) return;
+  e.preventDefault();
+  const url = link.href;
+  if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
+  window.open(url, "_blank");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authSuggest")?.addEventListener("click", ()=>{ const el = document.getElementById("authUser"); if (el){ el.value = randomNames()[0] || ""; el.focus(); } }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authGo")?.addEventListener("click", ()=>{ submitAuth(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authUser")?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ ["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventListener("keydown", e=>{ if (e.key === "Enter") submitAuth(); })); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; })); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authReset")?.addEventListener("click", resetAuthProfile); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authBack")?.addEventListener("click", () => showAuthGate()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authErase")?.addEventListener("click", (e) => eraseLocalProfile(e.currentTarget)); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.querySelectorAll(".auth-card input").forEach(el => el.addEventListener("pointerdown", () => { if (!el.disabled) el.focus(); })); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener("click", e=>{
+  const a = e.target.closest(".terms-open");
+  if (a){ e.preventDefault(); openTerms(a.dataset.sec); }
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatEmojis")?.addEventListener("click", e=>{
+  const b = e.target.closest("[data-emoji]");
+  if (!b) return;
+  const inp = document.getElementById("chatInput");
+  inp.value += b.dataset.emoji;
+  inp.focus();
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ if (window.__needAuth || window.__needName) initAuth(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.addEventListener('DOMContentLoaded', function(){
+  const link = document.getElementById('checkUpdateLink');
+  const bn = document.getElementById('buildNum'); if (bn) bn.textContent = String(APP_BUILD);
+  if(link) link.addEventListener('click', function(e){ e.preventDefault(); checkForAppUpdates(true); });
+  setTimeout(function(){ checkForAppUpdates(false); }, 2500);
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ (function(){
+  let hiddenAt = 0, lastCheck = 0;
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden){ hiddenAt = Date.now(); return; }
+    const hiddenFor = hiddenAt ? Date.now() - hiddenAt : 0;
+    hiddenAt = 0;
+    if (!/^https?:$/.test(location.protocol)) return;
+    if (Date.now() - lastCheck < 10 * 60 * 1000) return;
+    lastCheck = Date.now();
+    fetch("https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/updates.json?v=" + Date.now(), { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(m => {
+        if (!m || !(m.build > APP_BUILD)) return;
+        const bust = () => location.replace(location.pathname + "?_u=" + Date.now());
+        if (hiddenFor > 2 * 60 * 1000){ bust(); return; }
+        const banner = document.getElementById("updateBanner"), text = document.getElementById("updateBannerText"), action = document.getElementById("updateBannerAction");
+        if (banner && text && action){
+          text.textContent = "New CONGO update available.";
+          action.textContent = "Refresh";
+          action.onclick = bust;
+          banner.style.display = "block";
+        }
+      }).catch(() => {});
+  });
+})(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+/* ===== end restore ===== */
 </script>
 </body>
 </html>
