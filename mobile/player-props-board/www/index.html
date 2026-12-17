@@ -840,6 +840,22 @@ function showToast(msg, duration = 5000){
   #cardsSheet.hidden{display:none}
   .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
   .mcard{position:relative;border-radius:14px;padding:10px;background:linear-gradient(160deg,#111a2e,#0a0f1c);border:1px solid var(--line2);overflow:hidden}
+  .mcard.sty-gold,.mcard.sty-holo,.mcard.sty-fire,.mcard.sty-ice,.mcard.sty-diamond{
+    background:linear-gradient(160deg,#141d33,#0a0f1c)}
+  .mcard.sty-gold::after,.mcard.sty-holo::after,.mcard.sty-fire::after,.mcard.sty-ice::after,.mcard.sty-diamond::after{
+    content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background-size:220% 100%;
+    animation:mcardSweep 3.5s linear infinite}
+  .mcard.sty-gold::after{background-image:linear-gradient(115deg,transparent 30%,rgba(250,204,21,.22) 45%,rgba(255,255,255,.32) 50%,rgba(250,204,21,.22) 55%,transparent 70%)}
+  .mcard.sty-holo::after{background-image:linear-gradient(115deg,transparent 25%,rgba(34,211,238,.22) 40%,rgba(167,139,250,.32) 50%,rgba(251,113,133,.22) 60%,transparent 75%)}
+  .mcard.sty-fire::after{background-image:linear-gradient(115deg,transparent 30%,rgba(251,146,60,.26) 45%,rgba(255,255,255,.26) 50%,rgba(251,113,133,.26) 55%,transparent 70%)}
+  .mcard.sty-ice::after{background-image:linear-gradient(115deg,transparent 30%,rgba(125,211,252,.26) 45%,rgba(255,255,255,.36) 50%,rgba(196,181,253,.22) 55%,transparent 70%)}
+  .mcard.sty-diamond::after{background-image:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.32) 45%,rgba(103,232,249,.36) 50%,rgba(255,255,255,.32) 55%,transparent 70%)}
+  .mcard.sty-gold{box-shadow:0 0 16px rgba(250,204,21,.3)}
+  .mcard.sty-holo{box-shadow:0 0 16px rgba(167,139,250,.35)}
+  .mcard.sty-fire{box-shadow:0 0 16px rgba(251,146,60,.35)}
+  .mcard.sty-ice{box-shadow:0 0 16px rgba(125,211,252,.35)}
+  .mcard.sty-diamond{box-shadow:0 0 18px rgba(103,232,249,.45)}
+  @keyframes mcardSweep{0%{background-position:180% 0}100%{background-position:-80% 0}}
   .mcard-top{display:flex;align-items:center;gap:8px}
   .mcard-face{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1e293b;flex:0 0 auto}
   .mcard-name{font-weight:900;font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -1304,7 +1320,7 @@ try{
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/terms.html" target="_blank" rel="noopener">Terms</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/delete-account.html" target="_blank" rel="noopener">Delete Account/Data</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/child-safety.html" target="_blank" rel="noopener">Child Safety</a> &bull;
-<a href="#" id="checkUpdateLink">Check for updates</a></p></footer>
+<a href="#" id="checkUpdateLink">Check for updates</a> · build <span id="buildNum">?</span></p></footer>
 <div id="updateBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:3000;background:#111827;color:#fff;border:1px solid #334155;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif">
   <div id="updateBannerText" style="font-weight:700;margin-bottom:8px">A new version of CONGO is available.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2479,6 +2495,18 @@ const CARD_RARITY = {
   legendary: { label: "Legendary", icon: "👑", color: "#fb7185" }
 };
 const _RAR_MIGRATE = { cross: "common", double: "rare", high: "epic", legendary: "legendary" };
+const CARD_STYLES = {
+  gold: { label: "Gold", icon: "✨", cls: "sty-gold", p: 0.010 },
+  holo: { label: "Holo", icon: "🌈", cls: "sty-holo", p: 0.008 },
+  fire: { label: "Fire", icon: "🔥", cls: "sty-fire", p: 0.007 },
+  ice: { label: "Ice", icon: "❄️", cls: "sty-ice", p: 0.004 },
+  diamond: { label: "Diamond", icon: "💎", cls: "sty-diamond", p: 0.002 }
+};
+function rollCardStyle(){
+  let roll = Math.random();
+  for (const k in CARD_STYLES){ const st = CARD_STYLES[k]; if (roll < st.p) return k; roll -= st.p; }
+  return null;
+}
 function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
@@ -2504,7 +2532,7 @@ function mintMomentCard(g, m){
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
   const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: rollEdition(rar) };
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: rollEdition(rar), sty: rollCardStyle() };
   cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
@@ -2549,7 +2577,7 @@ function mintPlayCard(g, it){
   cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: it.athleteId || "", playerName: it.playerName || "Live moment", head: it.head || "", thumb: "", market: "", marketLabel: "Live moment · " + (it.label || "Play"), value: null, median: null,
     game: { home: g.home.abbr, away: g.away.abbr, date: g.date, awayScore: it.awayScore, homeScore: it.homeScore },
     snap: { text: it.text || "", clock: it.clock || "", period: it.period || "" },
-    witness: witnessName(), kind: "play", rar, edition: rollEdition(rar) });
+    witness: witnessName(), kind: "play", rar, edition: rollEdition(rar), sty: rollCardStyle() });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -2559,7 +2587,7 @@ function mintHighlightCard(g, it){
   const id = g.id + "|hl|" + it.id;
   if (cards.some(c => c.id === id)) return;
   const rar = it.rar || "rare";
-  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: rollEdition(rar), headline: it.headline, mp4: it.mp4 || "" });
+  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: rollEdition(rar), sty: rollCardStyle(), headline: it.headline, mp4: it.mp4 || "" });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -2632,13 +2660,14 @@ function clearClaims(){
 }
 function momentCardHTML(c){
   const R = CARD_RARITY[cardRar(c)] || CARD_RARITY.common;
+  const ST = (c.sty && CARD_STYLES[c.sty]) || null;
   const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
   const ed = editionLabel(c.edition);
-  return `<div class="mcard" style="border-color:${R.color}55">
+  return `<div class="mcard${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
     ${ed ? `<span class="mcard-ed" style="color:${R.color}">${ed}</span>` : ""}
     ${c.thumb ? `<img class="mcard-thumb" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
     <div class="mcard-top">${c.head ? `<img class="mcard-face" src="${esc(c.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
-      <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
+      <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
@@ -2653,7 +2682,7 @@ function renderCards(){
   if (ce){
     const counts = {};
     cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
-    ce.innerHTML = Object.keys(CARD_RARITY).map(k => `<span style="color:${CARD_RARITY[k].color};font-weight:800">${CARD_RARITY[k].icon} ${counts[k] || 0} ${CARD_RARITY[k].label}</span>`).join(" · ");
+    ce.innerHTML = Object.keys(CARD_RARITY).map(k => `<span style="color:${CARD_RARITY[k].color};font-weight:800">${CARD_RARITY[k].icon} ${counts[k] || 0} ${CARD_RARITY[k].label}</span>`).join(" · ") + ` · <span style="color:#facc15;font-weight:800">✨ ${cards.filter(c => c.sty).length} chase</span>`;
   }
   if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
   updateCardsCount();
@@ -6429,7 +6458,7 @@ async function openChatImagePreview(file){
     sendBtn.disabled = false;
   } catch(err){
     try{ console.error("[chatimg]", err); }catch(e){}
-    st.textContent = "⚠️ " + (err && err.message ? err.message : "Could not prepare that photo.");
+    st.textContent = "⚠️ [b" + APP_BUILD + "] " + (err && err.message ? err.message : "Could not prepare that photo.");
   }
 }
 document.getElementById("chatImgBtn")?.addEventListener("click", () => document.getElementById("chatImgInput")?.click());
@@ -8237,6 +8266,7 @@ async function checkForAppUpdates(manual){
 }
 document.addEventListener('DOMContentLoaded', function(){
   const link = document.getElementById('checkUpdateLink');
+  const bn = document.getElementById('buildNum'); if (bn) bn.textContent = String(APP_BUILD);
   if(link) link.addEventListener('click', function(e){ e.preventDefault(); checkForAppUpdates(true); });
   setTimeout(function(){ checkForAppUpdates(false); }, 2500);
 });
