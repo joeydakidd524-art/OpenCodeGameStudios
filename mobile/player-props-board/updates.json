@@ -1,8 +1,8 @@
 {
-  "build": 275,
+  "build": 276,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 275: Removed all payment UI from the profile (balance, earnings/withdrawals, Premium Shop, badge marketplace, tip jar, store sheet, chat premium tray, send-money). CONGO is now fully free.",
-  "sha256": "df9ec158d3f527954904ac6ac0cde554561929e95017ad33c676c0c56a9fda0d",
-  "sig": "Vfh3t2GbhAGIzBo8rent0e2LI6GowkxTJY6toiTBaV/8gc3U0jJfjP/gLcVvEl4v8JIjvCxyyp0tctsJ10YiMA=="
+  "notes": "Build 276: guaranteed-fresh page check (auto-reloads when a newer deploy exists) and in-app APK install for sideload builds.",
+  "sha256": "a7fd4e767c38eb7d0f2ecf4e61356b61ab8864eff91d4819cbea03d51e5a1028",
+  "sig": "r8ixXPd5vTyWZL9Qa8Ta/fVJt1WqCJVpemHZ7wlGprRYFxtixUOloYy35D6r+RfxffwSaiC9hrBi75HFFak3tw=="
 }

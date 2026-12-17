@@ -1434,7 +1434,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 275; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 276; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -1515,6 +1515,26 @@ function replaceWithRemote(html){
             }
           });
       }).catch(function(){});
+  }catch(e){}
+})();
+/* Guaranteed-fresh page: if the server copy is newer than the one this WebView
+   loaded (HTTP Last-Modified), reload once with a cache buster. This needs no
+   build bump or manifest re-signing, so every deploy reaches the app. */
+(async function checkStalePage(){
+  try{
+    var host = location.hostname || "";
+    var fromLiveServer = /^https?:$/.test(location.protocol) && !!host && host !== "localhost" && host !== "127.0.0.1";
+    if (!fromLiveServer) return;
+    var r = await fetch(location.pathname, { method: "HEAD", cache: "no-store" });
+    if (!r || !r.ok) return;
+    var serverTime = Date.parse(r.headers.get("last-modified") || "") || 0;
+    var loadedTime = Date.parse(document.lastModified || "") || 0;
+    if (!serverTime || !loadedTime || serverTime <= loadedTime + 2000) return;
+    try{
+      if (sessionStorage.getItem("pb_stale_reload")) return;
+      sessionStorage.setItem("pb_stale_reload", "1");
+    }catch(e){ return; }
+    location.replace(location.pathname + "?v=" + Date.now());
   }catch(e){}
 })();
 /* Native APK update prompt (sideload builds): the release title carries the build
