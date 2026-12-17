@@ -2499,6 +2499,33 @@ function classifyHighlight(headline){
   if (/3-pointer|trey|three|halfcourt|logo|deep/.test(s)) return { rar: "rare", label: "Three" };
   return null;
 }
+function classifyPlay(p){
+  if (!p) return null;
+  const t = String((p.type || {}).text || "").toLowerCase();
+  const s = String(p.text || "").toLowerCase();
+  if (/dunk|slam/.test(s) || /dunk/.test(t)) return { rar: "epic", label: "Dunk" };
+  if (/block/.test(t) || /\bblocks?\b|rejected/.test(s)) return { rar: "rare", label: "Block" };
+  if (/steal/.test(t) || /\bsteals?\b/.test(s)) return { rar: "rare", label: "Steal" };
+  if (p.scoringPlay && (Number(p.scoreValue) || 0) >= 2){
+    const c = String(((p.clock || {}).displayValue) || "");
+    const mm = c.match(/^(\d+):(\d{2})$/);
+    if (mm && Number(mm[1]) === 0 && Number(mm[2]) <= 3) return { rar: "legendary", label: "Buzzer Beater" };
+  }
+  return null;
+}
+function mintPlayCard(g, it){
+  if (!g || !it || !it.id) return;
+  const cards = loadCards();
+  const id = g.id + "|play|" + it.id;
+  if (cards.some(c => c.id === id)) return;
+  const rar = it.rar || "rare";
+  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: it.athleteId || "", playerName: it.playerName || "Live moment", head: it.head || "", thumb: "", market: "", marketLabel: "Live moment · " + (it.label || "Play"), value: null, median: null,
+    game: { home: g.home.abbr, away: g.away.abbr, date: g.date, awayScore: it.awayScore, homeScore: it.homeScore },
+    snap: { text: it.text || "", clock: it.clock || "", period: it.period || "" },
+    witness: witnessName(), kind: "play", rar, edition: rollEdition(rar) });
+  saveCards(capCards(cards));
+  updateCardsCount();
+}
 function mintHighlightCard(g, it){
   if (!g || !it || !it.id) return;
   const cards = loadCards();
@@ -2520,6 +2547,7 @@ function momentCardHTML(c){
       <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
+    ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
   </div>`;
