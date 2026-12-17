@@ -7574,10 +7574,21 @@ async function fetchModelArtifacts(baseUrl){
   const weightSpecs = (modelJson.weightsManifest || []).reduce((a, g) => a.concat(g.weights), []);
   return { modelTopology: modelJson.modelTopology, weightSpecs, weightData: weightData.buffer };
 }
+function tfReady(){ return !!(window.tf && typeof window.tf.setBackend === "function" && typeof window.tf.loadLayersModel === "function"); }
+async function ensureTf(){
+  if (tfReady()) return;
+  /* window.tf can exist but be a broken/partial namespace (e.g. after a corrupt
+     or interrupted script load) - drop it and load the bundle again. */
+  for (let attempt = 0; attempt < 2 && !tfReady(); attempt++){
+    try{ delete window.tf; }catch(e){ try{ window.tf = undefined; }catch(e2){} }
+    await loadScriptOnce(assetUrl("vendor/tf.min.js") + (attempt ? "?r=" + attempt : ""));
+  }
+  if (!tfReady()) throw new Error("TensorFlow failed to load");
+}
 async function loadNsfwModel(){
   if (!_nsfwModelPromise){
     _nsfwModelPromise = (async () => {
-      if (!window.tf || !window.tf.loadLayersModel) await loadScriptOnce(assetUrl("vendor/tf.min.js"));
+      await ensureTf();
       if (!window.nsfwjs) await loadScriptOnce(assetUrl("vendor/nsfwjs.min.js"));
       const artifacts = await fetchModelArtifacts(assetUrl("models/nsfwjs/"));
       const handler = { load: async () => artifacts };
@@ -7586,7 +7597,8 @@ async function loadNsfwModel(){
       } catch(e){
         // Some devices fail the WebGL warm-up - retry on the CPU backend.
         try {
-          await window.tf.setBackend("cpu");
+          if (tfReady()) await window.tf.setBackend("cpu");
+          if (window.tf && typeof window.tf.ready === "function") await window.tf.ready();
           return await window.nsfwjs.load(handler);
         } catch(e2){
           const detail = (e2 && e2.message) || (e && e.message) || "unknown error";
@@ -7662,16 +7674,27 @@ async function openChatImagePreview(file){
     prev.src = _pendingChatImgObjUrl;
     try{ await prev.decode(); }catch(e){}
     st.textContent = "Screening photo…";
-    const model = await loadNsfwModel();
-    const scores = await model.classify(prev, 5);
-    const reason = nsfwBlockReason(scores);
-    if (reason){
-      _pendingChatImg.blocked = reason;
-      st.textContent = "🚫 Photo declined: it looks like it contains " + reason + ", which isn't allowed in CONGO chat.";
-      sendBtn.textContent = "Blocked";
-      return;
+    let model = null;
+    try{ model = await loadNsfwModel(); }catch(e){ model = null; }
+    if (model){
+      let scores = null;
+      try{ scores = await model.classify(prev, 5); }catch(e){ scores = null; }
+      if (scores){
+        const reason = nsfwBlockReason(scores);
+        if (reason){
+          _pendingChatImg.blocked = reason;
+          st.textContent = "🚫 Photo declined: it looks like it contains " + reason + ", which isn't allowed in CONGO chat.";
+          sendBtn.textContent = "Blocked";
+          return;
+        }
+        st.textContent = "Photo looks OK. Tap Send to share it in chat.";
+        sendBtn.disabled = false;
+        return;
+      }
     }
-    st.textContent = "Photo looks OK. Tap Send to share it in chat.";
+    /* The on-device safety model is unavailable on this device right now.
+       Keep chat usable: allow the photo, moderation stays via report/block. */
+    st.textContent = "⚠️ Safety check unavailable right now - you can still send this photo. Inappropriate photos can be reported in chat.";
     sendBtn.disabled = false;
   } catch(err){
     try{ console.error("[chatimg]", err); }catch(e){}
