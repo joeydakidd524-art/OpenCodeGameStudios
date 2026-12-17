@@ -833,6 +833,15 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .mcard-sub{font-size:10.5px;opacity:.85;margin-top:3px}
   .mcard-game{font-size:10px;opacity:.7;margin-top:6px}
   .mcard-wit{font-size:9.5px;opacity:.55;margin-top:2px}
+  .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
+  .mcard-ed{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor}
+  .tk-thumb{width:46px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(103,210,255,.25)}
+  .tk-hl{cursor:pointer}
+  #hlPlayer{position:fixed;inset:0;z-index:1950;background:rgba(2,4,10,.94);display:flex;align-items:center;justify-content:center;padding:16px}
+  #hlPlayer.hidden{display:none}
+  .hl-box{width:100%;max-width:560px;background:#0b1020;border:1px solid var(--line2);border-radius:16px;padding:12px}
+  #hlVideo{width:100%;border-radius:10px;background:#000;max-height:60vh}
+  .hl-head{font-weight:800;font-size:13px;margin-top:8px;line-height:1.4}
 
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -1186,6 +1195,13 @@ try{
   </div>
   <div id="cardsCounts" class="small" style="margin-top:10px;line-height:1.7"></div>
   <div id="cardsGrid" class="cards-grid"></div>
+</div>
+<div id="hlPlayer" class="hidden">
+  <div class="hl-box">
+    <video id="hlVideo" controls playsinline></video>
+    <div id="hlTitle" class="hl-head"></div>
+    <button id="hlClose" type="button" class="pickbtn" style="width:100%;margin-top:10px">✕ Close</button>
+  </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
@@ -2135,7 +2151,7 @@ document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
 /* ---------- Oddsmaker: live game tables (Median Rooms) ---------- */
 const omCache = { ts: 0, games: [] };
 const pairHistCache = {};
-let _tickerTimer = null, _gameRoom = null, _tickerSeen = {}, _tickerEvents = [], _tickerSeeded = false, _tickerBusy = false;
+let _tickerTimer = null, _gameRoom = null, _tickerSeen = {}, _tickerEvents = [], _tickerSeeded = false, _tickerBusy = false, _hlItems = {};
 function ymdLocal(d){ d = d || new Date(); const p = n => String(n).padStart(2, "0"); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
 function omTeam(c){
   const t = (c && c.team) || {};
@@ -2266,7 +2282,8 @@ async function startGameTicker(g){
 }
 function stopGameTicker(){
   if (_tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
-  _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false;
+  _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false; _hlItems = {};
+  closeHighlight();
   const el = document.getElementById("gameTicker");
   if (el){ el.classList.add("hidden"); el.innerHTML = ""; }
 }
@@ -2281,6 +2298,7 @@ async function pollGameTicker(){
     try{ s = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`, 20000); }catch(e){ return; }
     if (!_gameRoom || _gameRoom.id !== g.id) return;
     const players = parseBoxscore(s, { date: g.date, id: g.id }, cfg);
+    const seedPoll = !_tickerSeeded;
     const hist = (g.hist && g.hist.byPlayer) || {};
     const fresh = [];
     for (const pl of players){
@@ -2303,11 +2321,28 @@ async function pollGameTicker(){
         if (cur > seen.v) seen.v = cur;
       }
     }
-    const seedPoll = !_tickerSeeded;
     if (seedPoll){ _tickerSeeded = true; fresh.sort((a,b) => b.w - a.w); fresh.splice(6); }
     else { for (const x of fresh) if (x.mint) mintMomentCard(g, x.mint); }
-    if (fresh.length){
-      _tickerEvents = fresh.map(x => x.html).concat(_tickerEvents).slice(0, 30);
+    // Highlight clips (dunks, blocks, clutch plays): ESPN publishes them with a thumbnail + mp4 during the game.
+    const freshHl = [];
+    for (const v of (Array.isArray(s.videos) ? s.videos : [])){
+      const vid = String(v.id || v.cerebroId || "");
+      if (!vid) continue;
+      const vk = "video|" + vid;
+      if (_tickerSeen[vk]) continue;
+      _tickerSeen[vk] = { v: 1 };
+      if (seedPoll) continue;
+      const hl = String(v.headline || "").trim();
+      const cls = classifyHighlight(hl);
+      if (!cls) continue;
+      const item = { id: vid, headline: hl, thumb: typeof v.thumbnail === "string" ? v.thumbnail : "", mp4: ((((v.links || {}).mobile || {}).source) || {}).href || "", label: cls.label, rar: cls.rar };
+      _hlItems[vid] = item;
+      freshHl.push(item);
+      mintHighlightCard(g, item);
+    }
+    const hlHtml = freshHl.map(it => `<div class="tk-line tk-hl" data-hl="${esc(it.id)}">${it.thumb ? `<img class="tk-thumb" src="${esc(it.thumb)}" loading="lazy" onerror="this.remove()">` : "🎬 "}<b>${esc(it.headline)}</b>${it.mp4 ? " ▶" : ""}</div>`);
+    if (fresh.length || hlHtml.length){
+      _tickerEvents = fresh.map(x => x.html).concat(hlHtml).concat(_tickerEvents).slice(0, 30);
       renderGameTicker();
     }
     const hcomp = (s.header && (s.header.competitions || [])[0]) || null;
@@ -2329,41 +2364,77 @@ document.getElementById("gamesSheet")?.addEventListener("click", (e) => {
 setInterval(() => { const sh = document.getElementById("gamesSheet"); if (sh && !sh.classList.contains("hidden")) loadOddsmaker(false); }, 60000);
 /* ---------- Moment Cards ---------- */
 const CARD_RARITY = {
-  cross: { label: "Common", icon: "🔥", color: "#22d3ee" },
-  double: { label: "Rare", icon: "💥", color: "#a78bfa" },
-  high: { label: "Epic", icon: "🏆", color: "#f59e0b" },
+  common: { label: "Common", icon: "🔥", color: "#22d3ee" },
+  rare: { label: "Rare", icon: "💥", color: "#a78bfa" },
+  epic: { label: "Epic", icon: "🏆", color: "#f59e0b" },
   legendary: { label: "Legendary", icon: "👑", color: "#fb7185" }
 };
-function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+const _RAR_MIGRATE = { cross: "common", double: "rare", high: "epic", legendary: "legendary" };
+function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
+function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
 function updateCardsCount(){ const n = document.getElementById("omCardsN"); if (n) n.textContent = loadCards().length; }
+function rollEdition(rar){
+  if (rar === "legendary") return 1;
+  if (Math.random() < 0.05) return 1;
+  if (rar === "epic") return 5;
+  if (rar === "rare") return 10;
+  return null;
+}
+function editionLabel(n){ return n === 1 ? "1/1" : (n ? "Edition of " + n : ""); }
+function capCards(cards){
+  if (cards.length <= 300) return cards;
+  for (let i = cards.length - 1; i >= 0 && cards.length > 300; i--){ if (cardRar(cards[i]) === "common") cards.splice(i, 1); }
+  if (cards.length > 300) cards.length = 300;
+  return cards;
+}
+function witnessName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
 function mintMomentCard(g, m){
   if (!g || !m || !m.pid) return;
   const cards = loadCards();
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
-  let nm = "Fan"; try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: nm };
+  const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: rollEdition(rar) };
   cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
     const lid = g.id + "|" + m.pid + "|LEGENDARY";
-    if (!cards.some(c => c.id === lid)) cards.unshift(Object.assign({}, base, { id: lid, kind: "legendary", marketLabel: "Triple Crown", value: null, median: null }));
+    if (!cards.some(c => c.id === lid)) cards.unshift(Object.assign({}, base, { id: lid, kind: "legendary", rar: "legendary", edition: 1, marketLabel: "Triple Crown", value: null, median: null }));
   }
-  if (cards.length > 300){
-    for (let i = cards.length - 1; i >= 0 && cards.length > 300; i--){ if (cards[i].kind === "cross") cards.splice(i, 1); }
-    if (cards.length > 300) cards.length = 300;
-  }
-  saveCards(cards);
+  saveCards(capCards(cards));
+  updateCardsCount();
+}
+function classifyHighlight(headline){
+  const s = String(headline || "").toLowerCase();
+  if (/buzzer|game[- ]winner|game[- ]winning|walk[- ]off|at the horn/.test(s)) return { rar: "legendary", label: "Clutch" };
+  if (/dunk|slam|flush|alley-oop|poster/.test(s)) return { rar: "epic", label: "Dunk" };
+  if (/block|rejection|swat/.test(s)) return { rar: "rare", label: "Block" };
+  if (/steal|pickpocket|interception/.test(s)) return { rar: "rare", label: "Steal" };
+  if (/and-1|and one|three-point play/.test(s)) return { rar: "rare", label: "And-1" };
+  if (/3-pointer|trey|three|halfcourt|logo|deep/.test(s)) return { rar: "rare", label: "Three" };
+  return null;
+}
+function mintHighlightCard(g, it){
+  if (!g || !it || !it.id) return;
+  const cards = loadCards();
+  const id = g.id + "|hl|" + it.id;
+  if (cards.some(c => c.id === id)) return;
+  const rar = it.rar || "rare";
+  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: rollEdition(rar), headline: it.headline, mp4: it.mp4 || "" });
+  saveCards(capCards(cards));
   updateCardsCount();
 }
 function momentCardHTML(c){
-  const R = CARD_RARITY[c.kind] || CARD_RARITY.cross;
+  const R = CARD_RARITY[cardRar(c)] || CARD_RARITY.common;
   const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
+  const ed = editionLabel(c.edition);
   return `<div class="mcard" style="border-color:${R.color}55">
+    ${ed ? `<span class="mcard-ed" style="color:${R.color}">${ed}</span>` : ""}
+    ${c.thumb ? `<img class="mcard-thumb" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
     <div class="mcard-top">${c.head ? `<img class="mcard-face" src="${esc(c.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
       <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
-    <div class="mcard-big">${c.value != null ? esc(String(c.value)) : R.icon}</div>
+    ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
@@ -2375,16 +2446,36 @@ function renderCards(){
   const ce = document.getElementById("cardsCounts");
   if (ce){
     const counts = {};
-    cards.forEach(c => { counts[c.kind] = (counts[c.kind] || 0) + 1; });
+    cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
     ce.innerHTML = Object.keys(CARD_RARITY).map(k => `<span style="color:${CARD_RARITY[k].color};font-weight:800">${CARD_RARITY[k].icon} ${counts[k] || 0} ${CARD_RARITY[k].label}</span>`).join(" · ");
   }
-  if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, or 🏆 setting a vs-opponent high.</div>`;
+  if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
   updateCardsCount();
 }
 function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); }
 function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); }
+function openHighlight(id){
+  const it = _hlItems[id];
+  if (!it || !it.mp4) return;
+  const ov = document.getElementById("hlPlayer");
+  const v = document.getElementById("hlVideo");
+  const t = document.getElementById("hlTitle");
+  if (t) t.textContent = it.headline || "";
+  if (v){ v.src = it.mp4; try{ v.play(); }catch(e){} }
+  if (ov) ov.classList.remove("hidden");
+}
+function closeHighlight(){
+  const ov = document.getElementById("hlPlayer"); if (ov) ov.classList.add("hidden");
+  const v = document.getElementById("hlVideo");
+  if (v){ try{ v.pause(); }catch(e){} v.removeAttribute("src"); try{ v.load(); }catch(e){} }
+}
 document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
 document.getElementById("cardsClose")?.addEventListener("click", closeCards);
+document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
+document.getElementById("gameTicker")?.addEventListener("click", (e) => {
+  const el = e.target.closest && e.target.closest("[data-hl]");
+  if (el) openHighlight(el.dataset.hl);
+});
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
