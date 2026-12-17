@@ -1,17 +1,32 @@
 name: Build Android APK (sideload)
 
-# Manual cloud build for owners without a computer: Actions tab > Run workflow,
-# then download the congo-app-release-apk artifact from the finished run.
+# Automatic cloud build: runs on every push to main that touches the Congo app,
+# bumps the version, builds a signed APK and publishes it as a GitHub Release.
+# Obtainium on the phone watches the releases and prompts for updates.
 # Signing: set repo secrets UPLOAD_KEYSTORE_BASE64, UPLOAD_STORE_PASSWORD,
 # UPLOAD_KEY_PASSWORD (same secrets as the AAB workflow).
-# Without them this produces a DEBUG-signed APK that still installs for testing.
+# Without them the artifact is unsigned and no release is published.
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/player-props-board/**'
+      - '.github/workflows/build-apk.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: false
 
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    env:
+      HAS_UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v4
 
@@ -66,6 +81,8 @@ jobs:
           sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle
           cd "$GITHUB_WORKSPACE/mobile/player-props-board/android"
           chmod +x gradlew
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
+          sed -i "s/versionName \".*\"/versionName \"3.${{ github.run_number }}\"/" app/build.gradle
           ./gradlew :app:assembleRelease
 
       - uses: actions/upload-artifact@v4
@@ -73,3 +90,17 @@ jobs:
           name: congo-app-release-apk
           path: mobile/player-props-board/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
+
+      - name: Publish APK as GitHub Release
+        if: env.HAS_UPLOAD_KEYSTORE == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "congo-apk-${{ github.run_number }}" \
+            mobile/player-props-board/android/app/build/outputs/apk/release/*.apk \
+            --title "Congo APK ${{ github.run_number }}" \
+            --notes "Automatic sideload build. Install or update with Obtainium."
+
+      - name: Release skipped (no upload keystore)
+        if: env.HAS_UPLOAD_KEYSTORE != 'true'
+        run: echo "::warning::UPLOAD_KEYSTORE_BASE64 is not set - APK is unsigned and was not published as a release."
