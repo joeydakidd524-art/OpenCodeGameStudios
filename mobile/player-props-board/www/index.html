@@ -545,6 +545,34 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #profileSheet{position:fixed;inset:0;z-index:850;display:block;overflow-y:auto;background:#0a0e1a}
   #profileSheet.hidden{display:none}
   .profile-page{max-width:640px;margin:0 auto;padding:18px 16px 110px}
+  /* === Upgraded profile === */
+  .pf-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 55%);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 26px rgba(0,0,0,.4)}
+  .pf-hero .avatar-col{gap:6px}
+  .pf-hero .profile-avatar{width:64px;height:64px;box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
+  .pf-hero .profile-name{font-size:23px;background:linear-gradient(90deg,#eaf6ff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pf-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .pf-pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#a5f3fc}
+  .pf-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
+  .pf-tile{border-radius:16px;padding:12px 8px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(10,16,32,.8));border:1px solid var(--line);color:var(--txt);font:inherit;cursor:pointer}
+  .pf-tile b{display:block;font-size:20px}
+  .pf-tile em{display:block;font-style:normal;color:#67e8f9;font-weight:900;font-size:11px}
+  .pf-tile span{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-top:4px}
+  .pf-h{font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin:20px 2px 8px}
+  .pf-group{border-radius:18px;margin-top:8px;overflow:hidden;background:linear-gradient(180deg,rgba(13,21,38,.7),rgba(7,11,22,.55));border:1px solid var(--line)}
+  .pf-group[open]{border-color:rgba(103,210,255,.35)}
+  .pf-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:14px;font-weight:800;font-size:13.5px}
+  .pf-group>summary::-webkit-details-marker{display:none}
+  .pf-group>summary .pf-ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.25);font-size:14px;flex:0 0 auto}
+  .pf-group>summary .pf-cnt{margin-left:auto;font-size:10.5px;font-weight:800;color:#8ea6c8}
+  .pf-group>summary .pf-chv{color:#67e8f9;font-size:11px;transition:transform .2s}
+  .pf-group[open]>summary .pf-chv{transform:rotate(180deg)}
+  .pf-gbody{padding:0 14px 14px}
+  .pf-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.05);font-size:12.5px}
+  .pf-row:first-child{border-top:none}
+  .pf-row .pf-ric{font-size:14px}
+  .pf-row .pf-rt{flex:1;min-width:0}
+  .pf-row .pf-rs{font-size:10.5px;color:var(--mut);margin-top:2px}
+  .pf-foot{text-align:center;font-size:10.5px;color:#5b6b85;margin-top:18px;line-height:1.6}
   .profile-head{display:flex;gap:14px;align-items:flex-start}
   .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
@@ -1417,23 +1445,25 @@ try{
 </div>
 <div id="profileSheet" class="hidden">
   <div class="profile-page">
-    <div class="profile-head">
-      <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap to change</div><div id="friendCount" class="small" style="text-align:center;margin-top:6px;font-weight:700">👥 0 friends</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
+    <div class="pf-hero">
+      <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
       <div style="flex:1;min-width:0">
         <div id="profileName" class="profile-name">Fan</div>
         <div id="profileSince" class="small"></div>
-        <div id="perfStats" class="small" style="opacity:.75"></div>
         <div id="profileBioLine" class="small" style="margin-top:3px;line-height:1.4"></div>
+        <div class="pf-pills"><span class="pf-pill" id="friendCount">👥 0 friends</span></div>
       </div>
     </div>
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
-    <div class="profile-sec-title" style="margin-top:22px">🃏 Cards &amp; trades</div>
-    <div style="display:flex;gap:8px">
-      <button id="profCardsBtn" type="button" class="pickbtn" style="flex:1">🃏 My Cards (<span id="profCardsN">0</span>)</button>
-      <button id="profTradesBtn" type="button" class="pickbtn" style="flex:1">🔄 Trades<span id="profTradesN"></span></button>
+
+    <div class="pf-tiles">
+      <button id="profCardsBtn" type="button" class="pf-tile"><b>🃏</b><em id="profCardsN">0</em><span>My Cards</span></button>
+      <button id="profTradesBtn" type="button" class="pf-tile"><b>🔄</b><em id="profTradesN">0</em><span>Trades</span></button>
+      <button id="profFriendsTile" type="button" class="pf-tile"><b>👥</b><em id="profFriendsN">0</em><span>Friends</span></button>
     </div>
-    <div class="profile-sec">
-      <div class="profile-sec-title" data-i18n="favPlayer">⭐ Favorite player</div>
+
+    <div class="pf-h" data-i18n="favPlayer">⭐ Favorite player</div>
+    <div class="profile-sec" style="margin-top:0">
       <div id="favPlayerCurrent" class="fav-slots" style="margin-bottom:8px"></div>
       <div id="favPlayerNote" class="small" style="color:#fda4af;min-height:16px"></div>
       <button type="button" id="favPlayerToggle" class="pickbtn" style="width:100%" data-i18n="findFavPlayers">🔍 Find favorite players</button>
@@ -1443,40 +1473,63 @@ try{
         <div id="favPlayerList" class="fav-list"></div>
       </div>
     </div>
-    <div class="profile-sec-title" style="margin-top:22px">📚 Odds comparison key</div>
-    <div id="oddsKeyBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Optional: get a free key at <b>the-odds-api.com</b> (Starter plan — 500 credits/month, no card, key arrives by email), paste it here, and CONGO compares live per-book lines against your medians on every row and in the bet slip. Stored only on this device; your own key means your own quota. Without a key, boards show CONGO medians only.</div>
-    <div class="profile-sec-title" style="margin-top:22px">👥 Friends</div>
-    <div id="friendsBox"></div>
-    <div id="suggestionsBox" class="small" style="margin-top:6px;line-height:1.5"></div>
-    <div class="profile-sec-title" style="margin-top:22px">🌐 <span data-i18n="langLabel">Language</span></div>
-    <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language"></select>
-    <div class="profile-sec-title" style="margin-top:22px">🎨 Seasonal theme</div>
-    <div class="season-toggle">
-      <div>
-        <div id="seasonThemeLabel" class="small" style="font-weight:700;color:var(--txt)">Automatic seasonal theme</div>
-        <div class="small" style="margin-top:4px;line-height:1.45">Auto-switches for US seasons and holidays (Christmas, Halloween, July 4, and more).</div>
+
+    <div class="pf-h">⚙️ Settings</div>
+
+    <details class="pf-group">
+      <summary><span class="pf-ic">🎨</span>Appearance &amp; language<span class="pf-cnt" id="pfAppearanceCnt"></span><span class="pf-chv">▾</span></summary>
+      <div class="pf-gbody">
+        <div class="pf-row"><span class="pf-ric">🌐</span><div class="pf-rt"><div data-i18n="langLabel">Language</div><div class="pf-rs">Applies everywhere in the app</div></div>
+          <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language" style="flex:0 0 auto;max-width:150px"></select>
+        </div>
+        <div class="pf-row"><span class="pf-ric">🍂</span><div class="pf-rt"><div id="seasonThemeLabel">Seasonal theme</div><div class="pf-rs">US seasons &amp; holidays (Christmas, Halloween, July 4…)</div></div>
+          <button type="button" id="seasonThemeSwitch" class="season-switch on" role="switch" aria-checked="true" aria-label="Seasonal theme"></button>
+        </div>
       </div>
-      <button type="button" id="seasonThemeSwitch" class="season-switch on" role="switch" aria-checked="true" aria-label="Seasonal theme"></button>
-    </div>
-    <div class="profile-bottom-actions">
-      <button id="profTerms" class="pickbtn" style="flex:1;padding:0 14px" data-i18n="termsWord">Terms &amp; Conditions</button>
-      <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px" data-i18n="privacyWord">Privacy</button>
-      <button id="profLogout" class="logout-btn" style="flex:1" data-i18n="logoutBtn">🚪 Log out</button>
-    </div>
-    <div class="profile-sec-title" style="margin-top:22px">💾 Backup &amp; Restore</div>
-    <button id="profBackup" type="button" class="pickbtn" style="width:100%">📤 Back up my profile</button>
-    <button id="profRestore" type="button" class="pickbtn" style="width:100%;margin-top:8px">📥 Restore from backup</button>
-    <div class="small" style="margin-top:6px;line-height:1.45">Save a backup before uninstalling or switching phones. It includes your name, password hash, favorites, balance, badges and chats — keep it private.</div>
-    <button id="profErase" type="button" class="pickbtn" style="width:100%;margin-top:8px">Erase my local data</button>
-    <div id="eraseConfirm" class="hidden" style="margin-top:10px;background:#2a1215;border:1px solid rgba(248,113,113,.5);border-radius:14px;padding:12px">
-      <div style="font-weight:800;line-height:1.45">Are you sure you want to erase your data?</div>
-      <div class="small" style="margin-top:6px;line-height:1.5">This permanently deletes everything stored on this device — your account, balance, badges, favorites, friends and settings. This can't be undone.</div>
-      <div style="display:flex;gap:8px;margin-top:10px">
-        <button id="eraseYes" type="button" class="logout-btn" style="flex:1">Yes, erase everything</button>
-        <button id="eraseNo" type="button" class="pickbtn" style="flex:1">No, keep my data</button>
+    </details>
+
+    <details class="pf-group" id="pfGroupSocial">
+      <summary><span class="pf-ic">👥</span>Social<span class="pf-cnt">Friends</span><span class="pf-chv">▾</span></summary>
+      <div class="pf-gbody">
+        <div id="friendsBox"></div>
+        <div id="suggestionsBox" class="small" style="margin-top:6px;line-height:1.5"></div>
       </div>
-    </div>
+    </details>
+
+    <details class="pf-group">
+      <summary><span class="pf-ic">🔑</span>Data &amp; keys<span class="pf-cnt" id="pfOddsCnt"></span><span class="pf-chv">▾</span></summary>
+      <div class="pf-gbody">
+        <div class="pf-row"><span class="pf-ric">📚</span><div class="pf-rt"><div>Odds comparison key</div><div class="pf-rs">Optional · the-odds-api.com · stored on this device only</div></div></div>
+        <div id="oddsKeyBox"></div>
+        <div class="pf-row" style="margin-top:6px"><span class="pf-ric">💾</span><div class="pf-rt"><div>Backup &amp; restore</div><div class="pf-rs">Includes your name, favorites, badges and chats — keep it private</div></div></div>
+        <button id="profBackup" type="button" class="pickbtn" style="width:100%">📤 Back up my profile</button>
+        <button id="profRestore" type="button" class="pickbtn" style="width:100%;margin-top:8px">📥 Restore from backup</button>
+      </div>
+    </details>
+
+    <details class="pf-group">
+      <summary><span class="pf-ic">ℹ️</span>About &amp; legal<span class="pf-cnt" id="pfAboutCnt">CONGO</span><span class="pf-chv">▾</span></summary>
+      <div class="pf-gbody">
+        <div class="pf-row" style="cursor:pointer" id="profTerms"><span class="pf-ric">📄</span><div class="pf-rt"><div data-i18n="termsWord">Terms &amp; Conditions</div></div><span style="opacity:.5">›</span></div>
+        <div class="pf-row" style="cursor:pointer" id="profPrivacy"><span class="pf-ric">🔒</span><div class="pf-rt"><div data-i18n="privacyWord">Privacy</div></div><span style="opacity:.5">›</span></div>
+        <div class="pf-row"><span class="pf-ric">🛠️</span><div class="pf-rt"><div>Diagnostics</div><div class="pf-rs" id="perfStats"></div></div></div>
+        <div class="pf-row"><span class="pf-ric">🗑️</span><div class="pf-rt"><div style="color:#fda4af">Erase my local data</div><div class="pf-rs">Permanently deletes everything on this device</div></div>
+          <button id="profErase" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 12px;min-height:34px;color:#fda4af;border-color:rgba(248,113,113,.45)">Erase</button>
+        </div>
+        <div id="eraseConfirm" class="hidden" style="margin-top:10px;background:#2a1215;border:1px solid rgba(248,113,113,.5);border-radius:14px;padding:12px">
+          <div style="font-weight:800;line-height:1.45">Are you sure you want to erase your data?</div>
+          <div class="small" style="margin-top:6px;line-height:1.5">This permanently deletes everything stored on this device — your account, balance, badges, favorites, friends and settings. This can't be undone.</div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button id="eraseYes" type="button" class="logout-btn" style="flex:1">Yes, erase everything</button>
+            <button id="eraseNo" type="button" class="pickbtn" style="flex:1">No, keep my data</button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <button id="profLogout" class="logout-btn" type="button" style="width:100%;margin-top:14px" data-i18n="logoutBtn">🚪 Log out</button>
+
+    <div class="pf-foot">CONGO · stats only, no server accounts<br>Your data stays on this device</div>
   </div>
 </div>
 <div id="gamesSheet" class="hidden">
@@ -3524,7 +3577,7 @@ function peerCardsSheetOpen(){ const s = document.getElementById("peerCardsSheet
 function pendingTradesIn(){ const inn = loadTradesIn(); return Object.values(inn).filter(x => x && x.status === "pending").length; }
 function updateTradeBadges(){
   const n = pendingTradesIn();
-  const el = document.getElementById("profTradesN"); if (el) el.textContent = n ? " (" + n + ")" : "";
+  const el = document.getElementById("profTradesN"); if (el) el.textContent = String(n);
   const ce = document.getElementById("profCardsN"); if (ce) ce.textContent = loadCards().length;
 }
 function cardRarOf(x){ return CARD_RARITY[x.rar || x.r] || CARD_RARITY.common; }
@@ -3647,6 +3700,10 @@ try{
   });
   document.getElementById("tradeClose")?.addEventListener("click", closeTradeSheet);
   document.getElementById("peerCardsClose")?.addEventListener("click", closePeerCards);
+  document.getElementById("profFriendsTile")?.addEventListener("click", () => {
+    const grp = document.getElementById("pfGroupSocial");
+    if (grp){ grp.open = true; try{ grp.scrollIntoView({ behavior: "smooth", block: "start" }); }catch(e){} }
+  });
   document.getElementById("profCardsBtn")?.addEventListener("click", () => { openCards(); updateTradeBadges(); });
   document.getElementById("profTradesBtn")?.addEventListener("click", () => openTradeSheet());
   document.getElementById("userProfileTrade")?.addEventListener("click", (e) => {
@@ -9240,6 +9297,23 @@ function startPerfMeter(){
   };
   _perfRaf = requestAnimationFrame(tick);
 }
+function updateProfileSummaries(){
+  try{
+    const ac = document.getElementById("pfAppearanceCnt");
+    if (ac){
+      const langName = (typeof LANGS !== "undefined" && LANGS[_lang] && LANGS[_lang].name) || "English";
+      let sOn = true;
+      try{ sOn = localStorage.getItem("pb_season_theme_v1") !== "off"; }catch(e){}
+      ac.textContent = langName + " · Seasonal " + (sOn ? "on" : "off");
+    }
+    const ok = document.getElementById("pfOddsCnt");
+    if (ok){ let has = ""; try{ has = localStorage.getItem("pb_odds_key") || ""; }catch(e){} ok.textContent = has ? "Odds key set" : "Odds key off"; }
+    const ab = document.getElementById("pfAboutCnt");
+    if (ab){ try{ ab.textContent = "CONGO b" + APP_BUILD; }catch(e){ ab.textContent = "CONGO"; } }
+    const fn = document.getElementById("profFriendsN");
+    if (fn){ try{ fn.textContent = String(loadFriendsData().friends.length); }catch(e){} }
+  }catch(e){}
+}
 function showProfile(){
   profSport = cur;
   profPlayerSport = cur;
@@ -9259,6 +9333,7 @@ function showProfile(){
   const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
   renderProfileFavs(); renderProfileAbout(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
+  updateProfileSummaries();
   startPerfMeter();
 }
 function adsBridge(){ try{ return window.CongoNative || null; }catch(e){ return null; } }
@@ -9939,6 +10014,7 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
     if (!sw) return;
     var on = seasonEnabled();
     setSeasonEnabled(!on);
+    updateProfileSummaries();
   });
 })();
 </script>
