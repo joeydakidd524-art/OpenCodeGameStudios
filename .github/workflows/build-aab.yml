@@ -26,6 +26,8 @@ concurrency:
 jobs:
   bundle:
     runs-on: ubuntu-latest
+    env:
+      HAS_PLAY_KEY: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON != '' }}
     steps:
       - uses: actions/checkout@v7
 
@@ -93,3 +95,17 @@ jobs:
           name: congo-app-release-aab
           path: mobile/player-props-board/android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
+
+      - name: Upload to Play (internal testing)
+        if: env.HAS_PLAY_KEY == 'true' && github.event_name != 'pull_request'
+        uses: r0adkll/upload-google-play@v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: com.congoappdev.app
+          releaseFiles: mobile/player-props-board/android/app/build/outputs/bundle/release/*.aab
+          track: internal
+          status: completed
+
+      - name: Play upload skipped (no service account)
+        if: env.HAS_PLAY_KEY != 'true'
+        run: echo "::notice::PLAY_SERVICE_ACCOUNT_JSON is not set - AAB was built but not uploaded to Play (see docs/CLOUD_AAB_BUILD.md)."

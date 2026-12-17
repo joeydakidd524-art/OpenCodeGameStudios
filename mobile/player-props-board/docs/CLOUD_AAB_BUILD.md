@@ -41,10 +41,10 @@ GitHub Actions can build it in the cloud — you only need your phone browser.
 
 Notes:
 
-- The bundle’s `versionCode`/`versionName` come from
-  `android/app/build.gradle`. Bump them before each Play release (and keep
-  the sideload builder’s version in step). Play rejects uploads whose
-  versionCode is not higher than the previous upload.
+- The bundle’s `versionCode`/`versionName` are bumped automatically by the
+  workflow (`1000 + run number` / `3.<run number>`). Play rejects uploads
+  whose versionCode is not higher than the previous upload, so keep the
+  automatic bump when editing the workflow.
 - Without the secrets above, the workflow still builds an **unsigned**
   bundle (named `app-release-unsigned.aab`) — Play will reject it. That’s
   only useful as a build smoke test.
@@ -57,3 +57,26 @@ Notes:
   signing secrets apply), a GitHub Codespace from your phone browser, or a
   freelance Android developer. Avoid random “APK-to-AAB converter” websites
   and never upload your keystore to one.
+
+## Automatic upload to Play (internal testing)
+
+`build-aab.yml` uploads every built bundle to the **internal testing** track
+automatically (on pushes to main, not on PRs) once the
+`PLAY_SERVICE_ACCOUNT_JSON` secret exists. Without it the bundle is only
+uploaded as a workflow artifact.
+
+One-time setup:
+
+1. Play Console → **Setup → API access** → link (or create) a Google Cloud project.
+2. In that Cloud project create a **service account**
+   (Google Cloud Console → IAM & Admin → Service accounts), then create a
+   **JSON key** for it and download the file.
+3. Play Console → **Users and permissions → Invite new users** → paste the
+   service account email → App permissions: CONGO → check
+   **Release to testing tracks** (and “View app information”). Invite.
+4. GitHub repo → **Settings → Secrets and variables → Actions → New repository
+   secret**: name `PLAY_SERVICE_ACCOUNT_JSON`, value = the downloaded JSON file.
+5. Push to main (or run the workflow manually). The build appears on the
+   internal testing track; testers install it from the Play opt-in link.
+
+Keep the JSON key secret - it can publish releases to your Play app.
