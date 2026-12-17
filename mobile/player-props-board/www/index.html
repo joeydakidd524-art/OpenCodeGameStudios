@@ -1090,6 +1090,24 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-tiers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .vault-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(17,26,46,.6);border:1px solid rgba(255,255,255,.07);font-size:13px}
   .vault-card{transition:transform .15s ease}
+  .vault-world{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;padding:10px 12px;border-radius:14px;border:1px solid var(--wc,rgba(167,139,250,.35));background:linear-gradient(160deg,rgba(167,139,250,.12),rgba(10,16,32,.8));font-weight:900;font-size:13px}
+  .vault-world em{font-style:normal;font-size:10.5px;font-weight:600;opacity:.7}
+  .vault-pack{margin-top:10px;padding:12px;border-radius:16px;background:linear-gradient(160deg,rgba(251,191,36,.10),rgba(10,16,32,.85));border:1px solid rgba(251,191,36,.3)}
+  .pack-emoji{font-size:26px;filter:drop-shadow(0 0 10px rgba(251,191,36,.45))}
+  .pack-reveal{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px}
+  .pack-flip{animation:packFlip .5s ease-out both}
+  @keyframes packFlip{0%{transform:rotateY(90deg) scale(.8);opacity:0}60%{transform:rotateY(-8deg) scale(1.03);opacity:1}100%{transform:rotateY(0) scale(1)}}
+  .vault-set{display:flex;align-items:center;gap:10px;margin-top:8px}
+  .vault-set-name{flex:1;min-width:0;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .vault-set-bar{flex:0 0 84px;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+  .vault-set-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+  .vault-set-n{flex:0 0 auto;font-size:10.5px;font-weight:800;opacity:.75}
+  .vault-card-wrap{position:relative}
+  .vault-pin{position:absolute;top:-6px;right:-4px;z-index:3;border-radius:50%;width:26px;height:26px;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.92);font-size:12px;line-height:1;cursor:pointer}
+  .vault-pin.on{background:linear-gradient(135deg,#22d3ee,#a78bfa);border-color:transparent;box-shadow:0 0 10px rgba(34,211,238,.6)}
+  .showcase-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .showcase-slot{flex:1 1 30%;min-width:90px}
+  .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
   @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
   #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)}
   .trade-page{max-width:640px;margin:0 auto;padding:0 16px}
@@ -1502,6 +1520,7 @@ try{
       </div>
     </div>
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
+    <div id="showcaseRow" class="showcase-row hidden"></div>
 
     <div class="pf-tiles">
       <button id="profCardsBtn" type="button" class="pf-tile"><b>🃏</b><em id="profCardsN">0</em><span>My Cards</span></button>
@@ -3033,6 +3052,7 @@ async function pollGameTicker(){
         renderGameTicker();
       }
     }catch(e){}
+    try{ if (_gameRoom){ const _pk = loadPacks(); if (Date.now() - (_pk.lastEarn || 0) > PACK_EARN_MS) grantPackToken("watching live"); } }catch(e){}
     const done = !!(hcomp && hcomp.status && hcomp.status.type && hcomp.status.type.completed);
     if (done && _tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   } finally { _tickerBusy = false; }
@@ -3072,7 +3092,13 @@ function rollCardStyle(){
 function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
-function updateCardsCount(){ const cnt = loadCards().length; const n = document.getElementById("omCardsN"); if (n) n.textContent = cnt; const p = document.getElementById("profCardsN"); if (p) p.textContent = cnt; }
+let _lastCardCount = -1;
+function updateCardsCount(){
+  const cnt = loadCards().length;
+  const n = document.getElementById("omCardsN"); if (n) n.textContent = cnt;
+  const p = document.getElementById("profCardsN"); if (p) p.textContent = cnt;
+  if (cnt !== _lastCardCount){ _lastCardCount = cnt; try{ checkSets(); }catch(e){} }
+}
 function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Deterministic edition size so every device agrees on the same card.
    Keep in sync with tools/editions-registry.mjs. */
@@ -3610,7 +3636,7 @@ function mintMomentCard(g, m){
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
   const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle() };
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
   cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
@@ -3657,7 +3683,7 @@ function mintPlayCard(g, it){
   cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: it.athleteId || "", playerName: it.playerName || "Live moment", head: it.head || "", thumb: "", market: "", marketLabel: "Live moment · " + (it.label || "Play"), value: null, median: null,
     game: { home: g.home.abbr, away: g.away.abbr, date: g.date, awayScore: it.awayScore, homeScore: it.homeScore },
     snap: { text: it.text || "", clock: it.clock || "", period: it.period || "" },
-    witness: witnessName(), kind: "play", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle() });
+    witness: witnessName(), kind: "play", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -3667,7 +3693,7 @@ function mintHighlightCard(g, it){
   const id = g.id + "|hl|" + it.id;
   if (cards.some(c => c.id === id)) return;
   const rar = it.rar || "rare";
-  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), headline: it.headline, mp4: it.mp4 || "" });
+  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), headline: it.headline, mp4: it.mp4 || "", season: currentSeasonTag() || undefined });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -3758,6 +3784,7 @@ function momentCardHTML(c){
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
+    ${c.season ? `<div class="mcard-season" style="color:${seasonSkinOf(c.season).color}">${seasonSkinOf(c.season).icon} ${esc(seasonSkinOf(c.season).label)} edition</div>` : ""}
     ${editionRegistryHTML(c)}
   </div>`;
 }
@@ -5787,12 +5814,31 @@ function renderOracleVault(){
   const tiers = ["common","rare","epic","legendary"].map(r => {
     const R = CARD_RARITY[r] || CARD_RARITY.common;
     const next = nextOf[r];
+    const can = (counts[r] || 0) >= 5 && !!next;
     return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0}</div>
-      <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${(counts[r] || 0) < 5 || !next ? ";opacity:.4" : ""}" data-tradeup="${r}"${(counts[r] || 0) < 5 || !next ? " disabled" : ""}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
+      <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
   }).join("");
-  el.innerHTML = `<div class="small" style="margin-top:10px;line-height:1.5">Your collection (${cards.length}). Touch a card to tilt it; trade up 5 cards of a tier for one of the next tier.</div>
+  const pk = loadPacks();
+  const world = seasonSkinOf(currentSeasonTag());
+  const seasonOn = !!currentSeasonTag();
+  const sets = cardSets();
+  const showcase = loadShowcase();
+  el.innerHTML = `<div class="vault-world" style="--wc:${world.color}"><span>${world.icon} ${esc(world.label)} world</span><em>${seasonOn ? "cards minted now join the " + esc(world.label) + " set" : "no seasonal world active - set a holiday date to see one"}</em></div>
+    <div class="vault-pack">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="pack-emoji">🎁</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div></div>
+        <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
+      </div>
+      ${packRevealHTML()}
+    </div>
+    <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
+    ${sets.length ? sets.map(s => `<div class="vault-set"><div class="vault-set-name">${esc(s.label)}</div><div class="vault-set-bar"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div class="vault-set-n">${s.have}/${s.need}</div></div>`).join("") : `<div class="small" style="margin-top:6px;opacity:.75">Collect more cards to form sets.</div>`}
+    <div class="profile-sec-title" style="margin-top:18px">⇪ Trade-up</div>
     <div class="vault-tiers">${tiers}</div>
-    <div class="cards-grid" style="margin-top:12px">${cards.slice(0, 30).map(c => `<div class="vault-card">${momentCardHTML(c)}</div>`).join("") || `<div class="small">No cards yet - join a live table to collect moments.</div>`}</div>`;
+    <div class="profile-sec-title" style="margin-top:18px">📌 Showcase (${showcase.length}/3)</div>
+    <div class="small" style="margin-top:4px;opacity:.75;line-height:1.45">Pinned cards appear on your profile and when others open your card in chat.</div>
+    <div class="cards-grid" style="margin-top:12px">${cards.slice(0, 30).map(c => `<div class="vault-card-wrap"><div class="vault-card">${momentCardHTML(c)}</div><button type="button" class="vault-pin${showcase.includes(c.id) ? " on" : ""}" data-pin="${esc(c.id)}" aria-label="Pin to showcase">📌</button></div>`).join("") || `<div class="small">No cards yet - join a live table to collect moments.</div>`}</div>`;
 }
 function doTradeUp(rar){
   const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
@@ -5812,6 +5858,128 @@ function doTradeUp(rar){
   showToast("⇪ Trade-up: " + ((CARD_RARITY[nextRar] || {}).label) + " card" + (sty ? " · " + ((CARD_STYLES[sty] || {}).label) : ""));
 }
 
+/* --- Card economy: packs, sets, showcase, seasonal worlds --- */
+const PACK_SIZE = 3, PACK_CAP = 9, PACK_EARN_MS = 20 * 60000;
+const SEASON_WORLDS = {
+  winter: { label: "Frost", icon: "❄️", color: "#7dd3fc" },
+  christmas: { label: "Yuletide", icon: "🎄", color: "#f87171" },
+  newyear: { label: "Midnight", icon: "🎆", color: "#fbbf24" },
+  valentine: { label: "Sweetheart", icon: "💘", color: "#fb7185" },
+  stpatricks: { label: "Clover", icon: "☘️", color: "#4ade80" },
+  easter: { label: "Spring Egg", icon: "🐣", color: "#c4b5fd" },
+  spring: { label: "Bloom", icon: "🌸", color: "#86efac" },
+  summer: { label: "Sunburst", icon: "☀️", color: "#fcd34d" },
+  july4: { label: "Liberty", icon: "🎇", color: "#60a5fa" },
+  fall: { label: "Harvest", icon: "🍂", color: "#fb923c" },
+  halloween: { label: "Haunted", icon: "🎃", color: "#f97316" },
+  thanksgiving: { label: "Feast", icon: "🦃", color: "#f59e0b" }
+};
+function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
+function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
+function loadPacks(){
+  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0 }; }catch(e){}
+  return { tokens: 0, opened: 0, lastEarn: 0 };
+}
+function savePacks(d){ try{ lsSetWithEviction("pb_packs_v1", JSON.stringify(d)); }catch(e){} }
+function grantPackToken(why){
+  const d = loadPacks();
+  if (d.tokens >= PACK_CAP) return false;
+  d.tokens += 1; d.lastEarn = Date.now(); savePacks(d);
+  congoHaptic(15); congoBeep(700, 0.1);
+  showToast("🎁 Pack token earned" + (why ? " · " + why : "") + " (" + d.tokens + ")");
+  if (_oracleSec === "vault") renderOracleVault();
+  return true;
+}
+function packRarityRoll(){
+  const roll = Math.random();
+  if (roll < 0.03) return "legendary";
+  if (roll < 0.15) return "epic";
+  if (roll < 0.45) return "rare";
+  return "common";
+}
+function makePackCard(i){
+  const rows = rowsCache || [];
+  const r = rows.length ? rows[Math.floor(Math.random() * rows.length)] : null;
+  const rar = packRarityRoll();
+  const id = "pack|" + Date.now() + "|" + i + "|" + Math.random().toString(36).slice(2, 7);
+  return { id: id, ts: Date.now(), sport: cur, eventId: (r && r.eventId) || "", playerId: (r && String(r.id)) || "",
+    playerName: (r && r.name) || "Pack pull", head: (r && r.headshot) || "", market: (r && r.market) || "",
+    marketLabel: (r && r.marketLabel) || "Pack pull", value: r ? r.vsOppAvg : null, median: r ? r.medianLine : null,
+    game: (r && r.nextGame) ? { home: r.nextGame.opp || "", away: r.team || "", date: r.nextGame.date || "" } : {},
+    witness: witnessName(), kind: "pack", rar: rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
+}
+let _lastPack = [];
+function openPack(){
+  const d = loadPacks();
+  if (d.tokens < 1){ showToast("No pack tokens yet - stay in a live room to earn one"); return; }
+  d.tokens -= 1; d.opened += 1; savePacks(d);
+  const pulled = [];
+  for (let i = 0; i < PACK_SIZE; i++) pulled.push(makePackCard(i));
+  const cards = loadCards();
+  pulled.slice().reverse().forEach(c => cards.unshift(c));
+  saveCards(capCards(cards));
+  updateCardsCount();
+  _lastPack = pulled;
+  congoHaptic([15, 50, 15]); congoBeep(660, 0.1);
+  setTimeout(() => congoBeep(880, 0.12), 130);
+  setTimeout(() => congoBeep(1100, 0.16), 260);
+  pulled.forEach(c => { try{ publishCardClaim(c.id, c.rar); }catch(e){} });
+  renderOracleVault();
+}
+function loadShowcase(){ try{ const a = JSON.parse(localStorage.getItem("pb_showcase_v1") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string").slice(0, 3) : []; }catch(e){ return []; } }
+function saveShowcase(a){ try{ localStorage.setItem("pb_showcase_v1", JSON.stringify(a.slice(0, 3))); }catch(e){} }
+function myShowcasePub(){
+  const cards = loadCards(); const ids = loadShowcase();
+  return ids.map(id => cards.find(c => c.id === id)).filter(Boolean).map(cmpCard);
+}
+function toggleShowcase(id){
+  const a = loadShowcase(); const i = a.indexOf(id);
+  if (i >= 0) a.splice(i, 1);
+  else { if (a.length >= 3) a.shift(); a.push(id); }
+  saveShowcase(a); renderOracleVault();
+  showToast(i >= 0 ? "Unpinned from showcase" : "📌 Pinned to showcase (" + a.length + "/3)");
+}
+function cardSetKey(c){
+  if (!c) return "";
+  if (c.season) return "season|" + c.season;
+  if (c.eventId) return "game|" + c.eventId;
+  if (c.playerId) return "player|" + c.playerId;
+  return "";
+}
+function cardSets(){
+  const cards = loadCards();
+  const map = new Map();
+  cards.forEach(c => {
+    const k = cardSetKey(c);
+    if (!k) return;
+    const s = map.get(k) || { key: k, cards: [] };
+    s.cards.push(c);
+    map.set(k, s);
+  });
+  map.forEach(s => {
+    const bits = s.key.split("|");
+    const type = bits[0], val = bits.slice(1).join("|");
+    if (type === "season"){ const w = seasonSkinOf(val); s.label = w.icon + " " + w.label + " world"; s.need = 5; }
+    else if (type === "game"){ const c0 = s.cards[0] || {}; const gm = c0.game || {}; s.label = "🏟️ " + (gm.away || "") + " @ " + (gm.home || "") + " · " + fmtDate(gm.date || c0.ts); s.need = 5; }
+    else { const c0 = s.cards[0] || {}; s.label = "👤 " + (c0.playerName || "Player") + " markets"; s.need = Math.max(3, Math.min(7, new Set(s.cards.map(c => c.market).filter(Boolean)).size + 1)); }
+    s.have = type === "player" ? new Set(s.cards.map(c => c.market).filter(Boolean)).size : s.cards.length;
+    s.pct = Math.min(1, s.have / Math.max(1, s.need));
+  });
+  return [...map.values()].filter(s => s.cards.length >= 2).sort((a,b) => b.pct - a.pct || b.cards.length - a.cards.length).slice(0, 8);
+}
+function checkSets(){
+  const done = loadJsonObj("pb_sets_done_v1");
+  let changed = false;
+  cardSets().forEach(s => {
+    if (s.pct >= 1 && !done[s.key]){ done[s.key] = Date.now(); changed = true; grantPackToken("set complete: " + s.label); }
+  });
+  if (changed) saveJsonObj("pb_sets_done_v1", done);
+}
+function packRevealHTML(){
+  if (!_lastPack.length) return "";
+  return `<div class="pack-reveal">${_lastPack.map((c, i) => `<div class="pack-flip" style="animation-delay:${i * 140}ms">${momentCardHTML(c)}</div>`).join("")}</div>`;
+}
+
 /* --- Oracle wiring --- */
 try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
@@ -5828,6 +5996,8 @@ try{
     if (t.closest("#oracleSend")){ oracleAskNow(); return; }
     if (t.closest("#simRun")){ renderOracleSim(); return; }
     const tu = t.closest("[data-tradeup]"); if (tu){ doTradeUp(tu.dataset.tradeup); return; }
+    if (t.closest("[data-openpack]")){ openPack(); return; }
+    const pin = t.closest("[data-pin]"); if (pin){ toggleShowcase(pin.dataset.pin); return; }
   });
   document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
     if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
@@ -5994,7 +6164,7 @@ function enqueueRemoteMsg(key, payload){
           if (thread.some(x => x.id === payload.id)) return;
           if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
-          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined, image: (payload.image && typeof payload.image === "object" && CHAT_IMG_URL_RE.test(String(payload.image.url || ""))) ? { url: String(payload.image.url).slice(0, 300), w: Math.min(4000, Math.max(0, Number(payload.image.w) || 0)), h: Math.min(4000, Math.max(0, Number(payload.image.h) || 0)), ts: isFinite(payload.image.ts) ? Number(payload.image.ts) : Date.now() } : undefined });
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined, showcase: Array.isArray(payload.showcase) ? payload.showcase.slice(0, 3) : undefined, image: (payload.image && typeof payload.image === "object" && CHAT_IMG_URL_RE.test(String(payload.image.url || ""))) ? { url: String(payload.image.url).slice(0, 300), w: Math.min(4000, Math.max(0, Number(payload.image.w) || 0)), h: Math.min(4000, Math.max(0, Number(payload.image.h) || 0)), ts: isFinite(payload.image.ts) ? Number(payload.image.ts) : Date.now() } : undefined });
         }catch(e){}
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -7819,13 +7989,15 @@ function sendChat(){
   const msgTs = Date.now();
   let _myBio = "";
   try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){}
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  let _myShowcase = [];
+  try{ _myShowcase = myShowcasePub(); }catch(e){ _myShowcase = []; }
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, showcase: _myShowcase.length ? _myShowcase : undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
   inp.value = "";
   renderMsgs();
-  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, badges: msg.badges, psaEd: msg.psaEd });
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: msg.text, ts: msg.ts, replyTo: msg.replyTo, premium: msg.premium, bio: msg.bio, badges: msg.badges, psaEd: msg.psaEd, showcase: msg.showcase });
   sendPresence(false);
   clearChatReply();
 }
@@ -8162,6 +8334,7 @@ function upsertKnownUser(dev, f){
     if (f.name) cur.name = String(f.name).slice(0, 24);
     if (typeof f.bio === "string") cur.bio = f.bio.slice(0, 100);
     if (Array.isArray(f.badges)) cur.badges = f.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8);
+    if (Array.isArray(f.showcase)) cur.showcase = f.showcase.slice(0, 3);
     if (isFinite(f.psaEd)) cur.psaEd = Number(f.psaEd);
     cur.ts = Date.now();
     ku[dev] = cur;
@@ -8172,17 +8345,17 @@ function upsertKnownUser(dev, f){
 }
 function openUserProfile(dev){
   const ku = loadKnownUsers()[dev] || {};
-  let name = ku.name || "Fan", bio = ku.bio || "", badges = Array.isArray(ku.badges) ? ku.badges : [], psaEd = isFinite(ku.psaEd) ? Number(ku.psaEd) : 0;
+  let name = ku.name || "Fan", bio = ku.bio || "", badges = Array.isArray(ku.badges) ? ku.badges : [], psaEd = isFinite(ku.psaEd) ? Number(ku.psaEd) : 0, showcase = Array.isArray(ku.showcase) ? ku.showcase : [];
   try{
     const th = (loadComments()[chatKeyNow] || []);
-    for (let i = th.length - 1; i >= 0; i--){ const mm = th[i]; if (mm.device === dev){ name = mm.name || name; if (mm.bio) bio = mm.bio; if (Array.isArray(mm.badges) && mm.badges.length) badges = mm.badges; if (isFinite(mm.psaEd)) psaEd = Number(mm.psaEd); break; } }
+    for (let i = th.length - 1; i >= 0; i--){ const mm = th[i]; if (mm.device === dev){ name = mm.name || name; if (mm.bio) bio = mm.bio; if (Array.isArray(mm.badges) && mm.badges.length) badges = mm.badges; if (isFinite(mm.psaEd)) psaEd = Number(mm.psaEd); if (Array.isArray(mm.showcase) && mm.showcase.length) showcase = mm.showcase; break; } }
   }catch(e){}
   const did = deviceId();
   const initial = esc((name || "F").trim().charAt(0).toUpperCase() || "F");
   const badgeHtml = badges.length ? `<div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:8px">${badges.map(bid => { const it = PREMIUM_ITEMS.find(x => x.id === bid); return it ? `<span title="${esc(it.name)}">${premiumSvg(bid, 30)}</span>` : ""; }).join("")}</div>` : `<div class="small" style="margin-top:6px">No badges yet</div>`;
   const psaLine = psaEd ? `<div class="small" style="color:#fcd34d;font-weight:800;margin-top:4px">🏅 PSA 10 Edition #${psaEd} of 10</div>` : "";
   const body = document.getElementById("userProfileBody");
-  if (body) body.innerHTML = `<div class="avatar" style="margin:0 auto;width:56px;height:56px;font-size:22px">${initial}</div><div style="font-size:19px;font-weight:900;margin-top:6px">${esc(name)}</div>${bio ? `<div class="small" style="margin-top:4px;line-height:1.45">${esc(bio)}</div>` : ""}${psaLine}${badgeHtml}<div class="small" style="margin-top:8px;opacity:.75">Only public info — never balance, earnings or payment details.</div>`;
+  if (body) body.innerHTML = `<div class="avatar" style="margin:0 auto;width:56px;height:56px;font-size:22px">${initial}</div><div style="font-size:19px;font-weight:900;margin-top:6px">${esc(name)}</div>${bio ? `<div class="small" style="margin-top:4px;line-height:1.45">${esc(bio)}</div>` : ""}${psaLine}${badgeHtml}${showcase.length ? `<div class="small" style="margin-top:10px;font-weight:800;opacity:.8">🃏 Showcase</div><div class="showcase-row" style="margin-top:6px">${showcase.slice(0, 3).map(x => `<div class="showcase-slot">${miniCardHTML(x)}</div>`).join("")}</div>` : ""}<div class="small" style="margin-top:8px;opacity:.75">Only public info — never balance, earnings or payment details.</div>`;
   const msgBtn = document.getElementById("userProfileMsg");
   if (msgBtn){
     msgBtn.dataset.dmDev = dev; msgBtn.dataset.dmName = name;
@@ -9438,6 +9611,14 @@ function startPerfMeter(){
   };
   _perfRaf = requestAnimationFrame(tick);
 }
+function renderShowcaseMine(){
+  const el = document.getElementById("showcaseRow");
+  if (!el) return;
+  const cards = loadCards(), ids = loadShowcase();
+  const picked = ids.map(id => cards.find(c => c.id === id)).filter(Boolean);
+  el.innerHTML = picked.length ? `<div class="small" style="width:100%;font-weight:800;opacity:.75;margin-bottom:2px">📌 Showcase</div>` + picked.map(c => `<div class="showcase-slot">${miniCardHTML(c)}</div>`).join("") : "";
+  el.classList.toggle("hidden", !picked.length);
+}
 function updateProfileSummaries(){
   try{
     const ac = document.getElementById("pfAppearanceCnt");
@@ -9471,6 +9652,7 @@ function showProfile(){
   const pkP = document.getElementById("favPlayerPicker"); if (pkP) pkP.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
   renderProfileFavs(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderShowcaseMine();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   updateProfileSummaries();
   startPerfMeter();
