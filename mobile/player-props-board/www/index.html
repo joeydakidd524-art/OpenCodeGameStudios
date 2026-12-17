@@ -3868,42 +3868,7 @@ async function openPlayerDetail(name, oppCtx){
     }).join("")}</span>` : "";
     return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
-  // Game-by-game vs the next opponent: cached meetings first, then the full career on demand.
-  const canLog = !!(ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && cfg.custom !== "tennis" && cfg.custom !== "cricket");
-  const vsLine = gm => {
-    const chips = cfg.markets.map(mm => { const v = gm.vals ? gm.vals[mm.key] : mm.get(gm.stats); return v == null ? "" : `<span class="pd-val pd-val-sm">${esc(mm.label)} ${esc(String(v))}</span>`; }).join("");
-    return `<div class="pd-line"><span class="pd-line-date">${esc(fmtDate(gm.date))}</span><span class="pd-line-chips">${chips}</span></div>`;
-  };
-  const vsGamesHtml = (vsList.length || canLog) ? `<div class="profile-sec"><div class="profile-sec-title">🗂️ Game by game vs ${esc(ng ? ng.opp : "opponent")} (<span id="pdCareerN">${vsList.length}</span>)</div><div id="pdCareerList">${vsList.map(vsLine).join("") || `<div class="small">Loading full career…</div>`}</div></div>` : "";
-  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + vsGamesHtml;
-  if (canLog){
-    const token = { pid, oppId: String(ng.oppId) };
-    window.__pdCareer = token;
-    (async () => {
-      const all = new Map();
-      vsList.forEach(gm => { if (gm && gm.date) all.set(String(gm.date).slice(0, 10), gm); });
-      const startLabel = gamelogStartLabel(cur);
-      let dry = 0, err = false;
-      for (let s = 0; s < 20 && dry < 4; s++){
-        if (window.__pdCareer !== token || sheet.classList.contains("hidden")) return;
-        const season = startLabel - s;
-        let gl = null;
-        try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pid}/gamelog?season=${season}`, 30000); }catch(e){ err = true; break; }
-        if (window.__pdCareer !== token || sheet.classList.contains("hidden")) return;
-        const got = parseGamelogVs(gl, token.oppId) || [];
-        got.forEach(gm => { if (gm && gm.date) all.set(String(gm.date).slice(0, 10), gm); });
-        if (got.length) dry = 0; else dry++;
-        const list = [...all.values()].sort((a,b) => new Date(b.date) - new Date(a.date));
-        const nEl = document.getElementById("pdCareerN"), lEl = document.getElementById("pdCareerList");
-        if (nEl) nEl.textContent = list.length;
-        if (lEl) lEl.innerHTML = list.map(vsLine).join("");
-      }
-      if (!all.size){
-        const lEl = document.getElementById("pdCareerList");
-        if (lEl && window.__pdCareer === token) lEl.innerHTML = `<div class="small">${err ? "Could not load career games." : "No games vs " + esc(ng.opp) + " found."}</div>`;
-      }
-    })().catch(()=>{});
-  }
+  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
   if (ng && !vsList.length && !window.__pdRefreshing){
     window.__pdRefreshing = true;
     if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
