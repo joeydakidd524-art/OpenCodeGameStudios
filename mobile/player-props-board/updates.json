@@ -1,8 +1,8 @@
 {
-  "build": 261,
+  "build": 262,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 261: Photo screening is more robust - real error details, CPU fallback, cache-busted model URL, and remote updates keep the correct base URL for app assets.",
-  "sha256": "8f59a90ba253825b1e00a2aa93a99700c142d73efe855e3da83cb619399480f7",
-  "sig": "u80LMhmWkdboHf1BrgW99R82TXWF+HM3OpgbqgSKa/ALUUUyPfqBM8ppSQ0hpjNDYJSf1Nswyw79GZmAIEYEPg=="
+  "notes": "Build 262: The photo screener now downloads its model with explicit errors instead of a generic failure, and chat photos size themselves to fit the chatroom.",
+  "sha256": "c69fb1899ceef012671bf20cbe0f82f1f723a584ad830a8574b44b24fb854342",
+  "sig": "gQOQmym12/FByR4JgatCt8XK8FoWIgbLPonzMK5qOGUa1muEdRrM+iD52yy6C5EF/zfPRSd2+Ic1aggYIqVfSw=="
 }

@@ -272,7 +272,7 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
   .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
-  .chat-img{display:block;margin-top:6px;max-width:100%;height:auto;max-height:320px;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
+  .chat-img{display:block;margin-top:6px;max-width:100%;width:auto;height:auto;max-height:min(42vh,320px);object-fit:contain;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
   #chatImgSheet{position:fixed;inset:0;z-index:1700;background:rgba(2,4,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
   #chatImgSheet.hidden{display:none}
   .chat-img-card{background:#0b1220;border:1px solid rgba(103,210,255,.3);border-radius:16px;padding:14px;max-width:420px;width:100%}
@@ -1291,7 +1291,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 261; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 262; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -5994,7 +5994,7 @@ function renderMsgs(){
       const _settleLine = _settled ? (_settled.result === "hit" ? `${_riders.length} rode it home 🔥` : _settled.result === "miss" ? `${_faders.length} faded it home 🔥` : "Push — nobody wins") : "Auto-settles from the official box score after the game.";
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble callout-bubble"><div class="meta"><b>${esc(m.name || "Fan")}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))} <span class="callout-chip">⚔️ CALLOUT</span></div><div class="callout-card"><div class="callout-title">${esc(_card.name)} <span class="small">${esc(_card.lbl || _card.mk)}</span> <b>o${_card.line}</b></div><div class="small">vs ${esc(_card.opp || "opponent")} · CONGO median ${_card.med != null ? _card.med : "—"} · ${esc(_card.date || "")}</div>${_resultChip ? `<div style="margin-top:6px">${_resultChip}</div>` : ""}<div class="callout-btns"><button type="button" class="pickbtn${_mineSide === "ride" ? " on" : ""}" data-callout-pick="ride" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🟢 Ride (${_riders.length})</button><button type="button" class="pickbtn${_mineSide === "fade" ? " on" : ""}" data-callout-pick="fade" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🔴 Fade (${_faders.length})</button></div><div class="small">${_settled ? _settleLine : _isChallenger ? "Your callout — the room decides." : _settleLine}</div></div></div></div>`;
     }
-    const _imgHtml = (!m.blocked && m.image && CHAT_IMG_URL_RE.test(String(m.image.url || ""))) ? `<img class="chat-img" src="${esc(m.image.url)}" alt="Shared photo" loading="lazy" data-chat-img="${esc(m.image.url)}">` : "";
+    const _imgHtml = (!m.blocked && m.image && CHAT_IMG_URL_RE.test(String(m.image.url || ""))) ? `<img class="chat-img" src="${esc(m.image.url)}" alt="Shared photo" loading="lazy" decoding="async"${(m.image.w > 0 && m.image.h > 0) ? ` width="${Math.min(4000, m.image.w)}" height="${Math.min(4000, m.image.h)}"` : ""} data-chat-img="${esc(m.image.url)}">` : "";
     const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : (m.text ? `<div class="bubble-text" dir="auto">${richText(m.text)}</div>` : "") + _imgHtml;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
@@ -6101,19 +6101,39 @@ function loadScriptOnce(src){
     document.head.appendChild(s);
   });
 }
+async function fetchModelArtifacts(baseUrl){
+  const bust = "?v=" + APP_BUILD;
+  const fetchChecked = async (u, as) => {
+    let r;
+    try { r = await fetch(u + bust, { cache: "no-store" }); }
+    catch(e){ throw new Error("Network error loading " + u + " (" + e.message + ")"); }
+    if (!r.ok) throw new Error("HTTP " + r.status + " loading " + u);
+    return as === "json" ? await r.json() : new Uint8Array(await r.arrayBuffer());
+  };
+  const modelJson = await fetchChecked(baseUrl + "model.json", "json");
+  const shards = [];
+  for (const g of (modelJson.weightsManifest || [])) for (const p of g.paths) shards.push(await fetchChecked(baseUrl + p, "bin"));
+  const total = shards.reduce((n, s) => n + s.byteLength, 0);
+  const weightData = new Uint8Array(total);
+  let off = 0;
+  for (const s of shards){ weightData.set(s, off); off += s.byteLength; }
+  const weightSpecs = (modelJson.weightsManifest || []).reduce((a, g) => a.concat(g.weights), []);
+  return { modelTopology: modelJson.modelTopology, weightSpecs, weightData: weightData.buffer };
+}
 async function loadNsfwModel(){
   if (!_nsfwModelPromise){
     _nsfwModelPromise = (async () => {
       if (!window.tf) await loadScriptOnce(assetUrl("vendor/tf.min.js"));
       if (!window.nsfwjs) await loadScriptOnce(assetUrl("vendor/nsfwjs.min.js"));
-      const url = assetUrl("models/nsfwjs/model.json") + "?v=" + APP_BUILD;
+      const artifacts = await fetchModelArtifacts(assetUrl("models/nsfwjs/"));
+      const handler = window.tf.io.fromMemory(artifacts);
       try {
-        return await window.nsfwjs.load(url);
+        return await window.nsfwjs.load(handler);
       } catch(e){
         // Some devices fail the WebGL warm-up - retry on the CPU backend.
         try {
-          if (window.tf) await window.tf.setBackend("cpu");
-          return await window.nsfwjs.load(url);
+          await window.tf.setBackend("cpu");
+          return await window.nsfwjs.load(handler);
         } catch(e2){
           const detail = (e2 && e2.message) || (e && e.message) || "unknown error";
           throw new Error("Model load failed: " + detail);
