@@ -36,6 +36,9 @@ public class MainActivity extends BridgeActivity {
 
     private static volatile long lastBeat = 0;
     private static volatile boolean deadShown = false;
+    private static volatile int deadReloads = 0;
+    private volatile boolean appForeground = false;
+    private boolean wasPaused = false;
 
     private void startWebViewWatchdog() {
         try {
@@ -44,11 +47,21 @@ public class MainActivity extends BridgeActivity {
                 @Override public void run() {
                     try {
                         long now = android.os.SystemClock.elapsedRealtime();
-                        if (lastBeat > 0 && now - lastBeat > 45000 && !deadShown) {
+                        // Only judge the WebView while the app is in front: JS timers pause in the
+                        // background, so a stale heartbeat there is normal, not a dead page.
+                        if (appForeground && lastBeat > 0 && now - lastBeat > 45000 && !deadShown) {
                             deadShown = true;
-                            android.content.Intent ci = new android.content.Intent(MainActivity.this, CrashActivity.class);
-                            ci.putExtra("trace", "WebView heartbeat lost for 45s - the web engine may have been killed by the system.\nlastBeat(ms ago)=" + (now - lastBeat) + "\n\nThis is not a Java exception; it usually means the WebView renderer crashed or ran out of memory while loading the page.");
-                            startActivity(ci);
+                            if (deadReloads < 2) {
+                                // Self-heal first: reload the page instead of showing a blank screen.
+                                deadReloads++;
+                                try { if (getBridge() != null && getBridge().getWebView() != null) getBridge().getWebView().reload(); } catch (Throwable ignored) {}
+                                lastBeat = now;
+                                deadShown = false;
+                            } else {
+                                android.content.Intent ci = new android.content.Intent(MainActivity.this, CrashActivity.class);
+                                ci.putExtra("trace", "WebView heartbeat lost for 45s - the web engine may have been killed by the system.\nlastBeat(ms ago)=" + (now - lastBeat) + "\n\nThis is not a Java exception; it usually means the WebView renderer crashed or ran out of memory while loading the page.");
+                                startActivity(ci);
+                            }
                         }
                     } catch (Throwable ignored) {}
                     h.postDelayed(this, 10000);
@@ -64,6 +77,7 @@ public class MainActivity extends BridgeActivity {
             writeDebug(appCtx, "onCreate start (before super)");
         } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
+        try { getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(0xFF04050D)); } catch (Throwable ignored) {}
         try { writeDebug(getApplicationContext(), "super.onCreate ok"); } catch (Throwable ignored) {}
         try { AdMobManager.init(this); } catch (Throwable ignored) {}
         try { writeDebug(getApplicationContext(), "admob init ok"); } catch (Throwable ignored) {}
@@ -81,6 +95,7 @@ public class MainActivity extends BridgeActivity {
             getBridge().getWebView().setFocusable(true);
             getBridge().getWebView().setFocusableInTouchMode(true);
             getBridge().getWebView().setScrollbarFadingEnabled(false);
+            try { getBridge().getWebView().setBackgroundColor(0xFF04050D); } catch(Exception ignored) {}
             getBridge().getWebView().addJavascriptInterface(new Object() {
                 @android.webkit.JavascriptInterface
                 public void openArticle(String url) {
@@ -167,6 +182,8 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface
                 public void heartbeat() {
                     lastBeat = android.os.SystemClock.elapsedRealtime();
+                    deadShown = false;
+                    deadReloads = 0;
                 }
                 @android.webkit.JavascriptInterface
                 public void adsSetBannerVisible(String unitId, boolean visible) {
@@ -203,6 +220,19 @@ public class MainActivity extends BridgeActivity {
                         }
                         return getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
                     } catch (Exception e) { return 0; }
+                }
+                @android.webkit.JavascriptInterface
+                public boolean isPlayInstall() {
+                    try {
+                        android.content.pm.PackageManager pm = getPackageManager();
+                        String installer;
+                        if (android.os.Build.VERSION.SDK_INT >= 30) {
+                            installer = pm.getInstallSourceInfo(getPackageName()).getInstallingPackageName();
+                        } else {
+                            installer = pm.getInstallerPackageName(getPackageName());
+                        }
+                        return "com.android.vending".equals(installer);
+                    } catch (Throwable e) { return false; }
                 }
                 @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
                     if (url == null || !url.startsWith("https://")) return;
@@ -344,13 +374,31 @@ public class MainActivity extends BridgeActivity {
     }
 
     @Override public void onPause() {
+        appForeground = false;
+        wasPaused = true;
         try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onPause(); getBridge().getWebView().pauseTimers(); } }catch(Throwable ignored){}
         super.onPause();
     }
 
     @Override public void onResume() {
         super.onResume();
-        try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onResume(); getBridge().getWebView().resumeTimers(); } }catch(Throwable ignored){}
+        appForeground = true;
+        // Background time must never count as a WebView stall.
+        lastBeat = android.os.SystemClock.elapsedRealtime();
+        try{
+            final android.webkit.WebView w = (getBridge() != null) ? getBridge().getWebView() : null;
+            if (w != null){
+                w.onResume(); w.resumeTimers();
+                if (deadShown){ deadShown = false; deadReloads = 0; try{ w.reload(); }catch(Throwable ignored){} }
+                else if (wasPaused){
+                    // If the renderer was killed while backgrounded the page is blank - reload it.
+                    w.evaluateJavascript("(function(){try{return (document && document.body && document.body.children && document.body.children.length) ? 'ok' : 'blank';}catch(e){return 'blank';}})()", value -> {
+                        if (value != null && value.indexOf("blank") >= 0){ try{ w.reload(); }catch(Throwable ignored){} }
+                    });
+                }
+            }
+        }catch(Throwable ignored){}
+        wasPaused = false;
     }
 
     @Override public void onBackPressed() {

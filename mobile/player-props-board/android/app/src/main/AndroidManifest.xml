@@ -42,7 +42,7 @@
         <activity
             android:name=".CrashActivity"
             android:exported="false"
-            android:theme="@android:style/Theme.Material.Light" />
+            android:theme="@android:style/Theme.Material" />
 
         <provider
             android:name="androidx.core.content.FileProvider"

@@ -89,6 +89,7 @@ public class MainActivity extends Activity {
     private android.webkit.WebView miniWeb;
     private boolean miniExpanded = false;
     private int miniW = 0, miniH = 0, miniEnd = 0, miniBottom = 0;
+    private boolean wasPaused = false;
     private android.webkit.ValueCallback<android.net.Uri[]> mFilePathCallback;
     private final int REQUEST_FILE = 4242;
     private android.net.Uri mCameraUri = null;
@@ -137,6 +138,11 @@ public class MainActivity extends Activity {
             }
             public void onReceivedError(android.webkit.WebView v, android.webkit.WebResourceRequest r, android.webkit.WebResourceError e){
                 android.util.Log.e("PBWEB", "ERR " + r.getUrl() + " " + e.getDescription());
+            }
+            @Override public boolean onRenderProcessGone(android.webkit.WebView v, android.webkit.RenderProcessGoneDetail d){
+                // The renderer was killed (usually in the background). Rebuild the screen instead of dying to a white page.
+                try{ recreate(); }catch(Exception ignored){}
+                return true;
             }
         });
         web.setWebChromeClient(new android.webkit.WebChromeClient(){
@@ -450,8 +456,26 @@ public class MainActivity extends Activity {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
     @Override protected void onPause() {
+        wasPaused = true;
         super.onPause();
         try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
+        try{ if (web != null){ web.onPause(); web.pauseTimers(); } }catch(Exception ignored){}
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        try{
+            if (web != null){
+                web.onResume(); web.resumeTimers();
+                if (wasPaused){
+                    // If the renderer was killed in the background the page is blank - reload it.
+                    web.evaluateJavascript("(function(){try{return (document && document.body && document.body.children && document.body.children.length) ? 'ok' : 'blank';}catch(e){return 'blank';}})()", value -> {
+                        try{ if (value != null && value.indexOf("blank") >= 0) web.reload(); }catch(Exception ignored){}
+                    });
+                }
+            }
+        }catch(Exception ignored){}
+        wasPaused = false;
     }
 
     @Override protected void onDestroy() {
