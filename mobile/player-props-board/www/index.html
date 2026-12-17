@@ -60,18 +60,24 @@ window.setSplashProgress = function(p){
   }
 };
 document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); document.documentElement.classList.add("splash-lock"); window.setSplashProgress(1); try{ if (history && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){} try{ window.scrollTo(0, 0); }catch(e){} });
+window.__clearSplashLock = function(){
+  try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e){}
+  try{ if (!window.__needAuth) document.body.classList.remove("nav-locked"); }catch(e){}
+};
 window.hideSplash = function(force){
   if ((window.__needName || window.__needAuth) && !force) return;
   var el = document.getElementById("splash");
-  if (!el || el.classList.contains("hide") || window.__splashHiding) return;
+  if (!el){ window.__splashDone = true; window.__clearSplashLock(); return; }
+  if (el.classList.contains("hide")){ window.__splashDone = true; window.__clearSplashLock(); return; }
+  if (window.__splashHiding) return;
   var finishNow = function(){
     window.__splashDone = true; window.__splashHiding = true;
-    window.setSplashProgress(100);
-    setTimeout(function(){ el.classList.add("hide"); }, 150);
-    setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); document.documentElement.classList.remove("splash-lock"); if (!window.__needAuth) document.body.classList.remove("nav-locked"); }, 750);
+    try{ window.setSplashProgress(100); }catch(e){}
+    try{ el.classList.add("hide"); }catch(e){}
+    setTimeout(function(){ try{ var n = document.getElementById("splash"); if (n) n.remove(); }catch(e){} window.__clearSplashLock(); }, 750);
   };
   if (force){ finishNow(); return; }
-  var remain = window.__splashMinMs - (Date.now() - window.__splashT0);
+  var remain = window.__splashMinMs - (Date.now() - (window.__splashT0 || Date.now()));
   if (remain <= 0){ finishNow(); return; }
   /* Friendly finish: hold the splash for the remainder of the minimum display time,
      easing the bar/letters smoothly to 100% instead of jumping, then fade out. */
@@ -83,16 +89,41 @@ window.hideSplash = function(force){
     var k = (Date.now() - t0) / remain;
     if (k >= 1){ clearInterval(iv); window.__splashHiding = false; window.hideSplash(true); return; }
     var eased = 1 - Math.pow(1 - k, 2);
-    window.setSplashProgress(startDisp + (100 - startDisp) * eased);
+    try{ window.setSplashProgress(startDisp + (100 - startDisp) * eased); }catch(e){}
   }, 70);
 };
 setTimeout(function(){
   try{ if (window.hideSplash) window.hideSplash(true); }catch(e){}
   try{
     var sp = document.getElementById("splash");
-    if (sp && !window.__splashDone){ window.__splashDone = true; sp.classList.add("hide"); setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); document.documentElement.classList.remove("splash-lock"); }, 400); }
-  }catch(e){}
+    if (sp){ window.__splashDone = true; sp.classList.add("hide"); setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); if (window.__clearSplashLock) window.__clearSplashLock(); }, 400); }
+    if (window.__clearSplashLock) window.__clearSplashLock();
+  }catch(e){ try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e2){} }
 }, 15000);
+// Hard safety: never leave the scroll lock stuck if the splash is gone/hidden.
+setTimeout(function(){
+  try{
+    var sp = document.getElementById("splash");
+    var hidden = !sp || sp.classList.contains("hide") || getComputedStyle(sp).opacity === "0";
+    if (hidden || window.__splashDone) { if (window.__clearSplashLock) window.__clearSplashLock(); }
+  }catch(e){ try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e2){} }
+}, 9000);
+// Ultimate safety: first real user touch/click clears a stale splash lock.
+["touchstart","click","wheel"].forEach(function(evt){
+  document.addEventListener(evt, function(){
+    try{
+      var sp = document.getElementById("splash");
+      var hidden = !sp || sp.classList.contains("hide") || (sp.style && sp.style.display === "none") || getComputedStyle(sp).opacity === "0";
+      if (hidden) { if (window.__clearSplashLock) window.__clearSplashLock(); else { document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); } }
+    }catch(e){}
+  }, {passive:true});
+});
+document.addEventListener("DOMContentLoaded", function(){
+  try{
+    var sp = document.getElementById("splash");
+    if (sp) sp.addEventListener("animationend", function(ev){ if (ev && ev.animationName === "splashAutoHide"){ if (window.__clearSplashLock) window.__clearSplashLock(); } });
+  }catch(e){}
+});
 // Initialize follows system
 try{
   const follows = JSON.parse(localStorage.getItem("pb_follows_v1") || "{}");
@@ -304,7 +335,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chatbtn{flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);background:rgba(255,255,255,.06);color:var(--txt);font-weight:800;font-size:14px;cursor:pointer}
   .pickres.hit{color:var(--grn);font-weight:800}
   .pickres.miss{color:var(--red);font-weight:800}
-  #chatSheet{position:fixed;left:0;right:0;bottom:0;top:14%;z-index:1000;background:var(--panel);border-top:2px solid var(--line2);border-radius:24px 24px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.6)}
+  #chatSheet{position:fixed;left:0;right:0;bottom:0;top:14%;z-index:1000;background:var(--panel);border-top:2px solid var(--line2);border-radius:24px 24px 0 0;display:flex;flex-direction:column;box-shadow:0 -12px 40px rgba(0,0,0,.6);overflow:hidden}
   #chatSheet.hidden{display:none}
   .chat-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)}
   .chat-head b{font-size:16px}
@@ -1834,16 +1865,14 @@ function buildTabs(){
     const follows = getFollows();
     const myName = (localStorage.getItem("pb_name") || "Fan").trim() || "Fan";
     const isSport = !!SPORTS[k];
-    const myFollowingThis = isSport ? (follows[myName] && follows[myName].includes(k)) : (follows[myName] && follows[myName].includes(k) ? " Following" : "");
+    const myFollowingThis = ""; // sport tabs show proper sport names only
     // Count follows: if target is a sport, count users following this sport; if user, count users following this user
     let followingCount = 0;
     if (isSport){ followingCount = Object.keys(follows).reduce((c, owner) => follows[owner] && follows[owner].includes(k) ? c + 1 : c, 0); }else{ followingCount = Object.keys(follows).reduce((c, owner) => follows[owner] && follows[owner].includes(myName) ? c + 1 : c, 0); }
-    const followHtml = followingCount > 0 ? ` <span class="follow-badge">${followingCount}</span>` : "";
-    b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + myFollowingThis + followHtml + ((isOffseasonSport(k)) ? '<span class="off">OFFSEASON</span>' : "");
+    const followHtml = "";
+    b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span class="tab-label">' + esc(cfg.label) + '</span>' + ((isOffseasonSport(k)) ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
     b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; } loadSport(false); } };
-    // Add click handler for follow toggle
-    b.addEventListener("click", (e)=>{ e.stopPropagation(); if (toggleFollow(k)){ const label = isSport ? k : myName; showToast(label + " follow " + (followingCount + (myFollowingThis ? "" : "s")) + " updated"); } });
     nav.appendChild(b);
   });
 }
