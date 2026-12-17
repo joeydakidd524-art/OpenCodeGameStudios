@@ -4015,7 +4015,7 @@ async function openGamePreview(g){
   const hasData = !!(meetHtml || playersHtml || oddsHtml || injHtml || recAway || recHome);
   const emptyHtml = hasData ? "" : `<div class="small" style="margin-top:16px;line-height:1.5">No preview details for this game yet — ESPN hasn't published meetings, leaders or injuries for this matchup.</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" data-gp-url="${esc("https://www.espn.com/" + (SPORTS[cur] && SPORTS[cur].web ? SPORTS[cur].web : "nfl") + "/game/_/gameId/" + (g.id || ""))}">Open on ESPN</button></div>`;
-  body.innerHTML = bannerHtml + oddsHtml + meetHtml + playersHtml + injHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
+  body.innerHTML = bannerHtml + oddsHtml + injHtml + meetHtml + playersHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
 }
 function shareToPlatform(net, title, url){
   /* Share destinations are limited to Facebook, Instagram, Reddit, Discord and Telegram; X, generic More/share-sheet and copy are intentionally unavailable. */
