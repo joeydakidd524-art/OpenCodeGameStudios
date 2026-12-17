@@ -575,6 +575,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
   .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
+  .gp-rec{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
   .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
   .gp-pname{font-weight:800;font-size:14px;min-width:0}
   .gp-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
@@ -3787,13 +3788,24 @@ async function openGamePreview(g){
   sheet.classList.remove("hidden");
   sheet.scrollTop = 0;
   const logo = (abbr, id) => id ? `<img class="gp-logo" src="${esc(teamLogoURL(cfg, abbr, id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
-  const bannerHtml = `<div class="gp-banner"><div class="gp-side">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b><span class="gp-score">${esc(g.awayScore || "")}</span></div><div class="gp-mid"><div>${esc(g.status || "")}</div><div style="margin-top:4px">${esc(fmtDate(g.date))}</div></div><div class="gp-side">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b><span class="gp-score">${esc(g.homeScore || "")}</span></div></div>`;
-  body.innerHTML = bannerHtml + '<div class="small" style="margin-top:14px">Loading matchup details…</div>';
+  body.innerHTML = '<div class="small" style="margin-top:14px">Loading matchup details…</div>';
+  /* One ESPN summary call feeds records, odds, injuries and the final box score. */
+  let sm = null;
+  try{ if (g.id) sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`, 20000); }catch(e){ sm = null; }
+  let recAway = "", recHome = "";
+  try{
+    const comp0 = sm && sm.header && sm.header.competitions && sm.header.competitions[0];
+    const recOf = c => { const rs = (c && c.records) || []; const ov = rs.find(r => r.type === "overall" || r.name === "overall") || rs[0]; return ov ? (ov.summary || (ov.wins != null ? ov.wins + "-" + ov.losses : "")) : ""; };
+    ((comp0 && comp0.competitors) || []).forEach(c => { const tid = String(((c || {}).team || {}).id || ""); if (tid && tid === String(g.awayId)) recAway = recOf(c); if (tid && tid === String(g.homeId)) recHome = recOf(c); });
+  }catch(e){}
+  const recSpan = r => r ? `<span class="gp-rec">${esc(r)}</span>` : "";
+  const bannerHtml = `<div class="gp-banner"><div class="gp-side">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b>${recSpan(recAway)}<span class="gp-score">${esc(g.awayScore || "")}</span></div><div class="gp-mid"><div>${esc(g.status || "")}</div><div style="margin-top:4px">${esc(fmtDate(g.date))}</div></div><div class="gp-side">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b>${recSpan(recHome)}<span class="gp-score">${esc(g.homeScore || "")}</span></div></div>`;
   let meetings = [];
   try{
-    const season = seasonYearsFor(cur)[0];
+    /* Try this season first, then last season, so old matchups still show. */
+    for (const season of seasonYearsFor(cur).slice(0, 2)){
     const d = await fetchJSON(`${API}${cfg.path}/teams/${g.awayId}/schedule?season=${season}`);
-    meetings = (d.events || []).filter(e => e.id !== g.id).map(e => {
+    meetings = meetings.concat((d.events || []).filter(e => e.id !== g.id).map(e => {
       const comp = e.competitions && e.competitions[0];
       const comps = comp && comp.competitors;
       if (!comps || comps.length < 2) return null;
@@ -3803,14 +3815,18 @@ async function openGamePreview(g){
       const sc = c => { const s = c.score; return s ? (s.displayValue !== undefined ? s.displayValue : s.value) ?? "" : ""; };
       const st = (comp.status && comp.status.type) || {};
       return { date: e.date, awaySc: sc(me), homeSc: sc(opp), completed: !!st.completed };
-    }).filter(x => x && x.completed).sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
+    }).filter(x => x && x.completed));
+    if (meetings.length >= 5) break;
+    }
+    const seenM = new Set();
+    meetings = meetings.sort((a,b) => new Date(b.date) - new Date(a.date)).filter(m => { const k = m.date + m.awaySc + m.homeSc; if (seenM.has(k)) return false; seenM.add(k); return true; }).slice(0, 5);
   }catch(e){}
   const isFinal = g.status === "Final" || (g.date && new Date(g.date).getTime() < Date.now() - 7200000 && g.homeScore !== "");
   let playersHtml = "";
   if (isFinal && g.id){
     try{
-      const sm = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);
-      const players = cfg.custom === "ufc" ? parseUfcEvent(sm, { date: g.date, id: g.id }) : parseBoxscore(sm, { date: g.date, id: g.id }, cfg);
+      const smEv = sm || await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`);
+      const players = cfg.custom === "ufc" ? parseUfcEvent(smEv, { date: g.date, id: g.id }) : parseBoxscore(smEv, { date: g.date, id: g.id }, cfg);
       const byTeam = {};
       players.forEach(pl => { (byTeam[pl.team] = byTeam[pl.team] || []).push(pl); });
       const teamBlock = (teamName) => {
@@ -3868,7 +3884,34 @@ async function openGamePreview(g){
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
   }
   const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings</div>` + meetings.map(m => `<div class="gp-meeting"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(g.homeAbbr)}</b></span></div>`).join("") + `</div>` : "";
-  body.innerHTML = bannerHtml + meetHtml + playersHtml + '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>';
+  let oddsHtml = "";
+  try{
+    const o0 = sm && ((sm.pickcenter || [])[0] || (Array.isArray(sm.odds) ? sm.odds[0] : sm.odds) || (((sm.header || {}).competitions || [])[0] || {}).odds);
+    const o = Array.isArray(o0) ? o0[0] : o0;
+    if (o){
+      const bits = [];
+      if (o.details) bits.push(o.details);
+      if (o.overUnder != null) bits.push("O/U " + o.overUnder);
+      const pn = (o.provider && o.provider.name) || "";
+      if (bits.length) oddsHtml = `<div class="small" style="margin-top:10px">📈 ${esc(bits.join(" · "))}${pn ? " · " + esc(pn) : ""}</div>`;
+    }
+  }catch(e){}
+  let injHtml = "";
+  try{
+    const inj = sm && sm.injuries;
+    if (Array.isArray(inj) && inj.length){
+      const rows = inj.map(t => {
+        const list = ((t || {}).injuries || []).slice(0, 6).map(x => { const ath = x.athlete || {}; const stt = x.status || ((ath.status || {}).name) || ""; return ath.displayName ? `<div class="gp-meeting"><span>${esc(ath.displayName)}</span><span>${esc(String(stt))}</span></div>` : ""; }).join("");
+        const tn = ((t || {}).team || {}).displayName || "";
+        return list ? `<div class="small" style="margin-top:6px;font-weight:800">${esc(tn)}</div>` + list : "";
+      }).join("");
+      if (rows) injHtml = `<div class="profile-sec"><div class="profile-sec-title">🩹 Injuries</div>${rows}</div>`;
+    }
+  }catch(e){}
+  const hasData = !!(meetHtml || playersHtml || oddsHtml || injHtml || recAway || recHome);
+  const emptyHtml = hasData ? "" : `<div class="small" style="margin-top:16px;line-height:1.5">No preview details for this game yet — ESPN hasn't published meetings, leaders or injuries for this matchup.</div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" data-gp-url="${esc("https://www.espn.com/" + (SPORTS[cur] && SPORTS[cur].web ? SPORTS[cur].web : "nfl") + "/game/_/gameId/" + (g.id || ""))}">Open on ESPN</button></div>`;
+  body.innerHTML = bannerHtml + oddsHtml + meetHtml + playersHtml + injHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
 }
 function shareToPlatform(net, title, url){
   /* Share destinations are limited to Facebook, Instagram, Reddit, Discord and Telegram; X, generic More/share-sheet and copy are intentionally unavailable. */
@@ -9433,6 +9476,8 @@ try{ document.getElementById("wireRefresh")?.addEventListener("click", () => ref
 try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer);
+  const u = e.target.closest && e.target.closest("[data-gp-url]");
+  if (u && u.dataset.gpUrl) openInAppBrowser(u.dataset.gpUrl);
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("playerDetailBack")?.addEventListener("click", () => document.getElementById("playerDetail")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
