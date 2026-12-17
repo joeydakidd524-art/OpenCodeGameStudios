@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 253;
+    var BUNDLED_BUILD = 254;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -314,8 +314,9 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .bookline{color:var(--acc)}
   .chatbtn{background:rgba(255,255,255,.06);border-color:var(--line2)}
   .nextline-hero{font-size:23px;font-weight:900;color:#67e8f9;letter-spacing:.01em;text-shadow:0 0 16px rgba(34,211,238,.55)}
-  .nextline-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-  .callout-mini{display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:rgba(34,211,238,.08);color:#a5f3fc;font-weight:700;font-size:11px;letter-spacing:.03em;cursor:pointer;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .12s ease}
+  .nextline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nextline-row .nextline-hero{flex:1 1 auto;min-width:0}
+  .callout-mini{flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;height:26px;padding:0 10px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:rgba(34,211,238,.08);color:#a5f3fc;font-weight:700;font-size:11px;letter-spacing:.03em;cursor:pointer;white-space:nowrap;transition:background .18s ease,border-color .18s ease,transform .12s ease}
   .callout-mini:hover{background:rgba(34,211,238,.16);border-color:rgba(103,232,249,.6)}
   .callout-mini:active{transform:scale(.96)}
   .l5chip{display:inline-block;background:rgba(4,8,20,.55);border:1px solid rgba(103,210,255,.22);border-radius:9px;padding:4px 9px;margin:1px 2px;font-weight:800;color:#eaf6ff}
@@ -1166,7 +1167,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 253; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 254; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){

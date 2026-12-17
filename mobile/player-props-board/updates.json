@@ -1,8 +1,8 @@
 {
-  "build": 253,
-  "version": "2.1",
+  "build": 254,
+  "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 253: Callout button is now a compact translucent pill next to the next-game line instead of a full-size button crowding the player stats. Update manifest now points at joeydakidd524-art/OpenCodeGameStudios (main) after the repo move.",
-  "sha256": "5224410dcb89c7b25579310bcfe3daaf18fa291c31297dbb9808423a15ae27fd",
-  "sig": "uiUkGd1BT/YpX/UHzn/7IX2MAYJtb9KPXwjcZuo34ho19pKPJJzTChWgw6n1mLnkdd72gMyoWq0/pvijfqtS4A=="
+  "notes": "Build 254: Callout buttons stay aligned on the same row as the next-game line in every card (row no longer wraps), and the button is compact with smooth hover/press feedback.",
+  "sha256": "eafe0c50e8b0aa03418c07f66b491820bc7c60d5f2158894936b3248e3259857",
+  "sig": "qS27YWEsGz/AftmaWblfkM5j4/LKHEEljZITlqqgPKsoPSrv/vaPijI2M88wbxJCP0l62lT9Q8UlJdVJs9mmMw=="
 }
