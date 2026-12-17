@@ -29,9 +29,9 @@ jobs:
     env:
       HAS_UPLOAD_KEYSTORE: ${{ secrets.UPLOAD_KEYSTORE_BASE64 != '' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-java@v5
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
@@ -95,7 +95,7 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/public/index.html' \
             || { echo "::error::Release APK is missing assets/public - web app not bundled"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: congo-app-release-apk
           path: mobile/player-props-board/android/app/build/outputs/apk/release/*.apk
