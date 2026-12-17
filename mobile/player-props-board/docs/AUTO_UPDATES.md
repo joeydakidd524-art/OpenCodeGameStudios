@@ -19,6 +19,17 @@ the change lands in the installed phone app with **no APK reinstall**.
 3. The APK therefore only changes when native code (MainActivity, icons,
    permissions) changes. All HTML/CSS/JS/theme/content updates flow remotely.
 
+## Storage origin (do not change)
+
+The WebView serves the bundled app from `https://joeydakidd524-art.github.io`
+(`server.hostname` in `capacitor.config.json`, `androidScheme: https`) rather
+than the default `https://localhost`. Web storage is per-origin: this hostname
+is the identity of every `pb_*` localStorage key (profile, chat history, cards,
+favorites). It was pinned to the old GitHub Pages origin when the app stopped
+loading the remote site, so existing installs kept their data - and it must
+never change again. Changing it (or the repo/owner in the hostname) wipes the
+user's visible data on the next install.
+
 ## Publishing an update (agent workflow, from chat)
 1. Edit `www/index.html` (the payload — NOT `www/index.html`, and not the
    standalone snapshot in `tools/player-props-app/`).

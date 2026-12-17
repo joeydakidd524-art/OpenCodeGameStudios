@@ -1,5 +1,9 @@
 {
   "appId": "com.congoappdev.app",
   "appName": "CONGO",
-  "webDir": "www"
+  "webDir": "www",
+  "server": {
+    "hostname": "joeydakidd524-art.github.io",
+    "androidScheme": "https"
+  }
 }
