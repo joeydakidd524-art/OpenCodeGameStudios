@@ -1264,8 +1264,10 @@ try{
     <div class="small" id="backupHint" style="line-height:1.5;margin-top:6px"></div>
     <textarea id="backupText" spellcheck="false" autocomplete="off" placeholder="Backup text" style="width:100%;min-height:150px;margin-top:10px;background:#0b1220;color:#dbeafe;border:1px solid rgba(103,210,255,.25);border-radius:12px;padding:10px;font-family:monospace;font-size:11px"></textarea>
     <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button id="backupShare" type="button" class="pickbtn" style="flex:1;padding:0 12px">📤 Share</button>
+      <button id="backupShare" type="button" class="pickbtn" style="flex:1;padding:0 12px;display:none">📤 Share</button>
       <button id="backupCopy" type="button" class="pickbtn" style="flex:1;padding:0 12px">📋 Copy</button>
+
+      <button id="backupShortlink" type="button" class="pickbtn" style="flex:1;padding:0 12px">🔗 Shortlink</button>
       <button id="backupApply" type="button" class="logout-btn" style="flex:1">📥 Restore</button>
     </div>
     <button id="backupClose" type="button" class="pickbtn" style="width:100%;margin-top:8px">✕ Close</button>
@@ -7072,6 +7074,27 @@ async function copyBackupText(){
   }
   if (hint){ hint.textContent = ok ? "✅ Copied. Paste it somewhere safe." : "⚠️ Copy failed — select the text and copy it manually."; hint.style.color = ok ? "" : "#fda4af"; }
 }
+
+function copyShortlinkText(){
+  const text = backupSheetText();
+  const hint = document.getElementById("backupHint");
+  if (!text) return;
+  // Create a shortened version: just the key profile data (app version + timestamps)
+  try{
+    const data = JSON.parse(text);
+    const app = data.app || "CONGO";
+    const v = data.v || "1";
+    const ts = data.ts || Date.now();
+    const short = `${app}|${v}|${Math.floor(ts / 86400000)}d`;
+    let ok = false;
+    try{ await navigator.clipboard.writeText(short); ok = true; }catch(e){}
+    if (!ok){
+      const ta = document.getElementById("backupText");
+      if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; }
+    }
+    if (hint){ hint.textContent = ok ? "✅ Shortlink copied: " + short : "⚠️ Copy failed"; hint.style.color = ok ? "" : "#fda4af"; }
+  }catch(e){ hint && (hint.textContent = "⚠️ Shortlink failed"; hint.style.color = "#fda4af"); }
+}
 function shareBackupText(){
   const text = backupSheetText();
   if (!text) return;
@@ -7313,6 +7336,12 @@ function resetAuthProfile(){ startRecovery(); }
 function openTerms(sec){
   const sh = document.getElementById("termsSheet");
   sh.classList.remove("hidden");
+    // Initialize shortlink button
+    const shortlinkBtn = document.getElementById("backupShortlink");
+    if (shortlinkBtn){
+      shortlinkBtn.addEventListener("click", () => { copyShortlinkText(); })
+    }
+
   document.getElementById("termsTitle").textContent = sec === "privacy" ? "Privacy" : "Terms & Conditions";
   if (sec === "privacy"){
     const a = document.getElementById("privacyAnchor");

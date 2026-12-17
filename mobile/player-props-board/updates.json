@@ -2,7 +2,7 @@
   "build": 270,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 270: Play-policy compliance - Play installs hide money features (balance, shop, marketplace, tips, send-money) and disable the remote payload updater via runtime installer detection; privacy copy updated.",
-  "sha256": "48e7e1914df5663f2d879d6ae7137843e348f2a30534d0c3d9a3035a52bddece",
-  "sig": "y4XjN//fVPxuKf3KRbKhVzWbSi7JyMH1hp17Hy1SBtLU5yg/tGcufQiDRJM8ZWIGcqXAMD0rl36PzozMWbMS9Q=="
+  "notes": "Build 270: The app now checks for a newer version when you come back to it after a while in the background, and reloads itself automatically - no more force stop needed.",
+  "sha256": "81eb02a60d511e35c7dca80c7aac81847039c3b93eae05aec9a29ecaeae16fa7",
+  "sig": "NvXtCWsuZJYYRSvn4CCSMXYHr8YFxgl1VsBnIWOLkYg/DgTlgq/++X5TRmpnunn5i9+7LgMJxVzdMw88xuuFdQ=="
 }
