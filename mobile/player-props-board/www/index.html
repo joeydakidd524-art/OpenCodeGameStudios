@@ -573,27 +573,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .fd-points li{margin-bottom:4px}
 
   /* === Compact bookmaker list (Games tab, 8 books) === */
-  .books-note{margin-top:14px;line-height:1.5}
-  #bookList{margin-top:12px;display:flex;flex-direction:column;gap:8px}
-  .book-row{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;overflow:hidden}
-  .book-row.open{border-color:rgba(34,211,238,.5);box-shadow:0 0 14px rgba(34,211,238,.18)}
-  .book-main{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;color:#eaf6ff;padding:13px 14px;cursor:pointer;font:inherit}
-  .book-ic{font-size:21px;line-height:1;flex:0 0 auto}
-  .book-name{font-weight:900;font-size:16.5px;flex:0 1 auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .book-user{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#8ea6c8}
-  .book-chev{color:#67e8f9;font-weight:900;flex:0 0 auto;transition:transform .15s ease}
-  .book-row.open .book-chev{transform:rotate(90deg)}
-  .book-body{padding:2px 14px 15px}
-  .book-body.hidden{display:none}
-  .book-input{margin-top:8px;min-height:46px}
-  .book-actions{display:flex;gap:8px;margin-top:10px}
-  .book-actions .act{flex:1.25}
-  .book-actions .pickbtn{flex:1}
-  .book-actions .logout-btn{flex:1}
-  .book-msg{margin-top:8px;min-height:16px}
-
-  .book-ic{width:37px;height:37px;border-radius:11px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:0 0 auto;overflow:hidden}
-  .book-logo{display:block;width:31px;height:31px;object-fit:contain}
 
   .fd-pill.pending{background:rgba(251,191,64,.16);border-color:rgba(251,191,64,.55);color:#fcd34d}
 
@@ -628,10 +607,6 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .oddball-word .od1{color:#38bdf8}
   .oddball-word .od2{color:#d7dee8}
   .oddball-title{display:inline-flex;align-items:center;gap:9px}
-
-  .book-input-wrap{display:flex;gap:8px;align-items:center}
-  .book-input-wrap .book-input{flex:1 1 auto;min-width:0}
-  .book-eye{flex:0 0 auto;padding:0 13px !important;font-size:16px}
 
   .stream-live{color:#fb7185;font-weight:900}
   .stream-bcast{color:#a5f3fc}
@@ -1033,9 +1008,7 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
-    <div class="small books-note">Link your books & prediction markets for one-tap access — sign-in always happens on the service’s own secure page. <b>Never enter a book password in CONGO</b>; only your username is saved, on this device only. A book only counts as linked after you sign in on its own page and tap Verify. When a book asks to confirm your location, tap Allow so it can verify you’re in a legal betting state.</div><div style="margin-top:6px">Bookmaker, team and league names and logos are trademarks of their owners. CONGO is an independent stats app and is not affiliated with or endorsed by them.</div>
-    <div id="bookList"></div>
-    <div class="small" style="margin-top:16px;text-align:center;line-height:1.5">CONGO never places bets or moves money — wagering happens only on the book’s site/app.<br>21+ · Gambling problem? Call 1-800-GAMBLER</div>
+    <!-- Fresh tab: new Oddsmaker content goes here. -->
   </div>
 </div>
 <div id="streamsSheet" class="hidden">
@@ -1879,224 +1852,6 @@ function wireImgFor(a, cls){
   const fbSwap = (a.image && fb && fb.url && fb.url !== a.image) ? `this.src='${esc(fb.url)}';this.classList.add('wire-fallback-img');` : `this.style.display='none';`;
   return `<img class="${cls}${!a.image && fb ? " wire-fallback-img" : ""}" src="${esc(primary)}" alt="" loading="lazy" onerror="this.onerror=null;${fbSwap}">`;
 }
-const BOOKMAKERS = [
-  { id: "fanduel", name: "FanDuel", icon: "💰", logo: "book-fanduel.png", login: "https://www.fanduel.com/login", home: "https://sportsbook.fanduel.com/", dash: "https://sportsbook.fanduel.com/" },
-  { id: "draftkings", name: "DraftKings", icon: "👑", logo: "book-draftkings.png", login: "https://sportsbook.draftkings.com/", home: "https://sportsbook.draftkings.com/", dash: "https://sportsbook.draftkings.com/" },
-  { id: "betmgm", name: "BetMGM", icon: "🦁", logo: "book-betmgm.png", login: "https://sports.betmgm.com/", home: "https://sports.betmgm.com/", dash: "https://sports.betmgm.com/en/sports" },
-  { id: "caesars", name: "Caesars", icon: "🏛️", logo: "book-caesars.png", login: "https://sportsbook.caesars.com/", home: "https://sportsbook.caesars.com/", dash: "https://sportsbook.caesars.com/sportsbook" },
-  { id: "bet365", name: "bet365", icon: "🌐", logo: "book-bet365.png", login: "https://www.bet365.com/", home: "https://www.bet365.com/", dash: "https://www.bet365.com/" },
-  { id: "fanatics", name: "Fanatics", icon: "🧢", logo: "book-fanatics.png", login: "https://sportsbook.fanatics.com/", home: "https://sportsbook.fanatics.com/", dash: "https://sportsbook.fanatics.com/" },
-  { id: "hardrock", name: "Hard Rock Bet", icon: "🎸", logo: "book-hardrock.png", login: "https://www.hardrock.bet/", home: "https://www.hardrock.bet/", dash: "https://www.hardrock.bet/sportsbook" },
-  { id: "kalshi", name: "Kalshi", icon: "📈", logo: "book-kalshi.png", login: "https://kalshi.com/login", home: "https://kalshi.com/", dash: "https://kalshi.com/markets" },
-  { id: "polymarket", name: "Polymarket", icon: "🔮", logo: "book-polymarket.png", login: "https://polymarket.us/", home: "https://polymarket.us/", dash: "https://polymarket.us/portfolio" },
-  { id: "underdog", name: "Underdog", icon: "🐶", logo: "book-underdog.png", login: "https://app.underdogfantasy.com/login", home: "https://underdogfantasy.com/", dash: "https://app.underdogsports.com/" },
-  { id: "thescore", name: "theScore Bet", icon: "📱", logo: "book-thescore.png", login: "https://www.thescore.bet/login", home: "https://www.thescore.bet/", dash: "https://www.thescore.bet/" },
-  { id: "onyx", name: "Onyx Odds", icon: "💠", logo: "book-onyx.png", login: "https://onyxodds.com/", home: "https://onyxodds.com/", dash: "https://onyxodds.com/" },
-  { id: "prophetx", name: "ProphetX", icon: "✳️", logo: "book-prophetx.png", login: "https://www.prophetx.co/login", home: "https://www.prophetx.co/", dash: "https://www.prophetx.co/" },
-  { id: "novig", name: "Novig", icon: "🎯", logo: "book-novig.png", login: "https://novig.com/login", home: "https://novig.com/", dash: "https://novig.com/" },
-  { id: "og", name: "OG Prediction Market", icon: "🏅", logo: "book-og.png", login: "https://og.com/auth", home: "https://og.com/", dash: "https://og.com/" },
-  { id: "betrivers", name: "BetRivers", icon: "🌊", logo: "book-betrivers.png", login: "https://www.betrivers.com/", home: "https://www.betrivers.com/", dash: "https://www.betrivers.com/" },
-  { id: "ballybet", name: "Bally Bet", icon: "🎰", logo: "book-ballybet.png", login: "https://play.ballybet.com/account/log-in", home: "https://www.ballybet.com/", dash: "https://play.ballybet.com/sports" },
-  { id: "circa", name: "Circa Sports", icon: "🎲", logo: "book-circa.png", login: "https://www.circasports.com/", home: "https://www.circasports.com/", dash: "https://www.circasports.com/" },
-  { id: "superbook", name: "SuperBook", icon: "🏟️", logo: "book-superbook.png", login: "https://sportsbook.caesars.com/login", home: "https://sportsbook.caesars.com/", dash: "https://sportsbook.caesars.com/sportsbook" },
-  { id: "prizepicks", name: "PrizePicks", icon: "🔥", logo: "book-prizepicks.png", login: "https://app.prizepicks.com/login", home: "https://www.prizepicks.com/", dash: "https://app.prizepicks.com/board" },
-  { id: "betparx", name: "betPARX", icon: "⭐", logo: "book-betparx.png", login: "https://www.betparx.com/", home: "https://www.betparx.com/", dash: "https://www.betparx.com/" },
-  { id: "dabble", name: "Dabble", icon: "🤙", logo: "book-dabble.png", login: "https://www.dabble.com/", home: "https://www.dabble.com/", dash: "https://www.dabble.com/" }
-];
-function loadBooksLinks(){
-  let map = {};
-  try{ map = JSON.parse(localStorage.getItem("pb_books_v1") || "{}") || {}; }catch(e){ map = {}; }
-  if (!map.fanduel){
-    try{
-      const old = JSON.parse(localStorage.getItem("pb_fanduel_link") || "null");
-      if (old && old.user){ map.fanduel = old; saveBooksLinks(map); }
-    }catch(e){}
-  }
-  return map;
-}
-function saveBooksLinks(map){ try{ localStorage.setItem("pb_books_v1", JSON.stringify(map)); }catch(e){} }
-function openBookURL(url, label, bookId, dash){
-  if (window.CongoNative && window.CongoNative.openBook){ try{ window.CongoNative.openBook(url, label || "", bookId || "", dash || ""); return; }catch(err){} }
-  if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
-  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
-  window.open(url, "_blank");
-}
-let _bookExpanded = null;
-function bookIsVerified(lk){ return !!(lk && lk.verified); }
-function maskEmail(user){
-  const u = String(user || "");
-  const at = u.indexOf("@");
-  if (at > 0) return (u.charAt(0) || "*") + "***" + u.slice(at);
-  if (u.length <= 2) return "*".repeat(Math.max(1, u.length));
-  return u.slice(0, 2) + "***";
-}
-
-function checkBookReturn(){
-  checkStoreReturn();
-  try{
-    if (!(window.CongoNative && window.CongoNative.takeBookResult)) return;
-    const r = window.CongoNative.takeBookResult();
-    if (!r) return;
-    const parts = r.split("|");
-    const bid = parts[0];
-    const logged = parts[1] === "1";
-    const authState = parts[3] || "";
-    if (bid && authState){ window.__bookAuthState = window.__bookAuthState || {}; window.__bookAuthState[bid] = authState; }
-    const bk = BOOKMAKERS.find(x => x.id === bid);
-    if (!bk) return;
-    let lk = loadBooksLinks()[bid];
-    if (authState === "out" && lk && lk.verified){
-      const linksD = loadBooksLinks();
-      linksD[bid].verified = false;
-      saveBooksLinks(linksD);
-      if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(linksD[bid])); }catch(err){} }
-      lk = linksD[bid];
-    }
-    if (authState === "in" && lk && lk.user && !lk.verified){
-      const linksA = loadBooksLinks();
-      linksA[bid].verified = true;
-      linksA[bid].ts = Date.now();
-      saveBooksLinks(linksA);
-      if (bid === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(linksA[bid])); }catch(err){} }
-      lk = linksA[bid];
-    }
-    _bookExpanded = bid;
-    renderBooks();
-    const row = document.querySelector('[data-book="' + bid + '"]');
-    const msg = row && row.querySelector(".book-msg");
-    if (msg && !lk && authState === "in"){
-      msg.textContent = "You’re signed in to " + bk.name + " inside CONGO — enter your " + bk.name + " username/email above and tap Verify to link it here.";
-    } else if (msg && lk){
-      msg.textContent = authState === "out"
-        ? (bk.name + " shows a login prompt right now, so CONGO marked it Not linked. Tap Sign in, log in on their page, then tap Verify.")
-        : bookIsVerified(lk)
-        ? ("You’re signed in to " + bk.name + " — linked and verified.")
-        : logged
-          ? (bk.name + " looks signed in now. Tap “✅ I logged in — verify” to finish linking.")
-          : ("You came back from " + bk.name + " without a detected sign-in. Tap Sign in, log in with your " + bk.name + " password on their page, then tap Verify.");
-    }
-    if (row) row.scrollIntoView({ block: "nearest" });
-  }catch(e){}
-}
-document.addEventListener("visibilitychange", () => { if (!document.hidden) checkBookReturn(); });
-window.addEventListener("focus", () => checkBookReturn());
-function renderBooks(){
-  const list = document.getElementById("bookList");
-  if (!list) return;
-  const links = loadBooksLinks();
-  list.innerHTML = BOOKMAKERS.map(bk => {
-    const lk = links[bk.id];
-    const pending = !!(lk && lk.user);
-    const linked = bookIsVerified(lk);
-    const open = _bookExpanded === bk.id;
-    return `<div class="book-row${open ? " open" : ""}" data-book="${esc(bk.id)}">
-      <button type="button" class="book-main" data-action="toggle">
-        <span class="book-ic"><img class="book-logo" src="${esc(bk.logo || "")}" alt="${esc(bk.name)} logo" loading="lazy" decoding="async"></span>
-        <span class="book-name">${esc(bk.name)}</span>
-        ${pending ? `<span class="book-user">${esc(maskEmail(lk.user))}</span>` : `<span class="book-user"></span>`}
-        <span class="fd-pill${linked ? " linked" : (pending ? " pending" : "")}">${linked ? "● LINKED" : "Not linked"}</span>
-        <span class="book-chev">▸</span>
-      </button>
-      <div class="book-body${open ? "" : " hidden"}">
-        <div class="small book-status">${linked ? "✅ Linked as <b>" + esc(maskEmail(lk.user)) + "</b> · signed in and verified · tap 👁 below to reveal" + (lk.ts ? " · since " + esc(fmtDate(new Date(lk.ts).toISOString())) : "") : pending ? "⏳ Not linked yet — <b>" + esc(maskEmail(lk.user)) + "</b> is saved (tap 👁 below to reveal), but that only links once you sign in to " + esc(bk.name) + " with your password on their page. Tap Sign in, log in there, come back, then tap Verify." : "Not linked — enter your " + esc(bk.name) + " username/email and tap Sign in to log in securely on " + esc(bk.name) + "’s page."}</div>
-        <div class="book-input-wrap"><input class="fd-input book-input" type="password" placeholder="${esc(bk.name)} username or email" maxlength="80" autocomplete="username" autocapitalize="none" spellcheck="false" value="${pending ? esc(lk.user) : ""}"><button type="button" class="pickbtn book-eye" data-action="eye" aria-label="Show or hide email">👁</button></div>
-        <div class="small book-msg"></div>
-        <div class="book-actions">
-          <button type="button" class="act" data-action="link">🔐 ${linked ? "Sign in again" : pending ? "Sign in to " + esc(bk.name) : "Sign in to link"}</button>
-          ${pending && !linked ? `<button type="button" class="pickbtn" data-action="verify" style="padding:0 12px">✅ I logged in — verify</button>` : `<button type="button" class="pickbtn" data-action="open" style="padding:0 12px">Open ${esc(bk.name)} ↗</button>`}
-          ${pending ? `<button type="button" class="logout-btn" data-action="unlink">${linked ? "Unlink" : "Remove email"}</button>` : ""}
-        </div>
-      </div>
-    </div>`;
-  }).join("");
-  if (!window.__checkingBook){ window.__checkingBook = true; setTimeout(() => { window.__checkingBook = false; checkBookReturn(); }, 60); }
-}
-document.getElementById("bookList")?.addEventListener("click", (e) => {
-  const btn = e.target.closest && e.target.closest("[data-action]");
-  if (!btn) return;
-  const row = e.target.closest("[data-book]");
-  if (!row) return;
-  const bk = BOOKMAKERS.find(x => x.id === row.dataset.book);
-  if (!bk) return;
-  const action = btn.dataset.action;
-  const msg = row.querySelector(".book-msg");
-  if (action === "toggle"){
-    _bookExpanded = _bookExpanded === bk.id ? null : bk.id;
-    renderBooks();
-    return;
-  }
-  if (action === "open"){ const lkO = loadBooksLinks()[bk.id]; openBookURL(bookIsVerified(lkO) ? bk.dash : bk.home, bk.name, bk.id, bk.dash); return; }
-  if (action === "eye"){
-    const inpE = row.querySelector(".book-input");
-    if (inpE){
-      const showNow = inpE.type === "password";
-      inpE.type = showNow ? "text" : "password";
-      btn.textContent = showNow ? "🙈" : "👁";
-      if (showNow) inpE.focus();
-    }
-    return;
-  }
-  if (action === "verify"){
-    const linksV = loadBooksLinks();
-    const lkV = linksV[bk.id];
-    const stV = (window.__bookAuthState || {})[bk.id] || "";
-    if (lkV && lkV.user && stV === "out"){
-      if (msg) msg.textContent = "CONGO checked " + bk.name + " and it still shows a login prompt — you’re not signed in there yet. Log in on their page first, then tap Verify.";
-      return;
-    }
-    if (lkV && lkV.user){
-      lkV.verified = true;
-      lkV.ts = Date.now();
-      linksV[bk.id] = lkV;
-      saveBooksLinks(linksV);
-      if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(lkV)); }catch(err){} }
-    }
-    _bookExpanded = bk.id;
-    renderBooks();
-    const rowV = document.querySelector('[data-book="' + bk.id + '"]');
-    const msgV = rowV && rowV.querySelector(".book-msg");
-    if (msgV) msgV.textContent = lkV && lkV.user ? (bk.name + " linked — verified after your sign-in on " + bk.name + "’s page.") : "";
-    return;
-  }
-  if (action === "unlink"){
-    const links = loadBooksLinks();
-    delete links[bk.id];
-    saveBooksLinks(links);
-    if (bk.id === "fanduel"){ try{ localStorage.removeItem("pb_fanduel_link"); }catch(err){} }
-    renderBooks();
-    return;
-  }
-  if (action === "link"){
-    const inp = row.querySelector(".book-input");
-    const user = ((inp && inp.value) || "").trim();
-    if (user.length < 3 || /\s/.test(user)){
-      if (msg) msg.textContent = "Enter your " + bk.name + " username or email, then tap Link — you’ll sign in securely on " + bk.name + "’s page. Never type a book password into CONGO.";
-      if (inp) inp.focus();
-      return;
-    }
-    const links = loadBooksLinks();
-    const prev = links[bk.id];
-    const keepVerified = !!(prev && prev.verified && prev.user === user);
-    links[bk.id] = { user, verified: keepVerified, ts: keepVerified ? prev.ts : Date.now() };
-    saveBooksLinks(links);
-    if (bk.id === "fanduel"){ try{ localStorage.setItem("pb_fanduel_link", JSON.stringify(links[bk.id])); }catch(err){} }
-    _bookExpanded = bk.id;
-    renderBooks();
-    const row2 = document.querySelector('[data-book="' + bk.id + '"]');
-    const msg2 = row2 && row2.querySelector(".book-msg");
-    if (msg2) msg2.textContent = keepVerified ? ("Opening " + bk.name + " inside CONGO — you’re already linked.") : ("Opening " + bk.name + " sign-in inside CONGO… enter your password there, then come back and tap “✅ I logged in — verify”. Until then you are NOT linked. CONGO never sees your password.");
-    openBookURL(keepVerified ? bk.dash : bk.login, bk.name, bk.id, bk.dash);
-  }
-});
-document.getElementById("bookList")?.addEventListener("keydown", (e) => {
-  if (e.key !== "Enter" || !e.target.classList || !e.target.classList.contains("book-input")) return;
-  const row = e.target.closest("[data-book]");
-  const btn = row && row.querySelector('[data-action="link"]');
-  if (btn) btn.click();
-});
-document.getElementById("bookList")?.addEventListener("pointerdown", (e) => {
-  if (e.target.classList && e.target.classList.contains("book-input")) e.target.focus();
-});
 const STREAM_SERVICES = [
   { name: "ESPN+", url: "https://www.espn.com/espnplus/" },
   { name: "Paramount+", url: "https://www.paramountplus.com/" },
@@ -4134,7 +3889,7 @@ function renderFriends(){
 /* ---------- video / audio calls (WebRTC, signaling over the ntfy relay) ---------- */
 const CALL_TOPIC_PREFIX = "congo-call-in-";
 const CALL_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
-const _call = { ws: null, pc: null, local: null, peer: null, id: null, media: "video", incoming: null, pendingIce: [], timer: null, startedAt: 0, facing: "user", reTimer: null };
+const _call = { ws: null, pc: null, local: null, peer: null, id: null, media: "video", incoming: null, pendingIce: [], timer: null, startedAt: 0, facing: "user", reTimer: null, ringTimer: null };
 function callTopicFor(dev){ return CALL_TOPIC_PREFIX + String(dev || "").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 function myCallName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
 function isFriendDevice(dev){ try{ return loadFriendsData().friends.some(f => f.device === dev); }catch(e){ return false; } }
@@ -4163,7 +3918,7 @@ function newCallPC(){
   pc.onicecandidate = (e) => { if (e.candidate && _call.peer && _call.id) sendCallSignal(_call.peer.device, { kind: "call-ice", callId: _call.id, candidate: e.candidate }); };
   pc.ontrack = (e) => {
     const stream = (e.streams && e.streams[0]) || null;
-    if (e.track.kind === "video"){ const rv = document.getElementById("callRemoteVideo"); if (rv){ rv.srcObject = stream; try{ rv.play(); }catch(err){} } }
+    if (e.track.kind === "video"){ const rv = document.getElementById("callRemoteVideo"); if (rv){ rv.muted = true; rv.srcObject = stream; try{ rv.play(); }catch(err){} } }
     else { const ra = document.getElementById("callRemoteAudio"); if (ra){ ra.srcObject = stream; try{ ra.play(); }catch(err){} } }
   };
   pc.onconnectionstatechange = () => {
@@ -4203,7 +3958,12 @@ function cleanupCall(){
   try{ if (_call.local) _call.local.getTracks().forEach(t => t.stop()); }catch(e){}
   try{ if (_call.pc) _call.pc.close(); }catch(e){}
   if (_call.timer) clearInterval(_call.timer);
-  _call.local = null; _call.pc = null; _call.peer = null; _call.id = null; _call.pendingIce = []; _call.timer = null; _call.startedAt = 0;
+  if (_call.ringTimer) clearTimeout(_call.ringTimer);
+  const rv = document.getElementById("callRemoteVideo"), ra = document.getElementById("callRemoteAudio"), lv = document.getElementById("callLocalVideo");
+  if (rv) rv.srcObject = null;
+  if (ra) ra.srcObject = null;
+  if (lv) lv.srcObject = null;
+  _call.local = null; _call.pc = null; _call.peer = null; _call.id = null; _call.pendingIce = []; _call.timer = null; _call.startedAt = 0; _call.ringTimer = null;
   hideCallUI();
 }
 function callFail(msg){
@@ -4235,6 +3995,7 @@ async function startCall(dev, name, media){
 async function acceptIncomingCall(){
   const inc = _call.incoming; if (!inc) return;
   hideIncomingCall(); _call.incoming = null;
+  if (_call.ringTimer){ clearTimeout(_call.ringTimer); _call.ringTimer = null; }
   _call.peer = { device: inc.from, name: inc.name };
   _call.media = inc.media; _call.id = inc.id; _call.facing = "user";
   showCallUI("Connecting…");
@@ -4255,6 +4016,7 @@ function declineIncomingCall(){
   const inc = _call.incoming; if (!inc) return;
   sendCallSignal(inc.from, { kind: "call-decline", callId: inc.id });
   _call.incoming = null; _call.pendingIce = []; hideIncomingCall();
+  if (_call.ringTimer){ clearTimeout(_call.ringTimer); _call.ringTimer = null; }
 }
 function endCall(){
   if (_call.peer && _call.id) sendCallSignal(_call.peer.device, { kind: "call-end", callId: _call.id });
@@ -4269,6 +4031,8 @@ async function handleCallSignal(msg){
     _call.pendingIce = [];
     _call.incoming = { from: msg.fromDevice, name: String(msg.fromName || friendNameOf(msg.fromDevice)).slice(0, 24), media: msg.media === "audio" ? "audio" : "video", sdp: msg.sdp, id: msg.callId };
     showIncomingCall(_call.incoming);
+    if (_call.ringTimer) clearTimeout(_call.ringTimer);
+    _call.ringTimer = setTimeout(() => { if (_call.incoming && _call.incoming.id === msg.callId) declineIncomingCall(); }, 45000);
     return;
   }
   if (kind === "call-ice" && _call.incoming && !_call.pc && msg.callId === _call.incoming.id){ _call.pendingIce.push(msg.candidate); return; }
@@ -7448,7 +7212,6 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   document.getElementById("streamsSheet")?.classList.toggle("hidden", tnav !== "streams");
   if (tnav === "streams") renderStreams();
   document.body.classList.toggle("games-open", tnav === "games");
-  if (tnav === "games") renderBooks();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "profile") showProfile();
