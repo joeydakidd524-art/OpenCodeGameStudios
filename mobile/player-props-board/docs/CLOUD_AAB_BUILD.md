@@ -67,16 +67,18 @@ uploaded as a workflow artifact.
 
 One-time setup:
 
-1. Play Console → **Setup → API access** → link (or create) a Google Cloud project.
-2. In that Cloud project create a **service account**
-   (Google Cloud Console → IAM & Admin → Service accounts), then create a
-   **JSON key** for it and download the file.
-3. Play Console → **Users and permissions → Invite new users** → paste the
-   service account email → App permissions: CONGO → check
-   **Release to testing tracks** (and “View app information”). Invite.
-4. GitHub repo → **Settings → Secrets and variables → Actions → New repository
+1. **Google Cloud Console** (console.cloud.google.com) → create or select a project.
+2. **APIs & Services → Library** → search **“Google Play Android Developer API”** → **Enable**.
+3. **IAM & Admin → Service accounts** → **Create service account** (no Cloud roles
+   needed) → open it → **Keys → Add key → JSON** → download the file.
+4. Play Console → **Users and permissions → Invite new users** → paste the service
+   account email → App permissions: CONGO → check **Release to testing tracks**
+   (and “View app information”). Invite.
+   (Google removed the old “Setup → API access” page; no Cloud project linking happens
+   in Play Console anymore.)
+5. GitHub repo → **Settings → Secrets and variables → Actions → New repository
    secret**: name `PLAY_SERVICE_ACCOUNT_JSON`, value = the downloaded JSON file.
-5. Push to main (or run the workflow manually). The build appears on the
+6. Push to main (or run the workflow manually). The build appears on the
    internal testing track; testers install it from the Play opt-in link.
 
 Keep the JSON key secret - it can publish releases to your Play app.
