@@ -684,7 +684,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
   .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
   .pd-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-  .pd-val{position:relative;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both,pdFloat 3.8s ease-in-out calc(.45s + var(--pd-d,0ms)) infinite}
+  .pd-val{position:relative;contain:layout paint style;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both}
   @keyframes pdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
   .pd-val.over{border-color:rgba(52,245,197,.55);background:linear-gradient(160deg,rgba(52,245,197,.20),rgba(34,211,238,.10) 55%,rgba(8,22,28,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 10px rgba(52,245,197,.18)}
   .pd-val.under{border-color:rgba(251,113,133,.55);background:linear-gradient(160deg,rgba(251,113,133,.20),rgba(167,139,250,.10) 55%,rgba(26,10,18,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,113,133,.16)}
@@ -705,12 +705,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   @keyframes pdBarGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
   .pd-val.best{outline:1px solid rgba(251,191,36,.65);outline-offset:1px}
   .pd-val.best::before{content:"👑";position:absolute;top:-9px;right:-5px;font-size:10px;filter:drop-shadow(0 0 4px rgba(251,191,36,.8))}
-  .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);content-visibility:auto;contain-intrinsic-size:auto 54px}
   .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#a5f3fc;min-width:62px}
   .pd-line-opp{font-size:11px;font-weight:800;color:#8ea6c8}
   .pd-line-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:120px}
   .pd-val-sm{padding:3px 9px;font-size:11.5px;animation:pdPop .3s ease-out both}
   @media (prefers-reduced-motion: reduce){ .pd-val,.pd-val-sm{animation:none !important} }
+  /* 2029 theme across the player page */
+  #playerDetail .pd-head{background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.22);border-radius:20px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.35)}
+  #playerDetail .pd-face,#playerDetail .pd-initials{box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
+  #playerDetail .profile-sec-title{background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.08em}
+  #playerDetail .profile-sec-title::after{content:"";display:block;height:1px;margin-top:7px;background:linear-gradient(90deg,rgba(103,232,249,.5),rgba(167,139,250,.25),transparent)}
+  #playerDetail .pickbtn{border-radius:999px;border-color:rgba(103,210,255,.4);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
+  #playerDetail .profile-sec{background:linear-gradient(180deg,rgba(13,21,38,.55),rgba(7,11,22,.35));border:1px solid rgba(103,210,255,.12);border-radius:18px;padding:12px;margin-top:12px}
+  body:has(#playerDetail:not(.hidden)) #seasonFx{display:none}
 
   /* === FanDuel link card (Games tab) === */
   .fd-card{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:20px;padding:20px 16px;margin-top:18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
@@ -960,7 +968,19 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .om-live{color:#34f5c5;font-weight:800}
   .om-final{opacity:.7}
   .om-join{padding:0 14px;flex:0 0 auto}
-  #gameTicker{max-height:150px;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
+  #gameTicker{max-height:210px;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
+  .tk-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(8,14,26,.96));border:1px solid rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:800}
+  .tk-score-team b{color:#a5f3fc;font-size:13px}
+  .tk-score-at{opacity:.6}
+  .tk-score-state{font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:.03em}
+  .tk-watch{margin-left:auto;padding:0 10px;font-size:11px}
+  .tk-next{border:1px dashed rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px}
+  .tk-next-title{font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#67e8f9}
+  .tk-next-row{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:10.5px}
+  .tk-next-name{flex:0 0 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+  .tk-next-bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;min-width:40px}
+  .tk-next-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
+  .tk-next-num{flex:0 0 auto;opacity:.8}
   #gameTicker.hidden{display:none}
   .tk-line{padding:1px 0}
   .tk-line b{color:#e3f2ff}
@@ -2867,13 +2887,51 @@ async function ensurePairHistory(sportKey, teamAId, teamBId){
   pairHistCache[ck] = { ts: Date.now(), byPlayer };
   return pairHistCache[ck];
 }
+let _tickerScore = null;
+function tickerWatchURL(g){
+  try{
+    const cfg = SPORTS[g.sport] || {};
+    const lg = (typeof STREAM_LEAGUES !== "undefined" ? STREAM_LEAGUES : []).find(l => l.path === cfg.path);
+    const web = lg ? lg.web : "";
+    if (web && g.id) return "https://www.espn.com/" + web + "/game/_/gameId/" + g.id;
+  }catch(e){}
+  return "https://www.espn.com/";
+}
+function tickerScoreHTML(){
+  const sc = _tickerScore;
+  if (!sc) return "";
+  const sq = sc.state === "in" ? "🔴 LIVE" : sc.state === "post" ? "FINAL" : "🕒 " + esc(sc.status || "Upcoming");
+  const clock = sc.state === "in" && sc.status ? esc(sc.status) : "";
+  return `<div class="tk-score">
+    <span class="tk-score-team">${esc(sc.awayAbbr || "")} <b>${esc(String(sc.awayScore ?? ""))}</b></span>
+    <span class="tk-score-at">@</span>
+    <span class="tk-score-team"><b>${esc(String(sc.homeScore ?? ""))}</b> ${esc(sc.homeAbbr || "")}</span>
+    <span class="tk-score-state">${sq}${clock ? " · " + clock : ""}</span>
+    <button type="button" class="pickbtn tk-watch" data-ticker-watch="1">📺 Watch</button>
+  </div>`;
+}
+function tickerNextDropsHTML(){
+  const rows = [];
+  for (const kk in _tickerSeen){
+    const x = _tickerSeen[kk];
+    if (!x || !(x.med > 0) || x.cur == null || x.cur >= x.med || x.v <= 0) continue;
+    rows.push({ name: x.name || "Player", label: x.mlabel || "", cur: x.cur, med: x.med, p: Math.max(0, Math.min(1, x.cur / x.med)) });
+  }
+  rows.sort((a,b) => b.p - a.p);
+  const top = rows.slice(0, 4);
+  if (!top.length) return "";
+  return `<div class="tk-next"><div class="tk-next-title">⏳ Closest to a card drop</div>` + top.map(r =>
+    `<div class="tk-next-row"><span class="tk-next-name">${esc(r.name)}</span><span class="tk-next-bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="tk-next-num">${esc(String(r.cur))}/${esc(String(r.med))} ${esc(r.label)}</span></div>`
+  ).join("") + `</div>`;
+}
 function renderGameTicker(){
   const el = document.getElementById("gameTicker");
   if (!el) return;
   el.classList.remove("hidden");
   const claims = _claims.map(claimRowHTML).join("");
   const events = _tickerEvents.map(h => `<div class="tk-line">${h}</div>`).join("");
-  el.innerHTML = claims + events || `<div class="small">Waiting for live model events…</div>`;
+  const body = claims + events;
+  el.innerHTML = tickerScoreHTML() + tickerNextDropsHTML() + (body || `<div class="small">Waiting for live model events…</div>`);
 }
 async function startGameTicker(g){
   stopGameTicker();
@@ -2893,7 +2951,7 @@ async function startGameTicker(g){
 }
 function stopGameTicker(){
   if (_tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
-  _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false; _hlItems = {};
+  _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false; _hlItems = {}; _tickerScore = null;
   clearClaims();
   closeHighlight();
   const el = document.getElementById("gameTicker");
@@ -2924,6 +2982,7 @@ async function pollGameTicker(){
         if (cur == null) continue;
         const kk = pl.id + "|" + mk.key;
         const seen = _tickerSeen[kk] || (_tickerSeen[kk] = { v: 0, crossed: false, doubled: false, high: false });
+        seen.name = pl.name; seen.mlabel = mk.label; seen.cur = cur; seen.med = med;
         const mx = Math.max(...vals);
         const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
         const mintOf = kind => ({ pid: pl.id, name: pl.name, head: pl.headshot || "", market: mk.key, marketLabel: mk.label, med, cur, kind });
@@ -2978,6 +3037,17 @@ async function pollGameTicker(){
       renderGameTicker();
     }
     const hcomp = (s.header && (s.header.competitions || [])[0]) || null;
+    try{
+      if (hcomp){
+        const st = (hcomp.status && (hcomp.status.type || {})) || {};
+        const comps = hcomp.competitors || [];
+        const hm = comps.find(c => c.homeAway === "home") || comps[0] || {};
+        const aw = comps.find(c => c.homeAway === "away") || comps[1] || {};
+        const scOf = c => (c && c.score != null) ? (c.score.displayValue !== undefined ? c.score.displayValue : c.score.value) : "";
+        _tickerScore = { state: st.state || "", status: (hcomp.status && hcomp.status.type && (hcomp.status.type.shortDetail || hcomp.status.type.detail)) || "", awayAbbr: ((aw.team || {}).abbreviation) || "", homeAbbr: ((hm.team || {}).abbreviation) || "", awayScore: scOf(aw), homeScore: scOf(hm) };
+        renderGameTicker();
+      }
+    }catch(e){}
     const done = !!(hcomp && hcomp.status && hcomp.status.type && hcomp.status.type.completed);
     if (done && _tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   } finally { _tickerBusy = false; }
@@ -3726,6 +3796,8 @@ document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
 document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
+  const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
+  if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt)) openInAppBrowser(wu); return; }
   const b = e.target.closest && e.target.closest("[data-claim]");
   if (b){ claimCardByUk(b.dataset.claim); return; }
   const el = e.target.closest && e.target.closest("[data-hl]");
