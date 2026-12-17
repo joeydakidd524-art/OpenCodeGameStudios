@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 268;
+    var BUNDLED_BUILD = 269;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -930,6 +930,31 @@ function showToast(msg, duration = 5000){
   .chatfoot input[type=text]:focus{border-color:rgba(34,211,238,.55);box-shadow:none}
   .chat-cam{height:38px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb2cc;font-size:15px;padding:0 9px}
   #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-weight:700;font-size:13px;box-shadow:none}
+  /* === Chat v3: extra-slender pass === */
+  #chatMsgs{font-size:13px}
+  #chatMsgs .msg{gap:6px;margin:0 0 7px}
+  #chatMsgs .avatar{width:22px;height:22px;font-size:10px}
+  #chatMsgs .bubble{padding:5px 9px 6px;border-radius:11px;max-width:76%}
+  #chatMsgs .msg:not(.mine) .bubble{border-top-left-radius:4px}
+  #chatMsgs .msg.mine .bubble{border-top-right-radius:4px}
+  #chatMsgs .bubble .meta{font-size:9.5px;margin-bottom:1px}
+  #chatMsgs .bubble .meta b{font-size:10.5px}
+  #chatMsgs .bubble-text{font-size:13.5px;line-height:1.35}
+  #chatMsgs .bubble .reactbtn{height:18px;min-height:18px;font-size:9.5px;padding:0 4px}
+  #chatMsgs .bubble .replybtn{height:18px;font-size:9px;padding:0 5px}
+  .callout-card{margin-top:4px}
+  .callout-title{font-size:12.5px}
+  .callout-card .small{font-size:10.5px}
+  .callout-btns{gap:6px;margin-top:6px}
+  .callout-btns .pickbtn{min-height:26px;font-size:11px;font-weight:700;letter-spacing:.02em}
+  .chat-head{padding:8px 12px}
+  .chat-head .pickbtn{min-height:28px;padding:0 11px;font-size:11px}
+  .chat-viewers{font-size:9.5px;padding:2px 7px}
+  .live-badge{font-size:9px;padding:2px 7px}
+  #chatNameLabel{font-size:9px}
+  .chatfoot input[type=text]{min-height:34px;font-size:13px}
+  .chat-cam{height:34px;font-size:14px}
+  #chatSend{min-height:34px;font-size:12px;padding:0 13px}
 </style>
 </head>
 <body>
@@ -1380,7 +1405,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 268; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 269; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */

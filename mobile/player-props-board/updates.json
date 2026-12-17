@@ -1,8 +1,8 @@
 {
-  "build": 268,
+  "build": 269,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 268: Chat relay moved to ntfy.envs.net because ntfy.sh now blocks publishing from web pages (403/CORS). Fixes \"Failed to fetch\" when sending photos - and text chat sends - from the app.",
-  "sha256": "b61135e493a6f4a9f52be6a9301e2c4cb5fae14f41bc69bfd881c3a6da026c27",
-  "sig": "PnX6erVvFqAOyZgEPodrlWn4pj531wH67pMGvs9bwy2pPvvUU5ZJWjEtgzjTAnr91mUpWg027OKaBJr00iavFA=="
+  "notes": "Build 269: Extra-slender chat pass - smaller bubbles, avatars, reaction row, callout Ride/Fade buttons, header chips and composer.",
+  "sha256": "6412e2b864ad6c9d1f407814fac1626b661408474845e1dd36d05d680e0d7642",
+  "sig": "rE3uN/kBm/iHlpXN2gtha+Wg+Pz7ewNNMBx7EmO+utZ4/Ie9Pv4Ia8+c78U06IrQT006G1S1O8Oo5WKhDN9Axw=="
 }
