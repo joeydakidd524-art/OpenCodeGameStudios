@@ -1,8 +1,8 @@
 {
-  "build": 282,
-  "version": "2.8",
+  "build": 283,
+  "version": "2.9",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 282: packs create pending cards of any tier, and each card mints to you when its player clears the median in a live game. Legacy live tickets convert automatically.",
-  "sha256": "ee5c54732bf097a74f87878772a6aeec8d46207317a598795a41e4a4edf4bde3",
-  "sig": "ldJLlsyfhm8kn6NSKTVyzSZKndtYTSTyOumU4V0ELOcb489HMziS9BmxtcrIzoyKrOkfNhcm9TzGWBqJ38an1A=="
+  "notes": "Build 283: one-tap injury report dropdown in the Oracle, and career vs-opponent stats now load for traded players even when a few meetings already exist.",
+  "sha256": "216da6b594544b1f8e9d70baef557f773dd3075a5bf6c01e2b7f4e00457d4fcc",
+  "sig": "agK8a5cdytrjCvMms+6RWffYp9h+P4FGbWN/SVPO6oASsHu6EMa2wSDo+YeaWp3FeriNmR1CYdyewzqo40zPYg=="
 }

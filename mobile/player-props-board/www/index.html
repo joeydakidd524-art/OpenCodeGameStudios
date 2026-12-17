@@ -1047,6 +1047,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-seg-btn.on{background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(167,139,250,.22));border-color:rgba(34,211,238,.55);color:#fff}
   .oracle-cards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .oracle-card{border-radius:14px;padding:11px 13px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.18)}
+  .oracle-drop{padding:0;overflow:hidden}
+  .oracle-drop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:11px 13px;cursor:pointer;text-align:left}
+  .oracle-drop-head b{font-size:13.5px}
+  .oracle-drop-head span{opacity:.7;font-size:12px}
+  .oracle-drop-body{padding:0 13px 11px;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+  .oracle-drop-line{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35;flex-wrap:wrap}
+  .oracle-drop-line .small{margin-left:auto;opacity:.75;text-align:right;min-width:0}
   .oracle-card b{font-size:13px}
   .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
   .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
@@ -1843,7 +1850,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 282; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 283; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2149,9 +2156,7 @@ function seasonInfo(key){
 /* List players with active injury entries for a sport. */
 
 /* List players with active injury entries for a sport. */
-function renderInjuryAlerts(k){
-  const el = $("offInjuries");
-  if (!el) return;
+function injuryReportList(k){
   const map = (injuriesBySport[k] || {});
   const best = new Map();
   for (const nm in map){
@@ -2161,10 +2166,15 @@ function renderInjuryAlerts(k){
       const ck = canonPlayerName(nm);
       if (!ck) continue;
       const prev = best.get(ck);
-      if (!prev || String(nm).length > String(prev.name).length) best.set(ck, { name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
+      if (!prev || String(nm).length > String(prev.name).length) best.set(ck, { name: nm, team: it.team || "", cls: it.cls, status: it.status || "", detail: it.detail || "" });
     }
   }
-  const items = [...best.values()].sort((a, b) => (a.cls === "out" ? 0 : 1) - (b.cls === "out" ? 0 : 1) || a.name.localeCompare(b.name));
+  return [...best.values()].sort((a, b) => (a.cls === "out" ? 0 : 1) - (b.cls === "out" ? 0 : 1) || a.name.localeCompare(b.name));
+}
+function renderInjuryAlerts(k){
+  const el = $("offInjuries");
+  if (!el) return;
+  const items = injuryReportList(k);
   if (!items.length){ el.innerHTML = ""; return; }
   el.innerHTML = items.slice(0, 24).map(x => `<div class="small">🚑 ${esc(x.name)} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + esc(x.status) + ")" : ""}</div>`).join("") + (items.length > 24 ? `<div class="small">+${items.length - 24} more</div>` : "");
 }
@@ -3937,13 +3947,27 @@ async function openPlayerDetail(name, oppCtx){
     return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
-  if (ng && !vsList.length && !window.__pdRefreshing){
-    window.__pdRefreshing = true;
-    if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
-    enrichVsHistory(cur, cfg, vsHistBySport[cur], null).then(() => {
-      window.__pdRefreshing = false;
-      if (!sheet.classList.contains("hidden")) openPlayerDetail(name, oppCtx);
-    }).catch(() => { window.__pdRefreshing = false; });
+  if (ng && vsList.length < 10 && !window.__pdRefreshing){
+    /* Career vs the opponent, across every team the player has been on - even
+       after a trade. One attempt per player+opponent per session; re-render
+       only when the meeting count actually grew. */
+    window.__pdEnriched = window.__pdEnriched || {};
+    const _enrichKey = (pid || normName(name)) + "|" + (ng.oppId || normName(ng.opp || ""));
+    if (!window.__pdEnriched[_enrichKey]){
+      window.__pdEnriched[_enrichKey] = true;
+      window.__pdRefreshing = true;
+      const _before = vsList.length;
+      if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
+      const _teamHints = pid && teamName ? { [pid]: teamName } : null;
+      enrichVsHistory(cur, cfg, vsHistBySport[cur], null, _teamHints).then(() => {
+        window.__pdRefreshing = false;
+        if (rowsCache.length) scheduleRebuild();
+        const _rec2 = pid && vsHistBySport[cur] ? vsHistBySport[cur][pid] : null;
+        const _vs2 = (_rec2 && _rec2.vs) || {};
+        const _after = ((ng.oppId ? _vs2["id:" + ng.oppId] : null) || _vs2[normName(ng.opp)] || []).length;
+        if (_after > _before && !sheet.classList.contains("hidden")) openPlayerDetail(name, oppCtx);
+      }).catch(() => { window.__pdRefreshing = false; });
+    }
   }
 }
 async function openGamePreview(g){
@@ -4916,7 +4940,7 @@ function poorConnection(){
     return et === "slow-2g" || et === "2g" || et === "3g";
   }catch(e){ return false; }
 }
-async function enrichVsHistory(key, cfg, byPlayer, onProgress){
+async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints){
   if (!cfg || cfg.custom === "ufc" || key !== cur) return false;
   if (poorConnection()) return false;
   const nextMap = nextBySport[key];
@@ -4937,8 +4961,12 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
   });
   const cands = [];
   prof.forEach(pr => {
-    if (pr.n < 3 && !pr.rosterOnly) return;
-    const ng = nextMap.byTeam[normName(pr.team || "")];
+    const hinted = !!(teamHints && teamHints[pr.id]);
+    if (pr.n < 3 && !pr.rosterOnly && !hinted) return;
+    /* A just-traded player may still carry his old team in the boxscore cache -
+       use the hint from the board row (current team) so his next game resolves. */
+    const teamFor = (teamHints && teamHints[pr.id]) || pr.team;
+    const ng = nextMap.byTeam[normName(teamFor || "")];
     if (!ng || !ng.oppId) return;
     const rec = byPlayer[pr.id];
     const vs = (rec && rec.vs) || {};
@@ -5668,6 +5696,7 @@ function congoBeep(freq, dur, type){
 }
 let _oracleSec = "ask";
 const _oracleLog = [];
+let _injuryOpen = false;
 function openOracle(){ renderOracle(); }
 function oracleSetSec(sec){
   _oracleSec = sec || "ask";
@@ -5701,8 +5730,6 @@ function oracleInsights(){
     const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
     if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
   }
-  const inj = uniqueInjuredPlayers(rows);
-  if (inj.length) out.push({ icon:"🩹", title: inj.length + " player" + (inj.length > 1 ? "s" : "") + " on the injury report", text: inj.slice(0,4).map(p => p.name + (p.injury.cls === "out" ? " (out)" : " (GTD)")).join(", ") + (inj.length > 4 ? " +" + (inj.length - 4) + " more" : "") });
   try{ const pend = pendingTradesIn(); if (pend) out.push({ icon:"🔄", title: pend + " trade offer" + (pend > 1 ? "s" : "") + " waiting", text: "Open Profile → Trades to accept or decline." }); }catch(e){}
   try{ const cards = loadCards(); if (cards.length) out.push({ icon:"🃏", title: cards.length + " cards in your vault", text: "Vault tab: browse them and trade up 5 of a tier for the next." }); }catch(e){}
   if (_gameRoom && _tickerScore) out.push({ icon:"📡", title: "Live: " + (_tickerScore.awayAbbr || "") + " " + (_tickerScore.awayScore || "") + " @ " + (_tickerScore.homeAbbr || "") + " " + (_tickerScore.homeScore || ""), text: (_tickerScore.status || "") + " · Radar tab tracks your players." });
@@ -5754,7 +5781,13 @@ function renderOracleAsk(){
   const el = document.getElementById("oracleAsk");
   if (!el) return;
   const insights = oracleInsights();
-  el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}</div>
+  const injList = injuryReportList(cur);
+  el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}
+    <div class="oracle-card oracle-drop">
+      <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><b>🩹 Injury report · ${injList.length}</b><span>${_injuryOpen ? "▴ tap to close" : "▾ tap to open"}</span></button>
+      ${_injuryOpen ? `<div class="oracle-drop-body">${injList.map(x => `<div class="oracle-drop-line"><span class="pill ${x.cls === "out" ? "inj-out" : "inj-gtd"}">${x.cls === "out" ? "🚑 OUT" : "🟡 GTD"}</span> <b>${esc(x.name)}</b>${x.status && x.status.toLowerCase() !== (x.cls === "out" ? "out" : "questionable") ? ` <span class="small" style="margin-left:0">${esc(x.status)}</span>` : ""} <span class="small">${esc([x.team, x.detail].filter(Boolean).join(" · "))}</span></div>`).join("") || `<div class="small">No injuries reported right now.</div>`}</div>` : ""}
+    </div>
+  </div>
     <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask the Oracle… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>`;
 }
@@ -6176,6 +6209,7 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
+    if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; renderOracleAsk(); return; }
     const go = t.closest("[data-oracle-go]");
     if (go){
       const what = go.dataset.oracleGo;
