@@ -1843,7 +1843,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 280; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 281; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2153,17 +2153,20 @@ function renderInjuryAlerts(k){
   const el = $("offInjuries");
   if (!el) return;
   const map = (injuriesBySport[k] || {});
-  const items = [];
+  const best = new Map();
   for (const nm in map){
     const arr = Array.isArray(map[nm]) ? map[nm] : [map[nm]];
     for (const it of arr){
-      if (it && it.cls){
-        items.push({ name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
-      }
+      if (!it || !it.cls) continue;
+      const ck = canonPlayerName(nm);
+      if (!ck) continue;
+      const prev = best.get(ck);
+      if (!prev || String(nm).length > String(prev.name).length) best.set(ck, { name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
     }
   }
+  const items = [...best.values()].sort((a, b) => (a.cls === "out" ? 0 : 1) - (b.cls === "out" ? 0 : 1) || a.name.localeCompare(b.name));
   if (!items.length){ el.innerHTML = ""; return; }
-  el.innerHTML = items.map(x => `<div class="small">🚑 ${esc(x.name)} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + esc(x.status) + ")" : ""}</div>`).join("");
+  el.innerHTML = items.slice(0, 24).map(x => `<div class="small">🚑 ${esc(x.name)} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + esc(x.status) + ")" : ""}</div>`).join("") + (items.length > 24 ? `<div class="small">+${items.length - 24} more</div>` : "");
 }
 /* Render the season window + progress line into the offseason card. */
 function renderOffSeasonLine(k){
@@ -5069,7 +5072,12 @@ function injuryFor(player, effTeam){
   const pick = (arr) => {
     if (!arr) return null;
     const list = Array.isArray(arr) ? arr : [arr];
-    return list.find(x => normName(x.team || "") === normName(effTeam || "") || normName(x.team || "") === normName(player.team || "")) || list[0] || null;
+    const t = normName(effTeam || player.team || "");
+    if (t){
+      const hit = list.find(x => { const xt = normName(x.team || ""); return xt && (xt.includes(t) || t.includes(xt)); });
+      if (hit) return hit;
+    }
+    return list.find(x => !x.team) || null;
   };
   const direct = pick(m[normName(player.name || "")]);
   if (direct) return direct;
@@ -5084,6 +5092,28 @@ function injuryPillHTML(r){
   if (!r.injury) return "";
   const isOut = r.injury.cls === "out";
   return `<div><span class="pill ${isOut ? "inj-out" : "inj-gtd"}" title="${esc(r.injury.title || "")}">${isOut ? "🚑 OUT" : "🟡 GTD"}${r.injury.detail ? " · " + esc(r.injury.detail) : ""}</span></div>`;
+}
+/* The board has one row per player PER MARKET, and every market row carries the
+   same injury object. Counting rows therefore inflates the injury report and
+   repeats the same player - always collapse to unique players first. */
+function uniqueInjuredPlayers(rows){
+  const seen = new Map();
+  (rows || []).forEach(r => {
+    if (!r || !r.injury || !r.injury.cls) return;
+    const k = String(r.id || r.name || "");
+    if (!k || seen.has(k)) return;
+    seen.set(k, { id: k, name: r.name || "Player", team: r.team || "", injury: r.injury });
+  });
+  return [...seen.values()].sort((a, b) =>
+    ((a.injury.cls === "out" ? 0 : 1) - (b.injury.cls === "out" ? 0 : 1)) ||
+    String(a.name).localeCompare(String(b.name)));
+}
+/* The injury map keys players by full AND short name ("Miles McBride" and
+   "M. McBride") - canonicalize to first initial + last name to merge aliases. */
+function canonPlayerName(nm){
+  const parts = normName(nm).replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter(Boolean);
+  if (!parts.length) return "";
+  return parts[0].charAt(0) + " " + parts[parts.length - 1];
 }
 async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
@@ -5679,8 +5709,8 @@ function oracleInsights(){
     const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
     if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
   }
-  const inj = rows.filter(r => r.injury && r.injury.cls);
-  if (inj.length) out.push({ icon:"🩹", title: inj.length + " injured player" + (inj.length > 1 ? "s" : ""), text: inj.slice(0,4).map(r => r.name + (r.injury.cls === "out" ? " (out)" : " (GTD)")).join(", ") });
+  const inj = uniqueInjuredPlayers(rows);
+  if (inj.length) out.push({ icon:"🩹", title: inj.length + " player" + (inj.length > 1 ? "s" : "") + " on the injury report", text: inj.slice(0,4).map(p => p.name + (p.injury.cls === "out" ? " (out)" : " (GTD)")).join(", ") + (inj.length > 4 ? " +" + (inj.length - 4) + " more" : "") });
   try{ const pend = pendingTradesIn(); if (pend) out.push({ icon:"🔄", title: pend + " trade offer" + (pend > 1 ? "s" : "") + " waiting", text: "Open Profile → Trades to accept or decline." }); }catch(e){}
   try{ const cards = loadCards(); if (cards.length) out.push({ icon:"🃏", title: cards.length + " cards in your vault", text: "Vault tab: browse them and trade up 5 of a tier for the next." }); }catch(e){}
   if (_gameRoom && _tickerScore) out.push({ icon:"📡", title: "Live: " + (_tickerScore.awayAbbr || "") + " " + (_tickerScore.awayScore || "") + " @ " + (_tickerScore.homeAbbr || "") + " " + (_tickerScore.homeScore || ""), text: (_tickerScore.status || "") + " · Radar tab tracks your players." });
@@ -5701,8 +5731,8 @@ function oracleAnswer(q){
     return lines;
   }
   if (/injur|hurt|out\b/.test(lower)){
-    const inj = rowsCache.filter(r => r.injury && r.injury.cls);
-    return inj.length ? ["🩹 " + inj.length + " injured in " + (cfg.label || cur) + ":"] .concat(inj.slice(0,8).map(r => "• " + r.name + " · " + (r.injury.cls === "out" ? "OUT" : "GTD") + (r.injury.status ? " (" + r.injury.status + ")" : ""))) : ["No injuries reported on the board right now."];
+    const inj = uniqueInjuredPlayers(rowsCache);
+    return inj.length ? ["🩹 " + inj.length + " on the injury report in " + (cfg.label || cur) + ":"] .concat(inj.slice(0,8).map(p => "• " + p.name + " · " + (p.injury.cls === "out" ? "OUT" : "GTD") + (p.injury.status ? " (" + p.injury.status + ")" : ""))) : ["No injuries reported on the board right now."];
   }
   if (/hot|form|streak/.test(lower)){
     const top = [...new Map(rowsCache.map(r => [r.id, r])).values()].filter(r => r.careerStreak).sort((a,b) => formScore(b.careerStreak) - formScore(a.careerStreak)).slice(0,5);
@@ -8987,7 +9017,13 @@ async function refreshInjuriesLive(){
   const before = JSON.stringify(injuriesBySport[cur] || {});
   try{ await fetchInjuries(cur, true); }catch(e){}
   _injuryLiveInFlight = false;
-  if (rowsCache.length && JSON.stringify(injuriesBySport[cur] || {}) !== before) scheduleRebuild();
+  if (JSON.stringify(injuriesBySport[cur] || {}) === before) return;
+  refreshInjuryViews();
+  if (rowsCache.length) scheduleRebuild();
+}
+function refreshInjuryViews(){
+  try{ const o = document.getElementById("oracleSheet"); if (o && !o.classList.contains("hidden")) renderOracle(); }catch(e){}
+  try{ const s = document.getElementById("offseasonCard"); if (s && !s.classList.contains("hidden")) renderInjuryAlerts(cur); }catch(e){}
 }
 function scheduleRebuild(){
   if (_rebuildQueued) return;

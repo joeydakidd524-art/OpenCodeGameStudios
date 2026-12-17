@@ -1,8 +1,8 @@
 {
-  "build": 280,
-  "version": "2.6",
+  "build": 281,
+  "version": "2.7",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 280: the Watch button now opens the stream-options chooser, and you can delete your own chat messages.",
-  "sha256": "f668d300e41e6315c3a718f9ab70718c401e1ed54c2b001dece1ae45a9c3c19d",
-  "sig": "3CV1ZUqYvJTZH4KnHQYKJQKGxGtnK5sE+cdyFVfSr270AOuSbWV13P0jWNnxEW7c0s50nRPlrjuwJpv8P+2uWQ=="
+  "notes": "Build 281: the injury report counts unique players (no more duplicated names or inflated totals), matches injuries to the right team, and refreshes the Oracle and offseason views automatically.",
+  "sha256": "e95b56267dfc805feed8a4bfe6f23e6450235cd4dc15002059d40ee9c346a1ea",
+  "sig": "Y2COUGVgVWRKEaDE/XzbHtt2Udii8OSGRmIKdeMhoEnjCSiG2l+77S77lBpEbxF1kVurDYic/VXwavZJvyszFA=="
 }
