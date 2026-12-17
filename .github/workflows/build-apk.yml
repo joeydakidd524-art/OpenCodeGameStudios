@@ -15,12 +15,16 @@ on:
     paths:
       - 'mobile/player-props-board/**'
       - '.github/workflows/build-apk.yml'
+  pull_request:
+    paths:
+      - 'mobile/player-props-board/**'
+      - '.github/workflows/build-apk.yml'
 
 permissions:
   contents: write
 
 concurrency:
-  group: build-apk
+  group: build-apk-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -102,7 +106,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish APK as GitHub Release
-        if: env.HAS_UPLOAD_KEYSTORE == 'true'
+        if: github.event_name != 'pull_request' && env.HAS_UPLOAD_KEYSTORE == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -112,5 +116,5 @@ jobs:
             --notes "Automatic sideload build. Install or update with Obtainium."
 
       - name: Release skipped (no upload keystore)
-        if: env.HAS_UPLOAD_KEYSTORE != 'true'
+        if: github.event_name != 'pull_request' && env.HAS_UPLOAD_KEYSTORE != 'true'
         run: echo "::warning::UPLOAD_KEYSTORE_BASE64 is not set - APK is unsigned and was not published as a release."
