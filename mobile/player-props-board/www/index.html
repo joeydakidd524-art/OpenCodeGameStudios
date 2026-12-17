@@ -969,7 +969,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .trade-row .act,.trade-row .pickbtn{flex:1;padding:0 10px}
   .trade-strip{display:flex;flex-wrap:wrap;gap:2px;max-height:190px;overflow-y:auto;padding:6px;border-radius:12px;background:rgba(2,6,16,.45);border:1px solid rgba(255,255,255,.07);margin-top:6px}
   .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
-  .mcard-ed{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor}
+  .mcard-ed{display:table;margin:0 0 6px auto;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor;position:relative}
   /* === Chase finish upgrade: rotating foil border, breathing glow, faster sweep === */
   @property --mcard-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
   @keyframes mcardBorderSpin{to{--mcard-ang:360deg}}
@@ -1984,22 +1984,6 @@ function renderInjuryAlerts(k){
     }
   }
   if (!items.length){ el.innerHTML = ""; return; }
-  el.innerHTML = items.map(x => `<div class="small">🚑 ${x.name} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + x.status + ")" : ""}</div>`).join("");
-}
-function renderInjuryAlerts(k){
-  const el = $("offInjuries");
-  if (!el) return;
-  const map = (injuriesBySport[k] || {});
-  const items = [];
-  for (const nm in map){
-    const arr = Array.isArray(map[nm]) ? map[nm] : [map[nm]];
-    for (const it of arr){
-      if (it && it.cls){
-        items.push({ name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
-      }
-    }
-  }
-  if (!items.length){ el.innerHTML = ""; return; }
   el.innerHTML = items.map(x => `<div class="small">🚑 ${esc(x.name)} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + esc(x.status) + ")" : ""}</div>`).join("");
 }
 /* Render the season window + progress line into the offseason card. */
@@ -2419,13 +2403,6 @@ async function fetchNews(key, force){
     try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), articles: arts })); }catch(e){}
     return arts;
   }catch(e){ return newsCache[key] || []; }
-}
-function timeAgo(iso){
-  const s = (Date.now() - new Date(iso)) / 1000;
-  if (!isFinite(s) || s < 0) return "";
-  if (s < 3600) return Math.max(1, Math.round(s/60)) + "m ago";
-  if (s < 86400) return Math.round(s/3600) + "h ago";
-  return Math.round(s/86400) + "d ago";
 }
 const wireScoresBySport = {}, wireScoresTs = {};
 let _wireAutoTimer = null;
@@ -2993,22 +2970,14 @@ function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let 
 /* Deterministic edition size so every device agrees on the same card.
    Keep in sync with tools/editions-registry.mjs. */
 function editionSizeFor(cid, rar){
-  if (rar === "legendary") return 1;
   const roll = (hashCode(cid) % 1000) / 1000;
-  if (roll < 0.05) return 1;
-  if (rar === "epic") return 5;
-  if (rar === "rare") return 10;
-  return null;
+  if (roll < 0.05) return 1; /* any tier can be a 1/1 */
+  if (rar === "legendary") return 1;
+  if (rar === "epic") return roll < 0.20 ? 3 : 5;
+  if (rar === "rare") return roll < 0.30 ? 5 : 10;
+  return roll < 0.35 ? 10 : 25; /* common: numbered too, capped */
 }
 function editionLabel(n){ return n === 1 ? "1/1" : (n ? "Edition of " + n : ""); }
-function stampTime(ts){
-  try{
-    const d = new Date(Number(ts) || Date.now());
-    const md = (d.getMonth() + 1) + "/" + d.getDate();
-    const tm = d.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" });
-    return md + " " + tm;
-  }catch(e){ return ""; }
-}
 /* Card editions registry: claims are published to a public ntfy topic and
    serials are assigned by .github/workflows/editions.yml (data/editions.json). */
 const REGISTRY_TOPIC = "congo-card-registry-v1";
@@ -3069,7 +3038,10 @@ function publishCardClaim(cid, rar){
   }catch(e){}
 }
 function timeAgo(ts){
-  const s = Math.max(0, Math.floor((Date.now() - (Number(ts) || 0)) / 1000));
+  let t = Number(ts);
+  if (!isFinite(t) || t <= 0){ try{ t = new Date(ts).getTime(); }catch(e){ t = NaN; } }
+  if (!isFinite(t) || t <= 0) return "";
+  const s = Math.max(0, Math.floor((Date.now() - t) / 1000));
   if (s < 60) return "just now";
   if (s < 3600) return Math.floor(s / 60) + "m ago";
   if (s < 86400) return Math.floor(s / 3600) + "h ago";
@@ -3128,9 +3100,6 @@ function markTradeDone(id){
 }
 function pruneObj(o, cap){ const ks = Object.keys(o); if (ks.length <= cap) return o; ks.sort((a,b) => ((o[b]||{}).ts||0) - ((o[a]||{}).ts||0)); ks.slice(cap).forEach(k => delete o[k]); return o; }
 function myDisplayName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
-function isFriendDevice(dev){
-  try{ return !!dev && loadFriendsData().friends.some(f => f && f.device === dev); }catch(e){ return false; }
-}
 function cmpCard(c){
   return { i: String(c.id || "").slice(0,80), r: String(c.rar || "common").slice(0,12), s: String(c.sty || "").slice(0,12),
     n: String(c.playerName || "").slice(0,40), m: String(c.marketLabel || "").slice(0,60), t: Number(c.ts) || 0,
@@ -3656,7 +3625,7 @@ function momentCardHTML(c){
   const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
   const ed = editionLabel(c.edition);
   const edStamp = !ed ? "" : (c.edition === 1
-    ? `<span class="mcard-ed mcard-ed-11" title="One of one">1/1 · ${esc(stampTime(c.ts))}</span>`
+    ? `<span class="mcard-ed mcard-ed-11" title="One of one">1/1</span>`
     : `<span class="mcard-ed" style="color:${R.color}">${ed}</span>`);
   return `<div class="mcard${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
     ${edStamp}
@@ -9235,12 +9204,6 @@ async function checkForAppUpdates(manual){
   }catch(e){ if(manual) alert('Could not check for updates right now.'); }
 }
 try{ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ function addRelayClaim(cid, device, ts, rar, mid, time){
-  if (!cid || !device) return;
-  const arr = _relayClaims[cid] = _relayClaims[cid] || [];
-  if (arr.some(x => (mid && x.mid === mid) || (x.device === device && x.ts === ts))) return;
-  arr.push({ device, ts: Number(ts) || 0, rar: rar || "common", mid: mid || "", time: Number(time) || Number(ts) || 0 });
-} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ window.__applyLang = applyLang; }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ (function initLang(){
   document.querySelectorAll("[data-lang-select]").forEach(s => {
