@@ -242,6 +242,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
   /* No page scrollbar while the loading splash is up */
   html.splash-lock, body.splash-lock{overflow:hidden}
+  /* Last resort: even if every script fails, the splash can't block the app forever. */
+  @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
+  #splash{animation:splashAutoHide .3s 20s forwards}
   .splash-box{text-align:center;padding:24px;position:relative;z-index:1}
   .splash-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
   .splash-star{position:absolute;top:-4vh;border-radius:50%;background:#cfeeff;opacity:0;animation:splashFall linear infinite}
