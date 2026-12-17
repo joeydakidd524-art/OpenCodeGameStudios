@@ -591,8 +591,6 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
   .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
-  .gp-meeting-btn{width:100%;font:inherit;color:inherit;cursor:pointer;text-align:left}
-  .gp-meeting-btn:active{transform:scale(.995);border-color:rgba(103,210,255,.45)}
   .gp-rec{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
   .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
   .gp-pname{font-weight:800;font-size:14px;min-width:0}
@@ -3885,9 +3883,7 @@ async function openPlayerDetail(name, oppCtx){
     }).catch(() => { window.__pdRefreshing = false; });
   }
 }
-async function openGamePreview(g, keepStack){
-  if (!keepStack) window.__gpStack = [];
-  window.__gpCurrent = g;
+async function openGamePreview(g){
   const sheet = document.getElementById("gamePreview");
   const body = document.getElementById("gamePreviewBody");
   if (!sheet || !body || !g) return;
@@ -3909,30 +3905,6 @@ async function openGamePreview(g, keepStack){
   }catch(e){}
   const recSpan = r => r ? `<span class="gp-rec">${esc(r)}</span>` : "";
   const bannerHtml = `<div class="gp-banner"><div class="gp-side">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b>${recSpan(recAway)}<span class="gp-score">${esc(g.awayScore || "")}</span></div><div class="gp-mid"><div>${esc(g.status || "")}</div><div style="margin-top:4px">${esc(fmtDate(g.date))}</div></div><div class="gp-side">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b>${recSpan(recHome)}<span class="gp-score">${esc(g.homeScore || "")}</span></div></div>`;
-  let meetings = [];
-  try{
-    /* Try this season first, then last season, so old matchups still show. */
-    for (const season of seasonYearsFor(cur).slice(0, 2)){
-    const d = await fetchJSON(`${API}${cfg.path}/teams/${g.awayId}/schedule?season=${season}`);
-    meetings = meetings.concat((d.events || []).filter(e => e.id !== g.id).map(e => {
-      const comp = e.competitions && e.competitions[0];
-      const comps = comp && comp.competitors;
-      if (!comps || comps.length < 2) return null;
-      const opp = comps.find(c => String((c.team || {}).id) === String(g.homeId));
-      const me = comps.find(c => String((c.team || {}).id) === String(g.awayId));
-      if (!opp || !me) return null;
-      const sc = c => { const s = c.score; return s ? (s.displayValue !== undefined ? s.displayValue : s.value) ?? "" : ""; };
-      const st = (comp.status && comp.status.type) || {};
-      const tm = c => (c && c.team) || {};
-      return { date: e.date, awaySc: sc(me), homeSc: sc(opp), completed: !!st.completed, id: String(e.id || ""),
-        awayAbbr: tm(me).abbreviation || "", homeAbbr: tm(opp).abbreviation || "", awayName: tm(me).displayName || "", homeName: tm(opp).displayName || "",
-        awayId: String(tm(me).id || ""), homeId: String(tm(opp).id || "") };
-    }).filter(x => x && x.completed));
-    if (meetings.length >= 5) break;
-    }
-    const seenM = new Set();
-    meetings = meetings.sort((a,b) => new Date(b.date) - new Date(a.date)).filter(m => { const k = m.date + m.awaySc + m.homeSc; if (seenM.has(k)) return false; seenM.add(k); return true; }).slice(0, 5);
-  }catch(e){}
   const isFinal = g.status === "Final" || (g.date && new Date(g.date).getTime() < Date.now() - 7200000 && g.homeScore !== "");
   let playersHtml = "";
   if (isFinal && g.id){
@@ -3999,8 +3971,7 @@ async function openGamePreview(g, keepStack){
     const inner2 = side(g.awayName) + side(g.homeName);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
   }
-  window.__gpMeetings = meetings;
-  const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.6">· tap for stats</span></div>` + meetings.map((m, mi) => `<button type="button" class="gp-meeting gp-meeting-btn" data-meet="${mi}"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(m.awayAbbr || g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(m.homeAbbr || g.homeAbbr)}</b></span></button>`).join("") + `</div>` : "";
+
   let oddsHtml = "";
   try{
     const o0 = sm && ((sm.pickcenter || [])[0] || (Array.isArray(sm.odds) ? sm.odds[0] : sm.odds) || (((sm.header || {}).competitions || [])[0] || {}).odds);
@@ -4025,10 +3996,10 @@ async function openGamePreview(g, keepStack){
       if (rows) injHtml = `<div class="profile-sec"><div class="profile-sec-title">🩹 Injuries</div>${rows}</div>`;
     }
   }catch(e){}
-  const hasData = !!(meetHtml || playersHtml || oddsHtml || injHtml || recAway || recHome);
+  const hasData = !!(playersHtml || oddsHtml || injHtml || recAway || recHome);
   const emptyHtml = hasData ? "" : `<div class="small" style="margin-top:16px;line-height:1.5">No preview details for this game yet — ESPN hasn't published meetings, leaders or injuries for this matchup.</div>
     <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" data-gp-url="${esc("https://www.espn.com/" + (SPORTS[cur] && SPORTS[cur].web ? SPORTS[cur].web : "nfl") + "/game/_/gameId/" + (g.id || ""))}">Open on ESPN</button></div>`;
-  body.innerHTML = bannerHtml + oddsHtml + injHtml + meetHtml + playersHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
+  body.innerHTML = bannerHtml + oddsHtml + playersHtml + injHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
 }
 function shareToPlatform(net, title, url){
   /* Share destinations are limited to Facebook, Instagram, Reddit, Discord and Telegram; X, generic More/share-sheet and copy are intentionally unavailable. */
@@ -9655,15 +9626,6 @@ try{
   syncPickTriggers();
 }catch(e){}
 try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
-  const mt = e.target.closest && e.target.closest("[data-meet]");
-  if (mt){
-    const m = (window.__gpMeetings || [])[parseInt(mt.dataset.meet, 10)];
-    if (m && m.id){
-      if (window.__gpCurrent) (window.__gpStack = window.__gpStack || []).push(window.__gpCurrent);
-      openGamePreview({ id: m.id, date: m.date, status: "Final", awayId: m.awayId, homeId: m.homeId, awayAbbr: m.awayAbbr, homeAbbr: m.homeAbbr, awayName: m.awayName, homeName: m.homeName, awayScore: m.awaySc, homeScore: m.homeSc }, true);
-    }
-    return;
-  }
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer, { opp: b.dataset.previewOpp || "", oppId: b.dataset.previewOppId || "" });
   const u = e.target.closest && e.target.closest("[data-gp-url]");
@@ -9676,11 +9638,7 @@ try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
   const g = (wireScoresBySport[cur] || [])[parseInt(card.dataset.gameidx, 10)];
   if (g) openGamePreview(g);
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => {
-  const prev = (window.__gpStack || []).pop();
-  if (prev) openGamePreview(prev, true);
-  else document.getElementById("gamePreview")?.classList.add("hidden");
-}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");
