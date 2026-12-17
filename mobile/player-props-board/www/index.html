@@ -7053,6 +7053,9 @@ document.addEventListener('DOMContentLoaded', function(){
   setTimeout(function(){ checkForAppUpdates(false); }, 2500);
 });
 
+/* Native watchdog heartbeat: lets the Android shell detect a dead WebView engine. */
+try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){}
+
 buildTabs();
 fillMarkets();
 loadSport(false);

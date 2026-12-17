@@ -34,24 +34,33 @@ public class MainActivity extends BridgeActivity {
         } catch (Throwable ignored) {}
     }
 
+    private static volatile long lastBeat = 0;
+    private static volatile boolean deadShown = false;
+
+    private void startWebViewWatchdog() {
+        try {
+            final android.os.Handler h = new android.os.Handler(android.os.Looper.getMainLooper());
+            h.postDelayed(new Runnable() {
+                @Override public void run() {
+                    try {
+                        long now = android.os.SystemClock.elapsedRealtime();
+                        if (lastBeat > 0 && now - lastBeat > 45000 && !deadShown) {
+                            deadShown = true;
+                            android.content.Intent ci = new android.content.Intent(MainActivity.this, CrashActivity.class);
+                            ci.putExtra("trace", "WebView heartbeat lost for 45s - the web engine may have been killed by the system.\nlastBeat(ms ago)=" + (now - lastBeat) + "\n\nThis is not a Java exception; it usually means the WebView renderer crashed or ran out of memory while loading the page.");
+                            startActivity(ci);
+                        }
+                    } catch (Throwable ignored) {}
+                    h.postDelayed(this, 10000);
+                }
+            }, 10000);
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         try {
             final android.content.Context appCtx = getApplicationContext();
-            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
-            Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
-                try {
-                    java.io.StringWriter sw = new java.io.StringWriter();
-                    e.printStackTrace(new java.io.PrintWriter(sw));
-                    writeDebug(appCtx, "FATAL UNCAUGHT:\n" + sw.toString());
-                    android.content.Intent ci = new android.content.Intent(appCtx, CrashActivity.class);
-                    ci.putExtra("trace", sw.toString());
-                    ci.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
-                    appCtx.startActivity(ci);
-                    Thread.sleep(2000);
-                } catch (Throwable ignored) {}
-                if (prev != null) prev.uncaughtException(t, e);
-            });
             writeDebug(appCtx, "onCreate start (before super)");
         } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
@@ -156,6 +165,10 @@ public class MainActivity extends BridgeActivity {
                     } catch (Exception ignored) { return false; }
                 }
                 @android.webkit.JavascriptInterface
+                public void heartbeat() {
+                    lastBeat = android.os.SystemClock.elapsedRealtime();
+                }
+                @android.webkit.JavascriptInterface
                 public void adsSetBannerVisible(String unitId, boolean visible) {
                     try { AdMobManager.setBannerVisible(MainActivity.this, unitId, visible); } catch (Exception ignored) {}
                 }
@@ -201,6 +214,7 @@ public class MainActivity extends BridgeActivity {
             }, "CongoNative");
         } catch (Exception ignored) {}
         try { writeDebug(getApplicationContext(), "onCreate complete"); } catch (Throwable ignored) {}
+        startWebViewWatchdog();
     }
 
     private int miniDp(float v){ return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
