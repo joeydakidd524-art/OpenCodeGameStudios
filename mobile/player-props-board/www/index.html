@@ -1105,9 +1105,9 @@ try{
     <div class="profile-sec-title">OAM &amp; <span class="pill hot">🔥 HOT</span> rules</div>
     <div style="text-align:left;margin-top:10px;line-height:1.5">
       <div style="font-weight:800"><span class="pill oam">OAM</span> Overachiever Against Median</div>
-      <div class="small" style="margin:4px 0 12px">He plays above his normal level vs this team.</div>
+      <div class="small" style="margin:4px 0 12px">His median against this team is higher than his overall median for that market, and at least one meeting beat that vs-team median. He plays above his normal level vs this team.</div>
       <div style="font-weight:800"><span class="pill hot">🔥 HOT</span></div>
-      <div class="small" style="margin:4px 0 12px">He beats his own bar more often vs this team.</div>
+      <div class="small" style="margin:4px 0 12px">The share of his vs-team games that beat his vs-team median is higher than the share of all his games that beat his overall median. He beats his own bar more often vs this team.</div>
       <div class="small" style="opacity:.75">Based on stored meetings vs this opponent. Informational only, not a prediction.</div>
     </div>
     <button id="flagHelpClose" type="button" class="pickbtn" style="width:100%;margin-top:10px">✕ Close</button>
@@ -1214,7 +1214,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 257; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 258; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1360,6 +1360,21 @@ const SPORTS = {
 };
 const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb","atp","wta","cricket"];
 const isIndividualCfg = cfg => !!cfg && (cfg.custom === "ufc" || cfg.custom === "tennis");
+/* Effective offseason state for a sport (internal track).
+   A dynamically detected offseason (cfg._dynOffseason) forces offseason.
+   A statically flagged offseason (cfg.offseason) is date-gated by cfg.start:
+   with a start date, the sport counts as in-season on/after that day. */
+function isOffseasonSport(k){
+  const c = SPORTS[k];
+  if (!c) return false;
+  if (c.start){
+    const t = Date.parse(c.start);
+    if (!isNaN(t) && Date.now() >= t) return false;
+  }
+  if (c._dynOffseason) return true;
+  if (c.offseason) return true;
+  return false;
+}
 let cur = "nba", rowsCache = [], gamesCache = [];
 
 /* ---------- tabs ---------- */
@@ -1369,9 +1384,9 @@ function buildTabs(){
     const cfg = SPORTS[k];
     const b = document.createElement("button");
     b.className = "tab" + (k===cur ? " on" : "");
-    b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + ((cfg.offseason || cfg._dynOffseason) ? '<span class="off">OFFSEASON</span>' : "");
+    b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span>' + esc(cfg.label) + '</span>' + ((isOffseasonSport(k)) ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
-    b.onclick = ()=>{ cur = k; buildTabs(); if (cfg.offseason){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; } loadSport(false); } };
+    b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; } loadSport(false); } };
     nav.appendChild(b);
   });
 }
@@ -1742,7 +1757,7 @@ function stopWireAutoRefresh(){ if (_wireAutoTimer){ clearInterval(_wireAutoTime
 document.addEventListener("visibilitychange", () => { if (!document.hidden && document.body.classList.contains("wire-open")) refreshWireNow(); });
 async function fetchWireScores(key, force){
   const cfg = SPORTS[key];
-  if (!cfg || !cfg.path || cfg.offseason) return;
+  if (!cfg || !cfg.path || isOffseasonSport(key)) return;
   if (!force && wireScoresBySport[key] && Date.now() - wireScoresTs[key] < 10*60000) return;
   if (cfg.custom === "ufc"){ wireScoresBySport[key] = []; wireScoresTs[key] = Date.now(); return; }
   const seen = new Set(); const out = [];
@@ -1773,11 +1788,11 @@ async function fetchWireScores(key, force){
 function renderWireSports(){
   const box = document.getElementById("wireSports");
   if (!box) return;
-  box.innerHTML = ORDER.map(k => `<button class="wire-chip${k === cur ? " on" : ""}" data-wire-sport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${(SPORTS[k].offseason || SPORTS[k]._dynOffseason) ? " OFFSEASON" : ""}</button>`).join("");
+  box.innerHTML = ORDER.map(k => `<button class="wire-chip${k === cur ? " on" : ""}" data-wire-sport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
   box.querySelectorAll("[data-wire-sport]").forEach(b => b.addEventListener("click", () => {
     cur = b.dataset.wireSport;
     buildTabs();
-    if (SPORTS[cur].offseason || SPORTS[cur]._dynOffseason) showOffseason(cur); else loadSport(false);
+    if (isOffseasonSport(cur)) showOffseason(cur); else loadSport(false);
   }));
 }
 function renderWireScores(){
@@ -1955,7 +1970,7 @@ async function renderStreams(force){
   if (!body) return;
   const servicesHtml = STREAM_SERVICES.map(sv => `<button type="button" class="pickbtn stream-svc" data-stream-url="${esc(sv.url)}" data-stream-title="${esc(sv.name)}">${esc(sv.name)}</button>`).join("");
   const servicesOnly = `<div class="profile-sec-title" style="margin-top:14px">📺 Streaming services (official)</div><div class="stream-svcs">${servicesHtml}</div>`;
-  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster in a floating mini player — drag it, expand it, or close it while you keep browsing. Subscriptions or fees may apply on those services.</div>`;
+  const servicesNote = `<div class="small" style="margin-top:14px">Listings pull today’s ESPN schedule across every league — live games first. CONGO doesn’t host video; Watch opens the official broadcaster full-screen inside CONGO — shrink it to a mini player, drag it, or close it while you keep browsing. Subscriptions or fees may apply on those services.</div>`;
   body.innerHTML = servicesOnly + `<div class="small" style="margin-top:14px">Pulling every ESPN stream available right now…</div>`;
   let groups = [];
   try{ groups = await fetchStreamsAll(!!force); }catch(e){ groups = []; }
@@ -2260,7 +2275,7 @@ let nextBySport = {};
 const nextTs = {};
 async function fetchNextGames(key){
   const cfg = SPORTS[key];
-  if (!cfg || !cfg.path || cfg.offseason) return { byTeam:{}, byName:{} };
+  if (!cfg || !cfg.path || isOffseasonSport(key)) return { byTeam:{}, byName:{} };
   const ck = "propsNext.v5." + key;
   if (nextBySport[key] && Date.now() - (nextTs[key] || 0) < 30*60000) return nextBySport[key];
   try{
@@ -2349,7 +2364,7 @@ const sportPromises = {};
 let prefetchScheduled = false;
 async function prefetchSport(key){
   const cfg = SPORTS[key];
-  if (!cfg || cfg.offseason) return;
+  if (!cfg || isOffseasonSport(key)) return;
   const fresh = sportMem[key] && Date.now() - sportMem[key].ts < 6*3600000;
   if (fresh) return;
   try{
@@ -2397,7 +2412,7 @@ async function prefetchSport(key){
 function schedulePrefetch(){
   if (prefetchScheduled) return;
   prefetchScheduled = true;
-  const order = ORDER.filter(k=>!SPORTS[k].offseason && k !== cur);
+  const order = ORDER.filter(k=>!isOffseasonSport(k) && k !== cur);
   let idx = 0;
   const next = ()=>{
     if (idx >= order.length) return;
@@ -3377,7 +3392,7 @@ async function loadSport(force){
   window.__loadForce = !!force;
   hideSearchSuggest();
   const cfg = SPORTS[cur];
-  if (cfg.offseason || cfg._dynOffseason){ showOffseason(cur); return; }
+  if (isOffseasonSport(cur)){ showOffseason(cur); return; }
   const btn = $("reload"); btn.disabled = true;
   fetchNews(cur).then(()=>{ renderNews(); scheduleRebuild(); });
   fetchWireScores(cur).then(()=>{ renderWireScores(); });
@@ -3430,7 +3445,7 @@ async function loadSport(force){
       setStatus(cfg.custom === "cricket" ? "No completed cricket matches found in the active ESPN series right now — tap Reload live data to retry." : "No completed games found in the fetch window — this league may be between seasons right now.", true);
       $("coverage").textContent = "0 games processed";
       btn.disabled = false; return;
-    }
+    }else{ cfg._dynOffseason = false; }
     setStatus(`${events.length} games — loading…`);
     const games = [];
     await pool(events, cfg.custom === "cricket" ? 3 : 10, async ev=>{
@@ -6263,10 +6278,10 @@ async function refreshRostersEtc(force){
   const sp = cur;
   try{
     await Promise.allSettled([fetchRosters(sp, force), fetchTransactions(sp, force), fetchInjuries(sp, force), fetchNextGames(sp)]);
-    const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !SPORTS[k].offseason);
+    const others = Object.keys(SPORTS).filter(k => k !== sp && SPORTS[k].path && !isOffseasonSport(k));
     for (let i = 0; i < others.length; i += 2) await Promise.allSettled(others.slice(i, i + 2).map(k => fetchInjuries(k, true)));
     if (sp === cur && rowsCache.length) scheduleRebuild();
-    if (SPORTS[sp] && SPORTS[sp].offseason && sp === cur){ renderOffseasonFeeds(sp); fetchNews(sp, true).then(() => renderOffseasonFeeds(sp)).catch(() => {}); }
+    if (SPORTS[sp] && isOffseasonSport(sp) && sp === cur){ renderOffseasonFeeds(sp); fetchNews(sp, true).then(() => renderOffseasonFeeds(sp)).catch(() => {}); }
   }catch(e){}
   _rosterRefreshInFlight = false;
 }
@@ -6925,7 +6940,7 @@ function renderProfileFavs(){
   }
   const sportsBox = document.getElementById("favTeamSports");
   if (sportsBox){
-    sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${SPORTS[k].offseason ? " OFFSEASON" : ""}</button>`).join("");
+    sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
     sportsBox.querySelectorAll("[data-profsport]").forEach(b => b.addEventListener("click", () => {
       profSport = b.dataset.profsport;
       renderProfileFavs();
@@ -6933,7 +6948,7 @@ function renderProfileFavs(){
   }
   const pSportsBox = document.getElementById("favPlayerSports");
   if (pSportsBox){
-    pSportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === (profPlayerSport || profSport) ? " on" : ""}" data-profplayersport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${SPORTS[k].offseason ? " OFFSEASON" : ""}</button>`).join("");
+    pSportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === (profPlayerSport || profSport) ? " on" : ""}" data-profplayersport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
     pSportsBox.querySelectorAll("[data-profplayersport]").forEach(b => b.addEventListener("click", () => {
       profPlayerSport = b.dataset.profplayersport;
       renderProfileFavs();
@@ -7256,7 +7271,7 @@ document.getElementById("profViewPlayer")?.addEventListener("click", () => {
   const qEl = document.getElementById("q");
   if (qEl) qEl.value = fp0.name;
   hideSearchSuggest();
-  if (fp0.sport && SPORTS[fp0.sport] && !SPORTS[fp0.sport].offseason && cur !== fp0.sport){ cur = fp0.sport; buildTabs(); }
+  if (fp0.sport && SPORTS[fp0.sport] && !isOffseasonSport(fp0.sport) && cur !== fp0.sport){ cur = fp0.sport; buildTabs(); }
   loadSport(false);
   window.scrollTo({ top: 0, behavior: "smooth" });
 });

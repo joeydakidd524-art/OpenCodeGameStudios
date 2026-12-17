@@ -1,8 +1,8 @@
 {
-  "build": 257,
+  "build": 258,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 257: Oddsmaker tab cleared for a full remake - the old book-linking page is removed and the tab is now a fresh empty page.",
-  "sha256": "d77f94eac6a5be5514b22ea5c60d3fa2db30f3a1a25b967175ddbd082d2911f7",
-  "sig": "og9O0nellJRxgPPnrF9dTu1IDmWlJWT4jFXTWNP55uVBEcWbTTi7ykWGXQYyZGAOOz+ih8IsIrcT0p8oLueHlw=="
+  "notes": "Build 258: The OAM and HOT help popup explains each flag in full again - OAM compares his vs-team median level to his overall median, HOT compares how often he beats each bar.",
+  "sha256": "c5fffe3b16fc67cad6ae0718c3e63f56665ec4bd96f348841124dc816abe740e",
+  "sig": "V8s6I/iTiABmU4HdUE6/wXh9bmd7uVTHVuQTVxUUUbMXzz8xiXqazRaIkGGa4iI7nAzkfqDvscGRi7GKZwo5ow=="
 }
