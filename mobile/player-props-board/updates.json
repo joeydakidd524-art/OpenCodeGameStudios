@@ -1,8 +1,8 @@
 {
-  "build": 267,
+  "build": 268,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 267: Chat room redesign - flat slim bubbles, compact ghost reaction/action row, tighter header, callout card and composer for a cleaner professional look.",
-  "sha256": "0bf90ebe1773f56c76f98072c6b3dfbac924468d450af70436f05a63bcdee9cb",
-  "sig": "S2Ha+4TcPKv5W4J/5uqAUhxr95TxshI+Okw2DrTU2EsAwbWDauvHoIRZ2wR/rbla4XGL9A45i2HadmSLOoWz5A=="
+  "notes": "Build 268: Chat relay moved to ntfy.envs.net because ntfy.sh now blocks publishing from web pages (403/CORS). Fixes \"Failed to fetch\" when sending photos - and text chat sends - from the app.",
+  "sha256": "b61135e493a6f4a9f52be6a9301e2c4cb5fae14f41bc69bfd881c3a6da026c27",
+  "sig": "PnX6erVvFqAOyZgEPodrlWn4pj531wH67pMGvs9bwy2pPvvUU5ZJWjEtgzjTAnr91mUpWg027OKaBJr00iavFA=="
 }

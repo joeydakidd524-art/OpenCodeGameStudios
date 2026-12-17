@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 267;
+    var BUNDLED_BUILD = 268;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1380,7 +1380,12 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 267; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 268; // bump on every remote-content update (kept in sync with updates.json)
+/* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
+   header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
+   so chat/calls/claims go through a community ntfy instance that allows it. */
+const NTFY_BASE = "https://ntfy.envs.net";
+const NTFY_WS = "wss://ntfy.envs.net";
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2593,13 +2598,13 @@ function registryPayload(env){
 }
 async function openRegistryFeed(){
   try{
-    const r = await fetch(`https://ntfy.sh/${REGISTRY_TOPIC}/json?poll=1&since=1h`);
+    const r = await fetch(`${NTFY_BASE}/${REGISTRY_TOPIC}/json?poll=1&since=1h`);
     const txt = await r.text();
     txt.split("\n").forEach(line => { if (!line.trim()) return; try{ const env = JSON.parse(line); if (env && env.event === "message") registryPayload(env); }catch(e){} });
     renderCards();
   }catch(e){}
   if (_registryWS || typeof WebSocket === "undefined") return;
-  try{ _registryWS = new WebSocket(`wss://ntfy.sh/${REGISTRY_TOPIC}/ws`); }catch(e){ _registryWS = null; return; }
+  try{ _registryWS = new WebSocket(`${NTFY_WS}/${REGISTRY_TOPIC}/ws`); }catch(e){ _registryWS = null; return; }
   _registryWS.addEventListener("message", (ev) => {
     try{ const env = JSON.parse(ev.data); if (env && env.event === "message"){ registryPayload(env); const s = document.getElementById("cardsSheet"); if (s && !s.classList.contains("hidden")) renderCards(); } }catch(e){}
   });
@@ -2626,7 +2631,7 @@ function publishCardClaim(cid, rar){
     const rr = rar || card.rar || "common";
     const ts = Date.now();
     addRelayClaim(cid, deviceId(), ts, rr, "", ts);
-    fetch(`https://ntfy.sh/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardclaim", cid, rar: rr, sty: card.sty || null, name: witnessName(), device: deviceId(), ts }) });
+    fetch(`${NTFY_BASE}/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardclaim", cid, rar: rr, sty: card.sty || null, name: witnessName(), device: deviceId(), ts }) });
   }catch(e){}
 }
 function editionRegistryHTML(c){
@@ -4571,7 +4576,7 @@ function isBlockedText(s){
 }
 function chatTopic(key){ return "congo-" + String(key || "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-v1"; }
 async function publishChatMsg(key, payload){
-  try{ await fetch(`https://ntfy.sh/${chatTopic(key)}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
+  try{ await fetch(`${NTFY_BASE}/${chatTopic(key)}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
 }
 let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null;
 let _chatRenderQueued = false;
@@ -4748,12 +4753,12 @@ function isFriendDevice(dev){ try{ return loadFriendsData().friends.some(f => f.
 function friendNameOf(dev){ try{ const f = loadFriendsData().friends.find(f => f.device === dev); return (f && f.name) || "Friend"; }catch(e){ return "Friend"; } }
 function sendCallSignal(toDev, payload){
   if (!toDev) return;
-  try{ fetch("https://ntfy.sh/" + callTopicFor(toDev), { method: "POST", body: JSON.stringify(Object.assign({}, payload, { fromDevice: deviceId(), fromName: myCallName(), ts: Date.now() })) }); }catch(e){}
+  try{ fetch(NTFY_BASE + "/" + callTopicFor(toDev), { method: "POST", body: JSON.stringify(Object.assign({}, payload, { fromDevice: deviceId(), fromName: myCallName(), ts: Date.now() })) }); }catch(e){}
 }
 function startCallListener(){
   if (_call.ws || typeof WebSocket === "undefined") return;
   let ws = null;
-  try{ ws = new WebSocket("wss://ntfy.sh/" + callTopicFor(deviceId()) + "/ws"); }catch(e){ return; }
+  try{ ws = new WebSocket(NTFY_WS + "/" + callTopicFor(deviceId()) + "/ws"); }catch(e){ return; }
   _call.ws = ws;
   ws.addEventListener("message", (ev) => {
     try{
@@ -5038,7 +5043,7 @@ function startChatPoll(key){
   const poll = async () => {
     if (_chatRoomNow !== key) return;
     try{
-      const r = await fetch(`https://ntfy.sh/${chatTopic(key)}/json?poll=1&since=${Math.floor(Date.now()/1000) - 120}`);
+      const r = await fetch(`${NTFY_BASE}/${chatTopic(key)}/json?poll=1&since=${Math.floor(Date.now()/1000) - 120}`);
       if (r.ok){
         const txt = await r.text();
         const pollLines = txt.split("\n");
@@ -5058,7 +5063,7 @@ function subscribeChat(key){
   closeChatSocket();
   _chatRoomNow = key;
   let ws = null;
-  try{ ws = new WebSocket(`wss://ntfy.sh/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
+  try{ ws = new WebSocket(`${NTFY_WS}/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
   if (!ws){ startChatPoll(key); return; }
   _chatWS = ws;
   ws.addEventListener("message", (ev) => {
@@ -5413,7 +5418,7 @@ async function pollPayTopic(topic, kinds){
     const ctl = new AbortController();
     const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 8000);
     let r = null;
-    try{ r = await fetch(`https://ntfy.sh/${topic}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
+    try{ r = await fetch(`${NTFY_BASE}/${topic}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
     if (!r || !r.ok) return;
     const txt = await r.text();
     for (const line of txt.split("\n").slice(-300)){
@@ -5438,7 +5443,7 @@ function startPaySync(){
   pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]);
   _payPollTimer = setInterval(() => { pollPayTopic(chatTopic("bans"), ["payban"]); pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]); }, 30000);
   try{
-    const ws = new WebSocket("wss://ntfy.sh/" + chatTopic("payclaims") + "/ws");
+    const ws = new WebSocket(NTFY_WS + "/" + chatTopic("payclaims") + "/ws");
     ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message){ const m = JSON.parse(env.message); if (m && m.kind === "paysend") handleInboundPaySend(m); else if (m && m.kind === "paysendAccept") handleInboundPayAccept(m); } }catch(e){} });
     ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
   }catch(e){}
@@ -5469,7 +5474,7 @@ async function claimCheckoutSession(sess){
     const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 3500);
     let remote = [];
     try{
-      const rr = await fetch(`https://ntfy.sh/${chatTopic("payclaims")}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal });
+      const rr = await fetch(`${NTFY_BASE}/${chatTopic("payclaims")}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal });
       if (rr.ok){
         const tx = await rr.text();
         tx.split("\n").slice(0, 300).forEach(ln => { try{ const o = JSON.parse(ln); const m2 = o && o.message ? JSON.parse(o.message) : null; if (m2 && m2.h) remote.push(String(m2.h)); }catch(e){} });
@@ -5852,7 +5857,7 @@ function psa10MyEdition(){
   return cl ? psa10EditionOfClaim(cl.cid) : 0;
 }
 async function publishPsa10Claim(claim){
-  try{ await fetch("https://ntfy.sh/" + PSA10_CLAIMS_TOPIC, { method: "POST", body: JSON.stringify({ kind: "psa10_claim", cid: claim.cid, device: deviceId(), name: marketName(), ts: claim.ts }) }); }catch(e){}
+  try{ await fetch(NTFY_BASE + "/" + PSA10_CLAIMS_TOPIC, { method: "POST", body: JSON.stringify({ kind: "psa10_claim", cid: claim.cid, device: deviceId(), name: marketName(), ts: claim.ts }) }); }catch(e){}
 }
 function preparePsa10Claim(tsPrefer, forceCompleted){
   const own = loadPremium().psa10;
@@ -5926,7 +5931,7 @@ async function pollPsa10Claims(){
     const ctl = new AbortController();
     const to = setTimeout(() => { try{ ctl.abort(); }catch(e){} }, 8000);
     let r = null;
-    try{ r = await fetch(`https://ntfy.sh/${PSA10_CLAIMS_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
+    try{ r = await fetch(`${NTFY_BASE}/${PSA10_CLAIMS_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`, { signal: ctl.signal }); }finally{ clearTimeout(to); }
     if (!r || !r.ok) return;
     const txt = await r.text();
     for (const line of txt.split("\n").slice(-300)){ if (!line.trim()) continue; try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyPsa10ClaimMsg(JSON.parse(env.message)); }catch(e){} }
@@ -5938,7 +5943,7 @@ function startPsa10Sync(){
   pollPsa10Claims();
   _psaPollTimer = setInterval(pollPsa10Claims, 30000);
   try{
-    const ws = new WebSocket("wss://ntfy.sh/" + PSA10_CLAIMS_TOPIC + "/ws");
+    const ws = new WebSocket(NTFY_WS + "/" + PSA10_CLAIMS_TOPIC + "/ws");
     ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyPsa10ClaimMsg(JSON.parse(env.message)); }catch(e){} });
     ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
   }catch(e){}
@@ -6016,7 +6021,7 @@ function saveMarket(m){
 function marketName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
 function validMarketText(s){ const v = String(s || "").trim(); return v.length >= 2 && v.length <= 60 && !isBlockedText(v); }
 function parsePriceCents(v){ const n = Math.round((parseFloat(v) || 0) * 100); return (n >= 50 && n <= 100000) ? n : 0; }
-async function publishMarketMsg(payload){ try{ await fetch("https://ntfy.sh/" + MARKET_TOPIC, { method: "POST", body: JSON.stringify(payload) }); }catch(e){} }
+async function publishMarketMsg(payload){ try{ await fetch(NTFY_BASE + "/" + MARKET_TOPIC, { method: "POST", body: JSON.stringify(payload) }); }catch(e){} }
 function queueMarketRender(){
   if (_marketRenderQueued) return;
   _marketRenderQueued = true;
@@ -6076,7 +6081,7 @@ function startMarketSync(){
   _marketStarted = true;
   const poll = async () => {
     try{
-      const r = await fetch(`https://ntfy.sh/${MARKET_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`);
+      const r = await fetch(`${NTFY_BASE}/${MARKET_TOPIC}/json?poll=1&since=${Math.floor(Date.now() / 1000) - 43200}`);
       if (!r.ok) return;
       const txt = await r.text();
       const lines = txt.split("\n").slice(-300);
@@ -6086,7 +6091,7 @@ function startMarketSync(){
   poll();
   _marketPollTimer = setInterval(poll, 30000);
   try{
-    const ws = new WebSocket("wss://ntfy.sh/" + MARKET_TOPIC + "/ws");
+    const ws = new WebSocket(NTFY_WS + "/" + MARKET_TOPIC + "/ws");
     _marketWS = ws;
     ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyMarketMsg(JSON.parse(env.message)); }catch(e){} });
     ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
@@ -6446,7 +6451,7 @@ function sendChat(){
 }
 /* ---------- Chat photo sharing (on-device NSFW screening) ---------- */
 const CHAT_IMG_MAX_SIDE = 1600, CHAT_IMG_QUALITY = 0.78, CHAT_IMG_MAX_BYTES = 900 * 1024;
-const CHAT_IMG_URL_RE = /^https:\/\/ntfy\.sh\/file\/[A-Za-z0-9._-]+$/;
+const CHAT_IMG_URL_RE = /^https:\/\/(?:ntfy\.sh|ntfy\.envs\.net)\/file\/[A-Za-z0-9._-]+$/;
 let _nsfwModelPromise = null, _pendingChatImg = null, _pendingChatImgObjUrl = null;
 const APP_ORIGIN = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/";
 function assetUrl(p){
@@ -6532,7 +6537,7 @@ async function compressChatImage(file){
 }
 async function uploadChatImage(blob){
   if (!chatKeyNow) throw new Error("Open a chat first.");
-  const r = await fetch(`https://ntfy.sh/${chatTopic(chatKeyNow)}`, { method: "PUT", body: blob, headers: { "Filename": "congo-chat-" + Date.now() + ".jpg", "Content-Type": "image/jpeg" } });
+  const r = await fetch(`${NTFY_BASE}/${chatTopic(chatKeyNow)}`, { method: "PUT", body: blob, headers: { "Filename": "congo-chat-" + Date.now() + ".jpg", "Content-Type": "image/jpeg" } });
   if (!r.ok) throw new Error("Upload failed (" + r.status + ").");
   const j = await r.json();
   const at = j && j.attachment;
