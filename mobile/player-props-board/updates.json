@@ -1,8 +1,8 @@
 {
-  "build": 258,
+  "build": 259,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 258: The OAM and HOT help popup explains each flag in full again - OAM compares his vs-team median level to his overall median, HOT compares how often he beats each bar.",
-  "sha256": "c5fffe3b16fc67cad6ae0718c3e63f56665ec4bd96f348841124dc816abe740e",
-  "sig": "V8s6I/iTiABmU4HdUE6/wXh9bmd7uVTHVuQTVxUUUbMXzz8xiXqazRaIkGGa4iI7nAzkfqDvscGRi7GKZwo5ow=="
+  "notes": "Build 259: You can now share photos in live chat - images are shrunk and screened on your device for inappropriate content, and declined automatically if they fail the check.",
+  "sha256": "39130798c68ef30fe1fdfa7adaca7ddb6351147af03996b08ded846f9d7b9ec6",
+  "sig": "pmQ+lVgQPCca1+Bi0FNL5PDlF1dczhREVv5isWA//xur85i2qJWbdKg4MjTZeH9w+3fCgdql29S4gL+ztCJ+2A=="
 }

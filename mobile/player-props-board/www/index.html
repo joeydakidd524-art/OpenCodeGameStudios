@@ -271,6 +271,16 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .chatfoot input{min-height:44px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
+  .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
+  .chat-img{display:block;margin-top:6px;max-width:100%;height:auto;max-height:320px;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
+  #chatImgSheet{position:fixed;inset:0;z-index:1700;background:rgba(2,4,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+  #chatImgSheet.hidden{display:none}
+  .chat-img-card{background:#0b1220;border:1px solid rgba(103,210,255,.3);border-radius:16px;padding:14px;max-width:420px;width:100%}
+  .chat-img-card img{max-width:100%;max-height:46vh;border-radius:10px;display:block;margin:8px auto}
+  #chatImgLightbox{position:fixed;inset:0;z-index:2300;background:rgba(2,4,10,.95);display:flex;align-items:center;justify-content:center;padding:16px}
+  #chatImgLightbox.hidden{display:none}
+  #chatImgLightbox img{max-width:100%;max-height:90vh;border-radius:12px}
+  #chatImgLightbox button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;background:rgba(16,24,40,.9);color:#dbeafe;border:1px solid rgba(103,210,255,.35);border-radius:999px;width:40px;height:40px;font-size:18px}
   body{padding-top:env(safe-area-inset-top)}
   /* === Player name emphasis === */
   td.p{font-weight:900;letter-spacing:.015em;font-size:18px;text-shadow:0 0 12px rgba(103,232,249,.22)}
@@ -811,6 +821,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   #gameTicker.hidden{display:none}
   .tk-line{padding:1px 0}
   .tk-line b{color:#e3f2ff}
+  #cardsSheet{position:fixed;inset:0;z-index:1650;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px)}
+  #cardsSheet.hidden{display:none}
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .mcard{position:relative;border-radius:14px;padding:10px;background:linear-gradient(160deg,#111a2e,#0a0f1c);border:1px solid var(--line2);overflow:hidden}
+  .mcard-top{display:flex;align-items:center;gap:8px}
+  .mcard-face{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1e293b;flex:0 0 auto}
+  .mcard-name{font-weight:900;font-size:12.5px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mcard-rar{font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;margin-top:2px}
+  .mcard-big{font-size:28px;font-weight:900;margin-top:8px;line-height:1}
+  .mcard-sub{font-size:10.5px;opacity:.85;margin-top:3px}
+  .mcard-game{font-size:10px;opacity:.7;margin-top:6px}
+  .mcard-wit{font-size:9.5px;opacity:.55;margin-top:2px}
 
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -864,6 +886,8 @@ try{
     <div class="offseason">
       <h2 id="offTitle"></h2>
       <p><span class="count" id="offDays"></span> <span id="offWhen"></span></p>
+      <div id="offSeason" class="small"></div>
+      <div id="offInjuries" class="small"></div>
       <div class="profile-sec-title" style="margin-top:14px">📰 Latest headlines</div>
       <div id="offseasonNews" class="status">Loading headlines…</div>
       <div class="profile-sec-title" style="margin-top:16px">🔁 Latest moves &amp; transactions</div>
@@ -1023,7 +1047,7 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
-    <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omRefresh" class="pickbtn" style="margin-left:auto;padding:0 14px">↻ Refresh</button></div>
+    <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
     <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
   </div>
 </div>
@@ -1155,6 +1179,14 @@ try{
     <button id="callEnd" type="button" class="call-end" title="End call">📵</button>
   </div>
 </div>
+<div id="cardsSheet" class="hidden">
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="profile-sec-title" style="margin:0">🃏 My Cards</div>
+    <button id="cardsClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
+  </div>
+  <div id="cardsCounts" class="small" style="margin-top:10px;line-height:1.7"></div>
+  <div id="cardsGrid" class="cards-grid"></div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
   <div id="gameTicker" class="hidden"></div>
@@ -1166,9 +1198,21 @@ try{
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
     <div id="premiumTray" class="hidden"></div>
-    <div class="chatrow"><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
+    <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
   </div>
 </div>
+<div id="chatImgSheet" class="hidden">
+  <div class="chat-img-card">
+    <div style="font-weight:900;font-size:15px">📷 Send photo</div>
+    <img id="chatImgPreview" alt="Photo preview">
+    <div class="small" id="chatImgStatus" style="min-height:16px;color:#8ea6c8;line-height:1.45"></div>
+    <div style="display:flex;gap:8px;margin-top:10px">
+      <button type="button" id="chatImgSend" class="act" style="flex:1" disabled>Send</button>
+      <button type="button" id="chatImgCancel" class="pickbtn" style="flex:0 0 auto;padding:0 16px">Cancel</button>
+    </div>
+  </div>
+</div>
+<div id="chatImgLightbox" class="hidden"><img id="chatImgFull" alt="Shared photo"><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
 <div id="namePicker" class="hidden">
   <div class="name-card auth-card">
     <label class="auth-label" for="langSelect" style="margin-top:0">🌐 <span data-i18n="langLabel">Language</span></label>
@@ -1231,7 +1275,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 258; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 259; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1392,6 +1436,68 @@ function isOffseasonSport(k){
   if (c.offseason) return true;
   return false;
 }
+/* Season window info for a sport: earliest/latest event dates.
+   Data: gamesCache (boxscore events) + vsHistBySport[key] (vs-history entries). */
+function seasonInfo(key){
+  const dates = new Set();
+  for (const g of (gamesCache || [])){
+    if (g && g.date) dates.add(String(g.date).slice(0, 10));
+  }
+  const vs = (vsHistBySport[key] || {});
+  for (const pid in vs){
+    const rec = vs[pid] || {};
+    for (const ok in (rec.vs || {})){
+      for (const gm of (rec.vs[ok] || [])){
+        if (gm && gm.date) dates.add(String(gm.date).slice(0, 10));
+      }
+    }
+  }
+  let start = null, end = null;
+  for (const d of dates){
+    if (!start || d < start) start = d;
+    if (!end || d > end) end = d;
+  }
+  const cfg = SPORTS[key];
+  if (!start && cfg && cfg.start) start = String(cfg.start).slice(0, 10);
+  if (!end && cfg && cfg.start) end = String(cfg.start).slice(0, 10);
+  return { start: start || null, end: end || null, games: dates.size };
+}
+/* List players with active injury entries for a sport. */
+function renderInjuryAlerts(k){
+  const el = $("offInjuries");
+  if (!el) return;
+  const map = (injuriesBySport[k] || {});
+  const items = [];
+  for (const nm in map){
+    const arr = Array.isArray(map[nm]) ? map[nm] : [map[nm]];
+    for (const it of arr){
+      if (it && it.cls){
+        items.push({ name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
+      }
+    }
+  }
+  if (!items.length){ el.innerHTML = ""; return; }
+  el.innerHTML = items.map(x => `<div class="small">🚑 ${esc(x.name)} — ${x.cls === "out" ? "OUT" : "GTD"}${x.status ? " (" + esc(x.status) + ")" : ""}</div>`).join("");
+}
+/* Render the season window + progress line into the offseason card. */
+function renderOffSeasonLine(k){
+  const el = $("offSeason");
+  if (!el) return;
+  const si = seasonInfo(k);
+  let html = "";
+  if (si.start && si.end){
+    html += `<div class="small">Season window: ${esc(si.start)} → ${esc(si.end)} · ${si.games} game days</div>`;
+    const t0 = new Date(si.start + "T00:00:00Z").getTime();
+    const t1 = new Date(si.end + "T00:00:00Z").getTime();
+    if (isFinite(t0) && isFinite(t1) && t1 > t0){
+      const p = Math.max(0, Math.min(1, (Date.now() - t0) / (t1 - t0)));
+      html += `<div class="small">Season progress: ${Math.round(p * 100)}%</div>`;
+    }
+  } else if (si.start){
+    html += `<div class="small">Preseason starts: ${esc(si.start)}</div>`;
+  }
+  el.innerHTML = html;
+}
 let cur = "nba", rowsCache = [], gamesCache = [];
 
 /* ---------- tabs ---------- */
@@ -1429,6 +1535,8 @@ function showOffseason(k){
   $("offDays").textContent = isFinite(days) ? (days + (days===1 ? " day" : " days")) : "Offseason";
   $("offWhen").textContent = cfg.whenTxt || "— latest headlines and moves below; the board returns automatically when the season starts.";
   $("offBody").innerHTML = cfg.body || `The ${cfg.label} is currently in the offseason. The latest headlines and transactions are below — this board will populate automatically once games are being played and ESPN publishes boxscores.`;
+  renderOffSeasonLine(k);
+  renderInjuryAlerts(k);
   $("stGames").textContent = "0"; $("stPlayers").textContent = "—"; $("stRows").textContent = "0"; $("stUpdated").textContent = "—";
   $("status").textContent = "Offseason — no live board. See heading above for when the season starts again.";
   renderNews(); fetchNews(k).then(renderNews);
@@ -2076,6 +2184,7 @@ function omCard(g){
 async function loadOddsmaker(force){
   const body = document.getElementById("oddsmakerBody");
   if (!body) return;
+  updateCardsCount();
   if (!omCache.games.length) body.innerHTML = `<div class="small" style="margin-top:14px">Loading today’s games…</div>`;
   let games = [];
   try{ games = await fetchTodayGames(!!force); }catch(e){ games = []; }
@@ -2188,13 +2297,16 @@ async function pollGameTicker(){
         const seen = _tickerSeen[kk] || (_tickerSeen[kk] = { v: 0, crossed: false, doubled: false, high: false });
         const mx = Math.max(...vals);
         const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
-        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; fresh.push({ w: 1, html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, html: `💥 <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, html: `🏆 <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
+        const mintOf = kind => ({ pid: pl.id, name: pl.name, head: pl.headshot || "", market: mk.key, marketLabel: mk.label, med, cur, kind });
+        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; fresh.push({ w: 1, mint: mintOf("cross"), html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, mint: mintOf("double"), html: `💥 <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, mint: mintOf("high"), html: `🏆 <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
         if (cur > seen.v) seen.v = cur;
       }
     }
-    if (!_tickerSeeded){ _tickerSeeded = true; fresh.sort((a,b) => b.w - a.w); fresh.splice(6); }
+    const seedPoll = !_tickerSeeded;
+    if (seedPoll){ _tickerSeeded = true; fresh.sort((a,b) => b.w - a.w); fresh.splice(6); }
+    else { for (const x of fresh) if (x.mint) mintMomentCard(g, x.mint); }
     if (fresh.length){
       _tickerEvents = fresh.map(x => x.html).concat(_tickerEvents).slice(0, 30);
       renderGameTicker();
@@ -2216,6 +2328,64 @@ document.getElementById("gamesSheet")?.addEventListener("click", (e) => {
   if (b) joinGameTable(b.dataset.omJoin);
 });
 setInterval(() => { const sh = document.getElementById("gamesSheet"); if (sh && !sh.classList.contains("hidden")) loadOddsmaker(false); }, 60000);
+/* ---------- Moment Cards ---------- */
+const CARD_RARITY = {
+  cross: { label: "Common", icon: "🔥", color: "#22d3ee" },
+  double: { label: "Rare", icon: "💥", color: "#a78bfa" },
+  high: { label: "Epic", icon: "🏆", color: "#f59e0b" },
+  legendary: { label: "Legendary", icon: "👑", color: "#fb7185" }
+};
+function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a : []; }catch(e){ return []; } }
+function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
+function updateCardsCount(){ const n = document.getElementById("omCardsN"); if (n) n.textContent = loadCards().length; }
+function mintMomentCard(g, m){
+  if (!g || !m || !m.pid) return;
+  const cards = loadCards();
+  const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
+  if (cards.some(c => c.id === id)) return;
+  let nm = "Fan"; try{ nm = (localStorage.getItem("pb_name") || "").trim() || nm; }catch(e){}
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: nm };
+  cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
+  const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
+  if (["cross", "double", "high"].every(k => kinds.has(k))){
+    const lid = g.id + "|" + m.pid + "|LEGENDARY";
+    if (!cards.some(c => c.id === lid)) cards.unshift(Object.assign({}, base, { id: lid, kind: "legendary", marketLabel: "Triple Crown", value: null, median: null }));
+  }
+  if (cards.length > 300){
+    for (let i = cards.length - 1; i >= 0 && cards.length > 300; i--){ if (cards[i].kind === "cross") cards.splice(i, 1); }
+    if (cards.length > 300) cards.length = 300;
+  }
+  saveCards(cards);
+  updateCardsCount();
+}
+function momentCardHTML(c){
+  const R = CARD_RARITY[c.kind] || CARD_RARITY.cross;
+  const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
+  return `<div class="mcard" style="border-color:${R.color}55">
+    <div class="mcard-top">${c.head ? `<img class="mcard-face" src="${esc(c.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
+      <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
+    <div class="mcard-big">${c.value != null ? esc(String(c.value)) : R.icon}</div>
+    <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
+    <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
+    <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
+  </div>`;
+}
+function renderCards(){
+  const grid = document.getElementById("cardsGrid");
+  const cards = loadCards();
+  const ce = document.getElementById("cardsCounts");
+  if (ce){
+    const counts = {};
+    cards.forEach(c => { counts[c.kind] = (counts[c.kind] || 0) + 1; });
+    ce.innerHTML = Object.keys(CARD_RARITY).map(k => `<span style="color:${CARD_RARITY[k].color};font-weight:800">${CARD_RARITY[k].icon} ${counts[k] || 0} ${CARD_RARITY[k].label}</span>`).join(" · ");
+  }
+  if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, or 🏆 setting a vs-opponent high.</div>`;
+  updateCardsCount();
+}
+function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); }
+function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); }
+document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
+document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
@@ -2264,7 +2434,12 @@ async function openPlayerDetail(name){
         if (_pf.hot) emTag += ` <span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span>`;
       }
     }
-    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${medianOf(vals.slice(0, 10))}${emTag}</div><div class="pd-values">${vals.slice(0, 10).map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
+    const _disp = vals.slice(0, 10);
+    const _M = medianOf(_disp);
+    let _ov = 0, _un = 0, _pu = 0;
+    for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
+    const _recTag = ` · over ${_ov} · under ${_un} · push ${_pu}`;
+    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${_M}${_recTag}${emTag}</div><div class="pd-values">${_disp.map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   // Game-by-game vs the next opponent: cached meetings first, then the full career on demand.
   const canLog = !!(ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && cfg.custom !== "tennis" && cfg.custom !== "cricket");
@@ -3993,7 +4168,7 @@ function enqueueRemoteMsg(key, payload){
           if (thread.some(x => x.id === payload.id)) return;
           if (isBlockedAuthor(payload) || isHiddenMsg(String(payload.id))) return;
           const blocked = isBlockedText(payload.text);
-          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined });
+          thread.push({ id: String(payload.id).slice(0, 40), name: String(payload.name || "Fan").slice(0, 24), device: String(payload.device || ""), text: blocked ? "" : payload.text.slice(0, 500), blocked: blocked || undefined, ts: isFinite(payload.ts) ? Number(payload.ts) : Date.now(), likes: [], replyTo: (payload.replyTo && payload.replyTo.id) ? { id: String(payload.replyTo.id).slice(0, 40), name: String(payload.replyTo.name || "Fan").slice(0, 24), text: String(payload.replyTo.text || "").slice(0, 120) } : undefined, premium: (payload.premium && PREMIUM_ITEMS.some(x => x.id === payload.premium)) ? String(payload.premium) : undefined, bio: typeof payload.bio === "string" ? payload.bio.slice(0, 100) : undefined, badges: Array.isArray(payload.badges) ? payload.badges.filter(x => PREMIUM_ITEMS.some(it => it.id === x)).slice(0, 8) : undefined, psaEd: isFinite(payload.psaEd) ? Number(payload.psaEd) : undefined, image: (payload.image && typeof payload.image === "object" && CHAT_IMG_URL_RE.test(String(payload.image.url || ""))) ? { url: String(payload.image.url).slice(0, 300), w: Math.min(4000, Math.max(0, Number(payload.image.w) || 0)), h: Math.min(4000, Math.max(0, Number(payload.image.h) || 0)), ts: isFinite(payload.image.ts) ? Number(payload.image.ts) : Date.now() } : undefined });
         }catch(e){}
       });
       if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
@@ -5729,7 +5904,8 @@ function renderMsgs(){
       const _settleLine = _settled ? (_settled.result === "hit" ? `${_riders.length} rode it home 🔥` : _settled.result === "miss" ? `${_faders.length} faded it home 🔥` : "Push — nobody wins") : "Auto-settles from the official box score after the game.";
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble callout-bubble"><div class="meta"><b>${esc(m.name || "Fan")}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))} <span class="callout-chip">⚔️ CALLOUT</span></div><div class="callout-card"><div class="callout-title">${esc(_card.name)} <span class="small">${esc(_card.lbl || _card.mk)}</span> <b>o${_card.line}</b></div><div class="small">vs ${esc(_card.opp || "opponent")} · CONGO median ${_card.med != null ? _card.med : "—"} · ${esc(_card.date || "")}</div>${_resultChip ? `<div style="margin-top:6px">${_resultChip}</div>` : ""}<div class="callout-btns"><button type="button" class="pickbtn${_mineSide === "ride" ? " on" : ""}" data-callout-pick="ride" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🟢 Ride (${_riders.length})</button><button type="button" class="pickbtn${_mineSide === "fade" ? " on" : ""}" data-callout-pick="fade" data-cid="${esc(_card.cid)}"${_isChallenger ? " disabled" : ""}>🔴 Fade (${_faders.length})</button></div><div class="small">${_settled ? _settleLine : _isChallenger ? "Your callout — the room decides." : _settleLine}</div></div></div></div>`;
     }
-    const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : `<div class="bubble-text" dir="auto">${richText(m.text)}</div>`;
+    const _imgHtml = (!m.blocked && m.image && CHAT_IMG_URL_RE.test(String(m.image.url || ""))) ? `<img class="chat-img" src="${esc(m.image.url)}" alt="Shared photo" loading="lazy" data-chat-img="${esc(m.image.url)}">` : "";
+    const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : (m.text ? `<div class="bubble-text" dir="auto">${richText(m.text)}</div>` : "") + _imgHtml;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
         const reactRow = REACTIONS.map(e => {
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
@@ -5814,6 +5990,139 @@ function sendChat(){
   sendPresence(false);
   clearChatReply();
 }
+/* ---------- Chat photo sharing (on-device NSFW screening) ---------- */
+const CHAT_IMG_MAX_SIDE = 1600, CHAT_IMG_QUALITY = 0.78, CHAT_IMG_MAX_BYTES = 900 * 1024;
+const CHAT_IMG_URL_RE = /^https:\/\/ntfy\.sh\/file\/[A-Za-z0-9._-]+$/;
+let _nsfwModelPromise = null, _pendingChatImg = null, _pendingChatImgObjUrl = null;
+function loadScriptOnce(src){
+  return new Promise((res, rej) => {
+    const s = document.createElement("script");
+    s.src = src; s.async = true;
+    s.onload = () => res();
+    s.onerror = () => rej(new Error("Could not load " + src));
+    document.head.appendChild(s);
+  });
+}
+async function loadNsfwModel(){
+  if (!_nsfwModelPromise){
+    _nsfwModelPromise = (async () => {
+      if (!window.tf) await loadScriptOnce("vendor/tf.min.js");
+      if (!window.nsfwjs) await loadScriptOnce("vendor/nsfwjs.min.js");
+      return await window.nsfwjs.load();
+    })().catch(e => { _nsfwModelPromise = null; throw e; });
+  }
+  return _nsfwModelPromise;
+}
+function nsfwBlockReason(scores){
+  const by = {};
+  (scores || []).forEach(s => { by[s.className] = s.probability; });
+  const porn = by.Porn || 0, hentai = by.Hentai || 0, sexy = by.Sexy || 0;
+  if (porn + hentai >= 0.55 || porn >= 0.35 || hentai >= 0.35) return "sexual or adult content";
+  if (sexy >= 0.85 && sexy + porn + hentai >= 0.9) return "suggestive content";
+  return "";
+}
+async function compressChatImage(file){
+  if (!file || !/^image\//.test(file.type || "")) throw new Error("Only photos can be sent.");
+  let bmp;
+  try { bmp = await createImageBitmap(file); } catch(e){ throw new Error("Could not read that photo."); }
+  try {
+    const scale = Math.min(1, CHAT_IMG_MAX_SIDE / Math.max(bmp.width, bmp.height));
+    const w = Math.max(1, Math.round(bmp.width * scale)), h = Math.max(1, Math.round(bmp.height * scale));
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+    cv.getContext("2d").drawImage(bmp, 0, 0, w, h);
+    let q = CHAT_IMG_QUALITY, blob = await new Promise(r => cv.toBlob(r, "image/jpeg", q));
+    while (blob && blob.size > CHAT_IMG_MAX_BYTES && q > 0.4){ q -= 0.12; blob = await new Promise(r => cv.toBlob(r, "image/jpeg", q)); }
+    if (!blob || blob.size > CHAT_IMG_MAX_BYTES) throw new Error("That photo is too large to share.");
+    return { blob, w, h };
+  } finally { try { bmp.close && bmp.close(); } catch(e){} }
+}
+async function uploadChatImage(blob){
+  if (!chatKeyNow) throw new Error("Open a chat first.");
+  const r = await fetch(`https://ntfy.sh/${chatTopic(chatKeyNow)}`, { method: "PUT", body: blob, headers: { "Filename": "congo-chat-" + Date.now() + ".jpg", "Content-Type": "image/jpeg" } });
+  if (!r.ok) throw new Error("Upload failed (" + r.status + ").");
+  const j = await r.json();
+  const at = j && j.attachment;
+  if (!at || !CHAT_IMG_URL_RE.test(String(at.url || ""))) throw new Error("Upload failed - no image link returned.");
+  return at;
+}
+function pushChatImageMsg(att, w, h){
+  const url = String((att && att.url) || "");
+  if (!chatKeyNow || !CHAT_IMG_URL_RE.test(url)) return;
+  let name = "Fan";
+  try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
+  const all = loadComments();
+  const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: "", ts: Date.now(), likes: [], premium: primaryPremiumId(), badges: myPublicBadges(), image: { url, w: Math.max(1, Math.round(w || 0)), h: Math.max(1, Math.round(h || 0)), ts: Date.now() } };
+  thread.push(msg);
+  if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
+  saveComments(all);
+  renderMsgs();
+  publishChatMsg(chatKeyNow, { kind: "msg", id: msg.id, name: msg.name, device: msg.device, text: "", ts: msg.ts, premium: msg.premium, badges: msg.badges, image: msg.image });
+}
+function closeChatImgSheet(){
+  document.getElementById("chatImgSheet")?.classList.add("hidden");
+  if (_pendingChatImgObjUrl){ try{ URL.revokeObjectURL(_pendingChatImgObjUrl); }catch(e){} _pendingChatImgObjUrl = null; }
+  _pendingChatImg = null;
+}
+async function openChatImagePreview(file){
+  const sheet = document.getElementById("chatImgSheet"), st = document.getElementById("chatImgStatus"), sendBtn = document.getElementById("chatImgSend"), prev = document.getElementById("chatImgPreview");
+  if (!sheet || !st || !sendBtn || !prev) return;
+  closeChatImgSheet();
+  sheet.classList.remove("hidden");
+  sendBtn.disabled = true; sendBtn.textContent = "Send";
+  st.textContent = "Preparing photo…";
+  try{
+    const { blob, w, h } = await compressChatImage(file);
+    _pendingChatImg = { blob, w, h };
+    _pendingChatImgObjUrl = URL.createObjectURL(blob);
+    prev.src = _pendingChatImgObjUrl;
+    try{ await prev.decode(); }catch(e){}
+    st.textContent = "Screening photo…";
+    const model = await loadNsfwModel();
+    const scores = await model.classify(prev, 5);
+    const reason = nsfwBlockReason(scores);
+    if (reason){
+      _pendingChatImg.blocked = reason;
+      st.textContent = "🚫 Photo declined: it looks like it contains " + reason + ", which isn't allowed in CONGO chat.";
+      sendBtn.textContent = "Blocked";
+      return;
+    }
+    st.textContent = "Photo looks OK. Tap Send to share it in chat.";
+    sendBtn.disabled = false;
+  } catch(err){
+    st.textContent = "⚠️ " + (err && err.message ? err.message : "Could not prepare that photo.");
+  }
+}
+document.getElementById("chatImgBtn")?.addEventListener("click", () => document.getElementById("chatImgInput")?.click());
+document.getElementById("chatImgInput")?.addEventListener("change", (e) => { const f = e.target.files && e.target.files[0]; e.target.value = ""; if (f) openChatImagePreview(f); });
+document.getElementById("chatImgCancel")?.addEventListener("click", closeChatImgSheet);
+document.getElementById("chatImgSend")?.addEventListener("click", async () => {
+  const p = _pendingChatImg;
+  if (!p || p.blocked || !chatKeyNow) return;
+  const st = document.getElementById("chatImgStatus"), sendBtn = document.getElementById("chatImgSend");
+  sendBtn.disabled = true;
+  st.textContent = "Uploading photo…";
+  try{
+    const att = await uploadChatImage(p.blob);
+    pushChatImageMsg(att, p.w, p.h);
+    closeChatImgSheet();
+  } catch(err){
+    st.textContent = "⚠️ " + (err && err.message ? err.message : "Upload failed.");
+    sendBtn.disabled = false;
+  }
+});
+document.getElementById("chatImgLightbox")?.addEventListener("click", (e) => {
+  if (e.target && e.target.id === "chatImgFull") return;
+  document.getElementById("chatImgLightbox")?.classList.add("hidden");
+});
+document.addEventListener("click", (e) => {
+  const im = e.target && e.target.closest ? e.target.closest("[data-chat-img]") : null;
+  if (!im) return;
+  const url = im.getAttribute("data-chat-img");
+  if (!CHAT_IMG_URL_RE.test(url || "")) return;
+  const lb = document.getElementById("chatImgLightbox"), full = document.getElementById("chatImgFull");
+  if (lb && full){ full.src = url; lb.classList.remove("hidden"); }
+});
 const CALLOUT_PREFIX = "⟦CC:";
 function loadCalloutStore(){ try{ const d = JSON.parse(localStorage.getItem("pb_callouts_v1") || "{}") || {}; return (d && typeof d === "object") ? d : {}; }catch(e){ return {}; } }
 function saveCalloutStore(st){
@@ -6162,7 +6471,7 @@ function eraseLocalProfile(btn){
     setTimeout(() => { _eraseArmed = false; if (btn) btn.textContent = t("eraseProfile"); }, 4000);
     return;
   }
-  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_bans_v1", "pb_paysends_out_v1", "pb_paysends_seen_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
+  try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_bans_v1", "pb_paysends_out_v1", "pb_paysends_seen_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1", "pb_cards_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
 let _restoreArmed = false;
