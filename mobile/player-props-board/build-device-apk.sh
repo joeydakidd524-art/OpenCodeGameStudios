@@ -54,6 +54,11 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
         android:theme="@style/AppTheme" android:allowBackup="true"
         android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules"
@@ -87,6 +92,16 @@ public class MainActivity extends Activity {
     private android.webkit.ValueCallback<android.net.Uri[]> mFilePathCallback;
     private final int REQUEST_FILE = 4242;
     private android.net.Uri mCameraUri = null;
+    private android.webkit.PermissionRequest pendingPerm;
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results){
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == 5150 && pendingPerm != null){
+            boolean ok = true;
+            for (int r : results) if (r != android.content.pm.PackageManager.PERMISSION_GRANTED) ok = false;
+            if (ok) pendingPerm.grant(pendingPerm.getResources()); else pendingPerm.deny();
+            pendingPerm = null;
+        }
+    }
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
@@ -150,6 +165,19 @@ public class MainActivity extends Activity {
                     return false;
                 }
                 return true;
+            }
+            @Override public void onPermissionRequest(final android.webkit.PermissionRequest request){
+                boolean wantsCam = false, wantsMic = false;
+                for (String r : request.getResources()){
+                    if (android.webkit.PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) wantsCam = true;
+                    if (android.webkit.PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(r)) wantsMic = true;
+                }
+                if (!wantsCam && !wantsMic){ request.deny(); return; }
+                java.util.ArrayList<String> need = new java.util.ArrayList<>();
+                if (wantsCam && checkSelfPermission(android.Manifest.permission.CAMERA) != android.content.pm.PackageManager.PERMISSION_GRANTED) need.add(android.Manifest.permission.CAMERA);
+                if (wantsMic && checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) != android.content.pm.PackageManager.PERMISSION_GRANTED) need.add(android.Manifest.permission.RECORD_AUDIO);
+                if (!need.isEmpty()){ pendingPerm = request; requestPermissions(need.toArray(new String[0]), 5150); return; }
+                request.grant(request.getResources());
             }
         });
         web.setBackgroundColor(0xFF04050D);
