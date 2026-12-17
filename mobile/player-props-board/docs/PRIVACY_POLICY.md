@@ -1,8 +1,9 @@
 # CONGO Privacy Policy (hosting draft)
 
-> Owner: host this file at a public HTTPS URL (e.g. GitHub Pages or your site) and
-> paste that URL into Play Console (Privacy policy) and AdMob. Keep the hosted copy
-> in sync with this file. Last reviewed against the app code for build 195.
+> Hosted copy: **https://joeydakidd524-art.github.io/OpenCodeGameStudios/privacy.html**
+> (deployed from `www/privacy.html` by the Pages workflow). Paste that URL into
+> Play Console (Privacy policy) and AdMob. Keep `www/privacy.html` in sync with
+> this file. Last reviewed against the app code for build 270.
 
 CONGO is a sports statistics app. **We operate no account server and collect no
 personal data on our own servers.** Your account (username + password) exists only

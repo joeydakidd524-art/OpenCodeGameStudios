@@ -44,9 +44,12 @@ risks account validity:
    - Banner/interstitial units → `ADMOB_BANNER_UNIT` / `ADMOB_INTERSTITIAL_UNIT` in `www/index.html`
    - Re-sign `updates.json` after any `www/index.html` change (existing workflow)
 4. Publish a **hosted privacy policy URL** (required by Play + AdMob; must disclose
-   AdMob data collection: advertising ID, device/IP, ad interactions).
+   AdMob data collection: advertising ID, device/IP, ad interactions). Already hosted:
+   `https://joeydakidd524-art.github.io/OpenCodeGameStudios/privacy.html`
+   (source: `www/privacy.html`) - enter it in AdMob app settings and Play Console.
 5. In Play Console: complete the **ads declaration** ("contains ads") and the
    **Data Safety** section (AdMob collects device/advertising IDs for ads/analytics).
+   Prepared answers: `docs/PLAY_CONSOLE_FORMS.md`.
 6. Keep the app's 18+ positioning: gambling-related content must be declared
    accordingly in Play Console content rating; AdMob may serve restricted gambling
    creatives only to eligible adult traffic — do not enable "Google ads for kids/families".

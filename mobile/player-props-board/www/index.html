@@ -1418,7 +1418,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 270; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 271; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -7087,11 +7087,7 @@ function copyShortlinkText(){
     const ts = data.ts || Date.now();
     const short = `${app}|${v}|${Math.floor(ts / 86400000)}d`;
     let ok = false;
-    try{ await navigator.clipboard.writeText(short); ok = true; }catch(e){}
-    if (!ok){
-      const ta = document.getElementById("backupText");
-      if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; }
-    }
+    try{ const ta = document.getElementById("backupText"); if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; } }catch(e){}
     if (hint){ hint.textContent = ok ? "✅ Shortlink copied: " + short : "⚠️ Copy failed"; hint.style.color = ok ? "" : "#fda4af"; }
   }catch(e){ hint && (hint.textContent = "⚠️ Shortlink failed"; hint.style.color = "#fda4af"); }
 }
@@ -8174,6 +8170,8 @@ function showProfile(){
 
 const ADMOB_BANNER_UNIT = "ca-app-pub-3940256099942544/6300978111"; /* Google TEST banner — owner: replace with the real AdMob unit ID at Play launch (docs/ADMOB.md) */
 const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-3940256099942544/1033173712"; /* Google TEST interstitial */
+const ADMOB_IS_TEST = /3940256099942544/.test(ADMOB_BANNER_UNIT + ADMOB_INTERSTITIAL_UNIT);
+if (ADMOB_IS_TEST) console.warn("[ADMOB] Google TEST ad units in use - replace with real AdMob units before the Play release (docs/ADMOB.md).");
 const ADMOB_MIN_DWELL_MS = 20000, ADMOB_MIN_GAP_MS = 180000;
 let _adsOddsOpen = false, _adsOddsOpenedAt = 0, _adsShownThisOpen = false;
 function adsBridge(){ try{ return window.CongoNative || null; }catch(e){ return null; } }

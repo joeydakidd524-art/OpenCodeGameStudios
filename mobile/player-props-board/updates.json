@@ -1,8 +1,8 @@
 {
-  "build": 270,
+  "build": 271,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 270: The app now checks for a newer version when you come back to it after a while in the background, and reloads itself automatically - no more force stop needed.",
-  "sha256": "81eb02a60d511e35c7dca80c7aac81847039c3b93eae05aec9a29ecaeae16fa7",
-  "sig": "NvXtCWsuZJYYRSvn4CCSMXYHr8YFxgl1VsBnIWOLkYg/DgTlgq/++X5TRmpnunn5i9+7LgMJxVzdMw88xuuFdQ=="
+  "notes": "Build 271: Adds the hosted privacy policy page and a warning when Google test ad units are still in use (Play launch prep).",
+  "sha256": "140b1a304374ebc6c989a121022b4a99c8477b0b707c59b35093264d16384dfe",
+  "sig": "jluq9mqSthrdpmUwIls6Fe9D6bv2Zc2s/L7mStblmdIKqVF3YHLadqm/KH95vIiMKQSEHzQneXhWDbaJpQwvrw=="
 }

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONGO Privacy Policy</title>
+<style>
+  :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#22d3ee;--line:rgba(103,210,255,.18)}
+  body{margin:0;background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.18), transparent 60%),radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.16), transparent 55%),var(--bg);color:var(--txt);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}
+  h1 .gem{color:#e11d2e}
+  .upd{color:var(--mut);font-size:13.5px;margin-bottom:26px}
+  h2{font-size:18px;margin:34px 0 10px;color:var(--acc)}
+  ul{padding-left:20px}
+  li{margin:8px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+  b{color:#fff}
+  a{color:var(--acc)}
+  .fine{color:var(--mut);font-size:13.5px}
+</style>
+</head>
+<body>
+<main>
+  <h1>CONGO <span class="gem">◆</span> Privacy Policy</h1>
+  <div class="upd">Last updated December 17, 2026 · reviewed against build 270</div>
+
+  <p>CONGO is a sports statistics app. <b>We operate no account server and collect no personal data on our own servers.</b> Your account (username + password) exists only on your device.</p>
+
+  <h2>What stays on your device only</h2>
+  <ul>
+    <li>Username, salted password hash (never the password itself), optional saved-login token (only if you tick “Save my username &amp; password”), optional recovery email/phone <b>if you choose to save one</b>, profile picture (safety-filtered and resized on-device), favorites, purchases/badges, chat history (last 50 messages per room), language and age-confirmation choices.</li>
+    <li>Erasing the app, clearing its storage, or using <b>Profile → Erase my local data</b> permanently deletes all of the above. There is nothing to recover from us because we never received it.</li>
+  </ul>
+
+  <h2>What leaves your device, and why</h2>
+  <div class="card">
+    <ul>
+      <li><b>Live chat (worldwide rooms):</b> messages, your chosen username, a random per-device ID used for presence/reactions/blocking, and emoji reactions are sent through a public relay (ntfy.sh) so other CONGO users in the same room can see them in real time. <b>Treat chat as public — never post personal information.</b> Profanity/link/spam content is filtered on-device before sending. Photos shared in chat are resized and screened for inappropriate content on your device before upload; approved photos are stored on the same relay and expire after about 3 hours. Tap ··· on any message to report it or block that user on your device.</li>
+      <li><b>Sports data:</b> the app fetches public, read-only data from ESPN APIs (scores, schedules, rosters, news, injuries). No personal data is sent; standard HTTPS request metadata (such as IP address) is visible to ESPN as with any web request.</li>
+      <li><b>News/live articles and bookmaker sign-in:</b> tapping a story or a bookmaker opens that publisher/bookmaker’s own page inside the app’s built-in browser. Sign-in happens on their page; <b>CONGO never asks for or stores your bookmaker/social passwords, bets, balances, or payment details.</b> Sessions/cookies for those sites are held by the built-in browser on your device.</li>
+      <li><b>Location (only inside bookmaker pages):</b> if a bookmaker page requests your location for its legal geo-check, you choose whether to allow it. CONGO itself does not collect or store location.</li>
+      <li><b>Payments (Premium Shop):</b> checkout is handled by our payment provider’s secure hosted page. Card/payment details go to the provider, never to CONGO.</li>
+      <li><b>Advertising (Play Store build only):</b> the Play build integrates Google AdMob. AdMob may collect and share the advertising ID and ad-interaction/device data as described in <a href="https://policies.google.com/privacy">Google’s policies</a>. The sideload build contains no ad SDK calls. Consent (UMP) is requested where required.</li>
+    </ul>
+  </div>
+
+  <h2>What we never do</h2>
+  <ul>
+    <li>No tracking for cross-app profiles, no sale or sharing of personal data for marketing, no ads in the sideload build, no bookmaker passwords/bets/balances collection, no server-side accounts.</li>
+  </ul>
+
+  <h2>Children</h2>
+  <p>CONGO is an 18+ stats app (Oddsmaker links to real-money sportsbooks). It is not directed at children.</p>
+
+  <h2>Contact</h2>
+  <p>Questions: contact the app developer via the store listing contact email.</p>
+  <p class="fine">This page is the hosted copy of <code>mobile/player-props-board/docs/PRIVACY_POLICY.md</code> in the CONGO repository.</p>
+</main>
+</body>
+</html>
