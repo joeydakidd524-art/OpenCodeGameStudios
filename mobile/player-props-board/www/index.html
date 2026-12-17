@@ -59,10 +59,25 @@ window.setSplashProgress = function(p){
     if (window.__splashBarW !== wpct){ window.__splashBarW = wpct; bf.style.width = wpct + "%"; }
   }
 };
-document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); document.documentElement.classList.add("splash-lock"); window.setSplashProgress(1); try{ if (history && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){} try{ window.scrollTo(0, 0); }catch(e){} });
+document.addEventListener("DOMContentLoaded", function(){ document.body.classList.add("nav-locked"); window.setSplashProgress(1); try{ if (history && "scrollRestoration" in history) history.scrollRestoration = "manual"; }catch(e){} try{ window.scrollTo(0, 0); }catch(e){} });
 window.__clearSplashLock = function(){
   try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e){}
   try{ if (!window.__needAuth) document.body.classList.remove("nav-locked"); }catch(e){}
+  // Self-heal: if anything ever locks page overflow while the page is taller than the screen, unlock it.
+  try{
+    var se = document.scrollingElement || document.documentElement;
+    var tall = se && se.scrollHeight > window.innerHeight + 24;
+    if (tall){
+      [document.documentElement, document.body].forEach(function(el){
+        if (!el) return;
+        var oy = getComputedStyle(el).overflowY;
+        if (oy === "hidden" || oy === "clip"){
+          el.classList.remove("splash-lock");
+          el.style.setProperty("overflow-y", "auto", "important");
+        }
+      });
+    }
+  }catch(e){}
 };
 window.hideSplash = function(force){
   if ((window.__needName || window.__needAuth) && !force) return;
@@ -108,6 +123,8 @@ setTimeout(function(){
     if (hidden || window.__splashDone) { if (window.__clearSplashLock) window.__clearSplashLock(); }
   }catch(e){ try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e2){} }
 }, 9000);
+// Periodic self-heal: never let a stale lock keep the page from scrolling.
+setInterval(function(){ try{ if (window.__clearSplashLock) window.__clearSplashLock(); }catch(e){} }, 5000);
 // Ultimate safety: first real user touch/click clears a stale splash lock.
 ["touchstart","click","wheel"].forEach(function(evt){
   document.addEventListener(evt, function(){
@@ -271,8 +288,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     transition:opacity .45s ease}
   #splash.hide{opacity:0;pointer-events:none}
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
-  /* No page scrollbar while the loading splash is up */
-  html.splash-lock, body.splash-lock{overflow:hidden}
+  /* The splash covers the screen already - never lock page overflow (a stuck lock froze scrolling). */
   /* Last resort: even if every script fails, the splash can't block the app forever. */
   @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
   #splash{animation:splashAutoHide .3s 20s forwards}
@@ -371,9 +387,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatMsgs .msg{font-size:16px;line-height:1.5}
   .news-item{padding:5px 0;font-size:15px}
   /* === Name picker, terms sheet, rewards, fixed zoom === */
-  html,body{max-width:100%;overflow-x:clip}
-  html{overflow-y:auto}
-  body{overflow-y:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
+  html,body{max-width:100%;overflow-x:hidden}
+  body{touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
   #namePicker{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   #namePicker.hidden{display:none}
   .name-card{background:linear-gradient(180deg,#141c30,#0a0f1e);border:1.5px solid var(--line2);border-radius:28px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:namepop .35s ease}
