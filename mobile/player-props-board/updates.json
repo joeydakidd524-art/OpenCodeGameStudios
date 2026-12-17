@@ -1,8 +1,8 @@
 {
-  "build": 262,
+  "build": 263,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 262: The photo screener now downloads its model with explicit errors instead of a generic failure, and chat photos size themselves to fit the chatroom.",
-  "sha256": "c69fb1899ceef012671bf20cbe0f82f1f723a584ad830a8574b44b24fb854342",
-  "sig": "gQOQmym12/FByR4JgatCt8XK8FoWIgbLPonzMK5qOGUa1muEdRrM+iD52yy6C5EF/zfPRSd2+Ic1aggYIqVfSw=="
+  "notes": "Build 263: The photo screener hands the downloaded model to the engine directly, avoiding a WebView-specific failure when reading the model from memory.",
+  "sha256": "ad80bcf6e5cd2858878df935d7a491311f95f8ff3772fd8183aff512a69750d7",
+  "sig": "2LihroYqlc8LpJTEWdqenFvIs+NKz/UAtrhPkPwHAw0cxMajxam2YEQRzE9BWj4yiEsMtfLeIKy9UwQQeoCMuw=="
 }

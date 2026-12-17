@@ -836,7 +836,10 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
   .mcard-ed{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor}
   .tk-thumb{width:46px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(103,210,255,.25)}
+  .tk-face{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#1e293b}
   .tk-hl{cursor:pointer}
+  .mcard-snap{font-size:10px;line-height:1.4;margin-top:6px;background:rgba(2,6,16,.55);border-radius:8px;padding:6px;font-style:italic}
+  .mcard-snapmeta{font-style:normal;opacity:.7;margin-top:3px}
   #hlPlayer{position:fixed;inset:0;z-index:1950;background:rgba(2,4,10,.94);display:flex;align-items:center;justify-content:center;padding:16px}
   #hlPlayer.hidden{display:none}
   .hl-box{width:100%;max-width:560px;background:#0b1020;border:1px solid var(--line2);border-radius:16px;padding:12px}
@@ -1291,7 +1294,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 262; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 263; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -1451,6 +1454,22 @@ function isOffseasonSport(k){
   if (c.offseason) return true;
   return false;
 }
+
+/* Effective offseason state for a sport (internal track).
+   A dynamically detected offseason (cfg._dynOffseason) forces offseason.
+   A statically flagged offseason (cfg.offseason) is date-gated by cfg.start:
+   with a start date, the sport counts as in-season on/after that day. */
+function isOffseasonSport(k){
+  const c = SPORTS[k];
+  if (!c) return false;
+  if (c.start){
+    const t = Date.parse(c.start);
+    if (!isNaN(t) && Date.now() >= t) return false;
+  }
+  if (c._dynOffseason) return true;
+  if (c.offseason) return true;
+  return false;
+}
 /* Season window info for a sport: earliest/latest event dates.
    Data: gamesCache (boxscore events) + vsHistBySport[key] (vs-history entries). */
 function seasonInfo(key){
@@ -1478,6 +1497,24 @@ function seasonInfo(key){
   return { start: start || null, end: end || null, games: dates.size };
 }
 /* List players with active injury entries for a sport. */
+
+/* List players with active injury entries for a sport. */
+function renderInjuryAlerts(k){
+  const el = $("offInjuries");
+  if (!el) return;
+  const map = (injuriesBySport[k] || {});
+  const items = [];
+  for (const nm in map){
+    const arr = Array.isArray(map[nm]) ? map[nm] : [map[nm]];
+    for (const it of arr){
+      if (it && it.cls){
+        items.push({ name: nm, team: it.team || "", cls: it.cls, status: it.status || "" });
+      }
+    }
+  }
+  if (!items.length){ el.innerHTML = ""; return; }
+  el.innerHTML = items.map(x => `\<div class="small"\>🚑 \${x.name} — \${x.cls === "out" ? "OUT" : "GTD"}\${x.status ? " (" + \${x.status} + ")" : ""}\</div\>`).join("");
+}
 function renderInjuryAlerts(k){
   const el = $("offInjuries");
   if (!el) return;
@@ -1512,6 +1549,33 @@ function renderOffSeasonLine(k){
     html += `<div class="small">Preseason starts: ${esc(si.start)}</div>`;
   }
   el.innerHTML = html;
+
+/* Season window info for a sport: earliest/latest event dates.
+   Data: gamesCache (boxscore events) + vsHistBySport[key] (vs-history entries). */
+function seasonInfo(key){
+  const dates = new Set();
+  for (const g of (gamesCache || [])){
+    if (g && g.date) dates.add(String(g.date).slice(0, 10));
+  }
+  const vs = (vsHistBySport[key] || {});
+  for (const pid in vs){
+    const rec = vs[pid] || {};
+    for (const ok in (rec.vs || {})){
+      for (const gm of (rec.vs[ok] || [])){
+        if (gm && gm.date) dates.add(String(gm.date).slice(0, 10));
+      }
+    }
+  }
+  let start = null, end = null;
+  for (const d of dates){
+    if (!start || d < start) start = d;
+    if (!end || d > end) end = d;
+  }
+  const cfg = SPORTS[key];
+  if (!start && cfg && cfg.start) start = String(cfg.start).slice(0, 10);
+  if (!end && cfg && cfg.start) end = String(cfg.start).slice(0, 10);
+  return { start: start || null, end: end || null, games: dates.size };
+}
 }
 let cur = "nba", rowsCache = [], gamesCache = [];
 
@@ -2341,8 +2405,28 @@ async function pollGameTicker(){
       mintHighlightCard(g, item);
     }
     const hlHtml = freshHl.map(it => `<div class="tk-line tk-hl" data-hl="${esc(it.id)}">${it.thumb ? `<img class="tk-thumb" src="${esc(it.thumb)}" loading="lazy" onerror="this.remove()">` : "🎬 "}<b>${esc(it.headline)}</b>${it.mp4 ? " ▶" : ""}</div>`);
-    if (fresh.length || hlHtml.length){
-      _tickerEvents = fresh.map(x => x.html).concat(hlHtml).concat(_tickerEvents).slice(0, 30);
+    // Our own live snapshots: play-by-play moments (dunks, blocks, steals, buzzers) minted the moment we see them.
+    const freshPlays = [];
+    for (const pp of (Array.isArray(s.plays) ? s.plays : [])){
+      const plid = String(pp.id || "");
+      if (!plid) continue;
+      const pk = "play|" + plid;
+      if (_tickerSeen[pk]) continue;
+      _tickerSeen[pk] = { v: 1 };
+      if (seedPoll) continue;
+      const cls = classifyPlay(pp);
+      if (!cls) continue;
+      const ath = (((pp.participants || [])[0] || {}).athlete) || {};
+      const pidA = String(ath.id || "");
+      const plA = players.find(x => String(x.id) === pidA) || {};
+      const item = { id: plid, text: String(pp.text || ""), label: cls.label, rar: cls.rar, athleteId: pidA, playerName: plA.name || "", head: plA.headshot || "", clock: ((pp.clock || {}).displayValue) || "", period: ((pp.period || {}).displayValue) || "", awayScore: pp.awayScore, homeScore: pp.homeScore };
+      freshPlays.push(item);
+      mintPlayCard(g, item);
+      if (freshPlays.length >= 10) break;
+    }
+    const playHtml = freshPlays.map(it => `<div class="tk-line">${it.head ? `<img class="tk-face" src="${esc(it.head)}" loading="lazy" onerror="this.remove()">` : "🖼️ "}<b>${esc(it.playerName || "Play")}</b> · ${esc(it.label)}<span class="small"> · ${esc(it.period)}${it.clock ? " " + esc(it.clock) : ""}${it.awayScore != null ? ` · ${it.awayScore}-${it.homeScore}` : ""}</span></div>`);
+    if (fresh.length || hlHtml.length || playHtml.length){
+      _tickerEvents = fresh.map(x => x.html).concat(playHtml).concat(hlHtml).concat(_tickerEvents).slice(0, 30);
       renderGameTicker();
     }
     const hcomp = (s.header && (s.header.competitions || [])[0]) || null;
@@ -6123,10 +6207,10 @@ async function fetchModelArtifacts(baseUrl){
 async function loadNsfwModel(){
   if (!_nsfwModelPromise){
     _nsfwModelPromise = (async () => {
-      if (!window.tf) await loadScriptOnce(assetUrl("vendor/tf.min.js"));
+      if (!window.tf || !window.tf.loadLayersModel) await loadScriptOnce(assetUrl("vendor/tf.min.js"));
       if (!window.nsfwjs) await loadScriptOnce(assetUrl("vendor/nsfwjs.min.js"));
       const artifacts = await fetchModelArtifacts(assetUrl("models/nsfwjs/"));
-      const handler = window.tf.io.fromMemory(artifacts);
+      const handler = { load: async () => artifacts };
       try {
         return await window.nsfwjs.load(handler);
       } catch(e){
