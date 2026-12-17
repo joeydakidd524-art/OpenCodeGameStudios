@@ -796,6 +796,21 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .call-actions{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 28px);display:flex;gap:14px;justify-content:center;z-index:3}
   .call-actions button{width:58px;height:58px;border-radius:50%;font-size:24px;line-height:1;background:rgba(16,24,40,.92);color:#dbeafe;border:1px solid rgba(103,210,255,.35);box-shadow:0 8px 22px rgba(0,0,0,.45)}
   .call-actions button.call-end{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent}
+  .om-toolbar{display:flex;align-items:center;gap:10px;margin-top:12px}
+  .om-game{display:flex;align-items:center;gap:10px;background:rgba(10,16,34,.8);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-top:10px}
+  .om-game .om-info{flex:1;min-width:0}
+  .om-teams{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px;flex-wrap:wrap}
+  .om-team{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .om-logo{width:22px;height:22px;object-fit:contain}
+  .om-at{opacity:.6;font-weight:700}
+  .om-meta{font-size:11px;opacity:.85;margin-top:3px}
+  .om-live{color:#34f5c5;font-weight:800}
+  .om-final{opacity:.7}
+  .om-join{padding:0 14px;flex:0 0 auto}
+  #gameTicker{max-height:150px;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
+  #gameTicker.hidden{display:none}
+  .tk-line{padding:1px 0}
+  .tk-line b{color:#e3f2ff}
 
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -1008,7 +1023,8 @@ try{
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
     <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
-    <!-- Fresh tab: new Oddsmaker content goes here. -->
+    <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omRefresh" class="pickbtn" style="margin-left:auto;padding:0 14px">↻ Refresh</button></div>
+    <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
   </div>
 </div>
 <div id="streamsSheet" class="hidden">
@@ -1141,6 +1157,7 @@ try{
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
+  <div id="gameTicker" class="hidden"></div>
   <div id="chatMsgs"></div>
   <div class="chatfoot">
     <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8"><span data-i18n="chattingAs">Chatting as:</span> <b id="chatNameText">Fan</b> <span data-i18n="nameLocked">· name locked</span></div>
@@ -2008,6 +2025,197 @@ document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
     if (!doneMini) openInAppBrowser(uu);
   }
 });
+/* ---------- Oddsmaker: live game tables (Median Rooms) ---------- */
+const omCache = { ts: 0, games: [] };
+const pairHistCache = {};
+let _tickerTimer = null, _gameRoom = null, _tickerSeen = {}, _tickerEvents = [], _tickerSeeded = false, _tickerBusy = false;
+function ymdLocal(d){ d = d || new Date(); const p = n => String(n).padStart(2, "0"); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
+function omTeam(c){
+  const t = (c && c.team) || {};
+  return { id: String(t.id || ""), abbr: t.abbreviation || "", name: t.displayName || "", logo: t.logo || "", score: (c && c.score != null) ? String(c.score) : "" };
+}
+async function fetchTodayGames(force){
+  if (!force && omCache.games.length && Date.now() - omCache.ts < 5*60000) return omCache.games;
+  const out = [];
+  const keys = ORDER.filter(k => SPORTS[k] && SPORTS[k].path && !isOffseasonSport(k));
+  await pool(keys, 4, async k => {
+    const cfg = SPORTS[k];
+    try{
+      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymdLocal()}`, 20000);
+      for (const ev of (d.events || [])){
+        const comp = (ev.competitions || [])[0] || {};
+        const st = (comp.status && comp.status.type) || (ev.status && ev.status.type) || {};
+        const comps = comp.competitors || [];
+        if (comps.length < 2) continue;
+        const home = comps.find(c => c.homeAway === "home") || comps[0];
+        const away = comps.find(c => c.homeAway === "away") || comps[1];
+        out.push({
+          id: String(ev.id), sport: k, date: ev.date || comp.date || "",
+          state: st.state || (st.completed ? "post" : "pre"), completed: !!st.completed,
+          statusText: (comp.status && ((comp.status.type || {}).shortDetail || (comp.status.type || {}).detail)) || st.shortDetail || st.description || "",
+          home: omTeam(home), away: omTeam(away),
+          broadcast: (((ev.broadcasts || [])[0] || {}).names || [])[0] || ""
+        });
+      }
+    }catch(e){}
+  });
+  out.sort((a,b) => {
+    const rank = g => g.state === "in" ? 0 : (g.state === "pre" ? 1 : 2);
+    return rank(a) - rank(b) || new Date(b.date) - new Date(a.date);
+  });
+  omCache.games = out; omCache.ts = Date.now();
+  return out;
+}
+function omCard(g){
+  const side = tm => `<span class="om-team">${tm.logo ? `<img class="om-logo" src="${esc(tm.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(tm.abbr)}${tm.score !== "" ? ` <span class="om-score">${esc(tm.score)}</span>` : ""}</span>`;
+  const meta = g.state === "in" ? `<span class="om-live">🔴 LIVE</span> ${esc(g.statusText)}`
+    : (g.state === "pre" ? `🕒 ${esc(g.statusText || fmtDate(g.date))}`
+    : `<span class="om-final">Final · ${esc(g.statusText)}</span>`);
+  return `<div class="om-game"><div class="om-info"><div class="om-teams">${side(g.away)}<span class="om-at">@</span>${side(g.home)}</div><div class="om-meta">${meta}${g.broadcast ? " · 📡 " + esc(g.broadcast) : ""}</div></div><button type="button" class="act om-join" data-om-join="${esc(g.id)}">Join table</button></div>`;
+}
+async function loadOddsmaker(force){
+  const body = document.getElementById("oddsmakerBody");
+  if (!body) return;
+  if (!omCache.games.length) body.innerHTML = `<div class="small" style="margin-top:14px">Loading today’s games…</div>`;
+  let games = [];
+  try{ games = await fetchTodayGames(!!force); }catch(e){ games = []; }
+  if (!document.getElementById("gamesSheet") || document.getElementById("gamesSheet").classList.contains("hidden")) return;
+  const sm = document.getElementById("omSummary");
+  if (sm) sm.textContent = games.length ? `Today · ${games.length} games` : "Today’s games";
+  if (!games.length){ body.innerHTML = `<div class="small" style="margin-top:14px">No games today in the in-season sports right now.</div>`; return; }
+  window.__omGames = {};
+  const bySport = {};
+  games.forEach(g => { window.__omGames[g.id] = g; (bySport[g.sport] = bySport[g.sport] || []).push(g); });
+  body.innerHTML = ORDER.filter(k => bySport[k]).map(k => `<div class="profile-sec-title" style="margin-top:16px">${esc(SPORTS[k].emoji || "")} ${esc(SPORTS[k].label)}</div>` + bySport[k].map(omCard).join("")).join("");
+}
+function tickerMarkets(cfg){
+  return (cfg.markets || []).filter(m => !m.binary && m.get && !/[+]/.test(m.label || "")).slice(0, 4);
+}
+async function ensurePairHistory(sportKey, teamAId, teamBId){
+  const cfg = SPORTS[sportKey];
+  if (!cfg || !cfg.path) return null;
+  const pairIds = [String(teamAId), String(teamBId)].sort();
+  const ck = sportKey + "|" + pairIds.join("|");
+  if (pairHistCache[ck] && Date.now() - pairHistCache[ck].ts < 30*60000) return pairHistCache[ck];
+  const meetings = new Map();
+  const tasks = [];
+  pairIds.forEach(tid => seasonYearsFor(sportKey).forEach(season => tasks.push({ tid, season })));
+  await pool(tasks, 8, async tk => {
+    try{
+      const d = await fetchJSON(`${API}${cfg.path}/teams/${tk.tid}/schedule?season=${tk.season}`, 20000);
+      for (const ev of (d.events || [])){
+        const comp = ev.competitions && ev.competitions[0];
+        const st = comp && comp.status && comp.status.type;
+        if (!comp || !st || !st.completed) continue;
+        const comps = comp.competitors || [];
+        if (comps.length < 2) continue;
+        const ids = [String((comps[0].team || {}).id || ""), String((comps[1].team || {}).id || "")].sort();
+        if (ids.join("|") !== pairIds.join("|")) continue;
+        meetings.set(String(ev.id), { id: String(ev.id), date: ev.date });
+      }
+    }catch(e){}
+  });
+  const evList = [...meetings.values()].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 10);
+  const byPlayer = {};
+  await pool(evList, 8, async ev => {
+    try{
+      const s = await fetchJSON(`${API}${cfg.path}/summary?event=${ev.id}`, 20000);
+      const players = parseBoxscore(s, { date: ev.date, id: ev.id }, cfg);
+      for (const pl of players){
+        const rec = byPlayer[pl.id] = byPlayer[pl.id] || { name: pl.name, markets: {} };
+        for (const mk of cfg.markets){
+          const v = mk.get(pl.stats);
+          if (v == null) continue;
+          (rec.markets[mk.key] = rec.markets[mk.key] || []).push(v);
+        }
+      }
+    }catch(e){}
+  });
+  pairHistCache[ck] = { ts: Date.now(), byPlayer };
+  return pairHistCache[ck];
+}
+function renderGameTicker(){
+  const el = document.getElementById("gameTicker");
+  if (!el) return;
+  el.classList.remove("hidden");
+  el.innerHTML = _tickerEvents.length ? _tickerEvents.map(h => `<div class="tk-line">${h}</div>`).join("") : `<div class="small">Waiting for live model events…</div>`;
+}
+async function startGameTicker(g){
+  stopGameTicker();
+  _gameRoom = g;
+  const el = document.getElementById("gameTicker");
+  if (el){ el.classList.remove("hidden"); el.innerHTML = `<div class="small">Loading vs-opponent history for this matchup…</div>`; }
+  let hist = null;
+  try{ hist = await ensurePairHistory(g.sport, g.home.id, g.away.id); }catch(e){ hist = null; }
+  if (!_gameRoom || _gameRoom.id !== g.id) return;
+  g.hist = hist;
+  if (!hist || !Object.keys(hist.byPlayer).length){
+    if (el) el.innerHTML = `<div class="small">No vs-opponent history for this matchup yet - enjoy the chat.</div>`;
+    return;
+  }
+  _tickerTimer = setInterval(pollGameTicker, 30000);
+  await pollGameTicker();
+}
+function stopGameTicker(){
+  if (_tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
+  _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false;
+  const el = document.getElementById("gameTicker");
+  if (el){ el.classList.add("hidden"); el.innerHTML = ""; }
+}
+async function pollGameTicker(){
+  const g = _gameRoom;
+  if (!g || _tickerBusy) return;
+  const cfg = SPORTS[g.sport];
+  if (!cfg || !cfg.path) return;
+  _tickerBusy = true;
+  try{
+    let s = null;
+    try{ s = await fetchJSON(`${API}${cfg.path}/summary?event=${g.id}`, 20000); }catch(e){ return; }
+    if (!_gameRoom || _gameRoom.id !== g.id) return;
+    const players = parseBoxscore(s, { date: g.date, id: g.id }, cfg);
+    const hist = (g.hist && g.hist.byPlayer) || {};
+    const fresh = [];
+    for (const pl of players){
+      const hr = hist[pl.id];
+      if (!hr) continue;
+      for (const mk of tickerMarkets(cfg)){
+        const vals = hr.markets[mk.key];
+        if (!vals || !vals.length) continue;
+        const med = medianOf(vals);
+        const cur = mk.get(pl.stats);
+        if (cur == null) continue;
+        const kk = pl.id + "|" + mk.key;
+        const seen = _tickerSeen[kk] || (_tickerSeen[kk] = { v: 0, crossed: false, doubled: false, high: false });
+        const mx = Math.max(...vals);
+        const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
+        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; fresh.push({ w: 1, html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, html: `💥 <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, html: `🏆 <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
+        if (cur > seen.v) seen.v = cur;
+      }
+    }
+    if (!_tickerSeeded){ _tickerSeeded = true; fresh.sort((a,b) => b.w - a.w); fresh.splice(6); }
+    if (fresh.length){
+      _tickerEvents = fresh.map(x => x.html).concat(_tickerEvents).slice(0, 30);
+      renderGameTicker();
+    }
+    const hcomp = (s.header && (s.header.competitions || [])[0]) || null;
+    const done = !!(hcomp && hcomp.status && hcomp.status.type && hcomp.status.type.completed);
+    if (done && _tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
+  } finally { _tickerBusy = false; }
+}
+function joinGameTable(eventId){
+  const g = window.__omGames && window.__omGames[eventId];
+  if (!g) return;
+  openChat("game-" + eventId, `${g.away.abbr} @ ${g.home.abbr}`);
+  startGameTicker(g);
+}
+document.getElementById("omRefresh")?.addEventListener("click", () => loadOddsmaker(true));
+document.getElementById("gamesSheet")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-om-join]");
+  if (b) joinGameTable(b.dataset.omJoin);
+});
+setInterval(() => { const sh = document.getElementById("gamesSheet"); if (sh && !sh.classList.contains("hidden")) loadOddsmaker(false); }, 60000);
 async function openPlayerDetail(name){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
@@ -4251,6 +4459,7 @@ function showBombBlock(){
   setTimeout(() => { try{ div.remove(); }catch(e){} }, 2300);
 }
 function openChat(key, title){
+  if (!String(key || "").startsWith("game-")) stopGameTicker();
   if (chatKeyNow && chatKeyNow !== key){ try{ publishChatMsg(chatKeyNow, { kind: "presence", device: deviceId(), ts: Date.now(), leave: 1 }); }catch(e){} }
   chatKeyNow = key;
   window.__lastChatKey = key;
@@ -4275,6 +4484,7 @@ function closeChat(){
   flushChatSave();
   stopPresence();
   document.getElementById("chatSheet").classList.add("hidden");
+  stopGameTicker();
   const tw = document.querySelector(".tor-wrap"); if (tw) tw.remove();
   chatKeyNow = null;
   closeChatSocket();
@@ -7227,6 +7437,7 @@ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click",
   document.getElementById("streamsSheet")?.classList.toggle("hidden", tnav !== "streams");
   if (tnav === "streams") renderStreams();
   document.body.classList.toggle("games-open", tnav === "games");
+  if (tnav === "games") loadOddsmaker();
   if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
   if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
   else if (tnav === "profile") showProfile();
