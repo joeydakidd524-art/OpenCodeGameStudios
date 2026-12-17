@@ -1418,7 +1418,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 272; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 273; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -8168,8 +8168,8 @@ function showProfile(){
   startPerfMeter();
 }
 
-const ADMOB_BANNER_UNIT = "ca-app-pub-3940256099942544/6300978111"; /* Google TEST banner — owner: replace with the real AdMob unit ID at Play launch (docs/ADMOB.md) */
-const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-3940256099942544/1033173712"; /* Google TEST interstitial */
+const ADMOB_BANNER_UNIT = "ca-app-pub-6561268823734922/3668012063"; /* CONGO banner unit (AdMob) */
+const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-6561268823734922/8657769818"; /* CONGO interstitial unit (AdMob) */
 const ADMOB_IS_TEST = /3940256099942544/.test(ADMOB_BANNER_UNIT + ADMOB_INTERSTITIAL_UNIT);
 if (ADMOB_IS_TEST) console.warn("[ADMOB] Google TEST ad units in use - replace with real AdMob units before the Play release (docs/ADMOB.md).");
 const ADMOB_MIN_DWELL_MS = 20000, ADMOB_MIN_GAP_MS = 180000;

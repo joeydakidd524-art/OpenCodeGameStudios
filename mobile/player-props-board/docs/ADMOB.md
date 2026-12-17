@@ -30,9 +30,12 @@ risks account validity:
 
 | Slot | ID |
 |---|---|
-| App ID (manifest meta-data) | `ca-app-pub-3940256099942544~3347511713` |
-| Banner unit (JS `ADMOB_BANNER_UNIT`) | `ca-app-pub-3940256099942544/6300978111` |
-| Interstitial unit (JS `ADMOB_INTERSTITIAL_UNIT`) | `ca-app-pub-3940256099942544/1033173712` |
+| App ID (manifest meta-data) | `ca-app-pub-6561268823734922~9905428996` |
+| Banner unit (JS `ADMOB_BANNER_UNIT`) | `ca-app-pub-6561268823734922/3668012063` |
+| Interstitial unit (JS `ADMOB_INTERSTITIAL_UNIT`) | `ca-app-pub-6561268823734922/8657769818` |
+
+Real CONGO units are configured as of build 273 (created in AdMob on 2026-12-17). While
+testing, register the phone as a test device in AdMob instead of tapping live ads.
 
 ## Owner checklist before earning revenue
 
