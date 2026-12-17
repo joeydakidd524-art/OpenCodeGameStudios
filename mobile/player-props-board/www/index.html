@@ -2425,8 +2425,9 @@ function parseTennisEvent(ev, cfg2){
     const oppAth = (comps[1-idx] || {}).athlete || {};
     const ls = c.linescores || [];
     const stats = { win: c.winner ? 1 : 0, sets: ls.filter(x => x.winner).length, games: ls.reduce((tt, x) => tt + (Number(x.value) || 0), 0) };
-    const flag = (ath.flag && ath.flag.href) || "";
-    out.push({ id, name: nm, team: tour, teamAbbr: (ath.flag && ath.flag.alt) || "", teamId: "", opp: oppAth.displayName || "", oppId: String((comps[1-idx] || {}).id || ""), headshot: (ath.headshot && ath.headshot.href) || flag, stats, date: ev.date || comp.date });
+    const flagAlt = (ath.flag && ath.flag.alt) || "";
+    const photo = (ath.headshot && ath.headshot.href) || (typeof tennisPhotoOf === "function" ? tennisPhotoOf(nm) : "");
+    out.push({ id, name: nm, team: flagAlt || tour, teamAbbr: flagAlt || tour, teamId: "", opp: oppAth.displayName || "", oppId: String((comps[1-idx] || {}).id || ""), headshot: photo, stats, date: ev.date || comp.date });
   });
   return out;
 }
@@ -5630,6 +5631,69 @@ const needBase = 0;
   $("stRows").textContent = rowsCache.length;
 }
 
+/* ---------- Tennis player photos ----------
+   ESPN gives tennis players no headshot, so photos come from Wikipedia/Wikimedia
+   (page images, CORS-enabled) and are cached per player on the device. */
+const TENNIS_PHOTO_TTL = 30 * 86400000, TENNIS_PHOTO_MISS_TTL = 7 * 86400000;
+function loadTennisPhotos(){ try{ const d = JSON.parse(localStorage.getItem("pb_tennis_photos_v1") || "{}"); return (d && typeof d === "object" && !Array.isArray(d)) ? d : {}; }catch(e){ return {}; } }
+function saveTennisPhotos(d){ try{ lsSetWithEviction("pb_tennis_photos_v1", JSON.stringify(d)); }catch(e){} }
+function tennisPhotoOf(name){
+  const rec = loadTennisPhotos()[normName(name)];
+  if (!rec) return "";
+  const ttl = rec.url ? TENNIS_PHOTO_TTL : TENNIS_PHOTO_MISS_TTL;
+  return (Date.now() - (rec.ts || 0) < ttl) ? (rec.url || "") : "";
+}
+let _tennisPhotoBusy = false, _tennisPhotoTimer = null;
+const _tennisPhotoQueue = new Set();
+function queueTennisPhotos(names){
+  (names || []).forEach(n => { if (n && !tennisPhotoOf(n)) _tennisPhotoQueue.add(n); });
+  if (_tennisPhotoTimer || _tennisPhotoBusy) return;
+  _tennisPhotoTimer = setTimeout(flushTennisPhotos, 900);
+}
+async function flushTennisPhotos(){
+  _tennisPhotoTimer = null;
+  if (_tennisPhotoBusy) return;
+  _tennisPhotoBusy = true;
+  try{
+    while (_tennisPhotoQueue.size){
+      const batch = [..._tennisPhotoQueue].slice(0, 10);
+      batch.forEach(n => _tennisPhotoQueue.delete(n));
+      try{
+        const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=160&redirects=1&origin=*&titles=" + encodeURIComponent(batch.join("|"));
+        const r = await fetch(url);
+        const d = await r.json();
+        const q = (d && d.query) || {};
+        const byTitle = {};
+        Object.values(q.pages || {}).forEach(pg => { if (pg && pg.title) byTitle[normName(pg.title)] = (pg.thumbnail && pg.thumbnail.source) || ""; });
+        const norm = {}, redir = {};
+        (q.normalized || []).forEach(x => { norm[normName(x.from)] = normName(x.to); });
+        (q.redirects || []).forEach(x => { redir[normName(x.from)] = normName(x.to); });
+        const store = loadTennisPhotos();
+        const found = [];
+        for (const nm of batch){
+          let k = normName(nm);
+          if (norm[k]) k = norm[k];
+          if (redir[k]) k = redir[k];
+          const img = byTitle[k] || "";
+          store[normName(nm)] = { url: img, ts: Date.now() };
+          if (img) found.push([nm, img]);
+        }
+        saveTennisPhotos(store);
+        if (found.length) applyTennisPhotos(found);
+      }catch(e){}
+      await new Promise(res => setTimeout(res, 350));
+    }
+  } finally { _tennisPhotoBusy = false; }
+}
+function applyTennisPhotos(found){
+  const map = new Map(found.map(x => [normName(x[0]), x[1]]));
+  let changed = false;
+  try{
+    for (const r of rowsCache){ const u = map.get(normName(r.name)); if (u && !r.headshot){ r.headshot = u; changed = true; } }
+    for (const g of (gamesCache || [])) for (const pl of (g.players || [])){ const u = map.get(normName(pl.name)); if (u && !pl.headshot){ pl.headshot = u; changed = true; } }
+  }catch(e){}
+  if (changed){ try{ render(); }catch(e){} }
+}
 /* ---------- controls & rendering ---------- */
 function fillMarkets(){
   const sel = $("market"); sel.innerHTML = "";
@@ -8697,6 +8761,7 @@ function renderUfcLeaderboard(){
 }
 function render(){
   renderUfcLeaderboard();
+  try{ if (SPORTS[cur] && SPORTS[cur].custom === "tennis") queueTennisPhotos(rowsCache.map(r => r.name)); }catch(e){}
   const market = $("market").value;
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
