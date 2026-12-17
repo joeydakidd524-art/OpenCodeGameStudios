@@ -1,8 +1,8 @@
 {
-  "build": 283,
-  "version": "2.9",
+  "build": 284,
+  "version": "2.10",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 283: one-tap injury report dropdown in the Oracle, and career vs-opponent stats now load for traded players even when a few meetings already exist.",
-  "sha256": "216da6b594544b1f8e9d70baef557f773dd3075a5bf6c01e2b7f4e00457d4fcc",
-  "sig": "agK8a5cdytrjCvMms+6RWffYp9h+P4FGbWN/SVPO6oASsHu6EMa2wSDo+YeaWp3FeriNmR1CYdyewzqo40zPYg=="
+  "notes": "Build 284: the splash/loading screen no longer shows a scrollbar (page is scroll-locked until the splash hides).",
+  "sha256": "79394ebd64680c43c97165851c19f04a4d3e7713e2fee8bdd77ce407d63c7f03",
+  "sig": "kiphKRlH4QzWp6ycXaimQ7M8Larq+LVYzA6dBOiBM2rwslcdVV+2X0fYzi+f/8Rz2dAI7Dm3l7YCal0HkyOj5w=="
 }

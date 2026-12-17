@@ -28,6 +28,7 @@
 </script>
 <script>
 window.__splashT0 = Date.now();
+try{ document.documentElement.classList.add("splash-lock"); }catch(e){}
 try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = true; }catch(e){ window.__needName = false; window.__needAuth = false; }
 window.__splashMinMs = 6500;
 // Never leave the app frozen on the splash: a broken script hides it and shows the error instead.
@@ -124,7 +125,13 @@ setTimeout(function(){
   }catch(e){ try{ document.documentElement.classList.remove("splash-lock"); document.body.classList.remove("splash-lock"); }catch(e2){} }
 }, 9000);
 // Periodic self-heal: never let a stale lock keep the page from scrolling.
-setInterval(function(){ try{ if (window.__clearSplashLock) window.__clearSplashLock(); }catch(e){} }, 5000);
+setInterval(function(){
+  try{
+    var sp = document.getElementById("splash");
+    var hidden = !sp || sp.classList.contains("hide") || getComputedStyle(sp).opacity === "0";
+    if (hidden && window.__clearSplashLock) window.__clearSplashLock();
+  }catch(e){}
+}, 5000);
 // Ultimate safety: first real user touch/click clears a stale splash lock.
 ["touchstart","click","wheel"].forEach(function(evt){
   document.addEventListener(evt, function(){
@@ -463,6 +470,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
   body.nav-locked .bottomnav{display:none}
+  /* While the splash is up the page behind it must not scroll (no scrollbar flash). */
+  html.splash-lock, body.splash-lock{overflow:hidden;height:100%;scrollbar-gutter:auto}
+  html.splash-lock{scrollbar-width:none}
+  html.splash-lock::-webkit-scrollbar, body.splash-lock::-webkit-scrollbar{display:none;width:0;height:0}
   .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
   .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
@@ -1850,7 +1861,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 283; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 284; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
