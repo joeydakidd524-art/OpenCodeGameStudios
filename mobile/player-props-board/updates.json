@@ -1,8 +1,8 @@
 {
-  "build": 252,
-  "version": "2.0",
-  "url": "https://raw.githubusercontent.com/striderZA/OpenCodeGameStudios/master/mobile/player-props-board/www/index.html",
-  "notes": "Build 252: Trade accuracy fix - removed headline keyword flagging (trade rumors no longer pill players as TRADED); TRADED/SIGNED pills now require ESPN transactions + current roster agreement within 21 days, rosters are source of truth for team display, stale/misparsed entries discarded (cache v3). NOTE: re-sign updates.json with sign-update.mjs after this build.",
-  "sha256": "92ef116f0384e375b0528aedc34e002fa00c2ddfb760b694665a1d82588643d3",
-  "sig": "JC2RYzhsAC9BpaeJZixXRXUGuqKfBOSVo0uTl5Hb2j53sKADuG2HHGHG6FMqy4GeKn/F4wdX8V1B9jeSep5BbQ=="
+  "build": 253,
+  "version": "2.1",
+  "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
+  "notes": "Build 253: Callout button is now a compact translucent pill next to the next-game line instead of a full-size button crowding the player stats. Update manifest now points at joeydakidd524-art/OpenCodeGameStudios (main) after the repo move.",
+  "sha256": "5224410dcb89c7b25579310bcfe3daaf18fa291c31297dbb9808423a15ae27fd",
+  "sig": "uiUkGd1BT/YpX/UHzn/7IX2MAYJtb9KPXwjcZuo34ho19pKPJJzTChWgw6n1mLnkdd72gMyoWq0/pvijfqtS4A=="
 }
