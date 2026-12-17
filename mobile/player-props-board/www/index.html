@@ -218,6 +218,22 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stat .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
   .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
   .controls label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
+  /* Native dropdowns stay as the data source but the visible control is the futuristic trigger. */
+  .controls select{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px}
+  .pick-trigger{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(103,210,255,.35);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:#eaf6ff;font-weight:700;font-size:12.5px;letter-spacing:normal;text-transform:none;max-width:min(72vw,320px);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 10px rgba(0,0,0,.25)}
+  .pick-trigger:active{transform:scale(.98)}
+  .pick-trigger .pick-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pick-trigger .pick-chev{color:#67e8f9;font-size:10px;flex:0 0 auto}
+  #pickSheet{position:fixed;inset:0;z-index:1720;background:rgba(2,4,10,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end}
+  #pickSheet.hidden{display:none}
+  .pick-card{width:100%;max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,#0d1526,#070b16 70%);border-radius:26px 26px 0 0;border-top:1px solid rgba(103,210,255,.30);padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:pickUp .22s ease-out}
+  @keyframes pickUp{from{transform:translateY(24px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .pick-title{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;padding:2px 6px 8px}
+  .pick-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;margin-top:7px;border-radius:999px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:#dbeafe;font-size:14px;font-weight:600;text-align:left}
+  .pick-opt:active{transform:scale(.99)}
+  .pick-opt.on{border-color:rgba(34,211,238,.6);background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(167,139,250,.10));color:#fff}
+  .pick-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-left:auto;flex:0 0 auto}
+  .pick-opt.on .pick-dot{border-color:transparent;background:linear-gradient(135deg,#22d3ee,#a78bfa);box-shadow:0 0 8px rgba(34,211,238,.7)}
   select,input[type=search]{background:rgba(4,8,20,.68);color:var(--txt);border:1px solid var(--line2);
     border-radius:10px;padding:9px 11px;font-size:14px;max-width:100%;outline:none}
   select:focus,input[type=search]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
@@ -1301,11 +1317,14 @@ try{
     <div class="disclaimer-note" data-i18n="disclaimerNote">ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.</div>
       <label><span data-i18n="marketLabel">Market</span>
         <select id="market"></select>
+        <button type="button" class="pick-trigger" data-pick-for="market"><span class="pick-label">Points</span><span class="pick-chev">▾</span></button>
       </label>
       <label><span data-i18n="teamLabel">Team</span>
         <select id="team"><option value="" data-i18n="allTeams">All teams</option></select>
+        <button type="button" class="pick-trigger" data-pick-for="team"><span class="pick-label">All teams</span><span class="pick-chev">▾</span></button>
       </label>
       <label><span data-i18n="sortLabel">Sort</span>
+        <button type="button" class="pick-trigger" data-pick-for="sort"><span class="pick-label">Highest vs-opp median</span><span class="pick-chev">▾</span></button>
         <select id="sort">
           <option value="median" data-i18n="sortMedian">Highest vs-opp median</option>
           <option value="line" data-i18n="sortLine">Highest line</option>
@@ -1350,6 +1369,13 @@ try{
   <button data-nav="chat"><span class="bic">💬</span><span data-i18n="navChat">Chat</span></button>
   <button data-nav="streams"><span class="bic">📺</span><span data-i18n="navStreams">Streams</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
 </nav>
+<div id="pickSheet" class="hidden" role="dialog" aria-label="Choose option">
+  <div class="pick-card">
+    <div class="pick-title" id="pickTitle">Choose</div>
+    <div id="pickList"></div>
+    <button type="button" id="pickClose" class="pickbtn" style="width:100%;margin-top:12px">✕ Cancel</button>
+  </div>
+</div>
 <div id="tradeSheet" class="hidden">
   <div class="trade-page">
     <div style="display:flex;align-items:center;gap:10px">
@@ -2078,7 +2104,7 @@ function buildTabs(){
     const followHtml = "";
     b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span class="tab-label">' + esc(cfg.label) + '</span>' + ((isOffseasonSport(k)) ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
-    b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; } loadSport(false); } };
+    b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; try{ syncPickTriggers(); }catch(e){} } loadSport(false); } };
     nav.appendChild(b);
   });
 }
@@ -5511,12 +5537,14 @@ function fillMarkets(){
   SPORTS[cur].markets.forEach(m=>{ const o=document.createElement("option"); o.value=m.key; o.textContent=m.label; sel.appendChild(o); });
   const sortSel = $("sort");
   if (sortSel) [...sortSel.options].forEach(o => { o.style.display = (o.dataset && o.dataset.ufcOnly && !(cur === "ufc" || cur === "tennis")) ? "none" : ""; });
+  try{ syncPickTriggers(); }catch(e){}
 }
 function fillTeams(){
   const sel = $("team"); const curV = sel.value;
   const teams = [...new Set(rowsCache.map(r=>r.team))].sort();
   sel.innerHTML = '<option value="">All teams</option>' + teams.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join("");
   sel.value = curV;
+  try{ syncPickTriggers(); }catch(e){}
   /* Favorites never auto-apply to filters/search — the Team filter only changes when the user picks it. */
 }
 let commentsCache = null;
@@ -9518,6 +9546,51 @@ try{ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 try{ document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+function syncPickTriggers(){
+  document.querySelectorAll(".pick-trigger[data-pick-for]").forEach(btn => {
+    const sel = document.getElementById(btn.dataset.pickFor);
+    if (!sel) return;
+    const opt = sel.options[Math.max(0, sel.selectedIndex)];
+    const lab = btn.querySelector(".pick-label");
+    if (lab) lab.textContent = opt ? opt.textContent : "";
+  });
+}
+function openPickSheet(id, title){
+  const sel = document.getElementById(id);
+  const list = document.getElementById("pickList");
+  if (!sel || !list) return;
+  const ttl = document.getElementById("pickTitle");
+  if (ttl) ttl.textContent = title || "Choose";
+  window.__pickFor = id;
+  const opts = [...sel.options].filter(o => o.style.display !== "none" && !o.hidden);
+  list.innerHTML = opts.map(o => `<button type="button" class="pick-opt${o.value === sel.value ? " on" : ""}" data-pick-val="${esc(o.value)}">${esc(o.textContent)}<span class="pick-dot"></span></button>`).join("");
+  document.getElementById("pickSheet")?.classList.remove("hidden");
+}
+function closePickSheet(){ document.getElementById("pickSheet")?.classList.add("hidden"); }
+try{
+  document.addEventListener("click", (e) => {
+    const trg = e.target.closest && e.target.closest(".pick-trigger[data-pick-for]");
+    if (trg){
+      e.preventDefault();
+      const id = trg.dataset.pickFor;
+      const sel = document.getElementById(id);
+      const tt = trg.parentElement && trg.parentElement.querySelector("span");
+      openPickSheet(id, tt ? tt.textContent : id);
+      return;
+    }
+    const opt = e.target.closest && e.target.closest("[data-pick-val]");
+    if (opt && document.getElementById("pickSheet") && !document.getElementById("pickSheet").classList.contains("hidden")){
+      const id = window.__pickFor;
+      const sel = id ? document.getElementById(id) : null;
+      if (sel){ sel.value = opt.dataset.pickVal; try{ sel.dispatchEvent(new Event("change", { bubbles: true })); }catch(err){} }
+      syncPickTriggers();
+      closePickSheet();
+    }
+  });
+  document.getElementById("pickClose")?.addEventListener("click", closePickSheet);
+  document.getElementById("pickSheet")?.addEventListener("click", (e) => { if (e.target && e.target.id === "pickSheet") closePickSheet(); });
+  syncPickTriggers();
+}catch(e){}
 try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer, { opp: b.dataset.previewOpp || "", oppId: b.dataset.previewOppId || "" });
