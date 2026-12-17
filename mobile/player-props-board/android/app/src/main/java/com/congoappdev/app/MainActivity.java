@@ -258,7 +258,11 @@ public class MainActivity extends BridgeActivity {
                 }
                 @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
                     if (url == null || !url.startsWith("https://")) return;
-                    try{ runOnUiThread(() -> showMiniStream(url, title)); }catch(Exception ignored){}
+                    try{ runOnUiThread(() -> showMiniStream(url, title, true)); }catch(Exception ignored){}
+                }
+                @android.webkit.JavascriptInterface public void openMiniStream(String url, String title, boolean expand){
+                    if (url == null || !url.startsWith("https://")) return;
+                    try{ runOnUiThread(() -> showMiniStream(url, title, expand)); }catch(Exception ignored){}
                 }
                 @android.webkit.JavascriptInterface public void closeMiniStream(){
                     try{ runOnUiThread(() -> hideMiniStream()); }catch(Exception ignored){}
@@ -328,12 +332,13 @@ public class MainActivity extends BridgeActivity {
     }
     private void hideMiniStream(){
         try{
+            try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
             if (miniWeb != null){ try{ miniWeb.loadUrl("about:blank"); }catch(Exception ignored){} try{ miniWeb.destroy(); }catch(Exception ignored){} miniWeb = null; }
             if (miniRoot != null && miniRoot.getParent() != null){ ((android.view.ViewGroup) miniRoot.getParent()).removeView(miniRoot); }
             miniRoot = null; miniExpanded = false;
         }catch(Exception ignored){}
     }
-    private void showMiniStream(String url, String title){
+    private void showMiniStream(String url, String title, boolean expandAtEnd){
         try{
             hideMiniStream();
             android.view.ViewGroup root = (android.view.ViewGroup) findViewById(android.R.id.content);
@@ -373,6 +378,11 @@ public class MainActivity extends BridgeActivity {
             head.addView(expBtn); head.addView(closeBtn, closeLp);
             card.addView(head, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, miniDp(42) + statusH));
             miniWeb = new android.webkit.WebView(this);
+            try{
+                android.webkit.CookieManager cm = android.webkit.CookieManager.getInstance();
+                cm.setAcceptCookie(true);
+                cm.setAcceptThirdPartyCookies(miniWeb, true);
+            }catch(Exception ignored){}
             android.webkit.WebSettings ws = miniWeb.getSettings();
             ws.setJavaScriptEnabled(true);
             ws.setDomStorageEnabled(true);
@@ -432,7 +442,7 @@ public class MainActivity extends BridgeActivity {
                 }
             });
             root.addView(miniRoot);
-            toggleMiniExpand();
+            if (expandAtEnd) toggleMiniExpand();
             miniWeb.loadUrl(url);
         }catch(Exception ignored){}
     }

@@ -1666,6 +1666,8 @@ try{
     <div id="streamPopupTitle">Stream</div>
     <div id="streamPopupHost" class="small" style="margin-top:4px"></div>
     <div class="small" style="margin-top:8px;line-height:1.45">Watch stays inside CONGO in the mini player. You can shrink, drag or close it while you keep browsing.</div>
+    <div class="small" style="margin-top:10px;line-height:1.45;opacity:.8">Already have a streaming account? Open your service below and sign in there - CONGO never sees your password, and the player remembers the session on this device.</div>
+    <div id="streamPopupServices" class="stream-svcs" style="margin-top:8px"></div>
     <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">▶ Watch in CONGO</button>
     <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">🌐 Open in browser instead</button>
     <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">✕ Cancel</button>
@@ -2732,23 +2734,29 @@ async function renderStreams(force){
   body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + groupsHtml + servicesNote;
 }
 let _streamPopupUrl = "", _streamPopupTitle = "";
-function openStreamPopup(url, title){
+function openStreamPopup(url, title, services){
   const pop = document.getElementById("streamPopup");
   if (!pop) return false;
   _streamPopupUrl = url || ""; _streamPopupTitle = title || "Stream";
   const tt = document.getElementById("streamPopupTitle"); if (tt) tt.textContent = _streamPopupTitle;
   const hh = document.getElementById("streamPopupHost");
   if (hh){ let host = ""; try{ host = new URL(url).hostname.replace(/^www\./, ""); }catch(e){} hh.textContent = host ? "From " + host : ""; }
+  const sv = document.getElementById("streamPopupServices");
+  if (sv) sv.innerHTML = (services || []).map(s => `<button type="button" class="pickbtn stream-svc" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">${esc(s.name)}</button>`).join("");
   pop.classList.remove("hidden");
   return true;
 }
 function closeStreamPopup(){ document.getElementById("streamPopup")?.classList.add("hidden"); }
-function watchInCongo(){
-  const uu = _streamPopupUrl, tt = _streamPopupTitle;
+function watchInCongo(url, title){
+  const uu = url || _streamPopupUrl, tt = title || _streamPopupTitle;
   closeStreamPopup();
   if (!uu) return;
   let doneMini = false;
-  if (window.CongoNative && window.CongoNative.openMiniStream){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err){} }
+  if (window.CongoNative && window.CongoNative.openMiniStream){
+    /* Ask for the small floating player first (stays over chat); older builds ignore the flag. */
+    try{ window.CongoNative.openMiniStream(uu, tt, false); doneMini = true; }
+    catch(err){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err2){} }
+  }
   if (!doneMini) openInAppBrowser(uu);
 }
 document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
@@ -2763,7 +2771,7 @@ document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
   }
 });
 try{
-  document.getElementById("streamPopupGo")?.addEventListener("click", watchInCongo);
+  document.getElementById("streamPopupGo")?.addEventListener("click", () => watchInCongo());
   document.getElementById("streamPopupBrowser")?.addEventListener("click", () => {
     const uu = _streamPopupUrl;
     closeStreamPopup();
@@ -2772,6 +2780,10 @@ try{
     window.open(uu, "_blank");
   });
   document.getElementById("streamPopupClose")?.addEventListener("click", closeStreamPopup);
+  document.getElementById("streamPopup")?.addEventListener("click", (e) => {
+    const sv = e.target.closest && e.target.closest("[data-pop-service]");
+    if (sv){ watchInCongo(sv.dataset.popService, sv.dataset.popServiceTitle || "Stream"); }
+  });
   document.getElementById("streamPopup")?.addEventListener("click", (e) => { if (e.target && e.target.id === "streamPopup") closeStreamPopup(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStreamPopup(); });
 }catch(e){}
@@ -3802,7 +3814,7 @@ document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
   const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
-  if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt)) openInAppBrowser(wu); return; }
+  if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, STREAM_SERVICES)) openInAppBrowser(wu); return; }
   const b = e.target.closest && e.target.closest("[data-claim]");
   if (b){ claimCardByUk(b.dataset.claim); return; }
   const el = e.target.closest && e.target.closest("[data-hl]");
