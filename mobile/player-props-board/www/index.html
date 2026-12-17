@@ -1275,7 +1275,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 259; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 260; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -6008,7 +6008,7 @@ async function loadNsfwModel(){
     _nsfwModelPromise = (async () => {
       if (!window.tf) await loadScriptOnce("vendor/tf.min.js");
       if (!window.nsfwjs) await loadScriptOnce("vendor/nsfwjs.min.js");
-      return await window.nsfwjs.load();
+      return await window.nsfwjs.load("models/nsfwjs/model.json");
     })().catch(e => { _nsfwModelPromise = null; throw e; });
   }
   return _nsfwModelPromise;
