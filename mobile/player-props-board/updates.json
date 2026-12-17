@@ -1,8 +1,8 @@
 {
-  "build": 271,
+  "build": 272,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 271: Adds the hosted privacy policy page and a warning when Google test ad units are still in use (Play launch prep).",
-  "sha256": "140b1a304374ebc6c989a121022b4a99c8477b0b707c59b35093264d16384dfe",
-  "sig": "jluq9mqSthrdpmUwIls6Fe9D6bv2Zc2s/L7mStblmdIKqVF3YHLadqm/KH95vIiMKQSEHzQneXhWDbaJpQwvrw=="
+  "notes": "Build 272: Fixes a broken script statement in the backup shortlink feature that could break the app.",
+  "sha256": "4959be580fbfcb2bb74340a3e50751cb4e07fe2fdfc22f2bf39be0a3e6f16f6b",
+  "sig": "NYM6rKZUQG3evVCwugqq6lRejfY0zwIob+OlEVgj0n4OqKw6/e549kgXyQCmQqekzYGBufpE3hcU1oTG8wIEuA=="
 }

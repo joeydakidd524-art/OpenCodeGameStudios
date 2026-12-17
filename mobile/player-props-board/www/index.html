@@ -1418,7 +1418,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 271; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 272; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -7089,7 +7089,7 @@ function copyShortlinkText(){
     let ok = false;
     try{ const ta = document.getElementById("backupText"); if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; } }catch(e){}
     if (hint){ hint.textContent = ok ? "✅ Shortlink copied: " + short : "⚠️ Copy failed"; hint.style.color = ok ? "" : "#fda4af"; }
-  }catch(e){ hint && (hint.textContent = "⚠️ Shortlink failed"; hint.style.color = "#fda4af"); }
+  }catch(e){ if (hint){ hint.textContent = "⚠️ Shortlink failed"; hint.style.color = "#fda4af"; } }
 }
 function shareBackupText(){
   const text = backupSheetText();
