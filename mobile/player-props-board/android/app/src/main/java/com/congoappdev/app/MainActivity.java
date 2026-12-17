@@ -39,6 +39,8 @@ public class MainActivity extends BridgeActivity {
     private static volatile int deadReloads = 0;
     private volatile boolean appForeground = false;
     private boolean wasPaused = false;
+    private long backgroundedAt = 0;
+    private static long lastAutoUpdateCheck = 0;
 
     private void startWebViewWatchdog() {
         try {
@@ -376,6 +378,7 @@ public class MainActivity extends BridgeActivity {
     @Override public void onPause() {
         appForeground = false;
         wasPaused = true;
+        backgroundedAt = android.os.SystemClock.elapsedRealtime();
         try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onPause(); getBridge().getWebView().pauseTimers(); } }catch(Throwable ignored){}
         super.onPause();
     }
@@ -398,7 +401,44 @@ public class MainActivity extends BridgeActivity {
                 }
             }
         }catch(Throwable ignored){}
+        long bgFor = backgroundedAt > 0 ? android.os.SystemClock.elapsedRealtime() - backgroundedAt : 0;
         wasPaused = false;
+        if (bgFor > 5 * 60 * 1000) checkForNewerWebBuild();
+    }
+
+    /** Reloads the page (cache-busted) when a newer web build exists on the server.
+     *  Runs on resume after a longer background stay, so users never have to force-stop. */
+    private void checkForNewerWebBuild(){
+        try{
+            long now = android.os.SystemClock.elapsedRealtime();
+            if (now - lastAutoUpdateCheck < 15 * 60 * 1000) return;
+            lastAutoUpdateCheck = now;
+            final android.webkit.WebView w = (getBridge() != null) ? getBridge().getWebView() : null;
+            final String serverUrl = (getBridge() != null) ? getBridge().getServerUrl() : null;
+            if (w == null || serverUrl == null) return;
+            w.evaluateJavascript("(typeof APP_BUILD!=='undefined')?String(APP_BUILD):'0'", value -> {
+                int pageBuild = 0;
+                try{ pageBuild = Integer.parseInt(String.valueOf(value).replaceAll("[^0-9]", "")); }catch(Throwable ignored){}
+                if (pageBuild <= 0) return;
+                final int pb = pageBuild;
+                new Thread(() -> {
+                    int serverBuild = 0;
+                    try{
+                        java.net.HttpURLConnection c = (java.net.HttpURLConnection) new java.net.URL("https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/updates.json").openConnection();
+                        c.setConnectTimeout(8000); c.setReadTimeout(8000); c.setUseCaches(false);
+                        java.io.BufferedReader br = new java.io.BufferedReader(new java.io.InputStreamReader(c.getInputStream()));
+                        StringBuilder sb = new StringBuilder(); String line;
+                        while ((line = br.readLine()) != null) sb.append(line);
+                        br.close(); c.disconnect();
+                        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\"build\"\\s*:\\s*(\\d+)").matcher(sb.toString());
+                        if (m.find()) serverBuild = Integer.parseInt(m.group(1));
+                    }catch(Throwable ignored){}
+                    if (serverBuild > pb){
+                        runOnUiThread(() -> { try{ w.loadUrl(serverUrl + (serverUrl.contains("?") ? "&" : "?") + "_u=" + System.currentTimeMillis()); }catch(Throwable ignored){} });
+                    }
+                }).start();
+            });
+        }catch(Throwable ignored){}
     }
 
     @Override public void onBackPressed() {

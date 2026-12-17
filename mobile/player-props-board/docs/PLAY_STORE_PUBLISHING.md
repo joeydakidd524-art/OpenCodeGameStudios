@@ -55,21 +55,20 @@ verify boards load, filters work, off-season tabs show, no blank WebView.
 
 ## 4. Policy forms (fill honestly, copy from PRIVACY_POLICY.md)
 - **Privacy policy URL:** hosted URL from step 0.
-- **Data Safety:** 
-  - Collects personal data? **No.** (No accounts, analytics, ads, IDs.)
-  - Data shared with third parties? **No** by the developer. Note ESPN API
-    requests are made by the app directly (device → ESPN) — declare them
-    transparently in the privacy policy (already written) rather than in Data Safety.
-  - Encrypted in transit? **Yes** (HTTPS only).
-  - Data deletion: nothing collected; users can clear app storage.
-- **Content rating (IARC questionnaire):** answer truthfully — no violence,
-  no sex/nudity, no profanity in app-generated content, **no simulated
-  gambling** (no wagering mechanics, no virtual currency betting), no user
-  interaction/sharing, no ads. Expected result: low rating (e.g. Everyone/
-  Teen depending on region); if the sports-betting-adjacent content pushes it
-  higher, accept that rating rather than mis-answering.
-- **Target audience & ads declarations:** 18+, not designed for children,
-  contains no ads.
+- **Data Safety:** copy the inventory from `PLAY_LAUNCH_CHECKLIST.md`:
+  - Chat messages + username + random device ID: collected and shared with the
+    public relay and other room users (User content → Messages).
+  - Advertising ID + ad interactions (AdMob, Play build): collected and shared with Google.
+  - Local-only data (password hash, recovery contact, favorites, purchases,
+    bookmaker usernames, profile photo): not collected - never leaves the device.
+  - Encrypted in transit: **Yes** (HTTPS only). Data deletion: in-app
+    Profile → Erase my local data.
+- **Content rating (IARC questionnaire):** answer truthfully - user-generated
+  chat, ads, and gambling references (informational odds only, no wagering)
+  will likely land at an Adults/18+ rating. Target audience: 18+, never Families.
+- **Ads declaration:** "Contains ads". Replace the Google TEST ad IDs
+  (`AndroidManifest.xml` APPLICATION_ID and `ADMOB_*_UNIT` in `www/index.html`)
+  with real AdMob IDs before production; keep test IDs for internal testing.
 
 ### Gambling-policy positioning (important)
 This app is positioned as an **educational sports-statistics** app:
@@ -83,6 +82,15 @@ If a reviewer asks, the in-app disclaimer + listing fine print are the evidence.
 Also respect the **minimum-functionality** policy: this is not a bare website
 wrapper (aggregation engine is in-app, caches data on-device, works from the
 installed bundle) — if challenged, say so with the smoke-test screenshots.
+
+### Play vs sideload build behavior
+The same web payload ships everywhere; at runtime the app checks whether it was
+installed by Google Play (`CongoNative.isPlayInstall()` → installer
+`com.android.vending`). In Play installs it hides the money features (balance,
+Premium Shop, marketplace, tip jar, send-money) and disables the remote payload
+updater, because Play requires its own billing for digital goods and prohibits
+downloading executable code. Sideload installs keep both. Keep the AdMob
+disclosures in sync with this split.
 
 ## 5. Closed test (new personal accounts) — 14 days
 - Release track: **Testing → Closed testing** → create release with your AAB,

@@ -15,6 +15,9 @@ in Play Console / AdMob behind your paid developer account.
 - [x] No bookmaker/social passwords, bets, or balances collected; masked emails with reveal toggle
 - [x] Cleartext off, backups off, signed fail-closed updates, WebView lockdown (see security docs)
 - [x] targetSdk 37 (≥ Play minimum), 64-bit AAB via desktop Android Studio
+- [x] Play installs hide money features (balance/shop/marketplace/tips/send-money)
+      and the remote payload updater via a runtime `isPlayInstall()` check
+      (installer = com.android.vending); sideload builds keep them
 
 ## [Console] steps before production release
 1. **Privacy policy URL**: host `docs/PRIVACY_POLICY.md` publicly, paste URL in Play Console.

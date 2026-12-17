@@ -1,8 +1,8 @@
 {
-  "build": 268,
+  "build": 270,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 268: Removes a stray 'x>' artifact under the header caused by a malformed closing tag, and restores proper HTML structure.",
-  "sha256": "05d71e5a9015954a6b06b0c9bdecd6750baae0136288ad13bbd4bc1b301b4145",
-  "sig": "wqCVeVcSh6l1zYRsYldRUjCVt33nGSbLbB3hM8JzEmuHWqEzWjHBDnnunnw4Dk6WFc3sYnifkuRxDJL58xtcgA=="
+  "notes": "Build 270: Play-policy compliance - Play installs hide money features (balance, shop, marketplace, tips, send-money) and disable the remote payload updater via runtime installer detection; privacy copy updated.",
+  "sha256": "48e7e1914df5663f2d879d6ae7137843e348f2a30534d0c3d9a3035a52bddece",
+  "sig": "y4XjN//fVPxuKf3KRbKhVzWbSi7JyMH1hp17Hy1SBtLU5yg/tGcufQiDRJM8ZWIGcqXAMD0rl36PzozMWbMS9Q=="
 }
