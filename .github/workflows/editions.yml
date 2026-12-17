@@ -24,6 +24,8 @@ jobs:
           node-version: 20
       - name: Assign card serials
         run: node tools/editions-registry.mjs
+        env:
+          CONGO_NTFY_BASE: https://ntfy.envs.net
       - name: Commit registry
         run: |
           if git diff --quiet -- data/editions.json; then

@@ -8,6 +8,7 @@ import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const TOPIC = process.env.CONGO_REGISTRY_TOPIC || "congo-card-registry-v1";
+const NTFY_BASE = process.env.CONGO_NTFY_BASE || "https://ntfy.envs.net";
 const OUT = process.env.CONGO_EDITIONS_FILE || "data/editions.json";
 const SINCE = process.env.CONGO_REGISTRY_SINCE || "12h";
 const MAX_CARDS = 5000;
@@ -43,7 +44,8 @@ export function parseClaims(lines){
       device: String(m.device || "").slice(0, 40),
       name: String(m.name || "Fan").slice(0, 24),
       rar: String(m.rar || "common").slice(0, 20),
-      sty: m.sty ? String(m.sty).slice(0, 20) : null
+      sty: m.sty ? String(m.sty).slice(0, 20) : null,
+      label: String(m.label || "").slice(0, 80)
     });
   }
   return out;
@@ -61,13 +63,13 @@ export function assignClaims(reg, claims){
     if (!edition) continue; // open edition - nothing to serialize
     const ent = reg.cards[cl.cid] = reg.cards[cl.cid] || { edition, claims: [] };
     if (ent.claims.length >= ent.edition){ ent.rejected = (ent.rejected || 0) + 1; continue; }
-    ent.claims.push({ mid: cl.mid, serial: ent.claims.length + 1, device: cl.device, name: cl.name, rar: cl.rar, sty: cl.sty || null, at: new Date().toISOString() });
+    ent.claims.push({ mid: cl.mid, serial: ent.claims.length + 1, device: cl.device, name: cl.name, rar: cl.rar, sty: cl.sty || null, label: cl.label || "", at: new Date().toISOString() });
     added++;
   }
   return added;
 }
 async function main(){
-  const r = await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=${SINCE}`);
+  const r = await fetch(`${NTFY_BASE}/${TOPIC}/json?poll=1&since=${SINCE}`);
   if (!r.ok) throw new Error("relay HTTP " + r.status);
   const claims = parseClaims(await r.text());
   let reg = { updated: null, cards: {} };
