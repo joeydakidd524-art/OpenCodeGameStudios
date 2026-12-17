@@ -1661,6 +1661,7 @@ try{
 <div id="msgMenuSheet" class="hidden">
   <div class="store-card">
     <div id="msgMenuText" class="small" style="line-height:1.5"></div>
+    <button type="button" id="msgMenuDelete" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px;display:none">🗑️ Delete message</button>
     <button type="button" id="msgMenuReport" class="act" style="width:100%;margin-top:14px">Report message</button>
     <button type="button" id="msgMenuBlock" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Block this user</button>
     <button type="button" id="msgMenuVideo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px;display:none">📹 Video call</button>
@@ -1842,7 +1843,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 279; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 280; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2737,6 +2738,58 @@ const STREAM_LEAGUES = [
   { label: "UFC", emoji: "🥊", path: "mma/ufc", web: "mma", kind: "schedule", logoLeague: "", logoKey: "" }
 ];
 let streamsAllCache = null, streamsAllTs = 0, streamsAllInFlight = null;
+/* Stream options popup: choose how to watch a game. */
+let _streamPopupUrl = "", _streamPopupTitle = "";
+const WATCH_SERVICES = [
+  { key: "espn", re: /espn|abc|espn\+/i, label: "ESPN", icon: "📺", url: "https://www.espn.com/watch/" },
+  { key: "nbatv", re: /nba ?tv|league ?pass|wnba/i, label: "NBA TV / League Pass", icon: "🏀", url: "https://www.nba.com/watch/" },
+  { key: "nflnet", re: /nfl ?network|nfl\+|prime video/i, label: "NFL Network / Prime", icon: "🏈", url: "https://www.nfl.com/plus/" },
+  { key: "mlb", re: /mlb ?network|mlb ?tv/i, label: "MLB.TV", icon: "⚾", url: "https://www.mlb.com/tv" },
+  { key: "nhl", re: /nhl ?network/i, label: "NHL Network", icon: "🏒", url: "https://www.nhl.com/" },
+  { key: "tnt", re: /tnt|tbs|tru ?tv|max\b/i, label: "TNT / Max", icon: "🎬", url: "https://www.max.com/" },
+  { key: "peacock", re: /peacock|nbc/i, label: "Peacock", icon: "🦚", url: "https://www.peacocktv.com/" },
+  { key: "paramount", re: /cbs|paramount/i, label: "Paramount+", icon: "📡", url: "https://www.paramountplus.com/live-tv/" },
+  { key: "fox", re: /fox|fs1|fs2/i, label: "FOX Sports", icon: "🦊", url: "https://www.foxsports.com/live" },
+  { key: "fdn", re: /fan ?duel|bally|diamond/i, label: "FanDuel Sports Network", icon: "🎙️", url: "https://www.fanduelsportsnetwork.com/" },
+  { key: "apple", re: /apple ?tv|mls ?season/i, label: "Apple TV", icon: "🍎", url: "https://tv.apple.com/" },
+  { key: "youtube", re: /youtube|sunday ?ticket/i, label: "YouTube TV", icon: "▶️", url: "https://tv.youtube.com/" }
+];
+function watchServicesFor(broadcast){
+  const b = String(broadcast || "");
+  if (!b) return [];
+  return WATCH_SERVICES.filter(s => s.re.test(b)).slice(0, 4);
+}
+function openStreamPopup(url, title, services){
+  const pop = document.getElementById("streamPopup");
+  if (!pop) return false;
+  _streamPopupUrl = String(url || "");
+  _streamPopupTitle = String(title || "Watch");
+  const t = document.getElementById("streamPopupTitle"); if (t) t.textContent = _streamPopupTitle;
+  const h = document.getElementById("streamPopupHost"); if (h) h.textContent = "Choose how to watch";
+  const sv = document.getElementById("streamPopupServices");
+  if (sv) sv.innerHTML = (Array.isArray(services) ? services : []).map(s =>
+    `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.key)}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.label)}">${s.icon || "📺"} ${esc(s.label)}</button>`
+  ).join("");
+  pop.classList.remove("hidden");
+  return true;
+}
+function closeStreamPopup(){
+  document.getElementById("streamPopup")?.classList.add("hidden");
+  _streamPopupUrl = "";
+}
+function watchInCongo(){
+  const u = _streamPopupUrl;
+  closeStreamPopup();
+  if (u) openInAppBrowser(u);
+}
+function openWatchService(app, url){
+  const s = WATCH_SERVICES.find(x => x.key === app);
+  const target = (s && s.url) || url;
+  closeStreamPopup();
+  if (!target) return;
+  if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(target); return; }catch(e){} }
+  window.open(target, "_blank");
+}
 try{
   document.getElementById("streamPopupGo")?.addEventListener("click", () => watchInCongo());
   document.getElementById("streamPopupBrowser")?.addEventListener("click", () => {
@@ -6522,6 +6575,19 @@ function applyRemoteChat(key, payload){
     queueViewersUpdate();
     return;
   }
+  if (payload.kind === "msgdelete" && payload.mid){
+    const mid = String(payload.mid).slice(0, 40);
+    const byDev = String(payload.device || "");
+    let touched = false;
+    for (const kk in all){
+      const th = all[kk];
+      if (!Array.isArray(th)) continue;
+      const m = th.find(x => x.id === mid);
+      if (m && byDev && m.device === byDev){ all[kk] = th.filter(x => x.id !== mid); touched = true; }
+    }
+    if (touched){ hideChatMessage(mid); saveCommentsSoon(all); if (chatKeyNow) queueChatRender(); }
+    return;
+  }
   const thread = all[key] || (all[key] = []);
   if (payload.kind === "react" && payload.mid && payload.emoji){
     const m = thread.find(x => x.id === payload.mid);
@@ -9593,6 +9659,21 @@ function showAgeGate(){ const s = document.getElementById("ageSheet"); if (s) s.
 function loadHiddenMsgs(){ try{ return JSON.parse(localStorage.getItem("pb_chat_hidden_v1") || "[]") || []; }catch(e){ return []; } }
 function saveHiddenMsgs(list){ try{ localStorage.setItem("pb_chat_hidden_v1", JSON.stringify(list)); }catch(e){} }
 function hideChatMessage(id){ const l = loadHiddenMsgs(); if (!l.includes(id)){ l.push(id); if (l.length > 200) l.splice(0, l.length - 200); saveHiddenMsgs(l); } }
+function deleteChatMessage(id){
+  const mid = String(id || "");
+  if (!mid) return false;
+  const all = loadComments();
+  let touched = false;
+  for (const k in all){
+    const th = all[k];
+    if (!Array.isArray(th)) continue;
+    const next = th.filter(x => x.id !== mid);
+    if (next.length !== th.length){ all[k] = next; touched = true; }
+  }
+  if (touched) saveComments(all);
+  hideChatMessage(mid);
+  return touched;
+}
 function isHiddenMsg(id){ return loadHiddenMsgs().includes(id); }
 function loadBlocked(){ try{ return JSON.parse(localStorage.getItem("pb_chat_blocked_v1") || "[]") || []; }catch(e){ return []; } }
 function saveBlocked(list){ try{ localStorage.setItem("pb_chat_blocked_v1", JSON.stringify(list)); }catch(e){} }
@@ -9705,6 +9786,13 @@ try{ document.getElementById("chatMsgs").addEventListener("click", (e) => {
       const mt = document.getElementById("msgMenuText");
       if (mt) mt.textContent = "“" + String(mM.text || "").slice(0, 120) + "” — " + (mM.name || "Fan");
       const _canCall = !!(mM.device && friendStateOf({ device: mM.device }) === "friend");
+      let _myName = ""; try{ _myName = (localStorage.getItem("pb_name") || "").trim(); }catch(e){}
+      const _mine = (mM.device && mM.device === deviceId()) || (!mM.device && !!_myName && mM.name === _myName);
+      const _del = document.getElementById("msgMenuDelete");
+      if (_del) _del.style.display = _mine ? "" : "none";
+      const _rep = document.getElementById("msgMenuReport"), _blk = document.getElementById("msgMenuBlock");
+      if (_rep) _rep.style.display = _mine ? "none" : "";
+      if (_blk) _blk.style.display = _mine ? "none" : "";
       const _vb = document.getElementById("msgMenuVideo"), _ab = document.getElementById("msgMenuAudio");
       if (_vb) _vb.style.display = _canCall ? "" : "none";
       if (_ab) _ab.style.display = _canCall ? "" : "none";
@@ -9794,6 +9882,16 @@ try{ document.getElementById("ageNo")?.addEventListener("click", () => {
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("msgMenuCancel")?.addEventListener("click", () => {
   const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("msgMenuDelete")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  const mid = window.__msgMenuMid || "";
+  if (!mid) return;
+  const k = chatKeyNow || window.__lastChatKey;
+  deleteChatMessage(mid);
+  if (k) publishChatMsg(k, { kind: "msgdelete", mid, device: deviceId(), ts: Date.now() });
+  renderMsgs();
+  showToast("🗑️ Message deleted");
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("msgMenuReport")?.addEventListener("click", () => {
   const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
