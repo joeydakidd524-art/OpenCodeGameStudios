@@ -4760,32 +4760,6 @@ document.getElementById("earningsBox")?.addEventListener("click", (e) => {
       : "✅ Pending earnings cashed out via " + method.label + " (" + method.handle + ").";
   }
 });
-function renderProfileAbout(){
-  const box = document.getElementById("aboutBox");
-  if (!box) return;
-  let bio = "";
-  try{ bio = localStorage.getItem("pb_bio_v1") || ""; localStorage.removeItem("pb_social_v1"); }catch(e){}
-  bio = String(bio).slice(0, 100);
-  box.innerHTML = `<div class="about-card"><div class="about-row"><textarea id="bioInp" class="fd-input about-bio" maxlength="100" rows="2" dir="auto" placeholder="Bio — who are you? (up to 100 characters)" aria-label="Bio">${esc(bio)}</textarea><div class="about-count"><span id="bioCount">${bio.length}</span>/100</div></div><div class="about-foot"><span id="aboutNote" class="small" style="color:#34d399;min-height:14px"></span><button type="button" class="pickbtn" data-about-save style="padding:4px 12px;font-size:12px">Save</button></div></div>`;
-  const bl = document.getElementById("profileBioLine"); if (bl) bl.textContent = bio;
-}
-let _aboutNoteTimer = null;
-document.getElementById("aboutBox")?.addEventListener("input", (e) => {
-  if (!e.target || e.target.id !== "bioInp") return;
-  const c = document.getElementById("bioCount");
-  if (c) c.textContent = String(Math.min(100, (e.target.value || "").length));
-});
-document.getElementById("aboutBox")?.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest("[data-about-save]");
-  if (!b) return;
-  const bioInp = document.getElementById("bioInp");
-  const bio = bioInp ? bioInp.value.trim().slice(0, 100) : "";
-  try{ if (bio) localStorage.setItem("pb_bio_v1", bio); else localStorage.removeItem("pb_bio_v1"); }catch(err){}
-  renderProfileAbout();
-  renderProfileFollows();
-  const nt = document.getElementById("aboutNote");
-  if (nt){ nt.textContent = "✓ Saved"; if (_aboutNoteTimer) clearTimeout(_aboutNoteTimer); _aboutNoteTimer = setTimeout(() => { try{ const n2 = document.getElementById("aboutNote"); if (n2) n2.textContent = ""; }catch(e2){} }, 2500); }
-});
 function renderProfileFollows(){
   const box = document.getElementById("followsBox");
   if (!box) return;
@@ -9092,53 +9066,6 @@ async function renderFavPlayers(filter){
     if (rowsCache.length) scheduleRebuild();
   }));
 }
-async function renderFavTeams(key){
-  const box = document.getElementById("favTeamList");
-  if (!box) return;
-  const cfg = SPORTS[key];
-  if (cfg && (cfg.custom === "ufc" || cfg.custom === "tennis")){
-    box.innerHTML = `<div class="small">${cfg.custom === "tennis" ? "Tennis players represent themselves — pick a favorite player above." : "UFC has fighters, not teams — pick a favorite fighter above."}</div>`;
-    return;
-  }
-  box.innerHTML = '<div class="small">Loading teams…</div>';
-  const map = await ensureProfileTeams(key);
-  if (profSport !== key) return;
-  const favs = loadFavs();
-  const allTeams = [...map.values()].sort((a,b) => a.name.localeCompare(b.name));
-  const tq = normName((document.getElementById("favTeamSearch") || {}).value || "");
-  const teams = tq ? allTeams.filter(tm => normName(tm.name).includes(tq) || normName(tm.abbr).includes(tq)) : allTeams;
-  const shownTeams = tq ? teams : teams.slice(0, 200);
-  box.innerHTML = teams.length ? shownTeams.map(tm => {
-    const on = favTeamsOf(favs).some(ft => ft.sport === key && normName(ft.name || "") === normName(tm.name));
-    return `<button type="button" class="fav-team-btn${on ? " on" : ""}" data-favteamname="${esc(tm.name)}" data-favteamabbr="${esc(tm.abbr)}" data-favteamid="${esc(tm.id)}">${tm.id ? `<img src="${esc(teamLogoURL(cfg, tm.abbr, tm.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : ""}<span>${esc(tm.name)}</span></button>`;
-  }).join("") + (teams.length > shownTeams.length ? `<div class="small" style="grid-column:1/-1">Showing ${shownTeams.length} of ${teams.length} teams — type above to search all.</div>` : "") : `<div class="small">${tq ? "No teams match your search." : "No teams found for this sport right now."}</div>` + (() => { const dbg = window.__profTeamsDebug && window.__profTeamsDebug[key]; return dbg ? `<div class="small" style="margin-top:6px;opacity:.75">diag: teams=${dbg.teams || 0}${dbg.via ? " · via " + esc(dbg.via) : ""}${dbg.err ? " · " + esc(dbg.err) : ""} <button type="button" class="pickbtn" data-teamretry="1" style="padding:0 10px">Retry</button></div>` : ""; })();
-  box.querySelectorAll("[data-teamretry]").forEach(b => b.addEventListener("click", () => {
-    delete profTeamsCache[key];
-    delete profTeamsInflight[key];
-    renderFavTeams(key);
-  }));
-  box.querySelectorAll("[data-favteamname]").forEach(b => b.addEventListener("click", () => {
-    const f = loadFavs();
-    const tl = favTeamsOf(f).slice();
-    const nm = normName(b.dataset.favteamname);
-    const idx = tl.findIndex(x => x.sport === key && normName(x.name || "") === nm);
-    const note = document.getElementById("favTeamNote");
-    if (idx >= 0){
-      tl.splice(idx, 1);
-    } else if (tl.length >= 5){
-      if (note) note.textContent = "Maximum 5 favorite teams — remove one to add another.";
-      return;
-    } else {
-      tl.push({ sport: key, name: b.dataset.favteamname, abbr: b.dataset.favteamabbr, id: b.dataset.favteamid });
-      if (note) note.textContent = "";
-    }
-    f.teams = tl;
-    f.team = tl[0] || null;
-    saveFavs(f);
-    renderProfileFavs();
-    renderFavTeams(key);
-  }));
-}
 function renderProfileFavs(){
   const favs = loadFavs();
   const plistNow = favPlayersOf(favs);
@@ -9161,33 +9088,6 @@ function renderProfileFavs(){
       if (rowsCache.length) scheduleRebuild();
     }));
   }
-  const tc = document.getElementById("favTeamCurrent");
-  if (tc){
-    const teamsNow = favTeamsOf(favs);
-    tc.innerHTML = [0, 1, 2, 3, 4].map(si => {
-      const ft = teamsNow[si];
-      if (!ft) return `<div class="fav-slot empty"><span class="slot-plus">＋</span><span class="slot-label">Slot ${si + 1}</span></div>`;
-      const logo = ft.id ? `<img class="slot-logo" src="${esc(teamLogoURL(SPORTS[ft.sport] || SPORTS[cur], ft.abbr || "", ft.id))}" alt="" loading="lazy" onerror="this.style.display='none'">` : "";
-      return `<div class="fav-slot"><button type="button" class="slot-remove" data-unfavteam="${si}" aria-label="Remove favorite team">✕</button>${logo}<span class="slot-name">${esc(ft.name)}</span><span class="slot-team">${esc(ft.abbr || "")}</span></div>`;
-    }).join("");
-    tc.querySelectorAll("[data-unfavteam]").forEach(b => b.addEventListener("click", () => {
-      const f = loadFavs();
-      const tl = favTeamsOf(f).slice();
-      tl.splice(parseInt(b.dataset.unfavteam, 10), 1);
-      f.teams = tl;
-      f.team = tl[0] || null;
-      saveFavs(f);
-      renderProfileFavs();
-    }));
-  }
-  const sportsBox = document.getElementById("favTeamSports");
-  if (sportsBox){
-    sportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === profSport ? " on" : ""}" data-profsport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
-    sportsBox.querySelectorAll("[data-profsport]").forEach(b => b.addEventListener("click", () => {
-      profSport = b.dataset.profsport;
-      renderProfileFavs();
-    }));
-  }
   const pSportsBox = document.getElementById("favPlayerSports");
   if (pSportsBox){
     pSportsBox.innerHTML = ORDER.map(k => `<button type="button" class="wire-chip${k === (profPlayerSport || profSport) ? " on" : ""}" data-profplayersport="${k}">${SPORTS[k].emoji || ""} ${esc(SPORTS[k].label)}${isOffseasonSport(k) ? " OFFSEASON" : ""}</button>`).join("");
@@ -9196,12 +9096,7 @@ function renderProfileFavs(){
       renderProfileFavs();
     }));
   }
-  const vt = document.getElementById("profViewTeam");
-  if (vt) vt.disabled = !favTeamsOf(favs).length;
-  const vp = document.getElementById("profViewPlayer");
-  if (vp) vp.disabled = !plistNow.length;
   renderFavPlayers((document.getElementById("favPlayerSearch") || {}).value || "");
-  renderFavTeams(profSport);
 }
 function closeProfile(){
   const ps = document.getElementById("profileSheet");
@@ -9328,10 +9223,8 @@ function showProfile(){
     sinceEl.textContent = since ? t("memberSince") + " " + fmtDate(since) : "";
   }
   const pkP = document.getElementById("favPlayerPicker"); if (pkP) pkP.hidden = true;
-  const pkT = document.getElementById("favTeamPicker"); if (pkT) pkT.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
-  const tgT = document.getElementById("favTeamToggle"); if (tgT) tgT.textContent = t("chooseFavTeam");
-  renderProfileFavs(); renderProfileAbout(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   updateProfileSummaries();
   startPerfMeter();
@@ -9658,38 +9551,6 @@ try{ document.getElementById("favPlayerToggle")?.addEventListener("click", (e) =
   pk.hidden = !pk.hidden;
   e.currentTarget.textContent = pk.hidden ? t("findFavPlayers") : "Hide player picker ▲";
   if (!pk.hidden) document.getElementById("favPlayerSearch")?.focus();
-}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("favTeamSearch")?.addEventListener("input", () => { renderFavTeams(profSport); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("favTeamToggle")?.addEventListener("click", (e) => {
-  const pk = document.getElementById("favTeamPicker");
-  if (!pk) return;
-  pk.hidden = !pk.hidden;
-  e.currentTarget.textContent = pk.hidden ? t("chooseFavTeam") : "Hide team picker ▲";
-}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("profViewTeam")?.addEventListener("click", () => {
-  const favs = loadFavs();
-  const ft0 = favTeamsOf(favs)[0];
-  if (!ft0) return;
-  favs.team = ft0;
-  closeProfile();
-  document.body.classList.remove("wire-open");
-  window.__favTeamPending = favs.team;
-  if (cur !== favs.team.sport){ cur = favs.team.sport; buildTabs(); }
-  loadSport(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
-}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("profViewPlayer")?.addEventListener("click", () => {
-  const favs = loadFavs();
-  const fp0 = favPlayersOf(favs)[0];
-  if (!fp0) return;
-  closeProfile();
-  document.body.classList.remove("wire-open");
-  const qEl = document.getElementById("q");
-  if (qEl) qEl.value = fp0.name;
-  hideSearchSuggest();
-  if (fp0.sport && SPORTS[fp0.sport] && !isOffseasonSport(fp0.sport) && cur !== fp0.sport){ cur = fp0.sport; buildTabs(); }
-  loadSport(false);
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profLogout")?.addEventListener("click", (e) => {
   const btn = e.currentTarget;
