@@ -681,6 +681,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-rec .pd-rec-o{color:#34f5c5}
   .pd-rec .pd-rec-u{color:#fb7185}
   .pd-rec .pd-rec-p{color:#fbbf24}
+  .pd-spark{display:inline-flex;align-items:flex-end;gap:2px;height:18px;margin-left:2px}
+  .pd-spark i{width:4px;border-radius:2px 2px 0 0;background:rgba(103,210,255,.45);transform-origin:bottom;animation:pdBarGrow .35s ease-out both}
+  .pd-spark i.over{background:#34f5c5}
+  .pd-spark i.under{background:#fb7185}
+  .pd-spark i.push{background:#fbbf24}
+  @keyframes pdBarGrow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+  .pd-val.best{outline:1px solid rgba(251,191,36,.65);outline-offset:1px}
+  .pd-val.best::before{content:"👑";position:absolute;top:-9px;right:-5px;font-size:10px;filter:drop-shadow(0 0 4px rgba(251,191,36,.8))}
   .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
   .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#a5f3fc;min-width:62px}
   .pd-line-opp{font-size:11px;font-weight:800;color:#8ea6c8}
@@ -3749,11 +3757,18 @@ async function openPlayerDetail(name, oppCtx){
     const _M = medianOf(_disp);
     let _ov = 0, _un = 0, _pu = 0;
     for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
+    const _maxV = Math.max(..._disp.map(Number).filter(isFinite), 0);
+    const _bestI = _disp.length > 1 ? _disp.findIndex(v => Number(v) === _maxV) : -1;
     const _bubbles = _disp.map((v, vi) => {
       const cls = v > _M ? " over" : v < _M ? " under" : " push";
-      return `<span class="pd-val${cls}" style="--pd-d:${(vi * 120) % 900}ms">${esc(String(v))}</span>`;
+      return `<span class="pd-val${cls}${vi === _bestI ? " best" : ""}" style="--pd-d:${(vi * 120) % 900}ms">${esc(String(v))}</span>`;
     }).join("");
-    return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span><span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
+    const _spark = _disp.length > 1 ? `<span class="pd-spark" aria-hidden="true">${_disp.map((v, vi) => {
+      const h = Math.max(3, Math.round((Math.max(0, Number(v) || 0) / (_maxV || 1)) * 18));
+      const cls = v > _M ? "over" : v < _M ? "under" : "push";
+      return `<i class="${cls}" style="height:${h}px;animation-delay:${vi * 35}ms"></i>`;
+    }).join("")}</span>` : "";
+    return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   // Game-by-game vs the next opponent: cached meetings first, then the full career on demand.
   const canLog = !!(ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && cfg.custom !== "tennis" && cfg.custom !== "cricket");
