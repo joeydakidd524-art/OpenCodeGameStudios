@@ -1,41 +1,56 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CONGO Account &amp; Data Deletion</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; max-width: 860px; margin: 0 auto; padding: 24px; line-height: 1.6; color: #1a1a1a; background: #fff; }
-    h1 { color: #0b5d3b; }
-    h2 { margin-top: 28px; font-size: 1.2rem; }
-    .note { background: #f5f7f6; border-left: 4px solid #0b5d3b; padding: 12px 14px; margin: 16px 0; }
-    ol, ul { padding-left: 22px; }
-    a { color: #0b5d3b; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CONGO Account &amp; Data Deletion</title>
+<style>
+  :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#22d3ee;--line:rgba(103,210,255,.18)}
+  body{margin:0;background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.18), transparent 60%),radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.16), transparent 55%),var(--bg);color:var(--txt);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:40px 20px 80px}
+  h1{font-size:30px;margin:0 0 4px;letter-spacing:.02em}
+  h1 .gem{color:#e11d2e}
+  .upd{color:var(--mut);font-size:13.5px;margin-bottom:26px}
+  h2{font-size:18px;margin:34px 0 10px;color:var(--acc)}
+  ol,ul{padding-left:22px}
+  li{margin:8px 0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}
+  b{color:#fff}
+  a{color:var(--acc)}
+  .fine{color:var(--mut);font-size:13.5px}
+</style>
 </head>
 <body>
-  <h1>CONGO Account &amp; Data Deletion</h1>
-  <p class="note"><strong>CONGO does not create server-side accounts.</strong> Your account (username and password) and app data are stored only on your device. We do not have a copy of your account or data on our servers.</p>
+<main>
+  <h1>CONGO <span class="gem">◆</span> Account &amp; Data Deletion</h1>
+  <div class="upd">Applies to the CONGO app for Android (com.congoappdev.app)</div>
 
-  <h2>How to delete your local account and data</h2>
-  <p>You can delete your CONGO account/data at any time using either option:</p>
-  <ol>
-    <li><strong>In the app (recommended):</strong> open CONGO → go to <strong>Profile</strong> → tap <strong>Erase my local data</strong>. This permanently deletes your local account, profile, favorites, purchases/badges, chat history, and settings from the device.</li>
-    <li><strong>On your device:</strong> uninstall the CONGO app, or clear the app’s storage/data in Android settings. This also permanently deletes the local data stored by the app.</li>
-  </ol>
+  <p><b>CONGO has no server-side account.</b> Your profile, chat history, cards, favorites and settings are stored only on your device, so deleting them is immediate and fully in your hands.</p>
 
-  <h2>What is deleted</h2>
+  <h2>Delete everything from inside the app</h2>
+  <div class="card">
+    <ol>
+      <li>Open CONGO and go to the <b>Profile</b> tab.</li>
+      <li>Scroll to the bottom and tap <b>🚪 Erase my local data</b>.</li>
+      <li>Confirm with <b>Yes, erase everything</b>.</li>
+    </ol>
+    <p>This permanently deletes your username, password hash, favorites, chat history, cards, badges, purchases, friends and settings from this device, and the app returns to a fresh state.</p>
+  </div>
+
+  <h2>Or delete the app</h2>
+  <p>Uninstalling CONGO (or clearing its storage in Android Settings) removes the same data, because nothing is stored anywhere else.</p>
+
+  <h2>Request deletion by contact</h2>
+  <p>If you would like the developer to act on your behalf, or you have a question about data shared in chat, contact the developer at the email address shown on the CONGO Google Play listing with the subject “Data deletion”.</p>
+
+  <h2>About chat content</h2>
   <ul>
-    <li>Local username and salted password hash</li>
-    <li>Optional saved-login token, recovery email/phone (if you saved one)</li>
-    <li>Profile picture, favorites, purchases/badges, local chat history</li>
-    <li>Language and app settings stored locally</li>
+    <li>Chat messages pass through a public relay so other users can read them in the room; they are short-lived and expire automatically.</li>
+    <li>Photos shared in chat are stored on the relay and expire after about 3 hours.</li>
+    <li>There is no permanent server-side profile to delete - the relay keeps no account for you.</li>
   </ul>
 
-  <h2>What we keep</h2>
-  <p>Because CONGO does not operate server-side accounts, we do not keep your personal account data on our servers. Messages you posted in public live chat rooms may have been relayed to other users in real time through the chat relay; do not post personal information in chat.</p>
-
-  <h2>Contact</h2>
-  <p>Questions: contact the app developer via the store listing contact email.</p>
+  <p class="fine">See also the <a href="privacy.html">CONGO Privacy Policy</a>.</p>
+</main>
 </body>
 </html>
