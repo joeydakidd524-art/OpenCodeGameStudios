@@ -804,8 +804,8 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
   .friend-plus.state-sent{background:#7c3aed;font-size:9px}
   .friend-plus.state-incoming{background:#f59e0b;color:#111827}
 
-  #msgMenuSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
-  #msgMenuSheet.hidden{display:none}
+  #msgMenuSheet,#backupSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
+  #msgMenuSheet.hidden,#backupSheet.hidden{display:none}
 
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -1000,6 +1000,10 @@ try{
       <button id="profPrivacy" class="pickbtn" style="flex:1;padding:0 14px" data-i18n="privacyWord">Privacy</button>
       <button id="profLogout" class="logout-btn" style="flex:1" data-i18n="logoutBtn">🚪 Log out</button>
     </div>
+    <div class="profile-sec-title" style="margin-top:22px">💾 Backup &amp; Restore</div>
+    <button id="profBackup" type="button" class="pickbtn" style="width:100%">📤 Back up my profile</button>
+    <button id="profRestore" type="button" class="pickbtn" style="width:100%;margin-top:8px">📥 Restore from backup</button>
+    <div class="small" style="margin-top:6px;line-height:1.45">Save a backup before uninstalling or switching phones. It includes your name, password hash, favorites, balance, badges and chats — keep it private.</div>
     <button id="profErase" type="button" class="pickbtn" style="width:100%;margin-top:8px">Erase my local data</button>
     <div id="eraseConfirm" class="hidden" style="margin-top:10px;background:#2a1215;border:1px solid rgba(248,113,113,.5);border-radius:14px;padding:12px">
       <div style="font-weight:800;line-height:1.45">Are you sure you want to erase your data?</div>
@@ -1093,6 +1097,19 @@ try{
     <button type="button" id="msgMenuCancel" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Cancel</button>
   </div>
 </div>
+<div id="backupSheet" class="hidden">
+  <div class="store-card">
+    <div class="profile-sec-title" id="backupTitle">💾 Backup &amp; Restore</div>
+    <div class="small" id="backupHint" style="line-height:1.5;margin-top:6px"></div>
+    <textarea id="backupText" spellcheck="false" autocomplete="off" placeholder="Backup text" style="width:100%;min-height:150px;margin-top:10px;background:#0b1220;color:#dbeafe;border:1px solid rgba(103,210,255,.25);border-radius:12px;padding:10px;font-family:monospace;font-size:11px"></textarea>
+    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+      <button id="backupShare" type="button" class="pickbtn" style="flex:1;padding:0 12px">📤 Share</button>
+      <button id="backupCopy" type="button" class="pickbtn" style="flex:1;padding:0 12px">📋 Copy</button>
+      <button id="backupApply" type="button" class="logout-btn" style="flex:1">📥 Restore</button>
+    </div>
+    <button id="backupClose" type="button" class="pickbtn" style="width:100%;margin-top:8px">✕ Close</button>
+  </div>
+</div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
   <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
   <div id="chatMsgs"></div>
@@ -1132,6 +1149,7 @@ try{
     <div class="small" style="margin-top:10px"><span data-i18n="privacyNote">🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — CONGO is a stats app only.</span> <a href="#" class="terms-open" data-sec="privacy" data-i18n="privacyHow">How your data stays private</a></div>
     <div class="small" style="margin-top:12px"><span data-i18n="byContinuing">By continuing you agree to the</span> <a href="#" class="terms-open" data-sec="terms" data-i18n="termsWord">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy" data-i18n="privacyWord">Privacy</a></div>
     <button id="authReset" type="button" class="auth-reset" data-i18n="forgotPassword">Forgot password?</button>
+    <button id="authRestore" type="button" class="auth-reset">📥 Restore from backup</button>
     <button id="authBack" type="button" class="auth-reset" hidden data-i18n="backToLogin">← Back to login</button>
   </div>
 </div>
@@ -5913,6 +5931,86 @@ function eraseLocalProfile(btn){
   try{ ["pb_name", "pb_pw_hash", "pb_pw_salt", "pb_since", "pb_favs", "pb_rewards", "pb_recovery", "pb_fanduel_link", "pb_books_v1", "pb_socials_v1", "pb_premium_v2", "pb_balance_v1", "pb_tips_v1", "pb_market_v1", "pb_psa10_editions_v1", "pb_slip_v1", "pb_earnings_v1", "pb_payout_handle_v1", "pb_payout_methods_v1", "pb_bio_v1", "pb_social_v1", "pb_dms_v1", "pb_known_users_v1", "pb_pay_ledger_v1", "pb_bans_v1", "pb_paysends_out_v1", "pb_paysends_seen_v1", "pb_chat_clear_v1", "pb_friends_v1", "pb_chat_blocked_v1"].forEach(k => localStorage.removeItem(k)); }catch(e){}
   try{ location.reload(); }catch(e){}
 }
+let _restoreArmed = false;
+const BACKUP_SKIP = ["pb_remote_html_v2", "pb_remote_build_v2"];
+function collectProfileBackup(){
+  const data = {};
+  try{
+    for (let i = 0; i < localStorage.length; i++){
+      const k = localStorage.key(i);
+      if (!k || !k.startsWith("pb_") || BACKUP_SKIP.includes(k)) continue;
+      data[k] = localStorage.getItem(k);
+    }
+  }catch(e){}
+  return { app: "CONGO", kind: "profile-backup", v: 1, ts: Date.now(), data };
+}
+function openBackupSheet(mode){
+  const sh = document.getElementById("backupSheet");
+  if (!sh) return;
+  const title = document.getElementById("backupTitle"), hint = document.getElementById("backupHint"), ta = document.getElementById("backupText");
+  const shareB = document.getElementById("backupShare"), copyB = document.getElementById("backupCopy"), applyB = document.getElementById("backupApply");
+  _restoreArmed = false;
+  if (hint) hint.style.color = "";
+  if (mode === "export"){
+    if (ta){ ta.value = JSON.stringify(collectProfileBackup()); ta.readOnly = true; }
+    if (title) title.textContent = "💾 Back up my profile";
+    if (hint) hint.textContent = "Save this text somewhere safe (email, notes, cloud). Anyone with it can restore your profile, so keep it private.";
+    if (shareB) shareB.style.display = "";
+    if (copyB) copyB.style.display = "";
+    if (applyB){ applyB.style.display = "none"; applyB.textContent = "📥 Restore"; }
+  } else {
+    if (ta){ ta.value = ""; ta.readOnly = false; }
+    if (title) title.textContent = "📥 Restore from backup";
+    if (hint) hint.textContent = "Paste the backup text below. This replaces the data on this device with the backup.";
+    if (shareB) shareB.style.display = "none";
+    if (copyB) copyB.style.display = "none";
+    if (applyB){ applyB.style.display = ""; applyB.textContent = "📥 Restore"; }
+  }
+  sh.classList.remove("hidden");
+  if (mode === "import" && ta){ try{ ta.focus(); }catch(e){} }
+}
+function closeBackupSheet(){ const sh = document.getElementById("backupSheet"); if (sh) sh.classList.add("hidden"); }
+function backupSheetText(){ const ta = document.getElementById("backupText"); return (ta && ta.value) || ""; }
+async function copyBackupText(){
+  const text = backupSheetText();
+  const hint = document.getElementById("backupHint");
+  if (!text) return;
+  let ok = false;
+  try{ await navigator.clipboard.writeText(text); ok = true; }catch(e){}
+  if (!ok){
+    const ta = document.getElementById("backupText");
+    if (ta){ const ro = ta.readOnly; ta.readOnly = false; ta.select(); try{ ok = document.execCommand("copy"); }catch(e){} ta.readOnly = ro; }
+  }
+  if (hint){ hint.textContent = ok ? "✅ Copied. Paste it somewhere safe." : "⚠️ Copy failed — select the text and copy it manually."; hint.style.color = ok ? "" : "#fda4af"; }
+}
+function shareBackupText(){
+  const text = backupSheetText();
+  if (!text) return;
+  if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text, "CONGO profile backup"); return; }catch(e){} }
+  copyBackupText();
+}
+function applyProfileBackup(btn){
+  const ta = document.getElementById("backupText");
+  const hint = document.getElementById("backupHint");
+  let payload = null;
+  try{ payload = JSON.parse(((ta && ta.value) || "").trim()); }catch(e){}
+  if (!payload || payload.kind !== "profile-backup" || !payload.data || typeof payload.data !== "object"){
+    if (hint){ hint.textContent = "⚠️ That doesn't look like a CONGO backup. Paste the full backup text."; hint.style.color = "#fda4af"; }
+    return;
+  }
+  if (!_restoreArmed){
+    _restoreArmed = true;
+    if (btn) btn.textContent = "Tap again to replace my data";
+    setTimeout(() => { _restoreArmed = false; if (btn) btn.textContent = "📥 Restore"; }, 4000);
+    return;
+  }
+  _restoreArmed = false;
+  try{
+    Object.keys(localStorage).filter(k => k.startsWith("pb_") && !BACKUP_SKIP.includes(k)).forEach(k => localStorage.removeItem(k));
+    Object.keys(payload.data).forEach(k => { if (k.startsWith("pb_") && !BACKUP_SKIP.includes(k)) localStorage.setItem(k, String(payload.data[k])); });
+  }catch(e){}
+  try{ location.reload(); }catch(e){}
+}
 async function initAuth(){
   try{
     const tok = localStorage.getItem("pb_token") || "";
@@ -7051,6 +7149,13 @@ document.getElementById("msgMenuBlock")?.addEventListener("click", () => {
   renderBlockedUsers();
 });
 
+document.getElementById("profBackup")?.addEventListener("click", () => openBackupSheet("export"));
+document.getElementById("profRestore")?.addEventListener("click", () => openBackupSheet("import"));
+document.getElementById("authRestore")?.addEventListener("click", () => openBackupSheet("import"));
+document.getElementById("backupClose")?.addEventListener("click", closeBackupSheet);
+document.getElementById("backupCopy")?.addEventListener("click", copyBackupText);
+document.getElementById("backupShare")?.addEventListener("click", shareBackupText);
+document.getElementById("backupApply")?.addEventListener("click", (e) => applyProfileBackup(e.currentTarget));
 document.getElementById("profErase")?.addEventListener("click", () => {
   const c = document.getElementById("eraseConfirm");
   if (c){ c.classList.remove("hidden"); try{ c.scrollIntoView({ block: "nearest", behavior: "smooth" }); }catch(e){} }

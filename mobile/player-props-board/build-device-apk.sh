@@ -23,6 +23,8 @@ cat > "$WORK/res/xml/network_security_config.xml" <<'EOF'
     </base-config>
 </network-security-config>
 EOF
+cp "$ROOT/android/app/src/main/res/xml/backup_rules.xml" "$WORK/res/xml/backup_rules.xml"
+cp "$ROOT/android/app/src/main/res/xml/data_extraction_rules.xml" "$WORK/res/xml/data_extraction_rules.xml"
 cat > "$WORK/res/drawable/window_bg.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
 <bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/splash_bg" android:gravity="fill" />
@@ -53,7 +55,8 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application android:label="@string/app_name" android:icon="@mipmap/ic_launcher"
-        android:theme="@style/AppTheme" android:allowBackup="false"
+        android:theme="@style/AppTheme" android:allowBackup="true"
+        android:fullBackupContent="@xml/backup_rules" android:dataExtractionRules="@xml/data_extraction_rules"
         android:usesCleartextTraffic="false" android:networkSecurityConfig="@xml/network_security_config">
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="ca-app-pub-3940256099942544~3347511713" />
         <activity android:name=".MainActivity" android:exported="true"
