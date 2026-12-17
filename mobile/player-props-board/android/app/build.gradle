@@ -35,7 +35,10 @@ android {
     }
     buildTypes {
         release {
-            minifyEnabled true
+            // R8 broke WorkManager's Room database at startup (crash before the
+            // crash handler runs). Keep shrinking off until a minified build is
+            // properly tested with keep rules.
+            minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (signingConfigs.release.storeFile) {
                 signingConfig signingConfigs.release
