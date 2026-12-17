@@ -44,6 +44,11 @@ public class MainActivity extends BridgeActivity {
                     java.io.StringWriter sw = new java.io.StringWriter();
                     e.printStackTrace(new java.io.PrintWriter(sw));
                     writeDebug(appCtx, "FATAL UNCAUGHT:\n" + sw.toString());
+                    android.content.Intent ci = new android.content.Intent(appCtx, CrashActivity.class);
+                    ci.putExtra("trace", sw.toString());
+                    ci.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK | android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK);
+                    appCtx.startActivity(ci);
+                    Thread.sleep(2000);
                 } catch (Throwable ignored) {}
                 if (prev != null) prev.uncaughtException(t, e);
             });
