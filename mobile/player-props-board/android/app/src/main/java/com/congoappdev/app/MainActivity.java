@@ -338,6 +338,7 @@ public class MainActivity extends BridgeActivity {
                 }
             });
             root.addView(miniRoot);
+            toggleMiniExpand();
             miniWeb.loadUrl(url);
         }catch(Exception ignored){}
     }

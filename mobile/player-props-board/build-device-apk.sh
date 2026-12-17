@@ -437,6 +437,7 @@ public class MainActivity extends Activity {
                 }
             });
             root.addView(miniRoot);
+            toggleMiniExpand();
             miniWeb.loadUrl(url);
         }catch(Exception ignored){}
     }
