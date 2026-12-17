@@ -1,9 +1,5 @@
 {
   "appId": "com.congoappdev.app",
   "appName": "CONGO",
-  "webDir": "www",
-  "server": {
-    "url": "https://joeydakidd524-art.github.io/OpenCodeGameStudios/",
-    "cleartext": false
-  }
+  "webDir": "www"
 }

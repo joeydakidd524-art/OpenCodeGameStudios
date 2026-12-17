@@ -57,9 +57,12 @@ jobs:
         run: |
           cd ..
           printf '{"name":"congo-app","version":"1.0.0","private":true}\n' > package.json
-          npx --yes pnpm@10 add @capacitor/android@9.2.0 @capacitor/core@9.2.0
-          mkdir -p android/app/src/main/assets
-          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          npx --yes pnpm@10 add @capacitor/cli@9.2.0 @capacitor/android@9.2.0 @capacitor/core@9.2.0
+          # Generate assets/public (the bundled web app), capacitor.config.json and
+          # the Capacitor plugin registry, so the AAB ships the real app instead of
+          # an empty WebView wrapper.
+          npx cap sync android
+          test -f android/app/src/main/assets/public/index.html
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager --update >/dev/null 2>&1 || true
           sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" && sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle || true
