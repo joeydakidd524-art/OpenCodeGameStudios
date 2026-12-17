@@ -1,8 +1,8 @@
 {
-  "build": 254,
+  "build": 255,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 254: Callout buttons stay aligned on the same row as the next-game line in every card (row no longer wraps), and the button is compact with smooth hover/press feedback.",
-  "sha256": "eafe0c50e8b0aa03418c07f66b491820bc7c60d5f2158894936b3248e3259857",
-  "sig": "qS27YWEsGz/AftmaWblfkM5j4/LKHEEljZITlqqgPKsoPSrv/vaPijI2M88wbxJCP0l62lT9Q8UlJdVJs9mmMw=="
+  "notes": "Build 255: The loading splash no longer shows a page scrollbar - scrolling is locked while the splash is up and restored once it hides.",
+  "sha256": "bc92cdca9b778a64196fca91bfd63ac8e2d93a203d10880d28475e8a2401fc49",
+  "sig": "mE8vNW922vjobf0VG4FzUiv5QbxZQUy4XtgUCq7x4wZF+hM2LvqqTjh+O7HzRDow1Lz+Q1y7IrQ9tRMDSpINBA=="
 }
