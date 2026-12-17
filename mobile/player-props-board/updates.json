@@ -1,8 +1,8 @@
 {
-  "build": 255,
+  "build": 256,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 255: The loading splash no longer shows a page scrollbar - scrolling is locked while the splash is up and restored once it hides.",
-  "sha256": "bc92cdca9b778a64196fca91bfd63ac8e2d93a203d10880d28475e8a2401fc49",
-  "sig": "mE8vNW922vjobf0VG4FzUiv5QbxZQUy4XtgUCq7x4wZF+hM2LvqqTjh+O7HzRDow1Lz+Q1y7IrQ9tRMDSpINBA=="
+  "notes": "Build 256: The vs-team emblem is now an OAM (Overachiever Against Median) pill, and tapping OAM or HOT opens a popup explaining both flags. Also removes the scrollbar from the loading splash.",
+  "sha256": "331952ca9b9dadfd2af161c6f37e868c79c86f965944711e76ce5e2bc41a1916",
+  "sig": "4m154n2YWe9y/7r6UCv7egaQTEUngsbofQUpL2Rzp/SEYgLMXoUc4DOZ64cX/RqohDHIhcO5s+YTdcW2Tct1Vw=="
 }
