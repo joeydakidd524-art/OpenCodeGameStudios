@@ -3,6 +3,7 @@ name: Build Android APK (sideload)
 # Automatic cloud build: runs on every push to main that touches the Congo app,
 # bumps the version, builds a signed APK and publishes it as a GitHub Release.
 # Obtainium on the phone watches the releases and prompts for updates.
+# The web app and Capacitor config are synced into the APK with `npx cap sync android`.
 # Signing: set repo secrets UPLOAD_KEYSTORE_BASE64, UPLOAD_STORE_PASSWORD,
 # UPLOAD_KEY_PASSWORD (same secrets as the AAB workflow).
 # Without them the artifact is unsigned and no release is published.
@@ -72,9 +73,12 @@ jobs:
         run: |
           cd ..
           printf '{"name":"congo-app","version":"1.0.0","private":true}\n' > package.json
-          npx --yes pnpm@10 add @capacitor/android@9.2.0 @capacitor/core@9.2.0
-          mkdir -p android/app/src/main/assets
-          cp capacitor.config.json android/app/src/main/assets/capacitor.config.json
+          npx --yes pnpm@10 add @capacitor/cli@9.2.0 @capacitor/android@9.2.0 @capacitor/core@9.2.0
+          # Generate assets/public (the bundled web app), capacitor.config.json and
+          # the Capacitor plugin registry. Without this the APK is an empty WebView
+          # wrapper with no bundled web app.
+          npx cap sync android
+          test -f android/app/src/main/assets/public/index.html
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           sdkmanager --update >/dev/null 2>&1 || true
           sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" && sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle || true
@@ -84,6 +88,12 @@ jobs:
           sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
           sed -i "s/versionName \".*\"/versionName \"3.${{ github.run_number }}\"/" app/build.gradle
           ./gradlew :app:assembleRelease
+
+      - name: Verify APK contains the web app
+        run: |
+          APK=$(ls mobile/player-props-board/android/app/build/outputs/apk/release/*.apk)
+          unzip -l "$APK" | grep -q 'assets/public/index.html' \
+            || { echo "::error::Release APK is missing assets/public - web app not bundled"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
