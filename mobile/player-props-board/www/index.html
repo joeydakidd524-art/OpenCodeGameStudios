@@ -953,6 +953,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .cards-note{margin-top:18px;font-size:11px;line-height:1.55;opacity:.78;border-top:1px solid rgba(103,210,255,.15);padding-top:12px}
   .cards-note b{color:#e3f2ff}
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
+  #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)}
+  .trade-page{max-width:640px;margin:0 auto;padding:0 16px}
+  .trade-offer{border:1px solid rgba(103,210,255,.20);border-radius:14px;padding:10px 12px;margin-top:10px;background:rgba(17,26,46,.65)}
+  .trade-offer-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
+  .trade-sides{display:flex;gap:10px;margin-top:8px}
+  .trade-side{flex:1;min-width:0}
+  .trade-side-label{font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.7}
+  .tchip{display:inline-flex;align-items:center;gap:5px;max-width:100%;margin:3px 3px 0 0;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.05);color:var(--txt);font-size:10.5px;font-weight:700;cursor:pointer;vertical-align:top}
+  .tchip.sel{border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.16);box-shadow:0 0 8px rgba(34,211,238,.25)}
+  .tchip:disabled{opacity:.4;cursor:default}
+  .tchip .tchip-name{max-width:132px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .trade-row{display:flex;gap:8px;margin-top:10px}
+  .trade-row .act,.trade-row .pickbtn{flex:1;padding:0 10px}
+  .trade-strip{display:flex;flex-wrap:wrap;gap:2px;max-height:190px;overflow-y:auto;padding:6px;border-radius:12px;background:rgba(2,6,16,.45);border:1px solid rgba(255,255,255,.07);margin-top:6px}
   .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
   .mcard-ed{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor}
   .tk-thumb{width:46px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(103,210,255,.25)}
@@ -1052,11 +1066,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 @keyframes seasonFloat{0%{transform:translate3d(0,0,0) scale(1);opacity:0}10%{opacity:.9}100%{transform:translate3d(var(--drift,20px),-110vh,0) scale(1.2);opacity:0}}
 @keyframes seasonTwinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
 @keyframes seasonPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 10px var(--season-glow,rgba(255,255,255,.35)))}}
-#seasonBadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:10px;z-index:900;pointer-events:auto;display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 8px 5px 10px;border-radius:999px;background:rgba(10,14,26,.62);border:1px solid rgba(255,255,255,.14);color:#eaf6ff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.96;max-width:calc(100vw - 20px)}
-#seasonBadge .season-badge-name{white-space:nowrap}
-#seasonBadgeBtn{pointer-events:auto;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;font-size:10px;font-weight:900;line-height:1;padding:5px 8px;border-radius:999px;cursor:pointer;min-width:38px}
-#seasonBadgeBtn.on{background:linear-gradient(90deg,var(--acc),var(--vio));color:#04121c;border-color:transparent}
-body.wire-open #seasonBadge, body.games-open #seasonBadge{top:calc(env(safe-area-inset-top,0px) + 8px)}
+
 #seasonFx .glow-orb{position:absolute;border-radius:50%;filter:blur(2px);animation:seasonTwinkle ease-in-out infinite}
 #seasonFx .rise{animation:seasonFloat linear infinite;top:auto;bottom:-10vh}
 
@@ -1280,6 +1290,25 @@ try{
   <button data-nav="chat"><span class="bic">💬</span><span data-i18n="navChat">Chat</span></button>
   <button data-nav="streams"><span class="bic">📺</span><span data-i18n="navStreams">Streams</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
 </nav>
+<div id="tradeSheet" class="hidden">
+  <div class="trade-page">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="profile-sec-title" style="margin:0">🔄 Trades</div>
+      <button id="tradeClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
+    </div>
+    <div class="small" style="margin-top:8px;line-height:1.5">Trade cards with players you're chatting with. Offers are delivered live through the chat relay while you're both in a room.</div>
+    <div id="tradeBody"></div>
+  </div>
+</div>
+<div id="peerCardsSheet" class="hidden">
+  <div class="trade-page">
+    <div style="display:flex;align-items:center;gap:10px">
+      <div class="profile-sec-title" id="peerCardsTitle" style="margin:0">🃏 Cards</div>
+      <button id="peerCardsClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
+    </div>
+    <div id="peerCardsBody"></div>
+  </div>
+</div>
 <div id="profileSheet" class="hidden">
   <div class="profile-page">
     <div class="profile-head">
@@ -1294,6 +1323,11 @@ try{
     <div id="avatarMsg" class="small" style="margin-top:8px"></div>
     <div class="profile-sec-title" style="margin-top:14px;margin-bottom:6px">👋 About you</div>
     <div id="aboutBox"></div>
+    <div class="profile-sec-title" style="margin-top:22px">🃏 Cards &amp; trades</div>
+    <div style="display:flex;gap:8px">
+      <button id="profCardsBtn" type="button" class="pickbtn" style="flex:1">🃏 My Cards (<span id="profCardsN">0</span>)</button>
+      <button id="profTradesBtn" type="button" class="pickbtn" style="flex:1">🔄 Trades<span id="profTradesN"></span></button>
+    </div>
     <div class="profile-sec">
       <div class="profile-sec-title" data-i18n="favPlayer">⭐ Favorite player</div>
       <div id="favPlayerCurrent" class="fav-slots" style="margin-bottom:8px"></div>
@@ -1407,6 +1441,7 @@ try{
     <div id="paySendRow" style="display:none;gap:8px;margin-top:10px"><input id="payAmtInp" class="fd-input" type="number" min="0.5" max="500" step="0.01" inputmode="decimal" placeholder="Amount $ (0.50–500)" style="flex:1;min-width:0"><button type="button" class="act" id="paySendGo" style="flex:0 0 auto">Send 💸</button></div>
     <div id="paySendNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
     <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
+    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="pickbtn" id="userProfileTrade" style="flex:1">🔄 Trade</button><button type="button" class="pickbtn" id="userProfileCards" style="flex:1">🃏 Cards</button></div>
   </div>
 </div>
 <div id="dmSheet" class="hidden">
@@ -2932,7 +2967,7 @@ function rollCardStyle(){
 function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
-function updateCardsCount(){ const n = document.getElementById("omCardsN"); if (n) n.textContent = loadCards().length; }
+function updateCardsCount(){ const cnt = loadCards().length; const n = document.getElementById("omCardsN"); if (n) n.textContent = cnt; const p = document.getElementById("profCardsN"); if (p) p.textContent = cnt; }
 function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* Deterministic edition size so every device agrees on the same card.
    Keep in sync with tools/editions-registry.mjs. */
@@ -3044,6 +3079,344 @@ function editionRegistryHTML(c){
   const n = Math.min(Math.max(offClaims.length, live.length), edition);
   return `<div class="mcard-reg">🏷️ ${n} of ${edition} claimed${live.length > offClaims.length ? " · live" : ""}</div>`;
 }
+/* ---------- Card sharing & trading between users ---------- */
+const TRADE_IN_CAP = 30, TRADE_OUT_CAP = 30, TRADE_HIST_CAP = 40, TRADE_DONE_CAP = 400, PEER_SHARE_CAP = 300, PEER_CACHE_MAX = 20, TRADE_MAX_CARDS = 3, SHARE_CHUNK = 10;
+function loadJsonObj(key){ try{ const d = JSON.parse(localStorage.getItem(key) || "{}"); return (d && typeof d === "object" && !Array.isArray(d)) ? d : {}; }catch(e){ return {}; } }
+function saveJsonObj(key, o){ try{ lsSetWithEviction(key, JSON.stringify(o)); }catch(e){} }
+const loadTradesIn  = () => loadJsonObj("pb_trades_in_v1");
+const saveTradesIn  = (o) => saveJsonObj("pb_trades_in_v1", o);
+const loadTradesOut = () => loadJsonObj("pb_trades_out_v1");
+const saveTradesOut = (o) => saveJsonObj("pb_trades_out_v1", o);
+const loadTradesHist = () => loadJsonObj("pb_trades_hist_v1");
+const saveTradesHist = (o) => saveJsonObj("pb_trades_hist_v1", o);
+const loadPeerCards = () => loadJsonObj("pb_peer_cards_v1");
+const savePeerCards = (o) => saveJsonObj("pb_peer_cards_v1", o);
+function tradeDone(id){ return !!loadJsonObj("pb_trades_done_v1")[id]; }
+function markTradeDone(id){
+  const d = loadJsonObj("pb_trades_done_v1"); d[id] = Date.now();
+  const ks = Object.keys(d); if (ks.length > TRADE_DONE_CAP){ ks.sort((a,b) => d[a] - d[b]); ks.slice(0, ks.length - TRADE_DONE_CAP).forEach(k => delete d[k]); }
+  saveJsonObj("pb_trades_done_v1", d);
+}
+function pruneObj(o, cap){ const ks = Object.keys(o); if (ks.length <= cap) return o; ks.sort((a,b) => ((o[b]||{}).ts||0) - ((o[a]||{}).ts||0)); ks.slice(cap).forEach(k => delete o[k]); return o; }
+function myDisplayName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
+function cmpCard(c){
+  return { i: String(c.id || "").slice(0,80), r: String(c.rar || "common").slice(0,12), s: String(c.sty || "").slice(0,12),
+    n: String(c.playerName || "").slice(0,40), m: String(c.marketLabel || "").slice(0,60), t: Number(c.ts) || 0,
+    h: String(c.head || "").slice(0,300), k: String(c.kind || "traded").slice(0,16), e: Number(c.edition) || 0,
+    g: c.game || null, v: (c.value == null ? null : c.value), med: (c.median == null ? null : c.median),
+    hl: String(c.headline || "").slice(0,120), sn: c.snap || null };
+}
+function expCard(cc, fromName){
+  return { id: String(cc.i || ""), ts: Number(cc.t) || Date.now(), sport: "", eventId: "", playerId: "",
+    playerName: String(cc.n || "Card").slice(0,40), head: String(cc.h || ""), thumb: "", market: "",
+    marketLabel: String(cc.m || "").slice(0,60), value: (cc.v == null ? null : cc.v), median: (cc.med == null ? null : cc.med),
+    game: cc.g || {}, witness: ("traded from " + String(fromName || "Fan")).slice(0,40), kind: String(cc.k || "traded"),
+    rar: String(cc.r || "common"), edition: Number(cc.e) || 0, sty: String(cc.s || ""), snap: cc.sn || undefined,
+    headline: String(cc.hl || "") };
+}
+function tradeRoom(){ return chatKeyNow || (cur + "|ROOM"); }
+function publishTrade(action, extra){
+  try{ publishChatMsg(tradeRoom(), Object.assign({ kind: "trade", action: action, fromDevice: deviceId(), fromName: myDisplayName(), ts: Date.now() }, extra || {})); }catch(e){}
+}
+function publishCardShare(action, extra){
+  try{ publishChatMsg(tradeRoom(), Object.assign({ kind: "cardshare", action: action, fromDevice: deviceId(), fromName: myDisplayName(), ts: Date.now() }, extra || {})); }catch(e){}
+}
+function addTradeHistory(rec){
+  const h = loadTradesHist();
+  h[rec.id] = { id: rec.id, withName: String(rec.name || "Fan").slice(0,24), give: rec.give || [], want: rec.want || [], status: rec.status || "done", ts: Date.now() };
+  pruneObj(h, TRADE_HIST_CAP); saveTradesHist(h);
+}
+function applyTradeToCards(removeIds, addCards, fromName){
+  const cards = loadCards();
+  const rm = new Set(removeIds);
+  let next = cards.filter(c => !rm.has(c.id));
+  const have = new Set(next.map(c => c.id));
+  (addCards || []).forEach(cc => { if (!have.has(cc.i)){ next.unshift(expCard(cc, fromName)); have.add(cc.i); } });
+  saveCards(capCards(next));
+  updateCardsCount();
+}
+
+/* Sending */
+function sendTradeOffer(toDev, toName, giveCards, wantCards){
+  if (!toDev || toDev === deviceId()) return;
+  if (!giveCards.length || !wantCards.length){ showToast("Pick at least one card on each side"); return; }
+  const tradeId = "tr" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const rec = { id: tradeId, dev: toDev, name: String(toName || "Fan").slice(0,24), ts: Date.now(), give: giveCards.map(cmpCard), want: wantCards.map(cmpCard), status: "pending" };
+  const out = loadTradesOut(); out[tradeId] = rec; pruneObj(out, TRADE_OUT_CAP); saveTradesOut(out);
+  publishTrade("offer", { toDevice: toDev, tradeId: tradeId, give: rec.give, want: rec.want });
+  showToast("🔄 Trade offer sent to " + rec.name);
+  renderTradeSheet();
+}
+
+/* Receiving */
+function applyTradeEvent(p){
+  const me = deviceId();
+  const action = String(p.action || "");
+  const tradeId = String(p.tradeId || "").slice(0, 40);
+  const fromDev = String(p.fromDevice || "");
+  if (!tradeId || !fromDev || fromDev === me) return;
+  if (String(p.toDevice || "") !== me) return;
+  const fromName = String(p.fromName || "Fan").slice(0, 24);
+
+  if (action === "offer"){
+    if (tradeDone(tradeId)) return;
+    const inn = loadTradesIn();
+    if (inn[tradeId]) return;
+    const give = (Array.isArray(p.give) ? p.give : []).slice(0, TRADE_MAX_CARDS).filter(x => x && x.i);
+    const want = (Array.isArray(p.want) ? p.want : []).slice(0, TRADE_MAX_CARDS).filter(x => x && x.i);
+    if (!give.length || !want.length) return;
+    inn[tradeId] = { id: tradeId, dev: fromDev, name: fromName, ts: Number(p.ts) || Date.now(), give: give, want: want, status: "pending" };
+    pruneObj(inn, TRADE_IN_CAP); saveTradesIn(inn);
+    upsertKnownUser(fromDev, { name: fromName });
+    showToast("🔄 Trade offer from " + fromName);
+    updateTradeBadges();
+    if (tradeSheetOpen()) renderTradeSheet();
+    return;
+  }
+  if (action === "accept"){
+    if (tradeDone(tradeId)) return;
+    const out = loadTradesOut(); const o = out[tradeId];
+    if (!o || o.dev !== fromDev || o.status !== "pending") return;
+    const cards = loadCards();
+    const giveIds = o.give.map(g => g.i);
+    if (!giveIds.every(id => cards.some(c => c.id === id))){
+      o.status = "failed"; o.failNote = "cards no longer owned"; saveTradesOut(out); markTradeDone(tradeId);
+      addTradeHistory(Object.assign({}, o, { status: "failed" }));
+      showToast("⚠️ " + fromName + " accepted, but you no longer have those cards");
+      updateTradeBadges(); renderTradeSheet(); return;
+    }
+    applyTradeToCards(giveIds, o.want, fromName);
+    o.status = "accepted"; o.doneTs = Date.now(); saveTradesOut(out); markTradeDone(tradeId);
+    addTradeHistory(Object.assign({}, o, { status: "accepted" }));
+    showToast("✅ " + fromName + " accepted your trade");
+    updateTradeBadges(); renderTradeSheet(); return;
+  }
+  if (action === "decline" || action === "cancel"){
+    const out = loadTradesOut(); const o = out[tradeId];
+    if (o && o.dev === fromDev && o.status === "pending"){
+      o.status = action === "decline" ? "declined" : "cancelled"; saveTradesOut(out); markTradeDone(tradeId);
+      addTradeHistory(Object.assign({}, o));
+      showToast(action === "decline" ? "❌ " + fromName + " declined your trade" : "Trade cancelled");
+      updateTradeBadges(); renderTradeSheet();
+    }
+    const inn = loadTradesIn();
+    if (inn[tradeId]){ delete inn[tradeId]; saveTradesIn(inn); updateTradeBadges(); renderTradeSheet(); }
+  }
+}
+function acceptTrade(id){
+  const inn = loadTradesIn(); const off = inn[id];
+  if (!off || off.status !== "pending") return;
+  const cards = loadCards();
+  const missing = off.want.filter(w => !cards.some(c => c.id === w.i));
+  if (missing.length){ showToast("You no longer have " + missing.length + " of those cards"); return; }
+  applyTradeToCards(off.want.map(w => w.i), off.give, off.name);
+  off.status = "accepted"; off.doneTs = Date.now(); saveTradesIn(inn); markTradeDone(id);
+  publishTrade("accept", { toDevice: off.dev, tradeId: id });
+  addTradeHistory(Object.assign({}, off));
+  showToast("✅ Trade complete with " + off.name);
+  updateTradeBadges(); renderTradeSheet();
+}
+function declineTrade(id){
+  const inn = loadTradesIn(); const off = inn[id];
+  if (!off || off.status !== "pending") return;
+  off.status = "declined"; saveTradesIn(inn); markTradeDone(id);
+  publishTrade("decline", { toDevice: off.dev, tradeId: id });
+  updateTradeBadges(); renderTradeSheet();
+}
+function cancelTrade(id){
+  const out = loadTradesOut(); const o = out[id];
+  if (!o || o.status !== "pending") return;
+  o.status = "cancelled"; saveTradesOut(out);
+  publishTrade("cancel", { toDevice: o.dev, tradeId: id });
+  updateTradeBadges(); renderTradeSheet();
+}
+
+/* Sharing collections over the relay (chunked) */
+let _shareAcc = {};
+function ensurePeerCards(dev, name, force){
+  const cache = loadPeerCards()[dev];
+  const fresh = cache && (Date.now() - (cache.ts || 0) < 10 * 60000);
+  if (!force && fresh) return;
+  publishCardShare("req", { toDevice: dev });
+}
+function applyCardShareEvent(p){
+  const me = deviceId();
+  const action = String(p.action || "");
+  const fromDev = String(p.fromDevice || "");
+  if (!fromDev || fromDev === me) return;
+  if (action === "req"){
+    if (String(p.toDevice || "") !== me) return;
+    const now = Date.now();
+    if (now - (window.__lastShareReply || 0) < 8000) return;
+    window.__lastShareReply = now;
+    const cards = loadCards().slice(0, PEER_SHARE_CAP).map(cmpCard);
+    const total = Math.max(1, Math.ceil(cards.length / SHARE_CHUNK));
+    for (let i = 0; i < total; i++){
+      setTimeout(() => publishCardShare("resp", { toDevice: fromDev, part: i + 1, total: total, cards: cards.slice(i * SHARE_CHUNK, (i + 1) * SHARE_CHUNK) }), i * 300);
+    }
+    return;
+  }
+  if (action === "resp"){
+    if (String(p.toDevice || "") !== me) return;
+    const total = Math.min(40, Math.max(1, Number(p.total) || 1));
+    const part = Math.min(total, Math.max(1, Number(p.part) || 1));
+    const acc = _shareAcc[fromDev] || (_shareAcc[fromDev] = { total: total, got: {}, cards: [] });
+    if (acc.total !== total){ acc.total = total; acc.got = {}; acc.cards = []; }
+    if (acc.got[part]) return;
+    acc.got[part] = true;
+    acc.cards.push(...(Array.isArray(p.cards) ? p.cards : []).slice(0, SHARE_CHUNK + 5).filter(x => x && x.i));
+    if (Object.keys(acc.got).length < total) return;
+    const peer = loadPeerCards();
+    const nm = String(p.fromName || "Fan").slice(0, 24);
+    peer[fromDev] = { ts: Date.now(), name: nm, cards: acc.cards.slice(0, PEER_SHARE_CAP) };
+    pruneObj(peer, PEER_CACHE_MAX); savePeerCards(peer);
+    delete _shareAcc[fromDev];
+    showToast("🃏 " + nm + " shared " + peer[fromDev].cards.length + " cards");
+    if (peerCardsSheetOpen()) renderPeerCards();
+    if (tradeSheetOpen()) renderTradeSheet();
+  }
+}
+
+/* UI */
+let _tradePeer = null, _tradeSelGive = new Set(), _tradeSelWant = new Set(), _peerView = null;
+function tradeSheetOpen(){ const s = document.getElementById("tradeSheet"); return !!(s && !s.classList.contains("hidden")); }
+function peerCardsSheetOpen(){ const s = document.getElementById("peerCardsSheet"); return !!(s && !s.classList.contains("hidden")); }
+function pendingTradesIn(){ const inn = loadTradesIn(); return Object.values(inn).filter(x => x && x.status === "pending").length; }
+function updateTradeBadges(){
+  const n = pendingTradesIn();
+  const el = document.getElementById("profTradesN"); if (el) el.textContent = n ? " (" + n + ")" : "";
+  const ce = document.getElementById("profCardsN"); if (ce) ce.textContent = loadCards().length;
+}
+function cardRarOf(x){ return CARD_RARITY[x.rar || x.r] || CARD_RARITY.common; }
+function cardStyOf(x){ const s = x.sty || x.s; return s ? CARD_STYLES[s] : null; }
+function miniCardHTML(x, extra){
+  const R = cardRarOf(x); const ST = cardStyOf(x);
+  const name = x.name || x.n || x.playerName || "Card";
+  const market = x.marketLabel || x.m || "";
+  const ts = x.ts || x.t || 0;
+  return `<div class="mcard${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
+    <div class="mcard-top"><span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>
+    <div style="min-width:0"><div class="mcard-name">${esc(name)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
+    ${x.value != null ? `<div class="mcard-big">${esc(String(x.value))}</div>` : ""}
+    ${market ? `<div class="mcard-sub">${esc(market)}</div>` : ""}
+    <div class="mcard-game">${ts ? timeAgo(ts) : ""}</div>
+    ${extra || ""}
+  </div>`;
+}
+function tradeChips(list, attr, selSet){
+  if (!list.length) return `<div class="small" style="margin-top:6px;opacity:.7">No cards here yet.</div>`;
+  return list.map(x => {
+    const R = cardRarOf(x);
+    const id = x.i || x.id;
+    const sel = selSet.has(id);
+    const dis = !sel && selSet.size >= TRADE_MAX_CARDS;
+    return `<button type="button" class="tchip${sel ? " sel" : ""}" data-${attr}="${esc(id)}"${dis ? " disabled" : ""}><span style="color:${R.color}">${R.icon}</span><span class="tchip-name">${esc(x.n || x.playerName || "Card")}</span></button>`;
+  }).join("");
+}
+function renderTradeSheet(){
+  const body = document.getElementById("tradeBody");
+  if (!body) return;
+  const me = deviceId();
+  const inn = loadTradesIn(), out = loadTradesOut();
+  const inList = Object.values(inn).filter(x => x && x.status === "pending").sort((a,b) => b.ts - a.ts);
+  const outList = Object.values(out).filter(x => x && x.status === "pending").sort((a,b) => b.ts - a.ts);
+  let b = "";
+  if (_tradePeer && _tradePeer.dev && _tradePeer.dev !== me){
+    const peer = loadPeerCards()[_tradePeer.dev];
+    const myCards = loadCards();
+    const theirCards = peer ? peer.cards : [];
+    b += `<div class="trade-offer"><div class="trade-offer-head">🤝 New offer · <span style="color:#67e8f9">${esc(_tradePeer.name)}</span>
+      <button type="button" class="pickbtn" id="tradeRefreshPeer" style="margin-left:auto;padding:0 10px;font-size:11px">↻ Their cards</button></div>
+      <div class="trade-sides">
+        <div class="trade-side"><div class="trade-side-label">You give (${_tradeSelGive.size}/${TRADE_MAX_CARDS})</div><div class="trade-strip">${tradeChips(myCards, "tgive", _tradeSelGive)}</div></div>
+        <div class="trade-side"><div class="trade-side-label">You get (${_tradeSelWant.size}/${TRADE_MAX_CARDS})</div>${theirCards.length ? `<div class="trade-strip">${tradeChips(theirCards, "twant", _tradeSelWant)}</div>` : `<div class="small" style="margin-top:8px;line-height:1.45;opacity:.8">Waiting for ${esc(_tradePeer.name)} to share their cards… they need to be online in the same room.</div>`}</div>
+      </div>
+      <div class="trade-row"><button type="button" class="act" id="tradeSendBtn"${(!_tradeSelGive.size || !_tradeSelWant.size) ? " disabled style=\"opacity:.5\"" : ""}>📤 Send offer</button><button type="button" class="pickbtn" id="tradePeerClose" style="flex:0 0 auto">✕</button></div>
+    </div>`;
+  }
+  if (inList.length){
+    b += `<div class="profile-sec-title" style="margin-top:18px">Incoming (${inList.length})</div>` + inList.map(o => `<div class="trade-offer">
+      <div class="trade-offer-head">🔄 From ${esc(o.name)} <span class="small" style="margin-left:auto;opacity:.7">${timeAgo(o.ts)}</span></div>
+      <div class="trade-sides"><div class="trade-side"><div class="trade-side-label">They give</div><div>${o.give.map(g => miniCardHTML(g)).join("")}</div></div>
+      <div class="trade-side"><div class="trade-side-label">They want</div><div>${o.want.map(w => miniCardHTML(w)).join("")}</div></div></div>
+      <div class="trade-row"><button type="button" class="act" data-trade-accept="${esc(o.id)}">✅ Accept</button><button type="button" class="pickbtn" data-trade-decline="${esc(o.id)}">❌ Decline</button></div></div>`).join("");
+  }
+  if (outList.length){
+    b += `<div class="profile-sec-title" style="margin-top:18px">Waiting for them (${outList.length})</div>` + outList.map(o => `<div class="trade-offer">
+      <div class="trade-offer-head">📤 To ${esc(o.name)} <span class="small" style="margin-left:auto;opacity:.7">${timeAgo(o.ts)}</span></div>
+      <div class="trade-sides"><div class="trade-side"><div class="trade-side-label">You give</div><div>${o.give.map(g => miniCardHTML(g)).join("")}</div></div>
+      <div class="trade-side"><div class="trade-side-label">You get</div><div>${o.want.map(w => miniCardHTML(w)).join("")}</div></div></div>
+      <div class="trade-row"><button type="button" class="pickbtn" data-trade-cancel="${esc(o.id)}">✕ Cancel offer</button></div></div>`).join("");
+  }
+  const hist = Object.values(loadTradesHist()).sort((a,b) => b.ts - a.ts).slice(0, 10);
+  if (hist.length) b += `<div class="profile-sec-title" style="margin-top:18px">Recent</div>` + hist.map(h => `<div class="small" style="margin-top:5px;opacity:.8">${h.status === "accepted" ? "✅" : h.status === "declined" ? "❌" : h.status === "failed" ? "⚠️" : "✕"} ${esc(h.withName)} · ${timeAgo(h.ts)} · ${h.give.length}↔${h.want.length}</div>`).join("");
+  if (!b) b = `<div class="small" style="margin-top:16px;line-height:1.5;opacity:.8">No trades yet. Tap a user in chat, open their profile and hit <b>🔄 Trade</b> to start one.</div>
+    <div class="small" style="margin-top:10px;line-height:1.5;opacity:.7">Only trade with people you know. Cards are stored on each device, and an offer only moves cards when the other side accepts it.</div>`;
+  body.innerHTML = b;
+}
+function openTradeSheet(peerDev, peerName){
+  if (peerDev && peerDev !== deviceId()){ _tradePeer = { dev: peerDev, name: peerName || "Fan" }; _tradeSelGive = new Set(); _tradeSelWant = new Set(); }
+  document.getElementById("tradeSheet")?.classList.remove("hidden");
+  if (_tradePeer) ensurePeerCards(_tradePeer.dev, _tradePeer.name, false);
+  renderTradeSheet();
+}
+function closeTradeSheet(){ document.getElementById("tradeSheet")?.classList.add("hidden"); }
+function renderPeerCards(){
+  const body = document.getElementById("peerCardsBody");
+  const title = document.getElementById("peerCardsTitle");
+  if (!body) return;
+  if (!_peerView){ body.innerHTML = ""; return; }
+  const peer = loadPeerCards()[_peerView.dev];
+  if (title) title.textContent = "🃏 " + _peerView.name + (peer ? " · " + peer.cards.length : "");
+  body.innerHTML = peer ? `<div class="small" style="margin-top:8px">Shared ${timeAgo(peer.ts)} · ${peer.cards.length} cards</div>
+    <div class="cards-grid" style="margin-top:10px">${peer.cards.map(c => miniCardHTML(c)).join("")}</div>`
+    : `<div class="small" style="margin-top:14px;line-height:1.5">Waiting for ${esc(_peerView.name)} to share their cards… they need to be online in the same chat room.</div>`;
+}
+function openPeerCards(dev, name){
+  _peerView = { dev: dev, name: name || "Fan" };
+  document.getElementById("peerCardsSheet")?.classList.remove("hidden");
+  ensurePeerCards(dev, name, false);
+  renderPeerCards();
+}
+function closePeerCards(){ document.getElementById("peerCardsSheet")?.classList.add("hidden"); }
+try{
+  document.getElementById("tradeBody")?.addEventListener("click", (e) => {
+    const t = e.target;
+    const give = t.closest && t.closest("[data-tgive]");
+    const want = t.closest && t.closest("[data-twant]");
+    if (give){ const id = give.dataset.tgive; if (_tradeSelGive.has(id)) _tradeSelGive.delete(id); else if (_tradeSelGive.size < TRADE_MAX_CARDS) _tradeSelGive.add(id); renderTradeSheet(); return; }
+    if (want){ const id = want.dataset.twant; if (_tradeSelWant.has(id)) _tradeSelWant.delete(id); else if (_tradeSelWant.size < TRADE_MAX_CARDS) _tradeSelWant.add(id); renderTradeSheet(); return; }
+    if (t.closest && t.closest("#tradeSendBtn")){
+      if (!_tradePeer) return;
+      const my = loadCards(), theirs = (loadPeerCards()[_tradePeer.dev] || { cards: [] }).cards;
+      const giveCards = my.filter(c => _tradeSelGive.has(c.id));
+      const wantCards = theirs.filter(c => _tradeSelWant.has(c.i || c.id));
+      sendTradeOffer(_tradePeer.dev, _tradePeer.name, giveCards, wantCards);
+      _tradeSelGive = new Set(); _tradeSelWant = new Set(); renderTradeSheet(); return;
+    }
+    if (t.closest && t.closest("#tradeRefreshPeer")){ if (_tradePeer){ ensurePeerCards(_tradePeer.dev, _tradePeer.name, true); showToast("Asking " + _tradePeer.name + " for their cards…"); } return; }
+    if (t.closest && t.closest("#tradePeerClose")){ _tradePeer = null; _tradeSelGive = new Set(); _tradeSelWant = new Set(); renderTradeSheet(); return; }
+    const acc = t.closest && t.closest("[data-trade-accept]"); if (acc){ acceptTrade(acc.dataset.tradeAccept); return; }
+    const dec = t.closest && t.closest("[data-trade-decline]"); if (dec){ declineTrade(dec.dataset.tradeDecline); return; }
+    const can = t.closest && t.closest("[data-trade-cancel]"); if (can){ cancelTrade(can.dataset.tradeCancel); return; }
+  });
+  document.getElementById("tradeClose")?.addEventListener("click", closeTradeSheet);
+  document.getElementById("peerCardsClose")?.addEventListener("click", closePeerCards);
+  document.getElementById("profCardsBtn")?.addEventListener("click", () => { openCards(); updateTradeBadges(); });
+  document.getElementById("profTradesBtn")?.addEventListener("click", () => openTradeSheet());
+  document.getElementById("userProfileTrade")?.addEventListener("click", (e) => {
+    const dev = e.currentTarget.dataset.dmDev || "", nm = e.currentTarget.dataset.dmName || "Fan";
+    document.getElementById("userProfileSheet")?.classList.add("hidden");
+    if (dev) openTradeSheet(dev, nm);
+  });
+  document.getElementById("userProfileCards")?.addEventListener("click", (e) => {
+    const dev = e.currentTarget.dataset.dmDev || "", nm = e.currentTarget.dataset.dmName || "Fan";
+    document.getElementById("userProfileSheet")?.classList.add("hidden");
+    if (dev) openPeerCards(dev, nm);
+  });
+  updateTradeBadges();
+}catch(e){}
+
 function capCards(cards){
   if (cards.length <= 300) return cards;
   for (let i = cards.length - 1; i >= 0 && cards.length > 300; i--){ if (cardRar(cards[i]) === "common") cards.splice(i, 1); }
@@ -5531,6 +5904,14 @@ function applyRemoteChat(key, payload){
     applyDmEvent(payload);
     return;
   }
+  if (payload.kind === "trade" && payload.toDevice){
+    applyTradeEvent(payload);
+    return;
+  }
+  if (payload.kind === "cardshare" && payload.toDevice){
+    applyCardShareEvent(payload);
+    return;
+  }
   if (payload.kind === "msg"){ enqueueRemoteMsg(key, payload); return; }
 }
 function closeChatSocket(){
@@ -7294,6 +7675,10 @@ function openUserProfile(dev){
   }
   const payBtn = document.getElementById("userProfilePay");
   if (payBtn){ payBtn.dataset.dmDev = dev; payBtn.style.display = (did && dev === did) ? "none" : ""; }
+  const tradeBtn = document.getElementById("userProfileTrade");
+  if (tradeBtn){ tradeBtn.dataset.dmDev = dev; tradeBtn.dataset.dmName = name; tradeBtn.style.display = (did && dev === did) ? "none" : ""; }
+  const cardsBtn = document.getElementById("userProfileCards");
+  if (cardsBtn){ cardsBtn.dataset.dmDev = dev; cardsBtn.dataset.dmName = name; cardsBtn.style.display = (did && dev === did) ? "none" : ""; }
   const payRow = document.getElementById("paySendRow"); if (payRow) payRow.style.display = "none";
   const payNote = document.getElementById("paySendNote"); if (payNote) payNote.textContent = "";
   document.getElementById("userProfileSheet")?.classList.remove("hidden");
@@ -9171,20 +9556,6 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
     var old = document.getElementById('seasonFx'); if (old) old.remove();
   }
 
-  function ensureBadge(theme, on){
-    var badge = document.getElementById('seasonBadge');
-    if (!badge){
-      badge = document.createElement('div');
-      badge.id = 'seasonBadge';
-      badge.innerHTML = '<span class="season-badge-name"></span><button type="button" id="seasonBadgeBtn" aria-label="Toggle seasonal theme"></button>';
-      document.body.appendChild(badge);
-    }
-    var name = badge.querySelector('.season-badge-name');
-    var btn = badge.querySelector('#seasonBadgeBtn');
-    if (name) name.textContent = theme.icon + ' ' + theme.name;
-    if (btn){ btn.textContent = on ? 'ON' : 'OFF'; btn.classList.toggle('on', !!on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
-  }
-
   function buildFx(theme){
     clearFx();
     if (!seasonEnabled()) return;
@@ -9227,13 +9598,11 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
     if (!on){
       root.removeAttribute('data-season');
       clearFx();
-      ensureBadge(theme, false);
     } else {
       if (root.getAttribute('data-season') !== theme.key || force || !document.getElementById('seasonFx')){
         root.setAttribute('data-season', theme.key);
         buildFx(theme);
       }
-      ensureBadge(theme, true);
     }
     // Update profile toggle UI if present
     var sw = document.getElementById('seasonThemeSwitch');
@@ -9259,9 +9628,7 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
   document.addEventListener('click', function(e){
     var t = e.target;
     var sw = t && t.closest && t.closest('#seasonThemeSwitch');
-    var bb = t && t.closest && t.closest('#seasonBadgeBtn');
-    if (!sw && !bb) return;
-    if (bb) { e.preventDefault(); e.stopPropagation(); }
+    if (!sw) return;
     var on = seasonEnabled();
     setSeasonEnabled(!on);
   });
