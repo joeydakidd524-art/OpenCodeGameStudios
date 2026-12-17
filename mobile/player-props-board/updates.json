@@ -1,8 +1,8 @@
 {
-  "build": 260,
+  "build": 261,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 260: Photo sharing in chat now loads its screening model from the app itself (fixes 'Could not load the model' on upload).",
-  "sha256": "da2a80bbbbf6880d5e7d84653dd57310b173ab9430ab1f14e8f6d0a4b6edc290",
-  "sig": "3tTwpBRUuYl/DToLXxwtXm2QZ0Up9OfBvoRiVE75wnqpCcik0UOMoe+mho9gZCZBg6+wkEF8eaJhPXuJH33jMg=="
+  "notes": "Build 261: Photo screening is more robust - real error details, CPU fallback, cache-busted model URL, and remote updates keep the correct base URL for app assets.",
+  "sha256": "8f59a90ba253825b1e00a2aa93a99700c142d73efe855e3da83cb619399480f7",
+  "sig": "u80LMhmWkdboHf1BrgW99R82TXWF+HM3OpgbqgSKa/ALUUUyPfqBM8ppSQ0hpjNDYJSf1Nswyw79GZmAIEYEPg=="
 }

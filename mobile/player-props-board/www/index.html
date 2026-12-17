@@ -958,7 +958,7 @@ try{
   </section>
 <nav class="bottomnav" aria-label="Main">
   <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span><span data-i18n="navProfile">Profile</span></button>
-  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Oddsmaker"><span class="oddball-inner"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">ODDS</span><span class="od2">MAKER</span></span></span></button>
+  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Live Cards"><span class="oddball-inner"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">LIVE</span><span class="od2">CARDS</span></span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span><span data-i18n="navStats">Stats</span></button>
   <button data-nav="chat"><span class="bic">💬</span><span data-i18n="navChat">Chat</span></button>
   <button data-nav="streams"><span class="bic">📺</span><span data-i18n="navStreams">Streams</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
@@ -1046,7 +1046,7 @@ try{
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">ODDS</span><span class="od2">MAKER</span></span></div>
+    <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">LIVE</span><span class="od2">CARDS</span></span></div>
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
     <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
   </div>
@@ -1275,16 +1275,15 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 260; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 261; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
   try{
-    if (typeof URL !== "undefined" && URL.createObjectURL){
-      var u = URL.createObjectURL(new Blob([html], {type:"text/html"}));
-      location.replace(u);
-      return true;
-    }
+    // document.write keeps the current https base URL, so relative assets
+    // (vendor/, models/, fonts, logos) still resolve after a remote update.
+    document.open(); document.write(html); document.close();
+    return true;
   }catch(e){}
   return false;
 }
@@ -5994,6 +5993,14 @@ function sendChat(){
 const CHAT_IMG_MAX_SIDE = 1600, CHAT_IMG_QUALITY = 0.78, CHAT_IMG_MAX_BYTES = 900 * 1024;
 const CHAT_IMG_URL_RE = /^https:\/\/ntfy\.sh\/file\/[A-Za-z0-9._-]+$/;
 let _nsfwModelPromise = null, _pendingChatImg = null, _pendingChatImgObjUrl = null;
+const APP_ORIGIN = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/";
+function assetUrl(p){
+  try{
+    const u = new URL(p, document.baseURI);
+    if (u.protocol === "http:" || u.protocol === "https:") return u.href;
+  }catch(e){}
+  return new URL(p, APP_ORIGIN).href;
+}
 function loadScriptOnce(src){
   return new Promise((res, rej) => {
     const s = document.createElement("script");
@@ -6006,9 +6013,21 @@ function loadScriptOnce(src){
 async function loadNsfwModel(){
   if (!_nsfwModelPromise){
     _nsfwModelPromise = (async () => {
-      if (!window.tf) await loadScriptOnce("vendor/tf.min.js");
-      if (!window.nsfwjs) await loadScriptOnce("vendor/nsfwjs.min.js");
-      return await window.nsfwjs.load("models/nsfwjs/model.json");
+      if (!window.tf) await loadScriptOnce(assetUrl("vendor/tf.min.js"));
+      if (!window.nsfwjs) await loadScriptOnce(assetUrl("vendor/nsfwjs.min.js"));
+      const url = assetUrl("models/nsfwjs/model.json") + "?v=" + APP_BUILD;
+      try {
+        return await window.nsfwjs.load(url);
+      } catch(e){
+        // Some devices fail the WebGL warm-up - retry on the CPU backend.
+        try {
+          if (window.tf) await window.tf.setBackend("cpu");
+          return await window.nsfwjs.load(url);
+        } catch(e2){
+          const detail = (e2 && e2.message) || (e && e.message) || "unknown error";
+          throw new Error("Model load failed: " + detail);
+        }
+      }
     })().catch(e => { _nsfwModelPromise = null; throw e; });
   }
   return _nsfwModelPromise;
@@ -6090,6 +6109,7 @@ async function openChatImagePreview(file){
     st.textContent = "Photo looks OK. Tap Send to share it in chat.";
     sendBtn.disabled = false;
   } catch(err){
+    try{ console.error("[chatimg]", err); }catch(e){}
     st.textContent = "⚠️ " + (err && err.message ? err.message : "Could not prepare that photo.");
   }
 }
