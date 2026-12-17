@@ -1,8 +1,8 @@
 {
-  "build": 285,
-  "version": "2.11",
+  "build": 286,
+  "version": "2.12",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 285: futuristic multi-sport injury HUD with player headshots and team logos, grouped per sport in collapsible sections.",
-  "sha256": "26f31aff97fc829f78a97dd9d71a4d88b41cf9994477a592d8b077a72d4d590a",
-  "sig": "8h2BwmtFBF7I34304AgPYcqRMYek8ah4Jw2piEiJOpgRVAxiJD+Rk3ZR/0p9HGFI+qoNlsd19ItVZloJ0rLS3A=="
+  "notes": "Build 286: tier-scaled card animations (glow, sheen, float, foil border) on every card, with player profile pictures across card views and a reduced-motion fallback.",
+  "sha256": "9e9c65130d44923518e0591513f4697b47906135605ff931a5fe7407aace954b",
+  "sig": "+EiQiP1H8rT44gubpDmVF0fRf3tU9o+NE9NvkK2mMAOX/Q61M5VSsXDm+J2nvDR0qMuRJqmVk4VBZ2Icxg0Txw=="
 }

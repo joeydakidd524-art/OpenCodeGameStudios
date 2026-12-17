@@ -1159,6 +1159,29 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .trade-strip{display:flex;flex-wrap:wrap;gap:2px;max-height:190px;overflow-y:auto;padding:6px;border-radius:12px;background:rgba(2,6,16,.45);border:1px solid rgba(255,255,255,.07);margin-top:6px}
   .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
   .mcard-ed{display:table;margin:0 0 6px auto;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor;position:relative}
+  /* === Tier animation system: every card moves, scaled by rarity === */
+  @keyframes mcardIn{from{opacity:0;transform:translateY(8px) scale(.955)}to{opacity:1;transform:none}}
+  @keyframes tierGlow{0%,100%{box-shadow:0 0 6px var(--tier-glow)}50%{box-shadow:0 0 24px var(--tier-glow),0 0 40px var(--tier-glow)}}
+  @keyframes epicFloat{0%,100%{translate:0 0}50%{translate:0 -2.5px}}
+  @keyframes legFloat{0%,100%{translate:0 0}50%{translate:0 -3.5px}}
+  @keyframes rarShine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45) saturate(1.2)}}
+  @keyframes pendingPulse{0%,100%{box-shadow:0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 18px rgba(34,211,238,.28)}}
+  .mcard{animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both}
+  .mcard:active{transform:scale(.985)}
+  .mcard::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background-size:220% 100%;animation:mcardSweep 9s linear infinite;
+    background-image:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 47%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.05) 53%,transparent 60%)}
+  .mcard.rar-rare{--tier-glow:rgba(167,139,250,.30);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 4.2s ease-in-out infinite}
+  .mcard.rar-epic{--tier-glow:rgba(245,158,11,.32);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 3.2s ease-in-out infinite,epicFloat 5s ease-in-out infinite}
+  .mcard.rar-legendary{--tier-glow:rgba(251,113,133,.36);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 2.6s ease-in-out infinite,legFloat 4s ease-in-out infinite}
+  .mcard.rar-rare::after{animation-duration:6.5s;background-image:linear-gradient(115deg,transparent 38%,rgba(167,139,250,.14) 47%,rgba(255,255,255,.16) 50%,rgba(167,139,250,.14) 53%,transparent 62%)}
+  .mcard.rar-epic::after{animation-duration:4.6s;background-image:linear-gradient(115deg,transparent 36%,rgba(245,158,11,.16) 47%,rgba(255,255,255,.22) 50%,rgba(245,158,11,.16) 53%,transparent 64%)}
+  .mcard.rar-legendary::after{animation-duration:3.2s;background-image:linear-gradient(115deg,transparent 34%,rgba(251,113,133,.18) 46%,rgba(255,255,255,.30) 50%,rgba(251,191,36,.20) 54%,transparent 66%)}
+  .mcard.rar-legendary::before{content:"";position:absolute;inset:0;border-radius:14px;padding:1.4px;pointer-events:none;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    background:conic-gradient(from var(--mcard-ang,0deg),#fb7185,#fbbf24,#fff1f2,#fb7185,#7c2d12,#fb7185);animation:mcardBorderSpin 5s linear infinite}
+  .mcard.rar-epic .mcard-rar,.mcard.rar-legendary .mcard-rar{animation:rarShine 3s ease-in-out infinite}
+  .mcard.is-pending{border-style:dashed;animation:mcardIn .5s both,pendingPulse 2.4s ease-in-out infinite}
+  .mcard.is-pending .mcard-ed{animation:rarShine 2.4s ease-in-out infinite}
   /* === Chase finish upgrade: rotating foil border, breathing glow, faster sweep === */
   @property --mcard-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
   @keyframes mcardBorderSpin{to{--mcard-ang:360deg}}
@@ -1189,8 +1212,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chase-item{animation:chaseItemShine 5s ease-in-out infinite}
   @keyframes chaseItemShine{0%,100%{background:transparent}50%{background:linear-gradient(90deg,transparent,rgba(250,204,21,.08),transparent)}}
   @media (prefers-reduced-motion: reduce){
-    .mcard.sty-gold,.mcard.sty-holo,.mcard.sty-fire,.mcard.sty-ice,.mcard.sty-diamond,.chase-item{animation:none !important}
-    .mcard.sty-gold::before,.mcard.sty-holo::before,.mcard.sty-fire::before,.mcard.sty-ice::before,.mcard.sty-diamond::before,.mcard-ed-11::after{animation:none !important}
+    .mcard,.mcard.rar-rare,.mcard.rar-epic,.mcard.rar-legendary,.mcard.is-pending,.mcard.sty-gold,.mcard.sty-holo,.mcard.sty-fire,.mcard.sty-ice,.mcard.sty-diamond,.chase-item{animation:none !important}
+    .mcard::after,.mcard::before,.mcard-rar,.mcard.sty-gold::before,.mcard.sty-holo::before,.mcard.sty-fire::before,.mcard.sty-ice::before,.mcard.sty-diamond::before,.mcard-ed-11::after{animation:none !important}
   }
   .tk-thumb{width:46px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(103,210,255,.25)}
   .tk-face{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px;background:#1e293b}
@@ -1887,7 +1910,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 285; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 286; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2227,7 +2250,7 @@ function injurySportsReport(){
   out.sort((a, b) => (a.key === cur ? -1 : b.key === cur ? 1 : b.list.length - a.list.length) || a.label.localeCompare(b.label));
   return out;
 }
-function injuryHeadFor(name, head){
+function headshotForName(name, head){
   if (head) return head;
   try{
     const n = normName(name);
@@ -3598,11 +3621,13 @@ function cardRarOf(x){ return CARD_RARITY[x.rar || x.r] || CARD_RARITY.common; }
 function cardStyOf(x){ const s = x.sty || x.s; return s ? CARD_STYLES[s] : null; }
 function miniCardHTML(x, extra){
   const R = cardRarOf(x); const ST = cardStyOf(x);
+  const rk = CARD_RARITY[x.rar || x.r] ? (x.rar || x.r) : "common";
   const name = x.name || x.n || x.playerName || "Card";
   const market = x.marketLabel || x.m || "";
   const ts = x.ts || x.t || 0;
-  return `<div class="mcard${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
-    <div class="mcard-top"><span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>
+  const head = headshotForName(name, x.h);
+  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
+    <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
     <div style="min-width:0"><div class="mcard-name">${esc(name)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${x.value != null ? `<div class="mcard-big">${esc(String(x.value))}</div>` : ""}
     ${market ? `<div class="mcard-sub">${esc(market)}</div>` : ""}
@@ -3882,17 +3907,19 @@ function clearClaims(){
   if (_claimTimer){ clearInterval(_claimTimer); _claimTimer = null; }
 }
 function momentCardHTML(c){
-  const R = CARD_RARITY[cardRar(c)] || CARD_RARITY.common;
+  const rk = cardRar(c);
+  const R = CARD_RARITY[rk] || CARD_RARITY.common;
   const ST = (c.sty && CARD_STYLES[c.sty]) || null;
   const gd = (c.game || {}).date || new Date(c.ts || Date.now()).toISOString();
+  const head = headshotForName(c.playerName, c.head);
   const ed = editionLabel(c.edition);
   const edStamp = !ed ? "" : (c.edition === 1
     ? `<span class="mcard-ed mcard-ed-11" title="One of one">1/1</span>`
     : `<span class="mcard-ed" style="color:${R.color}">${ed}</span>`);
-  return `<div class="mcard${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
+  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
     ${edStamp}
     ${c.thumb ? `<img class="mcard-thumb" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
-    <div class="mcard-top">${c.head ? `<img class="mcard-face" src="${esc(c.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
+    <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
       <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     ${c.kind === "pack" ? `<div class="mcard-sub" style="color:#fbbf24;font-weight:800">📈 Matchup projection · not a played result</div>` : ""}
@@ -5853,7 +5880,7 @@ function prefetchInjurySports(){
     .catch(() => {});
 }
 function injuryRowHTML(x, cfg){
-  const head = injuryHeadFor(x.name, x.head);
+  const head = headshotForName(x.name, x.head);
   const initials = String(x.name || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
   const logo = x.teamLogo || teamLogoURL(cfg, x.teamAbbr, x.teamId);
   const detail = [(x.status && x.status.toLowerCase() !== (x.cls === "out" ? "out" : "questionable")) ? x.status : "", x.detail].filter(Boolean).join(" · ");
@@ -6176,10 +6203,12 @@ function migrateTicketsToPending(){
 }
 function pendingCardHTML(p){
   const R = CARD_RARITY[p.tier] || CARD_RARITY.common;
+  const rk = CARD_RARITY[p.tier] ? p.tier : "common";
+  const head = headshotForName(p.playerName, p.head);
   const last = String(p.playerName || "").split(" ").slice(-1)[0];
-  return `<div class="mcard" style="border-color:${R.color}55">
+  return `<div class="mcard is-pending rar-${rk}" style="border-color:${R.color}55">
     <span class="mcard-ed" style="color:${R.color}">⏳ PENDING</span>
-    <div class="mcard-top">${p.head ? `<img class="mcard-face" src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
+    <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
       <div style="min-width:0"><div class="mcard-name">${esc(p.playerName)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
     <div class="mcard-sub">${esc(p.marketLabel)} · must clear ${esc(String(p.median))}</div>
     <div class="mcard-game">${esc((p.game || {}).away || "")} @ ${esc((p.game || {}).home || "")} · ${esc(fmtDate(((p.game || {}).date) || p.ts))}</div>
