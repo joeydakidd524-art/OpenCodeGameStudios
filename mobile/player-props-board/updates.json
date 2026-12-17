@@ -1,8 +1,8 @@
 {
-  "build": 276,
-  "version": "2.2",
+  "build": 277,
+  "version": "2.3",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 276: guaranteed-fresh page check (auto-reloads when a newer deploy exists) and in-app APK install for sideload builds.",
-  "sha256": "a7fd4e767c38eb7d0f2ecf4e61356b61ab8864eff91d4819cbea03d51e5a1028",
-  "sig": "r8ixXPd5vTyWZL9Qa8Ta/fVJt1WqCJVpemHZ7wlGprRYFxtixUOloYy35D6r+RfxffwSaiC9hrBi75HFFak3tw=="
+  "notes": "Build 277: photos must pass the on-device safety check before they can be sent (retry when the check is unavailable), and the Callout feature was removed.",
+  "sha256": "4bcf584237b4f9a9cd37861ec56a3e015aaeba693b4757b69e736b2ba1bc472f",
+  "sig": "Ch6QApqJ+09EJ4yhEr1+KC8mmMAd5Xfu06tdS4JV6lBjBKYrISQDXcBwhkHcdYwOd/qFYc8MlWJvaPn52TSQpw=="
 }
