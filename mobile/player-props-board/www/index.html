@@ -913,6 +913,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #hlVideo{width:100%;border-radius:10px;background:#000;max-height:60vh}
   .hl-head{font-weight:800;font-size:13px;margin-top:8px;line-height:1.4}
 
+  #nativeUpd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);z-index:1700;background:#101828;border:1px solid rgba(103,210,255,.4);border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+  #nativeUpd.hidden{display:none}
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
 
@@ -1025,6 +1027,14 @@ try{
   <h1><span class="congo-brand">Congo<svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
 </header>
 <div id="cardToast" class="toast" role="alert"><span class="close">&times;</span><span id="toastMessage"></span></div>
+<div id="nativeUpd" class="hidden">
+  <div id="nativeUpdTitle" style="font-weight:900">A new CONGO update is ready</div>
+  <div class="small" style="margin-top:3px">Update to get the latest fixes and features.</div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button id="nativeUpdGo" type="button" class="act" style="flex:1">Update</button>
+    <button id="nativeUpdLater" type="button" class="pickbtn" style="flex:1">Later</button>
+  </div>
+</div>
 <main>
   <nav class="tabs" id="tabs" aria-label="Sport"></nav>
 
@@ -1452,14 +1462,10 @@ function replaceWithRemote(html){
     var MANIFEST_URL = "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/updates.json";
     var EXPECTED_URL = "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html";
     var PUB_JWK = {"kty":"EC","x":"YVIRaAZ_sbzIOETizVKwYIVlYT6I_UEr6ZnHK4i2ViU","y":"C8M_hVzhSknWvH-YU__C860to6NaUyIb9sLxSCmOhWY","crv":"P-256"};
-    function verifyRemote(m, html){
+    function verifySig(m){
       return (async function(){
         try{
-          if (!html || html.indexOf("APP_BUILD = " + m.build) < 0) return false;
-          var buf = new TextEncoder().encode(html);
-          var digest = await crypto.subtle.digest("SHA-256", buf);
-          var hex = Array.from(new Uint8Array(digest)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
-          if (hex !== String(m.sha256 || "").toLowerCase()) return false;
+          if (!m || !m.url || !m.sha256 || !m.sig) return false;
           var pub = await crypto.subtle.importKey("jwk", PUB_JWK, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
           var sigBytes = Uint8Array.from(atob(String(m.sig || "")), function(c){ return c.charCodeAt(0); });
           var data = new TextEncoder().encode(m.build + "\n" + m.url + "\n" + m.sha256);
@@ -1467,10 +1473,36 @@ function replaceWithRemote(html){
         }catch(e){ return false; }
       })();
     }
+    function verifyRemote(m, html){
+      return (async function(){
+        try{
+          if (!html || html.indexOf("APP_BUILD = " + m.build) < 0) return false;
+          if (!(await verifySig(m))) return false;
+          var buf = new TextEncoder().encode(html);
+          var digest = await crypto.subtle.digest("SHA-256", buf);
+          var hex = Array.from(new Uint8Array(digest)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+          return hex === String(m.sha256 || "").toLowerCase();
+        }catch(e){ return false; }
+      })();
+    }
+    var host = location.hostname || "";
+    var fromLiveServer = /^https?:$/.test(location.protocol) && !!host && host !== "localhost" && host !== "127.0.0.1";
     fetch(MANIFEST_URL + "?v=" + Date.now(), {cache:"no-store"})
       .then(function(r){ return r.ok ? r.json() : null; })
-      .then(function(m){
-        if (!m || !(m.build > APP_BUILD) || m.url !== EXPECTED_URL || !m.sha256 || !m.sig) return null;
+      .then(async function(m){
+        if (!m || !(m.build > APP_BUILD)) return null;
+        if (fromLiveServer){
+          // Loaded from the live server but older than the manifest: the WebView
+          // served a cached page. Reload once with a cache buster.
+          if (!(await verifySig(m))) return null;
+          try{
+            if (sessionStorage.getItem("pb_stale_reload")) return null;
+            sessionStorage.setItem("pb_stale_reload", "1");
+          }catch(e){ return null; }
+          try{ location.replace(location.pathname + "?v=" + Date.now()); }catch(e){}
+          return null;
+        }
+        if (m.url !== EXPECTED_URL || !m.sha256 || !m.sig) return null;
         return fetch(m.url + "?v=" + Date.now(), {cache:"no-store"})
           .then(function(r){ return r.ok ? r.text() : null; })
           .then(async function(html){
@@ -1485,6 +1517,51 @@ function replaceWithRemote(html){
       }).catch(function(){});
   }catch(e){}
 })();
+/* Native APK update prompt (sideload builds): the release title carries the build
+   number used by the build-apk workflow (versionCode = 1000 + run number). */
+function checkNativeUpdate(){
+  if (window.__nativeUpdChecked) return;
+  window.__nativeUpdChecked = true;
+  var mine = 0, play = false;
+  try{ mine = Number((window.CongoNative && CongoNative.getNativeVersionCode && CongoNative.getNativeVersionCode()) || 0); }catch(e){}
+  try{ play = !!(window.CongoNative && CongoNative.isPlayInstall && CongoNative.isPlayInstall()); }catch(e){}
+  if (!mine || play) return;
+  fetch("https://api.github.com/repos/joeydakidd524-art/OpenCodeGameStudios/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(rel){
+      if (!rel) return;
+      var mm = String(rel.name || rel.tag_name || "").match(/(\d+)\s*$/);
+      if (!mm) return;
+      var latestCode = 1000 + Number(mm[1]);
+      if (latestCode <= mine) return;
+      var seen = 0;
+      try{ seen = Number(localStorage.getItem("pb_native_upd_seen") || "0"); }catch(e){}
+      if (seen >= latestCode) return;
+      var apk = (rel.assets || []).find(function(a){ return /\.apk$/i.test(a.name || ""); });
+      showNativeUpdateBanner(rel.name || ("CONGO " + latestCode), apk ? apk.browser_download_url : rel.html_url, latestCode);
+    }).catch(function(){});
+}
+function showNativeUpdateBanner(title, url, code){
+  var el = document.getElementById("nativeUpd");
+  if (!el) return;
+  var t = document.getElementById("nativeUpdTitle");
+  if (t) t.textContent = title + " is ready";
+  var go = document.getElementById("nativeUpdGo");
+  if (go) go.onclick = function(){
+    try{
+      if (window.CongoNative && CongoNative.isPlayInstall && CongoNative.isPlayInstall() && CongoNative.openPlayStore){ CongoNative.openPlayStore(); return; }
+      if (window.CongoNative && CongoNative.openExternal){ CongoNative.openExternal(url); return; }
+    }catch(e){}
+    try{ window.open(url, "_blank"); }catch(e){}
+  };
+  var later = document.getElementById("nativeUpdLater");
+  if (later) later.onclick = function(){
+    try{ localStorage.setItem("pb_native_upd_seen", String(code)); }catch(e){}
+    el.classList.add("hidden");
+  };
+  el.classList.remove("hidden");
+}
+setTimeout(checkNativeUpdate, 6000);
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
