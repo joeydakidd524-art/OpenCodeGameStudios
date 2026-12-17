@@ -1,8 +1,8 @@
 {
-  "build": 256,
+  "build": 257,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 256: The vs-team emblem is now an OAM (Overachiever Against Median) pill, and tapping OAM or HOT opens a popup explaining both flags. Also removes the scrollbar from the loading splash.",
-  "sha256": "331952ca9b9dadfd2af161c6f37e868c79c86f965944711e76ce5e2bc41a1916",
-  "sig": "4m154n2YWe9y/7r6UCv7egaQTEUngsbofQUpL2Rzp/SEYgLMXoUc4DOZ64cX/RqohDHIhcO5s+YTdcW2Tct1Vw=="
+  "notes": "Build 257: OAM and HOT rule descriptions shortened to their key sentence in the flag info sheet.",
+  "sha256": "290acf8509f889be54bdc8f345cb9dc19a5a28f2aef9b83d31b40bde7f6f0952",
+  "sig": "G62K4xY+Cqj33Gy13gSH1EQtk8Raeh2RtVq+VaU4MK0igIqr42gCwnhnA/ccwXqir5ECLUYIxEO8FSd+yb7jhw=="
 }

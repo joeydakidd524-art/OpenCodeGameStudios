@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 254;
+    var BUNDLED_BUILD = 257;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -809,6 +809,18 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
 
   #msgMenuSheet,#backupSheet,#flagHelpSheet{position:fixed;inset:0;z-index:1600;background:rgba(2,4,10,.86);display:flex;align-items:center;justify-content:center;padding:20px}
   #msgMenuSheet.hidden,#backupSheet.hidden,#flagHelpSheet.hidden{display:none}
+  #incomingCall{position:fixed;inset:0;z-index:1900;background:rgba(2,4,10,.9);display:flex;align-items:center;justify-content:center;padding:20px}
+  #incomingCall.hidden{display:none}
+  #callOverlay{position:fixed;inset:0;z-index:1900;background:radial-gradient(120% 90% at 50% 0%,#0b1a33 0%,#02040a 70%);display:flex;flex-direction:column}
+  #callOverlay.hidden{display:none}
+  #callRemoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02040a}
+  #callLocalVideo{position:absolute;right:14px;top:calc(env(safe-area-inset-top, 0px) + 76px);width:108px;height:148px;object-fit:cover;border-radius:14px;border:1px solid rgba(103,210,255,.35);background:#0a0e1a;z-index:2}
+  .call-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 18px);text-align:center;z-index:2;color:#e3f2ff;pointer-events:none}
+  .call-name{font-size:21px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .call-status{font-size:14px;opacity:.9;margin-top:2px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
+  .call-actions{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 28px);display:flex;gap:14px;justify-content:center;z-index:3}
+  .call-actions button{width:58px;height:58px;border-radius:50%;font-size:24px;line-height:1;background:rgba(16,24,40,.92);color:#dbeafe;border:1px solid rgba(103,210,255,.35);box-shadow:0 8px 22px rgba(0,0,0,.45)}
+  .call-actions button.call-end{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent}
 
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -1097,6 +1109,8 @@ try{
     <div id="msgMenuText" class="small" style="line-height:1.5"></div>
     <button type="button" id="msgMenuReport" class="act" style="width:100%;margin-top:14px">Report message</button>
     <button type="button" id="msgMenuBlock" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Block this user</button>
+    <button type="button" id="msgMenuVideo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px;display:none">📹 Video call</button>
+    <button type="button" id="msgMenuAudio" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px;display:none">📞 Audio call</button>
     <button type="button" id="msgMenuCancel" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Cancel</button>
   </div>
 </div>
@@ -1118,12 +1132,38 @@ try{
     <div class="profile-sec-title">OAM &amp; <span class="pill hot">🔥 HOT</span> rules</div>
     <div style="text-align:left;margin-top:10px;line-height:1.5">
       <div style="font-weight:800"><span class="pill oam">OAM</span> Overachiever Against Median</div>
-      <div class="small" style="margin:4px 0 12px">His median against this team is higher than his overall median for that market, and at least one meeting beat that vs-team median. He plays above his normal level vs this team.</div>
+      <div class="small" style="margin:4px 0 12px">He plays above his normal level vs this team.</div>
       <div style="font-weight:800"><span class="pill hot">🔥 HOT</span></div>
-      <div class="small" style="margin:4px 0 12px">The share of his vs-team games that beat his vs-team median is higher than the share of all his games that beat his overall median. He beats his own bar more often vs this team.</div>
+      <div class="small" style="margin:4px 0 12px">He beats his own bar more often vs this team.</div>
       <div class="small" style="opacity:.75">Based on stored meetings vs this opponent. Informational only, not a prediction.</div>
     </div>
     <button id="flagHelpClose" type="button" class="pickbtn" style="width:100%;margin-top:10px">✕ Close</button>
+  </div>
+</div>
+<div id="incomingCall" class="hidden">
+  <div class="store-card">
+    <div class="profile-sec-title" style="margin:0">📹 Incoming call</div>
+    <div id="incomingName" style="font-size:20px;font-weight:900;margin-top:10px">Friend</div>
+    <div id="incomingType" class="small" style="margin-top:2px">Incoming video call</div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <button id="incomingAccept" type="button" class="act" style="flex:1">✅ Accept</button>
+      <button id="incomingDecline" type="button" class="logout-btn" style="flex:1">📵 Decline</button>
+    </div>
+  </div>
+</div>
+<div id="callOverlay" class="hidden">
+  <video id="callRemoteVideo" autoplay playsinline></video>
+  <audio id="callRemoteAudio" autoplay></audio>
+  <video id="callLocalVideo" autoplay playsinline muted></video>
+  <div class="call-top">
+    <div id="callPeerName" class="call-name">Friend</div>
+    <div id="callStatus" class="call-status">Calling…</div>
+  </div>
+  <div class="call-actions">
+    <button id="callMute" type="button" title="Mute">🎙️</button>
+    <button id="callCam" type="button" title="Camera">📹</button>
+    <button id="callSwitch" type="button" title="Flip camera">🔄</button>
+    <button id="callEnd" type="button" class="call-end" title="End call">📵</button>
   </div>
 </div>
 <div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
@@ -1201,7 +1241,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 256; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 257; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -4045,7 +4085,7 @@ function renderFriends(){
   }
   if (data.friends.length){
     const shownFriends = window.__friendsExpanded ? data.friends : data.friends.slice(0, 10);
-    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friends</b><br>` + shownFriends.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-funfriend="${esc(x.device)}" style="padding:0 10px">Remove</button>`).join("<br>");
+    html += `<div class="small" style="margin-top:6px;line-height:1.9"><b>Friends</b><br>` + shownFriends.map(x => `${esc(x.name || "Fan")} <button type="button" class="pickbtn" data-fcall="${esc(x.device)}" data-fcall-media="video" style="padding:0 8px" title="Video call">📹</button> <button type="button" class="pickbtn" data-fcall="${esc(x.device)}" data-fcall-media="audio" style="padding:0 8px" title="Audio call">📞</button> <button type="button" class="pickbtn" data-funfriend="${esc(x.device)}" style="padding:0 10px">Remove</button>`).join("<br>");
     if (data.friends.length > 10) html += window.__friendsExpanded
       ? `<br><button type="button" class="pickbtn" data-friends-less style="padding:0 10px">Show less</button>`
       : `<br><button type="button" class="pickbtn" data-friends-more style="padding:0 10px">+${data.friends.length - 10} more</button>`;
@@ -4086,7 +4126,196 @@ function renderFriends(){
   }));
   box.querySelectorAll("[data-friends-more]").forEach(b => b.addEventListener("click", () => { window.__friendsExpanded = true; renderFriends(); }));
   box.querySelectorAll("[data-friends-less]").forEach(b => b.addEventListener("click", () => { window.__friendsExpanded = false; renderFriends(); }));
+  box.querySelectorAll("[data-fcall]").forEach(b => b.addEventListener("click", () => {
+    const fr = loadFriendsData().friends.find(x => x.device === b.dataset.fcall);
+    startCall(b.dataset.fcall, fr && fr.name, b.dataset.fcallMedia);
+  }));
 }
+/* ---------- video / audio calls (WebRTC, signaling over the ntfy relay) ---------- */
+const CALL_TOPIC_PREFIX = "congo-call-in-";
+const CALL_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"] }];
+const _call = { ws: null, pc: null, local: null, peer: null, id: null, media: "video", incoming: null, pendingIce: [], timer: null, startedAt: 0, facing: "user", reTimer: null };
+function callTopicFor(dev){ return CALL_TOPIC_PREFIX + String(dev || "").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+function myCallName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
+function isFriendDevice(dev){ try{ return loadFriendsData().friends.some(f => f.device === dev); }catch(e){ return false; } }
+function friendNameOf(dev){ try{ const f = loadFriendsData().friends.find(f => f.device === dev); return (f && f.name) || "Friend"; }catch(e){ return "Friend"; } }
+function sendCallSignal(toDev, payload){
+  if (!toDev) return;
+  try{ fetch("https://ntfy.sh/" + callTopicFor(toDev), { method: "POST", body: JSON.stringify(Object.assign({}, payload, { fromDevice: deviceId(), fromName: myCallName(), ts: Date.now() })) }); }catch(e){}
+}
+function startCallListener(){
+  if (_call.ws || typeof WebSocket === "undefined") return;
+  let ws = null;
+  try{ ws = new WebSocket("wss://ntfy.sh/" + callTopicFor(deviceId()) + "/ws"); }catch(e){ return; }
+  _call.ws = ws;
+  ws.addEventListener("message", (ev) => {
+    try{
+      const env = JSON.parse(ev.data);
+      if (!env || env.event !== "message" || !env.message) return;
+      handleCallSignal(JSON.parse(env.message));
+    }catch(e){}
+  });
+  ws.addEventListener("close", () => { if (_call.ws === ws){ _call.ws = null; if (_call.reTimer) clearTimeout(_call.reTimer); _call.reTimer = setTimeout(startCallListener, 15000); } });
+  ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+}
+function newCallPC(){
+  const pc = new RTCPeerConnection({ iceServers: CALL_ICE });
+  pc.onicecandidate = (e) => { if (e.candidate && _call.peer && _call.id) sendCallSignal(_call.peer.device, { kind: "call-ice", callId: _call.id, candidate: e.candidate }); };
+  pc.ontrack = (e) => {
+    const stream = (e.streams && e.streams[0]) || null;
+    if (e.track.kind === "video"){ const rv = document.getElementById("callRemoteVideo"); if (rv){ rv.srcObject = stream; try{ rv.play(); }catch(err){} } }
+    else { const ra = document.getElementById("callRemoteAudio"); if (ra){ ra.srcObject = stream; try{ ra.play(); }catch(err){} } }
+  };
+  pc.onconnectionstatechange = () => {
+    const st = pc.connectionState;
+    if (st === "connected"){
+      if (!_call.startedAt){ _call.startedAt = Date.now(); _call.timer = setInterval(updateCallTimer, 1000); updateCallTimer(); }
+    } else if (st === "failed"){ callFail("Call failed to connect."); }
+  };
+  return pc;
+}
+async function getCallMedia(media){
+  const v = media === "audio" ? false : { facingMode: _call.facing };
+  return navigator.mediaDevices.getUserMedia({ audio: true, video: v });
+}
+function attachLocalCall(){ const lv = document.getElementById("callLocalVideo"); if (lv && _call.local){ lv.srcObject = _call.local; lv.muted = true; try{ lv.play(); }catch(e){} } }
+function showCallUI(statusText){
+  const ov = document.getElementById("callOverlay"); if (ov) ov.classList.remove("hidden");
+  const nm = document.getElementById("callPeerName"); if (nm) nm.textContent = _call.peer ? _call.peer.name : "";
+  const st = document.getElementById("callStatus"); if (st) st.textContent = statusText || "";
+  const audioOnly = _call.media === "audio";
+  ["callRemoteVideo", "callLocalVideo", "callCam", "callSwitch"].forEach(id => { const el = document.getElementById(id); if (el) el.style.display = audioOnly ? "none" : ""; });
+}
+function hideCallUI(){ const ov = document.getElementById("callOverlay"); if (ov) ov.classList.add("hidden"); }
+function showIncomingCall(inc){
+  const el = document.getElementById("incomingCall"); if (el) el.classList.remove("hidden");
+  const nm = document.getElementById("incomingName"); if (nm) nm.textContent = inc.name;
+  const tp = document.getElementById("incomingType"); if (tp) tp.textContent = inc.media === "audio" ? "📞 Incoming audio call" : "📹 Incoming video call";
+}
+function hideIncomingCall(){ const el = document.getElementById("incomingCall"); if (el) el.classList.add("hidden"); }
+function updateCallTimer(){
+  if (!_call.startedAt) return;
+  const s = Math.floor((Date.now() - _call.startedAt) / 1000);
+  const st = document.getElementById("callStatus");
+  if (st) st.textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+}
+function cleanupCall(){
+  try{ if (_call.local) _call.local.getTracks().forEach(t => t.stop()); }catch(e){}
+  try{ if (_call.pc) _call.pc.close(); }catch(e){}
+  if (_call.timer) clearInterval(_call.timer);
+  _call.local = null; _call.pc = null; _call.peer = null; _call.id = null; _call.pendingIce = []; _call.timer = null; _call.startedAt = 0;
+  hideCallUI();
+}
+function callFail(msg){
+  const st = document.getElementById("callStatus"); if (st) st.textContent = msg;
+  setTimeout(cleanupCall, 1800);
+}
+async function startCall(dev, name, media){
+  dev = String(dev || "");
+  if (!dev || dev === deviceId()) return;
+  if (!isFriendDevice(dev)){ setStatus("You can only call friends.", true); return; }
+  if (_call.pc) cleanupCall();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ setStatus("Calls are not supported on this device.", true); return; }
+  _call.peer = { device: dev, name: name || friendNameOf(dev) };
+  _call.media = media === "audio" ? "audio" : "video";
+  _call.id = "c" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  _call.facing = "user";
+  startCallListener();
+  showCallUI("Calling…");
+  try{ _call.local = await getCallMedia(_call.media); }catch(e){ callFail("Camera/microphone permission is needed for calls."); return; }
+  attachLocalCall();
+  const pc = _call.pc = newCallPC();
+  _call.local.getTracks().forEach(t => pc.addTrack(t, _call.local));
+  try{
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    sendCallSignal(_call.peer.device, { kind: "call-offer", callId: _call.id, media: _call.media, sdp: pc.localDescription });
+  }catch(e){ callFail("Could not start the call."); }
+}
+async function acceptIncomingCall(){
+  const inc = _call.incoming; if (!inc) return;
+  hideIncomingCall(); _call.incoming = null;
+  _call.peer = { device: inc.from, name: inc.name };
+  _call.media = inc.media; _call.id = inc.id; _call.facing = "user";
+  showCallUI("Connecting…");
+  try{ _call.local = await getCallMedia(_call.media); }catch(e){ sendCallSignal(_call.peer.device, { kind: "call-decline", callId: _call.id }); callFail("Camera/microphone permission is needed for calls."); return; }
+  attachLocalCall();
+  const pc = _call.pc = newCallPC();
+  _call.local.getTracks().forEach(t => pc.addTrack(t, _call.local));
+  try{
+    await pc.setRemoteDescription(inc.sdp);
+    for (const c of _call.pendingIce){ try{ await pc.addIceCandidate(c); }catch(e){} }
+    _call.pendingIce = [];
+    const ans = await pc.createAnswer();
+    await pc.setLocalDescription(ans);
+    sendCallSignal(_call.peer.device, { kind: "call-answer", callId: _call.id, sdp: pc.localDescription });
+  }catch(e){ callFail("Could not connect the call."); }
+}
+function declineIncomingCall(){
+  const inc = _call.incoming; if (!inc) return;
+  sendCallSignal(inc.from, { kind: "call-decline", callId: inc.id });
+  _call.incoming = null; _call.pendingIce = []; hideIncomingCall();
+}
+function endCall(){
+  if (_call.peer && _call.id) sendCallSignal(_call.peer.device, { kind: "call-end", callId: _call.id });
+  cleanupCall();
+}
+async function handleCallSignal(msg){
+  if (!msg || !msg.fromDevice || msg.fromDevice === deviceId()) return;
+  if (!isFriendDevice(msg.fromDevice)) return;
+  const kind = String(msg.kind || "");
+  if (kind === "call-offer"){
+    if (_call.pc || _call.incoming){ sendCallSignal(msg.fromDevice, { kind: "call-decline", callId: msg.callId }); return; }
+    _call.pendingIce = [];
+    _call.incoming = { from: msg.fromDevice, name: String(msg.fromName || friendNameOf(msg.fromDevice)).slice(0, 24), media: msg.media === "audio" ? "audio" : "video", sdp: msg.sdp, id: msg.callId };
+    showIncomingCall(_call.incoming);
+    return;
+  }
+  if (kind === "call-ice" && _call.incoming && !_call.pc && msg.callId === _call.incoming.id){ _call.pendingIce.push(msg.candidate); return; }
+  if (!_call.id || !_call.peer || msg.callId !== _call.id || msg.fromDevice !== _call.peer.device) return;
+  if (kind === "call-answer"){
+    try{
+      await _call.pc.setRemoteDescription(msg.sdp);
+      for (const c of _call.pendingIce){ try{ await _call.pc.addIceCandidate(c); }catch(e){} }
+      _call.pendingIce = [];
+    }catch(e){}
+  } else if (kind === "call-ice"){
+    try{ await _call.pc.addIceCandidate(msg.candidate); }catch(e){}
+  } else if (kind === "call-decline"){ callFail(_call.peer.name + " declined."); }
+  else if (kind === "call-end"){ callFail(_call.peer.name + " ended the call."); }
+}
+async function switchCallCamera(){
+  if (!_call.pc || _call.media === "audio" || !_call.local) return;
+  const sender = _call.pc.getSenders().find(s => s.track && s.track.kind === "video");
+  if (!sender) return;
+  _call.facing = _call.facing === "user" ? "environment" : "user";
+  try{
+    const ns = await navigator.mediaDevices.getUserMedia({ video: { facingMode: _call.facing } });
+    const nt = ns.getVideoTracks()[0];
+    await sender.replaceTrack(nt);
+    const old = _call.local.getVideoTracks()[0];
+    if (old){ try{ old.stop(); }catch(e){} _call.local.removeTrack(old); }
+    _call.local.addTrack(nt);
+    attachLocalCall();
+  }catch(e){}
+}
+document.getElementById("callEnd")?.addEventListener("click", endCall);
+document.getElementById("incomingAccept")?.addEventListener("click", acceptIncomingCall);
+document.getElementById("incomingDecline")?.addEventListener("click", declineIncomingCall);
+document.getElementById("callSwitch")?.addEventListener("click", switchCallCamera);
+document.getElementById("callMute")?.addEventListener("click", (e) => {
+  const t = _call.local && _call.local.getAudioTracks()[0];
+  if (!t) return;
+  t.enabled = !t.enabled;
+  if (e.currentTarget) e.currentTarget.style.opacity = t.enabled ? "" : ".45";
+});
+document.getElementById("callCam")?.addEventListener("click", (e) => {
+  const t = _call.local && _call.local.getVideoTracks()[0];
+  if (!t) return;
+  t.enabled = !t.enabled;
+  if (e.currentTarget) e.currentTarget.style.opacity = t.enabled ? "" : ".45";
+});
+setTimeout(() => { try{ startCallListener(); }catch(e){} }, 2500);
 function applyRemoteChat(key, payload){
   if (!payload || typeof payload !== "object") return;
   const all = loadComments();
@@ -6463,6 +6692,10 @@ document.getElementById("chatMsgs").addEventListener("click", (e) => {
       window.__msgMenuName = mM.name || "Fan";
       const mt = document.getElementById("msgMenuText");
       if (mt) mt.textContent = "“" + String(mM.text || "").slice(0, 120) + "” — " + (mM.name || "Fan");
+      const _canCall = !!(mM.device && friendStateOf({ device: mM.device }) === "friend");
+      const _vb = document.getElementById("msgMenuVideo"), _ab = document.getElementById("msgMenuAudio");
+      if (_vb) _vb.style.display = _canCall ? "" : "none";
+      if (_ab) _ab.style.display = _canCall ? "" : "none";
       const sh = document.getElementById("msgMenuSheet"); if (sh) sh.classList.remove("hidden");
     }
     e.preventDefault();
@@ -7165,6 +7398,14 @@ document.getElementById("msgMenuBlock")?.addEventListener("click", () => {
   if (blockChatAuthor(m) && k) publishChatMsg(k, { kind: "report", mid: m.id, byDevice: deviceId(), device: deviceId(), ts: Date.now() });
   renderMsgs();
   renderBlockedUsers();
+});
+document.getElementById("msgMenuVideo")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  startCall(window.__msgMenuDev || "", window.__msgMenuName || "", "video");
+});
+document.getElementById("msgMenuAudio")?.addEventListener("click", () => {
+  const s = document.getElementById("msgMenuSheet"); if (s) s.classList.add("hidden");
+  startCall(window.__msgMenuDev || "", window.__msgMenuName || "", "audio");
 });
 
 document.getElementById("profBackup")?.addEventListener("click", () => openBackupSheet("export"));
