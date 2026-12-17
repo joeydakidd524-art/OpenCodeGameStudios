@@ -11,11 +11,50 @@ public class MainActivity extends BridgeActivity {
     private boolean miniExpanded = false;
     private int miniW = 0, miniH = 0, miniEnd = 0, miniBottom = 0;
 
+    /** Writes a debug line to Download/congo-debug.txt (append) so it can be inspected from a computer/agent. */
+    public static void writeDebug(android.content.Context ctx, String line) {
+        if (ctx == null) return;
+        try {
+            String msg = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).format(new java.util.Date()) + " " + line + "\n";
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                android.content.ContentValues v = new android.content.ContentValues();
+                v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "congo-debug.txt");
+                v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+                v.put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, android.os.Environment.DIRECTORY_DOWNLOADS);
+                android.net.Uri uri = ctx.getContentResolver().insert(android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) return;
+                java.io.OutputStream os = ctx.getContentResolver().openOutputStream(uri, "wa");
+                if (os != null) { os.write(msg.getBytes("UTF-8")); os.close(); }
+            } else {
+                java.io.File f = new java.io.File(android.os.Environment.getExternalStoragePublicDirectory(android.os.Environment.DIRECTORY_DOWNLOADS), "congo-debug.txt");
+                java.io.FileOutputStream fos = new java.io.FileOutputStream(f, true);
+                fos.write(msg.getBytes("UTF-8"));
+                fos.close();
+            }
+        } catch (Throwable ignored) {}
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        try {
+            final android.content.Context appCtx = getApplicationContext();
+            final Thread.UncaughtExceptionHandler prev = Thread.getDefaultUncaughtExceptionHandler();
+            Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
+                try {
+                    java.io.StringWriter sw = new java.io.StringWriter();
+                    e.printStackTrace(new java.io.PrintWriter(sw));
+                    writeDebug(appCtx, "FATAL UNCAUGHT:\n" + sw.toString());
+                } catch (Throwable ignored) {}
+                if (prev != null) prev.uncaughtException(t, e);
+            });
+            writeDebug(appCtx, "onCreate start (before super)");
+        } catch (Throwable ignored) {}
         super.onCreate(savedInstanceState);
-        try { AdMobManager.init(this); } catch (Exception ignored) {}
-        try { EdgeToEdge.enable(this); } catch (Exception ignored) {}
+        try { writeDebug(getApplicationContext(), "super.onCreate ok"); } catch (Throwable ignored) {}
+        try { AdMobManager.init(this); } catch (Throwable ignored) {}
+        try { writeDebug(getApplicationContext(), "admob init ok"); } catch (Throwable ignored) {}
+        try { EdgeToEdge.enable(this); } catch (Throwable ignored) {}
+        try { writeDebug(getApplicationContext(), "edgeToEdge ok"); } catch (Throwable ignored) {}
         try { getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE); } catch (Exception ignored) {}
         try {
             try{
@@ -156,6 +195,7 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "CongoNative");
         } catch (Exception ignored) {}
+        try { writeDebug(getApplicationContext(), "onCreate complete"); } catch (Throwable ignored) {}
     }
 
     private int miniDp(float v){ return (int) (v * getResources().getDisplayMetrics().density + 0.5f); }
