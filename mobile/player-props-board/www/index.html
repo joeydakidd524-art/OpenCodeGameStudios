@@ -1240,7 +1240,7 @@ function sumVals(s, keys){ let t=0, ok=false; for (const k of keys){ const v = k
     const keys = [];
     for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k) keys.push(k); }
     keys.forEach(k => {
-      if (k.startsWith("propsApp.v5.") || k.startsWith("propsVsHist.v4.")) return;
+      if (k.startsWith("propsApp.v5.") || k.startsWith("propsVsHist.v5.")) return;
       if (dropPrefixes.some(p => k.startsWith(p))){ try{ localStorage.removeItem(k); }catch(e){} }
     });
     localStorage.setItem("pb_cacheclean_v6", "1");
@@ -2201,6 +2201,10 @@ async function openPlayerDetail(name){
     if (!vals.length) return "";
     return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${medianOf(vals.slice(0, 10))}</div><div class="pd-values">${vals.slice(0, 10).map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
+  const vsGamesHtml = vsList.length ? `<div class="profile-sec"><div class="profile-sec-title">🗂️ Game by game vs ${esc(ng ? ng.opp : "opponent")} (${vsList.length})</div>` + vsList.map(gm => {
+    const chips = cfg.markets.map(mm => { const v = gm.vals ? gm.vals[mm.key] : mm.get(gm.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label)} ${v}</span>`; }).join("");
+    return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(gm.date))}</span><span class="gp-chips">${chips}</span></div>`;
+  }).join("") + `</div>` : "";
   const byDate = new Map();
   pgames.forEach(pl => { const k = String(pl.date || "").slice(0, 10) + "|" + normName(pl.opp || ""); if (!byDate.has(k)) byDate.set(k, pl); });
   const recent = [...byDate.values()].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
@@ -2211,7 +2215,7 @@ async function openPlayerDetail(name){
       return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(pl.date))} vs ${esc(pl.opp || "")}</span><span class="gp-chips">${chips}</span></div>`;
     }).join("") + `</div>`;
   }
-  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + formHtml;
+  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + vsGamesHtml + formHtml;
   if (ng && !vsList.length && !window.__pdRefreshing){
     window.__pdRefreshing = true;
     if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
@@ -3157,11 +3161,13 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress){
     let newFound = 0;
     let fetchedSeasons = 0;
     let dryStreak = 0;
-    const maxFetchSeasons = pr.have >= 8 ? 3 : 12;
+    const maxFetchSeasons = pr.have >= 8 ? 3 : 8;
     for (let s = 0; s < 12; s++){
       if (fetchedSeasons >= maxFetchSeasons) break;
       if (fetchedSeasons && (pr.have + newFound) >= 10 && (pr.have < 10 || fetchedSeasons >= 2)) break;
-      if (dryStreak >= 2) break;
+      // Keep digging past empty seasons while the player has fewer than 5 meetings
+      // vs this opponent (e.g. missed seasons to injury); otherwise stop at 2 dry seasons.
+      if (dryStreak >= ((pr.have + newFound) < 5 ? 4 : 2)) break;
       const season = startLabel - s;
       if (emptySeasons.has(season)) continue;
       let gl = null;
@@ -3282,7 +3288,7 @@ async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
   if (!cfg || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return;
   if (!force && vsHistBySport[key] && Date.now() - vsHistTs[key] < 24*3600000) return;
-  const ck = "propsVsHist.v4." + key;
+  const ck = "propsVsHist.v5." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(ck) || "null");
