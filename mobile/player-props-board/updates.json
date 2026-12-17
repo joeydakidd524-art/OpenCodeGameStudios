@@ -1,8 +1,8 @@
 {
-  "build": 274,
+  "build": 275,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 274: Play builds now hard-disable money entry points (store sheet, withdrawals, send-money) at runtime in addition to hiding them, so a free Play release has no merchant functionality.",
-  "sha256": "459ce77b64eec3e67847370fa51d6aee0117c026975e6f28c5a964c140d895ee",
-  "sig": "S4dZkeCFYcu8jY7gEXK6v888fWxRzl7dg74P0NPIwT1Cx7eeoXwSF5Y8vGVY7FrkNRJgSYfOJO5/qJMTO7p/2g=="
+  "notes": "Build 275: Removed all payment UI from the profile (balance, earnings/withdrawals, Premium Shop, badge marketplace, tip jar, store sheet, chat premium tray, send-money). CONGO is now fully free.",
+  "sha256": "df9ec158d3f527954904ac6ac0cde554561929e95017ad33c676c0c56a9fda0d",
+  "sig": "Vfh3t2GbhAGIzBo8rent0e2LI6GowkxTJY6toiTBaV/8gc3U0jJfjP/gLcVvEl4v8JIjvCxyyp0tctsJ10YiMA=="
 }

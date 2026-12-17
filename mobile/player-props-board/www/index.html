@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 274;
+    var BUNDLED_BUILD = 275;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -1123,36 +1123,11 @@ try{
     <div class="profile-sec-title" style="margin-top:22px">📚 Odds comparison key</div>
     <div id="oddsKeyBox"></div>
     <div class="small" style="margin-top:8px;line-height:1.5">Optional: get a free key at <b>the-odds-api.com</b> (Starter plan — 500 credits/month, no card, key arrives by email), paste it here, and CONGO compares live per-book lines against your medians on every row and in the bet slip. Stored only on this device; your own key means your own quota. Without a key, boards show CONGO medians only.</div>
-    <div class="playhide">
-    <div class="profile-sec-title" style="margin-top:22px">💳 Account Balance</div>
-    <div id="balanceBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Load money onto your CONGO balance, then spend it on Premium Chat Shop items right from their buy buttons. Balance is for CONGO digital items only — it can't be used for betting or cashed out, but you can send it to other CONGO users (tap their name in chat → 💸 Send money). Payments are processed securely by our payment partner; CONGO never sees your card details.</div>
-    </div>
-    <div class="playhide">
-    <div class="profile-sec-title" style="margin-top:22px">💸 Earnings & Withdrawals</div>
-    <div id="earningsBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">When you sell a badge, the agreed price is recorded here the moment the transfer happens. Buyers pay you directly to your payment handle — tap <b>Cash out</b> to record each payout you've received, anytime, with no minimums, holds or CONGO fees.</div>
-    </div>
-    <div class="playhide">
-    <div class="profile-sec-title" style="margin-top:22px" data-i18n="premiumShopTitle">💎 Premium Chat Shop</div>
-    <div id="premiumShop"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Consumables (Fire Ice Block, You're Out, Purple Venom Lows) are charged per use; badges are lifetime. Payments are processed securely by our payment partner — CONGO never sees your card details.</div>
-    </div>
     <div class="profile-sec-title" style="margin-top:22px" data-i18n="myBadgesTitle">🏅 My Badges</div>
     <div id="badgesBox"></div>
-    <div class="playhide">
-    <div class="profile-sec-title" style="margin-top:22px">🏷️ Badge Marketplace</div>
-    <div id="badgeMarket"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Buy, sell and trade badges with other CONGO users at prices you agree. CONGO doesn't hold money, escrow payments or guarantee trades — deal directly with the seller using their payment handle, and only transfer a badge once you've been paid.</div>
-    </div>
     <div id="blockedBox"></div>
     <div class="profile-sec-title" style="margin-top:22px">👥 Friends</div>
     <div id="friendsBox"></div>
-    <div class="playhide">
-    <div class="profile-sec-title" style="margin-top:22px">☕ Tip Jar</div>
-    <div id="tipBox"></div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Enjoying CONGO? Leave the developer a one-time tip to support ongoing development. Tips are optional, go 100% to the developer via our secure payment partner, and don't unlock anything or add balance.</div>
-    </div>
     <div class="profile-sec-title" style="margin-top:22px">🌐 <span data-i18n="langLabel">Language</span></div>
     <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language"></select>
     <div class="profile-bottom-actions">
@@ -1217,18 +1192,12 @@ try{
     <button type="button" id="psa10RevealClose" class="act" style="width:100%;margin-top:16px">Awesome — show my badge</button>
   </div>
 </div>
-<div id="storeSheet" class="hidden playhide">
-  <div class="store-card">
-    <div id="storeSheetBody"></div>
-    <button type="button" id="storeClose" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px" data-i18n="closeBtn">Close</button>
-  </div>
-</div>
 <div id="userProfileSheet" class="hidden">
   <div class="store-card">
     <div id="userProfileBody"></div>
     <div id="paySendRow" style="display:none;gap:8px;margin-top:10px"><input id="payAmtInp" class="fd-input" type="number" min="0.5" max="500" step="0.01" inputmode="decimal" placeholder="Amount $ (0.50–500)" style="flex:1;min-width:0"><button type="button" class="act" id="paySendGo" style="flex:0 0 auto">Send 💸</button></div>
     <div id="paySendNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn playhide" id="userProfilePay" style="padding:0 12px">💸 Send money</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
+    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
   </div>
 </div>
 <div id="dmSheet" class="hidden">
@@ -1340,8 +1309,7 @@ try{
     <div id="thunderHint" class="hidden"></div>
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
-    <div id="premiumTray" class="hidden playhide"></div>
-    <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
+        <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
   </div>
 </div>
 <div id="chatImgSheet" class="hidden">
@@ -1418,7 +1386,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 274; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 275; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
