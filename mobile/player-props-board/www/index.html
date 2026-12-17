@@ -591,6 +591,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
   .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
+  .gp-meeting-btn{width:100%;font:inherit;color:inherit;cursor:pointer;text-align:left}
+  .gp-meeting-btn:active{transform:scale(.995);border-color:rgba(103,210,255,.45)}
   .gp-rec{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
   .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
   .gp-pname{font-weight:800;font-size:14px;min-width:0}
@@ -3192,13 +3194,20 @@ function editionRegistryHTML(c){
   const offClaims = Array.isArray(reg && reg.claims) ? reg.claims : [];
   let myDev = "";
   try{ myDev = deviceId(); }catch(e){}
-  const mineOff = offClaims.find(x => x.device === myDev);
-  if (mineOff) return `<div class="mcard-reg">🏷️ #${mineOff.serial} of ${edition}</div>`;
   const live = (_relayClaims[c.id] || []).slice().sort((a,b) => (a.time - b.time) || (a.ts - b.ts));
+  const claimed = Math.min(Math.max(offClaims.length, live.length), edition);
+  /* A live drop only exists for its 60s claim window and each user can claim it once.
+     Once the window is over, the edition IS what was claimed: 7 claims on a 10-cap
+     card make it an edition of 7, not 10. */
+  const times = offClaims.map(x => Date.parse(x.at) || 0).concat(live.map(x => Number(x.time) || Number(x.ts) || 0)).filter(t => t > 0);
+  const lastTs = times.length ? Math.max(...times) : 0;
+  const closed = lastTs > 0 && (Date.now() - lastTs) > 60000;
+  const shown = (closed && claimed > 0 && claimed < edition) ? claimed : edition;
+  const mineOff = offClaims.find(x => x.device === myDev);
+  if (mineOff) return `<div class="mcard-reg">🏷️ #${mineOff.serial} of ${shown}${shown < edition ? " · final edition" : ""}</div>`;
   const myIdx = myDev ? live.findIndex(x => x.device === myDev) : -1;
-  if (myIdx >= 0 && myIdx < edition) return `<div class="mcard-reg">🏷️ ≈#${myIdx + 1} of ${edition} · live</div>`;
-  const n = Math.min(Math.max(offClaims.length, live.length), edition);
-  return `<div class="mcard-reg">🏷️ ${n} of ${edition} claimed${live.length > offClaims.length ? " · live" : ""}</div>`;
+  if (myIdx >= 0 && myIdx < shown) return `<div class="mcard-reg">🏷️ ≈#${myIdx + 1} of ${shown}${closed ? " · final edition" : " · live"}</div>`;
+  return `<div class="mcard-reg">🏷️ ${claimed} of ${shown} claimed${!closed && live.length > offClaims.length ? " · live" : ""}${closed && shown < edition ? " · edition closed" : ""}</div>`;
 }
 /* ---------- Card sharing & trading between users ---------- */
 const TRADE_IN_CAP = 30, TRADE_OUT_CAP = 30, TRADE_HIST_CAP = 40, TRADE_DONE_CAP = 400, PEER_SHARE_CAP = 300, PEER_CACHE_MAX = 20, TRADE_MAX_CARDS = 3, SHARE_CHUNK = 10;
@@ -3876,7 +3885,9 @@ async function openPlayerDetail(name, oppCtx){
     }).catch(() => { window.__pdRefreshing = false; });
   }
 }
-async function openGamePreview(g){
+async function openGamePreview(g, keepStack){
+  if (!keepStack) window.__gpStack = [];
+  window.__gpCurrent = g;
   const sheet = document.getElementById("gamePreview");
   const body = document.getElementById("gamePreviewBody");
   if (!sheet || !body || !g) return;
@@ -3912,7 +3923,10 @@ async function openGamePreview(g){
       if (!opp || !me) return null;
       const sc = c => { const s = c.score; return s ? (s.displayValue !== undefined ? s.displayValue : s.value) ?? "" : ""; };
       const st = (comp.status && comp.status.type) || {};
-      return { date: e.date, awaySc: sc(me), homeSc: sc(opp), completed: !!st.completed };
+      const tm = c => (c && c.team) || {};
+      return { date: e.date, awaySc: sc(me), homeSc: sc(opp), completed: !!st.completed, id: String(e.id || ""),
+        awayAbbr: tm(me).abbreviation || "", homeAbbr: tm(opp).abbreviation || "", awayName: tm(me).displayName || "", homeName: tm(opp).displayName || "",
+        awayId: String(tm(me).id || ""), homeId: String(tm(opp).id || "") };
     }).filter(x => x && x.completed));
     if (meetings.length >= 5) break;
     }
@@ -3985,7 +3999,8 @@ async function openGamePreview(g){
     const inner2 = side(g.awayName) + side(g.homeName);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
   }
-  const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings</div>` + meetings.map(m => `<div class="gp-meeting"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(g.homeAbbr)}</b></span></div>`).join("") + `</div>` : "";
+  window.__gpMeetings = meetings;
+  const meetHtml = meetings.length ? `<div class="profile-sec"><div class="profile-sec-title">🕘 Recent meetings <span style="text-transform:none;letter-spacing:0;font-weight:600;opacity:.6">· tap for stats</span></div>` + meetings.map((m, mi) => `<button type="button" class="gp-meeting gp-meeting-btn" data-meet="${mi}"><span>${esc(fmtDate(m.date))}</span><span><b>${esc(m.awayAbbr || g.awayAbbr)} ${esc(m.awaySc)}</b> — <b>${esc(m.homeSc)} ${esc(m.homeAbbr || g.homeAbbr)}</b></span></button>`).join("") + `</div>` : "";
   let oddsHtml = "";
   try{
     const o0 = sm && ((sm.pickcenter || [])[0] || (Array.isArray(sm.odds) ? sm.odds[0] : sm.odds) || (((sm.header || {}).competitions || [])[0] || {}).odds);
@@ -9640,6 +9655,15 @@ try{
   syncPickTriggers();
 }catch(e){}
 try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
+  const mt = e.target.closest && e.target.closest("[data-meet]");
+  if (mt){
+    const m = (window.__gpMeetings || [])[parseInt(mt.dataset.meet, 10)];
+    if (m && m.id){
+      if (window.__gpCurrent) (window.__gpStack = window.__gpStack || []).push(window.__gpCurrent);
+      openGamePreview({ id: m.id, date: m.date, status: "Final", awayId: m.awayId, homeId: m.homeId, awayAbbr: m.awayAbbr, homeAbbr: m.homeAbbr, awayName: m.awayName, homeName: m.homeName, awayScore: m.awaySc, homeScore: m.homeSc }, true);
+    }
+    return;
+  }
   const b = e.target.closest && e.target.closest("[data-preview-player]");
   if (b) openPlayerDetail(b.dataset.previewPlayer, { opp: b.dataset.previewOpp || "", oppId: b.dataset.previewOppId || "" });
   const u = e.target.closest && e.target.closest("[data-gp-url]");
@@ -9652,7 +9676,11 @@ try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
   const g = (wireScoresBySport[cur] || [])[parseInt(card.dataset.gameidx, 10)];
   if (g) openGamePreview(g);
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => {
+  const prev = (window.__gpStack || []).pop();
+  if (prev) openGamePreview(prev, true);
+  else document.getElementById("gamePreview")?.classList.add("hidden");
+}); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");
