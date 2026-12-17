@@ -367,12 +367,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bookline{color:var(--acc);font-weight:700}
   #bookSettings summary{cursor:pointer;color:var(--mut);font-size:13px;padding:8px 0}
   /* === Full-screen chat + compact wire === */
-  #chatSheet{top:0;height:100dvh;border-radius:0;border-top:none}
+  #chatSheet{top:0;bottom:0;height:auto;max-height:100dvh;border-radius:0;border-top:none;overflow:hidden}
   #chatMsgs .msg{font-size:16px;line-height:1.5}
   .news-item{padding:5px 0;font-size:15px}
   /* === Name picker, terms sheet, rewards, fixed zoom === */
-  html,body{max-width:100%;overflow-x:hidden;overscroll-behavior:none}
-  body{touch-action:pan-y pinch-zoom}
+  html,body{max-width:100%;overflow-x:clip}
+  html{overflow-y:auto}
+  body{overflow-y:auto;overscroll-behavior-y:none;touch-action:pan-y pinch-zoom;-webkit-overflow-scrolling:touch}
   #namePicker{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;background:rgba(2,6,16,.78);padding:20px}
   #namePicker.hidden{display:none}
   .name-card{background:linear-gradient(180deg,#141c30,#0a0f1e);border:1.5px solid var(--line2);border-radius:28px;padding:24px 20px;max-width:360px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.6);animation:namepop .35s ease}
@@ -434,6 +435,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
+  body.chat-open .bottomnav{display:none !important}
+  body.chat-open #chatSheet{z-index:1500}
+  #chatMsgs{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
   .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
   .live-badge{display:inline-block;color:#34f5c5;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid rgba(52,245,197,.45);border-radius:999px;padding:3px 10px;margin-left:8px;animation:livePulse 1.8s ease-in-out infinite}
@@ -1031,7 +1035,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 @keyframes seasonFloat{0%{transform:translate3d(0,0,0) scale(1);opacity:0}10%{opacity:.9}100%{transform:translate3d(var(--drift,20px),-110vh,0) scale(1.2);opacity:0}}
 @keyframes seasonTwinkle{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.3)}}
 @keyframes seasonPulse{0%,100%{filter:drop-shadow(0 0 0 rgba(255,255,255,0))}50%{filter:drop-shadow(0 0 10px var(--season-glow,rgba(255,255,255,.35)))}}
-#seasonBadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:10px;z-index:860;pointer-events:none;font-size:11px;font-weight:800;letter-spacing:.04em;padding:4px 10px;border-radius:999px;background:rgba(10,14,26,.55);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.92}
+#seasonBadge{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:10px;z-index:900;pointer-events:auto;display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:5px 8px 5px 10px;border-radius:999px;background:rgba(10,14,26,.62);border:1px solid rgba(255,255,255,.14);color:#eaf6ff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:.96;max-width:calc(100vw - 20px)}
+#seasonBadge .season-badge-name{white-space:nowrap}
+#seasonBadgeBtn{pointer-events:auto;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.10);color:#fff;font-size:10px;font-weight:900;line-height:1;padding:5px 8px;border-radius:999px;cursor:pointer;min-width:38px}
+#seasonBadgeBtn.on{background:linear-gradient(90deg,var(--acc),var(--vio));color:#04121c;border-color:transparent}
 body.wire-open #seasonBadge, body.games-open #seasonBadge{top:calc(env(safe-area-inset-top,0px) + 8px)}
 #seasonFx .glow-orb{position:absolute;border-radius:50%;filter:blur(2px);animation:seasonTwinkle ease-in-out infinite}
 #seasonFx .rise{animation:seasonFloat linear infinite;top:auto;bottom:-10vh}
@@ -5539,7 +5546,10 @@ function openChat(key, title){
   renderPremiumTray();
   updateChatNameBadge();
   renderMsgs();
-  document.getElementById("chatSheet").classList.remove("hidden");
+  document.body.classList.add("chat-open");
+  const sheet = document.getElementById("chatSheet");
+  if (sheet) sheet.classList.remove("hidden");
+  requestAnimationFrame(() => { const m = document.getElementById("chatMsgs"); if (m) m.scrollTop = m.scrollHeight; });
   subscribeChat(key);
   startPresence();
 }
@@ -5547,6 +5557,7 @@ function closeChat(){
   sendPresence(true);
   flushChatSave();
   stopPresence();
+  document.body.classList.remove("chat-open");
   document.getElementById("chatSheet").classList.add("hidden");
   stopGameTicker();
   const tw = document.querySelector(".tor-wrap"); if (tw) tw.remove();
@@ -8834,6 +8845,7 @@ try{ document.getElementById("eraseYes")?.addEventListener("click", () => {
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("click", () => {
   if (window.__needAuth) return;
+  try{ var sp = document.getElementById('splash'); if (!sp || sp.classList.contains('hide')) { if (window.__clearSplashLock) window.__clearSplashLock(); } }catch(e){}
   const tnav = b.dataset.nav;
   if (tnav === "games" && !ageOk()){ showAgeGate(); return; }
   if (tnav === "games") adsOddsOpened(); else adsOddsClosed();
@@ -9095,7 +9107,20 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
 
   function clearFx(){
     var old = document.getElementById('seasonFx'); if (old) old.remove();
-    var b = document.getElementById('seasonBadge'); if (b) b.remove();
+  }
+
+  function ensureBadge(theme, on){
+    var badge = document.getElementById('seasonBadge');
+    if (!badge){
+      badge = document.createElement('div');
+      badge.id = 'seasonBadge';
+      badge.innerHTML = '<span class="season-badge-name"></span><button type="button" id="seasonBadgeBtn" aria-label="Toggle seasonal theme"></button>';
+      document.body.appendChild(badge);
+    }
+    var name = badge.querySelector('.season-badge-name');
+    var btn = badge.querySelector('#seasonBadgeBtn');
+    if (name) name.textContent = theme.icon + ' ' + theme.name;
+    if (btn){ btn.textContent = on ? 'ON' : 'OFF'; btn.classList.toggle('on', !!on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
   }
 
   function buildFx(theme){
@@ -9130,11 +9155,6 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
       wrap.appendChild(s);
     }
     document.body.appendChild(wrap);
-
-    var badge = document.createElement('div');
-    badge.id = 'seasonBadge';
-    badge.textContent = theme.icon + ' ' + theme.name + ' theme';
-    document.body.appendChild(badge);
   }
 
   function applySeasonalTheme(now, force){
@@ -9145,21 +9165,19 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
     if (!on){
       root.removeAttribute('data-season');
       clearFx();
-      return theme;
-    }
-    if (root.getAttribute('data-season') !== theme.key || force || !document.getElementById('seasonFx')){
-      root.setAttribute('data-season', theme.key);
-      buildFx(theme);
+      ensureBadge(theme, false);
     } else {
-      // refresh badge text just in case
-      var badge = document.getElementById('seasonBadge');
-      if (badge) badge.textContent = theme.icon + ' ' + theme.name + ' theme';
+      if (root.getAttribute('data-season') !== theme.key || force || !document.getElementById('seasonFx')){
+        root.setAttribute('data-season', theme.key);
+        buildFx(theme);
+      }
+      ensureBadge(theme, true);
     }
-    // Update toggle UI if present
+    // Update profile toggle UI if present
     var sw = document.getElementById('seasonThemeSwitch');
     if (sw){ sw.classList.toggle('on', !!on); sw.setAttribute('aria-checked', on ? 'true' : 'false'); }
     var lab = document.getElementById('seasonThemeLabel');
-    if (lab) lab.textContent = on ? (theme.icon + ' ' + theme.name + ' theme active') : 'Seasonal theme off';
+    if (lab) lab.textContent = on ? (theme.icon + ' ' + theme.name + ' theme active') : (theme.icon + ' ' + theme.name + ' theme off');
     return theme;
   }
 
@@ -9177,8 +9195,11 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.
 
   // Expose for profile toggle wiring
   document.addEventListener('click', function(e){
-    var sw = e.target && e.target.closest && e.target.closest('#seasonThemeSwitch');
-    if (!sw) return;
+    var t = e.target;
+    var sw = t && t.closest && t.closest('#seasonThemeSwitch');
+    var bb = t && t.closest && t.closest('#seasonBadgeBtn');
+    if (!sw && !bb) return;
+    if (bb) { e.preventDefault(); e.stopPropagation(); }
     var on = seasonEnabled();
     setSeasonEnabled(!on);
   });
