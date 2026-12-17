@@ -1842,7 +1842,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 278; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 279; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3684,6 +3684,13 @@ function claimLabelOf(type, data){
   const k = data.kind === "cross" ? "crossed median" : data.kind === "double" ? "doubled median" : "new high";
   return (data.marketLabel || "Stat") + " · " + k;
 }
+function mintClaim(c){
+  if (!c) return;
+  if (c.type === "stat") mintMomentCard(c.g, c.data);
+  else if (c.type === "hl") mintHighlightCard(c.g, c.data);
+  else mintPlayCard(c.g, c.data);
+  try{ publishCardClaim(c.cid, c.rar); }catch(e){}
+}
 function offerCardClaim(g, type, data){
   if (!g || !data) return;
   const cid = type === "stat" ? g.id + "|" + data.pid + "|" + data.market + "|" + data.kind
@@ -3692,6 +3699,17 @@ function offerCardClaim(g, type, data){
   if (_claims.some(c => c.cid === cid)) return;
   try{ if (loadCards().some(c => c.id === cid)) return; }catch(e){}
   const rar = type === "stat" ? (_RAR_MIGRATE[data.kind] || "common") : (data.rar || "rare");
+  /* A live ticket guarantees the moment: it is minted right away, no countdown. */
+  const usedTicket = takeLiveTicket(rar);
+  if (usedTicket){
+    const t = { uk: "tk" + (++_claimSeq), cid, g, type, data, rar, ticket: usedTicket, label: claimLabelOf(type, data) };
+    mintClaim(t);
+    congoHaptic([20, 40, 20]); congoBeep(1040, 0.14, "triangle");
+    showToast("🎟️ " + ((CARD_RARITY[usedTicket] || CARD_RARITY.common).label) + " live ticket used · " + t.label);
+    announceClaim(t);
+    renderGameTicker();
+    return;
+  }
   _claims.unshift({ uk: "cl" + (++_claimSeq), cid, g, type, data, rar, label: claimLabelOf(type, data), expires: Date.now() + CLAIM_WINDOW_MS, claimed: false, expired: false });
   while (_claims.length > 8) _claims.pop();
   ensureClaimTimer();
@@ -3718,10 +3736,7 @@ function claimCardByUk(uk){
   if (!c || c.claimed || c.expired) return;
   c.claimed = true;
   congoHaptic(35); congoBeep(990, 0.16, "triangle");
-  if (c.type === "stat") mintMomentCard(c.g, c.data);
-  else if (c.type === "hl") mintHighlightCard(c.g, c.data);
-  else mintPlayCard(c.g, c.data);
-  publishCardClaim(c.cid, c.rar);
+  mintClaim(c);
   announceClaim(c);
   renderGameTicker();
 }
@@ -3758,6 +3773,7 @@ function momentCardHTML(c){
     <div class="mcard-top">${c.head ? `<img class="mcard-face" src="${esc(c.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
       <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
+    ${c.kind === "pack" ? `<div class="mcard-sub" style="color:#fbbf24;font-weight:800">📈 Matchup projection · not a played result</div>` : ""}
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
@@ -5785,7 +5801,7 @@ function renderOracleVault(){
     <div class="vault-pack">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="pack-emoji">🎁</div>
-        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div></div>
+        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div><div class="small" style="opacity:.8;line-height:1.4">🎟️ Live tickets: ${ticketsSummary() || "none"}</div></div>
         <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
       </div>
       <div class="small" style="margin-top:8px;opacity:.7;line-height:1.5">🎲 Progressive odds · luck ${eng.luck}/${PACK_LUCK_MAX} · legendary guarantee in ${Math.max(0, PACK_PITY.legendary - eng.pityLegend)} cards</div>
@@ -5836,8 +5852,8 @@ const SEASON_WORLDS = {
 function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
 function loadPacks(){
-  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0, engine: (d.engine && typeof d.engine === "object") ? d.engine : {} }; }catch(e){}
-  return { tokens: 0, opened: 0, lastEarn: 0, engine: {} };
+  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0, engine: (d.engine && typeof d.engine === "object") ? d.engine : {}, tickets: (d.tickets && typeof d.tickets === "object") ? d.tickets : {} }; }catch(e){}
+  return { tokens: 0, opened: 0, lastEarn: 0, engine: {}, tickets: {} };
 }
 function savePacks(d){ try{ lsSetWithEviction("pb_packs_v1", JSON.stringify(d)); }catch(e){} }
 function grantPackToken(why){
@@ -5904,33 +5920,45 @@ function packRarityRoll(slot){
   savePackEngine(e);
   return rar;
 }
-function makePackCard(i){
-  const rows = rowsCache || [];
-  const r = rows.length ? rows[Math.floor(Math.random() * rows.length)] : null;
-  const rar = packRarityRoll(i);
-  const id = "pack|" + Date.now() + "|" + i + "|" + Math.random().toString(36).slice(2, 7);
-  return { id: id, ts: Date.now(), sport: cur, eventId: (r && r.eventId) || "", playerId: (r && String(r.id)) || "",
-    playerName: (r && r.name) || "Pack pull", head: (r && r.headshot) || "", market: (r && r.market) || "",
-    marketLabel: (r && r.marketLabel) || "Pack pull", value: r ? r.vsOppAvg : null, median: r ? r.medianLine : null,
-    game: (r && r.nextGame) ? { home: r.nextGame.opp || "", away: r.team || "", date: r.nextGame.date || "" } : {},
-    witness: witnessName(), kind: "pack", rar: rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
+/* Live tickets: a pack no longer mints player cards from upcoming matchups.
+   It grants tickets that auto-claim the next moment at or above their tier
+   while you are in a live room - every card still comes from a real play. */
+function grantLiveTicket(tier, n){
+  const d = loadPacks(); d.tickets = d.tickets || {};
+  d.tickets[tier] = Math.max(0, Math.floor(Number(d.tickets[tier]) || 0)) + (n || 1);
+  savePacks(d);
+}
+function takeLiveTicket(maxRar){
+  const cap = Math.max(0, PACK_RAR_ORDER.indexOf(maxRar));
+  const d = loadPacks(); d.tickets = d.tickets || {};
+  for (let i = cap; i >= 0; i--){
+    const k = PACK_RAR_ORDER[i];
+    const n = Math.max(0, Math.floor(Number(d.tickets[k]) || 0));
+    if (n > 0){ d.tickets[k] = n - 1; savePacks(d); return k; }
+  }
+  return "";
+}
+function ticketsSummary(){
+  const t = loadPacks().tickets || {};
+  return PACK_RAR_ORDER.filter(k => Math.max(0, Math.floor(Number(t[k]) || 0)) > 0)
+    .map(k => { const R = CARD_RARITY[k] || CARD_RARITY.common; return Math.max(0, Math.floor(Number(t[k]) || 0)) + " " + R.label.toLowerCase(); })
+    .join(" · ");
 }
 let _lastPack = [];
 function openPack(){
   const d = loadPacks();
   if (d.tokens < 1){ showToast("No pack tokens yet - stay in a live room to earn one"); return; }
   d.tokens -= 1; d.opened += 1; savePacks(d);
-  const pulled = [];
-  for (let i = 0; i < PACK_SIZE; i++) pulled.push(makePackCard(i));
-  const cards = loadCards();
-  pulled.slice().reverse().forEach(c => cards.unshift(c));
-  saveCards(capCards(cards));
-  updateCardsCount();
-  _lastPack = pulled;
+  const tickets = [];
+  for (let i = 0; i < PACK_SIZE; i++){
+    const tier = packRarityRoll(i);
+    grantLiveTicket(tier);
+    tickets.push(tier);
+  }
+  _lastPack = tickets;
   congoHaptic([15, 50, 15]); congoBeep(660, 0.1);
   setTimeout(() => congoBeep(880, 0.12), 130);
   setTimeout(() => congoBeep(1100, 0.16), 260);
-  pulled.forEach(c => { try{ publishCardClaim(c.id, c.rar); }catch(e){} });
   renderOracleVault();
 }
 function loadShowcase(){ try{ const a = JSON.parse(localStorage.getItem("pb_showcase_v1") || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string").slice(0, 3) : []; }catch(e){ return []; } }
@@ -5984,7 +6012,10 @@ function checkSets(){
 }
 function packRevealHTML(){
   if (!_lastPack.length) return "";
-  return `<div class="pack-reveal">${_lastPack.map((c, i) => `<div class="pack-flip" style="animation-delay:${i * 140}ms">${momentCardHTML(c)}</div>`).join("")}</div>`;
+  return `<div class="pack-reveal">${_lastPack.map((tier, i) => {
+    const R = CARD_RARITY[tier] || CARD_RARITY.common;
+    return `<div class="pack-flip" style="animation-delay:${i * 140}ms"><div class="vault-pack" style="margin:0;border-color:${R.color}55"><div style="font-weight:900;color:${R.color}">🎟️ ${R.icon} ${R.label} live ticket</div><div class="small" style="opacity:.75;margin-top:4px;line-height:1.4">Guarantees the next ${tier === "common" ? "" : R.label.toLowerCase() + "+ "}moment in a live room.</div></div></div>`;
+  }).join("")}</div>`;
 }
 
 /* --- Oracle wiring --- */
