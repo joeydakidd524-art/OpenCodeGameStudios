@@ -95,7 +95,7 @@ jobs:
           unzip -l "$APK" | grep -q 'assets/public/index.html' \
             || { echo "::error::Release APK is missing assets/public - web app not bundled"; exit 1; }
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: congo-app-release-apk
           path: mobile/player-props-board/android/app/build/outputs/apk/release/*.apk
