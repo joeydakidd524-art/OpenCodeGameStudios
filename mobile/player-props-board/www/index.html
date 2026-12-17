@@ -1666,7 +1666,7 @@ try{
     <div id="streamPopupTitle">Stream</div>
     <div id="streamPopupHost" class="small" style="margin-top:4px"></div>
     <div class="small" style="margin-top:8px;line-height:1.45">Watch stays inside CONGO in the mini player. You can shrink, drag or close it while you keep browsing.</div>
-    <div class="small" style="margin-top:10px;line-height:1.45;opacity:.8">Already have a streaming account? Open your service below and sign in there - CONGO never sees your password, and the player remembers the session on this device.</div>
+    <div class="small" style="margin-top:10px;line-height:1.45;opacity:.8">Have a streaming account? If the official app is installed, tap it below - you're already signed in there. Otherwise it opens in CONGO's player where you sign in on the service's own page. CONGO never sees your password.</div>
     <div id="streamPopupServices" class="stream-svcs" style="margin-top:8px"></div>
     <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">▶ Watch in CONGO</button>
     <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">🌐 Open in browser instead</button>
@@ -2613,6 +2613,49 @@ const STREAM_SERVICES = [
   { name: "NFL.com", url: "https://www.nfl.com/" },
   { name: "MLB.com", url: "https://www.mlb.com/" }
 ];
+/* Official streaming apps: if one is installed, hand off to it (the user is already
+   signed in there) - CONGO never handles broadcaster credentials. */
+const WATCH_APPS = [
+  { name: "YouTube TV", url: "https://tv.youtube.com/", pkg: "com.google.android.apps.youtube.unplugged", match: /youtube tv|youtubetv/i },
+  { name: "YouTube", url: "https://www.youtube.com/", pkg: "com.google.android.youtube", match: /youtube/i },
+  { name: "ESPN", url: "https://www.espn.com/", pkg: "com.espn.score_center", match: /espn/i },
+  { name: "NBA", url: "https://www.nba.com/", pkg: "com.nba.app", match: /\bnba\b/i },
+  { name: "NFL", url: "https://www.nfl.com/", pkg: "com.nfl.mobile", match: /\bnfl\b/i },
+  { name: "MLB", url: "https://www.mlb.com/", pkg: "com.mlb.android", match: /\bmlb\b/i },
+  { name: "NHL", url: "https://www.nhl.com/", pkg: "com.nhl.gc1112.free", match: /\bnhl\b/i },
+  { name: "Peacock", url: "https://www.peacocktv.com/", pkg: "com.peacocktv.peacockandroid", match: /peacock/i },
+  { name: "Prime Video", url: "https://www.primevideo.com/", pkg: "com.amazon.avod.thirdpartyclient", match: /prime/i },
+  { name: "Max", url: "https://www.max.com/", pkg: "com.wbd.stream", match: /max|tnt|tbs/i },
+  { name: "Hulu", url: "https://www.hulu.com/", pkg: "com.hulu.plus", match: /hulu/i },
+  { name: "FOX Sports", url: "https://www.foxsports.com/", pkg: "com.foxsports.android", match: /fox/i },
+  { name: "Paramount+", url: "https://www.paramountplus.com/", pkg: "com.cbs.app", match: /cbs|paramount/i }
+];
+let _installedApps = null;
+function installedMediaApps(){
+  if (_installedApps) return _installedApps;
+  _installedApps = {};
+  try{
+    const b = window.CongoNative;
+    if (b && b.installedApps){
+      const raw = b.installedApps(WATCH_APPS.map(x => x.pkg).join(","));
+      JSON.parse(raw || "[]").forEach(x => { if (x && x.pkg) _installedApps[x.pkg] = x.label || "App"; });
+    }
+  }catch(e){ _installedApps = {}; }
+  return _installedApps;
+}
+function watchServicesFor(broadcast){
+  const bc = String(broadcast || "");
+  const inst = installedMediaApps();
+  return WATCH_APPS.map(x => ({ name: x.name, url: x.url, pkg: x.pkg, app: inst[x.pkg] || "", rank: (bc && x.match.test(bc)) ? 0 : 1 }))
+    .sort((a,b) => (a.rank - b.rank) || ((b.app ? 1 : 0) - (a.app ? 1 : 0)))
+    .slice(0, 8);
+}
+function openWatchService(pkg, url, title){
+  if (pkg){
+    try{ if (window.CongoNative && window.CongoNative.openApp && window.CongoNative.openApp(pkg)) return; }catch(e){}
+  }
+  watchInCongo(url, title);
+}
 function openInAppBrowser(url){
   if (window.CongoNative && window.CongoNative.openArticle){ try{ window.CongoNative.openArticle(url); return; }catch(err){} }
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(url); return; }catch(err){} }
@@ -2742,7 +2785,9 @@ function openStreamPopup(url, title, services){
   const hh = document.getElementById("streamPopupHost");
   if (hh){ let host = ""; try{ host = new URL(url).hostname.replace(/^www\./, ""); }catch(e){} hh.textContent = host ? "From " + host : ""; }
   const sv = document.getElementById("streamPopupServices");
-  if (sv) sv.innerHTML = (services || []).map(s => `<button type="button" class="pickbtn stream-svc" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">${esc(s.name)}</button>`).join("");
+  if (sv) sv.innerHTML = (services || []).map(s => s && s.app
+    ? `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.pkg || "")}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">📱 ${esc(s.app)}</button>`
+    : `<button type="button" class="pickbtn stream-svc" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.name)}">${esc(s.name)}</button>`).join("");
   pop.classList.remove("hidden");
   return true;
 }
@@ -2782,7 +2827,7 @@ try{
   document.getElementById("streamPopupClose")?.addEventListener("click", closeStreamPopup);
   document.getElementById("streamPopup")?.addEventListener("click", (e) => {
     const sv = e.target.closest && e.target.closest("[data-pop-service]");
-    if (sv){ watchInCongo(sv.dataset.popService, sv.dataset.popServiceTitle || "Stream"); }
+    if (sv){ openWatchService(sv.dataset.popApp || "", sv.dataset.popService, sv.dataset.popServiceTitle || "Stream"); }
   });
   document.getElementById("streamPopup")?.addEventListener("click", (e) => { if (e.target && e.target.id === "streamPopup") closeStreamPopup(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStreamPopup(); });
@@ -3814,7 +3859,7 @@ document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
   const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
-  if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, STREAM_SERVICES)) openInAppBrowser(wu); return; }
+  if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, watchServicesFor(_gameRoom.broadcast))) openInAppBrowser(wu); return; }
   const b = e.target.closest && e.target.closest("[data-claim]");
   if (b){ claimCardByUk(b.dataset.claim); return; }
   const el = e.target.closest && e.target.closest("[data-hl]");

@@ -256,6 +256,36 @@ public class MainActivity extends BridgeActivity {
                         }catch(Exception ignored){}
                     }}).start();
                 }
+                @android.webkit.JavascriptInterface public String installedApps(String packagesCsv){
+                    /* Returns JSON [{pkg,label}] for the candidate packages actually installed. */
+                    try{
+                        StringBuilder sb = new StringBuilder("[");
+                        String[] pkgs = (packagesCsv == null ? "" : packagesCsv).split(",");
+                        for (String pk : pkgs){
+                            pk = pk.trim(); if (pk.isEmpty()) continue;
+                            String label = null;
+                            try{
+                                android.content.pm.PackageManager pmx = getPackageManager();
+                                android.content.pm.ApplicationInfo ai = pmx.getApplicationInfo(pk, 0);
+                                label = String.valueOf(pmx.getApplicationLabel(ai));
+                            }catch(Exception notInstalled){ label = null; }
+                            if (label != null){
+                                if (sb.length() > 1) sb.append(",");
+                                sb.append("{\"pkg\":\"").append(pk).append("\",\"label\":\"").append(label.replace("\\","").replace("\"","'")).append("\"}");
+                            }
+                        }
+                        return sb.append("]").toString();
+                    }catch(Exception ignored){ return "[]"; }
+                }
+                @android.webkit.JavascriptInterface public boolean openApp(String pkg){
+                    try{
+                        android.content.Intent i = getPackageManager().getLaunchIntentForPackage(pkg);
+                        if (i == null) return false;
+                        i.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                        return true;
+                    }catch(Exception ignored){ return false; }
+                }
                 @android.webkit.JavascriptInterface public void openMiniStream(String url, String title){
                     if (url == null || !url.startsWith("https://")) return;
                     try{ runOnUiThread(() -> showMiniStream(url, title, true)); }catch(Exception ignored){}
