@@ -3875,17 +3875,7 @@ async function openPlayerDetail(name, oppCtx){
     return `<div class="pd-line"><span class="pd-line-date">${esc(fmtDate(gm.date))}</span><span class="pd-line-chips">${chips}</span></div>`;
   };
   const vsGamesHtml = (vsList.length || canLog) ? `<div class="profile-sec"><div class="profile-sec-title">🗂️ Game by game vs ${esc(ng ? ng.opp : "opponent")} (<span id="pdCareerN">${vsList.length}</span>)</div><div id="pdCareerList">${vsList.map(vsLine).join("") || `<div class="small">Loading full career…</div>`}</div></div>` : "";
-  const byDate = new Map();
-  pgames.forEach(pl => { const k = String(pl.date || "").slice(0, 10) + "|" + normName(pl.opp || ""); if (!byDate.has(k)) byDate.set(k, pl); });
-  const recent = [...byDate.values()].sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, 5);
-  let formHtml = "";
-  if (recent.length){
-    formHtml = `<div class="profile-sec"><div class="profile-sec-title">📈 Recent form (last ${recent.length} games)</div>` + recent.map(pl => {
-      const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
-      return `<div class="pd-line"><span class="pd-line-date">${esc(fmtDate(pl.date))}</span><span class="pd-line-opp">vs ${esc(pl.opp || "")}</span><span class="pd-line-chips">${chips}</span></div>`;
-    }).join("") + `</div>`;
-  }
-  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + vsGamesHtml + formHtml;
+  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + vsGamesHtml;
   if (canLog){
     const token = { pid, oppId: String(ng.oppId) };
     window.__pdCareer = token;
