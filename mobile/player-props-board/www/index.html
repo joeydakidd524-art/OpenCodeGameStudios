@@ -30,6 +30,15 @@
 window.__splashT0 = Date.now();
 try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = true; }catch(e){ window.__needName = false; window.__needAuth = false; }
 window.__splashMinMs = 6500;
+// Never leave the app frozen on the splash: a broken script hides it and shows the error instead.
+window.addEventListener("error", function(ev){
+  try{
+    window.__splashDone = true;
+    var sp = document.getElementById("splash");
+    if (sp){ sp.classList.add("hide"); setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); document.documentElement.classList.remove("splash-lock"); }, 400); }
+    if (ev && ev.message){ var st = document.getElementById("status"); if (st) st.textContent = "App error: " + ev.message; }
+  }catch(e){}
+});
 window.__splashP = 0;
 window.__splashDone = false;
 window.__splashHiding = false;
@@ -77,7 +86,13 @@ window.hideSplash = function(force){
     window.setSplashProgress(startDisp + (100 - startDisp) * eased);
   }, 70);
 };
-setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000);
+setTimeout(function(){
+  try{ if (window.hideSplash) window.hideSplash(true); }catch(e){}
+  try{
+    var sp = document.getElementById("splash");
+    if (sp && !window.__splashDone){ window.__splashDone = true; sp.classList.add("hide"); setTimeout(function(){ var n = document.getElementById("splash"); if (n) n.remove(); document.documentElement.classList.remove("splash-lock"); }, 400); }
+  }catch(e){}
+}, 15000);
 // Initialize follows system
 try{
   const follows = JSON.parse(localStorage.getItem("pb_follows_v1") || "{}");
