@@ -1058,13 +1058,39 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-seg-btn.on{background:linear-gradient(90deg,rgba(34,211,238,.22),rgba(167,139,250,.22));border-color:rgba(34,211,238,.55);color:#fff}
   .oracle-cards{display:flex;flex-direction:column;gap:8px;margin-top:12px}
   .oracle-card{border-radius:14px;padding:11px 13px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.18)}
-  .oracle-drop{padding:0;overflow:hidden}
-  .oracle-drop-head{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:11px 13px;cursor:pointer;text-align:left}
-  .oracle-drop-head b{font-size:13.5px}
-  .oracle-drop-head span{opacity:.7;font-size:12px}
-  .oracle-drop-body{padding:0 13px 11px;display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
-  .oracle-drop-line{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.35;flex-wrap:wrap}
-  .oracle-drop-line .small{margin-left:auto;opacity:.75;text-align:right;min-width:0}
+  /* === 2029 HUD: multi-sport injury report === */
+  .oracle-drop{position:relative;padding:0;overflow:hidden;border-radius:18px;border:1px solid rgba(103,210,255,.28);
+    background:linear-gradient(165deg,rgba(13,25,52,.97),rgba(5,9,22,.97));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 12px 34px rgba(0,0,0,.45),0 0 0 1px rgba(34,211,238,.06)}
+  .oracle-drop::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+    background:linear-gradient(120deg,rgba(34,211,238,.8),rgba(167,139,250,.12) 35%,rgba(167,139,250,.12) 65%,rgba(244,114,182,.7));
+    background-size:300% 100%;animation:hudBorder 7s linear infinite}
+  @keyframes hudBorder{to{background-position:300% 0}}
+  .oracle-drop-head{position:relative;display:flex;align-items:center;gap:8px;width:100%;background:linear-gradient(90deg,rgba(34,211,238,.13),transparent 65%);border:0;border-bottom:1px solid rgba(103,210,255,.18);color:#eaf6ff;font:inherit;padding:12px 14px;cursor:pointer;text-align:left}
+  .oracle-drop-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a5f3fc;text-shadow:0 0 14px rgba(34,211,238,.45)}
+  .oracle-drop-head > span:last-child{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;opacity:.85}
+  .hud-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#22d3ee;box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.6);animation:hudPulse 1.6s ease-in-out infinite}
+  @keyframes hudPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
+  .oracle-drop-body{position:relative;display:flex;flex-direction:column;max-height:50vh;overflow:auto}
+  .inj-sport{border-top:1px solid rgba(103,210,255,.1)}
+  .inj-sport:nth-child(1){border-top:0}
+  .inj-sport-head{display:flex;align-items:center;gap:9px;width:100%;background:none;border:0;color:#eaf6ff;font:inherit;padding:10px 14px;cursor:pointer}
+  .inj-sport-head:active{background:rgba(34,211,238,.09)}
+  .inj-sport-emoji{font-size:15px;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
+  .inj-sport-name{font-weight:900;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
+  .inj-sport-n{margin-left:auto;font-size:10px;font-weight:900;color:#67e8f9;border:1px solid rgba(103,210,255,.35);border-radius:999px;padding:1px 8px;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(34,211,238,.18)}
+  .inj-sport-arrow{color:#67e8f9;font-size:10px;transition:transform .22s ease}
+  .inj-sport.on .inj-sport-arrow{transform:rotate(180deg)}
+  .inj-sport-body{padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px}
+  .inj-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(10,16,32,.2));border:1px solid rgba(103,210,255,.11)}
+  .inj-ava{width:30px;height:30px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:10px;color:#cfe8ff;background:radial-gradient(circle at 30% 25%,#1e3a5f,#0b1220);box-shadow:0 0 0 1.5px rgba(103,210,255,.35),0 0 10px rgba(34,211,238,.22);overflow:hidden}
+  .inj-ava img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+  .inj-main{min-width:0;flex:1}
+  .inj-name{display:block;font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inj-team{display:flex;align-items:center;gap:4px;font-size:9.5px;color:#8ea6c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .inj-logo{width:14px;height:14px;object-fit:contain;flex:0 0 auto}
+  .inj-row .pill{flex:0 0 auto;font-size:9px;padding:2px 8px}
   .oracle-card b{font-size:13px}
   .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
   .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
@@ -1861,7 +1887,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 284; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 285; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2167,7 +2193,12 @@ function seasonInfo(key){
 /* List players with active injury entries for a sport. */
 
 /* List players with active injury entries for a sport. */
+function ensureInjuryCache(k){
+  if (injuriesBySport[k]) return;
+  try{ const c = JSON.parse(localStorage.getItem("propsInjuries.v1." + k) || "null"); if (c && c.data){ injuriesBySport[k] = c.data; injuriesTs[k] = c.ts || 0; } }catch(e){}
+}
 function injuryReportList(k){
+  ensureInjuryCache(k);
   const map = (injuriesBySport[k] || {});
   const best = new Map();
   for (const nm in map){
@@ -2176,11 +2207,33 @@ function injuryReportList(k){
       if (!it || !it.cls) continue;
       const ck = canonPlayerName(nm);
       if (!ck) continue;
+      const cand = { name: nm, team: it.team || "", cls: it.cls, status: it.status || "", detail: it.detail || "", head: it.head || "", teamLogo: it.teamLogo || "", teamAbbr: it.teamAbbr || "", teamId: it.teamId || "" };
       const prev = best.get(ck);
-      if (!prev || String(nm).length > String(prev.name).length) best.set(ck, { name: nm, team: it.team || "", cls: it.cls, status: it.status || "", detail: it.detail || "" });
+      if (!prev || (cand.head && !prev.head) || (!!cand.head === !!prev.head && String(nm).length > String(prev.name).length)) best.set(ck, cand);
     }
   }
   return [...best.values()].sort((a, b) => (a.cls === "out" ? 0 : 1) - (b.cls === "out" ? 0 : 1) || a.name.localeCompare(b.name));
+}
+/* Every sport that has injury data, grouped for the Oracle HUD. */
+function injurySportsReport(){
+  const keys = ORDER.slice();
+  for (const k in SPORTS) if (!keys.includes(k)) keys.push(k);
+  const out = [];
+  for (const k of keys){
+    if (!SPORTS[k]) continue;
+    const list = injuryReportList(k);
+    if (list.length) out.push({ key: k, label: SPORTS[k].label || k.toUpperCase(), emoji: SPORTS[k].emoji || "🩹", cfg: SPORTS[k], list });
+  }
+  out.sort((a, b) => (a.key === cur ? -1 : b.key === cur ? 1 : b.list.length - a.list.length) || a.label.localeCompare(b.label));
+  return out;
+}
+function injuryHeadFor(name, head){
+  if (head) return head;
+  try{
+    const n = normName(name);
+    const row = (rowsCache || []).find(r => normName(r.name) === n && r.headshot);
+    return row ? row.headshot : "";
+  }catch(e){ return ""; }
 }
 function renderInjuryAlerts(k){
   const el = $("offInjuries");
@@ -5081,7 +5134,11 @@ async function fetchInjuries(key, force){
         const rec = classifyInjury(inj);
         if (!rec || !injuryFresh(inj)) continue;
         const ath = inj.athlete || {};
-        const entry = { ...rec, team: team.displayName || "" };
+        const athTeam = ath.team || team;
+        const logos = athTeam.logos || team.logos || [];
+        const logo = ((logos.find(l => (l.rel || []).includes("default")) || logos[0]) || {}).href || "";
+        const head = (ath.headshot && ath.headshot.href) ? ath.headshot.href : (typeof ath.headshot === "string" ? ath.headshot : "");
+        const entry = { ...rec, team: team.displayName || athTeam.displayName || "", teamAbbr: athTeam.abbreviation || team.abbreviation || "", teamId: String(athTeam.id || team.id || ""), teamLogo: logo, head, athleteId: String(ath.id || "") };
         const addKey = (nm) => {
           const k = normName(nm || "");
           if (!k) return;
@@ -5707,7 +5764,7 @@ function congoBeep(freq, dur, type){
 }
 let _oracleSec = "ask";
 const _oracleLog = [];
-let _injuryOpen = false;
+let _injuryOpen = false, _injurySportOpen = null;
 function openOracle(){ renderOracle(); }
 function oracleSetSec(sec){
   _oracleSec = sec || "ask";
@@ -5788,19 +5845,48 @@ function oracleAnswer(q){
   }
   return ["I can answer about players, medians, form, injuries, trades, cards and simulations in " + (cfg.label || cur) + ". Try: \"hot players\", \"injuries\", \"Ja Morant\", or use Simulate for probabilities."];
 }
+function prefetchInjurySports(){
+  const missing = ORDER.filter(k => SPORTS[k] && SPORTS[k].path && k !== cur && !injuriesBySport[k]);
+  if (!missing.length) return;
+  pool(missing, 2, async k => { try{ await fetchInjuries(k, false); }catch(e){} })
+    .then(() => { if (_injuryOpen) renderOracleAsk(); })
+    .catch(() => {});
+}
+function injuryRowHTML(x, cfg){
+  const head = injuryHeadFor(x.name, x.head);
+  const initials = String(x.name || "?").split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase();
+  const logo = x.teamLogo || teamLogoURL(cfg, x.teamAbbr, x.teamId);
+  const detail = [(x.status && x.status.toLowerCase() !== (x.cls === "out" ? "out" : "questionable")) ? x.status : "", x.detail].filter(Boolean).join(" · ");
+  return `<div class="inj-row">
+    <span class="inj-ava">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(initials)}</span>
+    <span class="inj-main"><span class="inj-name">${esc(x.name)}</span><span class="inj-team">${logo ? `<img class="inj-logo" src="${esc(logo)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(x.team || "")}${detail ? " · " + esc(detail) : ""}</span></span>
+    <span class="pill ${x.cls === "out" ? "inj-out" : "inj-gtd"}">${x.cls === "out" ? "🚑 OUT" : "🟡 GTD"}</span>
+  </div>`;
+}
 function renderOracleAsk(){
   const el = document.getElementById("oracleAsk");
   if (!el) return;
+  const typed = ((document.getElementById("oracleQ") || {}).value) || "";
   const insights = oracleInsights();
-  const injList = injuryReportList(cur);
+  const injSports = injurySportsReport();
+  const injTotal = injSports.reduce((n, s) => n + s.list.length, 0);
+  if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
   el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}
     <div class="oracle-card oracle-drop">
-      <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><b>🩹 Injury report · ${injList.length}</b><span>${_injuryOpen ? "▴ tap to close" : "▾ tap to open"}</span></button>
-      ${_injuryOpen ? `<div class="oracle-drop-body">${injList.map(x => `<div class="oracle-drop-line"><span class="pill ${x.cls === "out" ? "inj-out" : "inj-gtd"}">${x.cls === "out" ? "🚑 OUT" : "🟡 GTD"}</span> <b>${esc(x.name)}</b>${x.status && x.status.toLowerCase() !== (x.cls === "out" ? "out" : "questionable") ? ` <span class="small" style="margin-left:0">${esc(x.status)}</span>` : ""} <span class="small">${esc([x.team, x.detail].filter(Boolean).join(" · "))}</span></div>`).join("") || `<div class="small">No injuries reported right now.</div>`}</div>` : ""}
+      <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
+      ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(s => {
+        const on = !!_injurySportOpen[s.key];
+        return `<div class="inj-sport${on ? " on" : ""}">
+          <button type="button" class="inj-sport-head" data-injury-sport="${esc(s.key)}"><span class="inj-sport-emoji">${s.emoji}</span><span class="inj-sport-name">${esc(s.label)}</span><span class="inj-sport-n">${s.list.length}</span><span class="inj-sport-arrow">▾</span></button>
+          ${on ? `<div class="inj-sport-body">${s.list.map(x => injuryRowHTML(x, s.cfg)).join("")}</div>` : ""}
+        </div>`;
+      }).join("") || `<div class="small" style="padding:12px 14px">No injuries reported right now.</div>`}</div>` : ""}
     </div>
   </div>
     <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask the Oracle… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>`;
+  const q = document.getElementById("oracleQ");
+  if (q && typed) q.value = typed;
 }
 function oracleAskNow(){
   const inp = document.getElementById("oracleQ");
@@ -6220,7 +6306,9 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
-    if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; renderOracleAsk(); return; }
+    if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; if (_injuryOpen) prefetchInjurySports(); renderOracleAsk(); return; }
+    const isp = t.closest("[data-injury-sport]");
+    if (isp){ _injurySportOpen = _injurySportOpen || {}; const k = isp.dataset.injurySport; _injurySportOpen[k] = !_injurySportOpen[k]; renderOracleAsk(); return; }
     const go = t.closest("[data-oracle-go]");
     if (go){
       const what = go.dataset.oracleGo;

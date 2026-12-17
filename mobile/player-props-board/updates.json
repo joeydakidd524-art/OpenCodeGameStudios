@@ -1,8 +1,8 @@
 {
-  "build": 284,
-  "version": "2.10",
+  "build": 285,
+  "version": "2.11",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 284: the splash/loading screen no longer shows a scrollbar (page is scroll-locked until the splash hides).",
-  "sha256": "79394ebd64680c43c97165851c19f04a4d3e7713e2fee8bdd77ce407d63c7f03",
-  "sig": "kiphKRlH4QzWp6ycXaimQ7M8Larq+LVYzA6dBOiBM2rwslcdVV+2X0fYzi+f/8Rz2dAI7Dm3l7YCal0HkyOj5w=="
+  "notes": "Build 285: futuristic multi-sport injury HUD with player headshots and team logos, grouped per sport in collapsible sections.",
+  "sha256": "26f31aff97fc829f78a97dd9d71a4d88b41cf9994477a592d8b077a72d4d590a",
+  "sig": "8h2BwmtFBF7I34304AgPYcqRMYek8ah4Jw2piEiJOpgRVAxiJD+Rk3ZR/0p9HGFI+qoNlsd19ItVZloJ0rLS3A=="
 }
