@@ -342,12 +342,12 @@ public class MainActivity extends BridgeActivity {
         }catch(Exception ignored){}
     }
 
-    @Override protected void onPause() {
+    @Override public void onPause() {
         try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onPause(); getBridge().getWebView().pauseTimers(); } }catch(Throwable ignored){}
         super.onPause();
     }
 
-    @Override protected void onResume() {
+    @Override public void onResume() {
         super.onResume();
         try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onResume(); getBridge().getWebView().resumeTimers(); } }catch(Throwable ignored){}
     }
