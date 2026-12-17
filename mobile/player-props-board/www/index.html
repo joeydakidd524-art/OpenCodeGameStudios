@@ -3668,7 +3668,7 @@ document.getElementById("gameTicker")?.addEventListener("click", (e) => {
   const el = e.target.closest && e.target.closest("[data-hl]");
   if (el) openHighlight(el.dataset.hl);
 });
-async function openPlayerDetail(name){
+async function openPlayerDetail(name, oppCtx){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
   if (!sheet || !body || !name) return;
@@ -3694,7 +3694,7 @@ async function openPlayerDetail(name){
   const inj = base ? base.injury : injuryFor({ name, team: teamName }, teamName);
   const face = headshot ? `<img class="pd-face" src="${esc(headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pd-initials">${esc((name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
   const headerHtml = `<div class="pd-head">${face}<div style="min-width:0"><div style="font-size:23px;font-weight:900;line-height:1.15">${esc(name)}</div><div class="small" style="margin-top:3px">${esc(teamName)}</div>${inj ? `<div style="margin-top:6px">${injuryPillHTML({ injury: inj })}</div>` : ""}</div></div>`;
-  const ng = base ? base.nextGame : null;
+  const ng = (base ? base.nextGame : null) || (oppCtx && oppCtx.opp ? { opp: oppCtx.opp, oppId: oppCtx.oppId || "", date: oppCtx.date || "" } : null);
   const histRec = pid && vsHistBySport[cur] ? vsHistBySport[cur][pid] : null;
   let PAIR_IDX = {};
   try{ PAIR_IDX = buildPairFlagIndex(); }catch(e){}
@@ -3774,7 +3774,7 @@ async function openPlayerDetail(name){
     if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
     enrichVsHistory(cur, cfg, vsHistBySport[cur], null).then(() => {
       window.__pdRefreshing = false;
-      if (!sheet.classList.contains("hidden")) openPlayerDetail(name);
+      if (!sheet.classList.contains("hidden")) openPlayerDetail(name, oppCtx);
     }).catch(() => { window.__pdRefreshing = false; });
   }
 }
@@ -3834,7 +3834,9 @@ async function openGamePreview(g){
         if (!list.length) return "";
         return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map((pl, pi) => {
           const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
-          return `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(pl.name)}"><span class="gp-rank">#${pi + 1}</span><span class="gp-pname">${esc(pl.name)}</span><span class="gp-chips">${chips}</span></button>`;
+          const gpOppName = normName(teamName) === normName(g.awayName) ? g.homeName : g.awayName;
+          const gpOppId = normName(teamName) === normName(g.awayName) ? g.homeId : g.awayId;
+          return `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(pl.name)}" data-preview-opp="${esc(gpOppName || "")}" data-preview-oppid="${esc(gpOppId || "")}"><span class="gp-rank">#${pi + 1}</span><span class="gp-pname">${esc(pl.name)}</span><span class="gp-chips">${chips}</span></button>`;
         }).join("");
       };
       const inner = teamBlock(g.awayName) + teamBlock(g.homeName);
@@ -3878,7 +3880,9 @@ async function openGamePreview(g){
       if (leaders.length < 3) collect(mm => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary; });
       const top = leaders.sort((a,b) => b.ratio - a.ratio).slice(0, 5);
       if (!top.length) return "";
-      return `<div class="gp-sec-title">${esc(teamName)}</div>` + top.map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.row.name)}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.row.name)}</span><span class="gp-chips"><span class="gp-chip gp-chip-best">🏆 ${esc(x.label)} ${x.med % 1 ? x.med.toFixed(1) : x.med} vs opp</span></span></button>`).join("");
+      const oppName = normName(teamName) === normName(g.awayName) ? g.homeName : g.awayName;
+      const oppId = normName(teamName) === normName(g.awayName) ? g.homeId : g.awayId;
+      return `<div class="gp-sec-title">${esc(teamName)}</div>` + top.map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.row.name)}" data-preview-opp="${esc(oppName || "")}" data-preview-oppid="${esc(oppId || "")}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.row.name)}</span><span class="gp-chips"><span class="gp-chip gp-chip-best">🏆 ${esc(x.label)} ${x.med % 1 ? x.med.toFixed(1) : x.med} vs opp</span></span></button>`).join("");
     };
     const inner2 = side(g.awayName) + side(g.homeName);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
@@ -9475,7 +9479,7 @@ try{ document.getElementById("profPrivacy")?.addEventListener("click", () => ope
 try{ document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow()); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("gamePreviewBody")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-preview-player]");
-  if (b) openPlayerDetail(b.dataset.previewPlayer);
+  if (b) openPlayerDetail(b.dataset.previewPlayer, { opp: b.dataset.previewOpp || "", oppId: b.dataset.previewOppId || "" });
   const u = e.target.closest && e.target.closest("[data-gp-url]");
   if (u && u.dataset.gpUrl) openInAppBrowser(u.dataset.gpUrl);
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
