@@ -1,8 +1,8 @@
 {
-  "build": 281,
-  "version": "2.7",
+  "build": 282,
+  "version": "2.8",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 281: the injury report counts unique players (no more duplicated names or inflated totals), matches injuries to the right team, and refreshes the Oracle and offseason views automatically.",
-  "sha256": "e95b56267dfc805feed8a4bfe6f23e6450235cd4dc15002059d40ee9c346a1ea",
-  "sig": "Y2COUGVgVWRKEaDE/XzbHtt2Udii8OSGRmIKdeMhoEnjCSiG2l+77S77lBpEbxF1kVurDYic/VXwavZJvyszFA=="
+  "notes": "Build 282: packs create pending cards of any tier, and each card mints to you when its player clears the median in a live game. Legacy live tickets convert automatically.",
+  "sha256": "ee5c54732bf097a74f87878772a6aeec8d46207317a598795a41e4a4edf4bde3",
+  "sig": "ldJLlsyfhm8kn6NSKTVyzSZKndtYTSTyOumU4V0ELOcb489HMziS9BmxtcrIzoyKrOkfNhcm9TzGWBqJ38an1A=="
 }

@@ -1843,7 +1843,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 281; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 282; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3002,6 +3002,9 @@ async function pollGameTicker(){
     if (!_gameRoom || _gameRoom.id !== g.id) return;
     const players = parseBoxscore(s, { date: g.date, id: g.id }, cfg);
     const seedPoll = !_tickerSeeded;
+    /* Pending pack cards mint the moment their player clears the median -
+       independent of new-event detection, so a late join still completes them. */
+    try{ checkPendingMints(g, players); }catch(e){}
     const hist = (g.hist && g.hist.byPlayer) || {};
     const fresh = [];
     for (const pl of players){
@@ -3755,17 +3758,6 @@ function offerCardClaim(g, type, data){
   if (_claims.some(c => c.cid === cid)) return;
   try{ if (loadCards().some(c => c.id === cid)) return; }catch(e){}
   const rar = type === "stat" ? (_RAR_MIGRATE[data.kind] || "common") : (data.rar || "rare");
-  /* A live ticket guarantees the moment: it is minted right away, no countdown. */
-  const usedTicket = takeLiveTicket(rar);
-  if (usedTicket){
-    const t = { uk: "tk" + (++_claimSeq), cid, g, type, data, rar, ticket: usedTicket, label: claimLabelOf(type, data) };
-    mintClaim(t);
-    congoHaptic([20, 40, 20]); congoBeep(1040, 0.14, "triangle");
-    showToast("🎟️ " + ((CARD_RARITY[usedTicket] || CARD_RARITY.common).label) + " live ticket used · " + t.label);
-    announceClaim(t);
-    renderGameTicker();
-    return;
-  }
   _claims.unshift({ uk: "cl" + (++_claimSeq), cid, g, type, data, rar, label: claimLabelOf(type, data), expires: Date.now() + CLAIM_WINDOW_MS, claimed: false, expired: false });
   while (_claims.length > 8) _claims.pop();
   ensureClaimTimer();
@@ -5874,6 +5866,7 @@ function renderOracleVault(){
     return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0}</div>
       <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
   }).join("");
+  migrateTicketsToPending();
   const pk = loadPacks();
   const eng = packEngine();
   const world = seasonSkinOf(currentSeasonTag());
@@ -5884,12 +5877,14 @@ function renderOracleVault(){
     <div class="vault-pack">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="pack-emoji">🎁</div>
-        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div><div class="small" style="opacity:.8;line-height:1.4">🎟️ Live tickets: ${ticketsSummary() || "none"}</div></div>
+        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div><div class="small" style="opacity:.8;line-height:1.4">⏳ Pending mints: ${(pk.pending || []).length} · each mints when its player clears the median live</div>${Object.keys(pk.tickets || {}).some(k => Math.max(0, Math.floor(Number(pk.tickets[k]) || 0)) > 0) ? `<div class="small" style="opacity:.6;line-height:1.4">🎟️ Legacy tickets convert to pending cards once the board loads.</div>` : ""}</div>
         <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
       </div>
       <div class="small" style="margin-top:8px;opacity:.7;line-height:1.5">🎲 Progressive odds · luck ${eng.luck}/${PACK_LUCK_MAX} · legendary guarantee in ${Math.max(0, PACK_PITY.legendary - eng.pityLegend)} cards</div>
       ${packRevealHTML()}
     </div>
+    <div class="profile-sec-title" style="margin-top:18px">⏳ Pending mints (${(pk.pending || []).length})</div>
+    <div class="cards-grid" style="margin-top:12px">${(pk.pending || []).slice(0, 30).map(p => `<div class="vault-card-wrap"><div class="vault-card">${pendingCardHTML(p)}</div></div>`).join("") || `<div class="small" style="opacity:.75;line-height:1.45">No pending cards - open a pack, then watch a live game: each card mints when its player clears the median.</div>`}</div>
     <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
     ${sets.length ? sets.map(s => `<div class="vault-set"><div class="vault-set-name">${esc(s.label)}</div><div class="vault-set-bar"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div class="vault-set-n">${s.have}/${s.need}</div></div>`).join("") : `<div class="small" style="margin-top:6px;opacity:.75">Collect more cards to form sets.</div>`}
     <div class="profile-sec-title" style="margin-top:18px">⇪ Trade-up</div>
@@ -5935,8 +5930,8 @@ const SEASON_WORLDS = {
 function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
 function loadPacks(){
-  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0, engine: (d.engine && typeof d.engine === "object") ? d.engine : {}, tickets: (d.tickets && typeof d.tickets === "object") ? d.tickets : {} }; }catch(e){}
-  return { tokens: 0, opened: 0, lastEarn: 0, engine: {}, tickets: {} };
+  try{ const d = JSON.parse(localStorage.getItem("pb_packs_v1") || "null"); if (d && typeof d === "object") return { tokens: Math.max(0, Math.floor(Number(d.tokens) || 0)), opened: Math.max(0, Number(d.opened) || 0), lastEarn: Number(d.lastEarn) || 0, engine: (d.engine && typeof d.engine === "object") ? d.engine : {}, pending: Array.isArray(d.pending) ? d.pending.filter(Boolean) : [], tickets: (d.tickets && typeof d.tickets === "object") ? d.tickets : {} }; }catch(e){}
+  return { tokens: 0, opened: 0, lastEarn: 0, engine: {}, pending: [], tickets: {} };
 }
 function savePacks(d){ try{ lsSetWithEviction("pb_packs_v1", JSON.stringify(d)); }catch(e){} }
 function grantPackToken(why){
@@ -6003,42 +5998,117 @@ function packRarityRoll(slot){
   savePackEngine(e);
   return rar;
 }
-/* Live tickets: a pack no longer mints player cards from upcoming matchups.
-   It grants tickets that auto-claim the next moment at or above their tier
-   while you are in a live room - every card still comes from a real play. */
-function grantLiveTicket(tier, n){
-  const d = loadPacks(); d.tickets = d.tickets || {};
-  d.tickets[tier] = Math.max(0, Math.floor(Number(d.tickets[tier]) || 0)) + (n || 1);
+/* --- Pending mints: packs create real cards in waiting ---
+   A pack pull is a full card of any tier, but it is minted to you only when
+   its player clears the card's median during a live game you are watching. */
+const PENDING_CAP = 60;
+function pendingList(){ const d = loadPacks(); return Array.isArray(d.pending) ? d.pending.filter(Boolean) : []; }
+function savePending(list){
+  const d = loadPacks();
+  d.pending = list.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, PENDING_CAP);
   savePacks(d);
 }
-function takeLiveTicket(maxRar){
-  const cap = Math.max(0, PACK_RAR_ORDER.indexOf(maxRar));
-  const d = loadPacks(); d.tickets = d.tickets || {};
-  for (let i = cap; i >= 0; i--){
-    const k = PACK_RAR_ORDER[i];
-    const n = Math.max(0, Math.floor(Number(d.tickets[k]) || 0));
-    if (n > 0){ d.tickets[k] = n - 1; savePacks(d); return k; }
-  }
-  return "";
+function pendingKey(p){ return String((p && p.playerId) || "") + "|" + String((p && p.market) || ""); }
+function makePendingCard(tier, used){
+  const cfg = SPORTS[cur] || {};
+  const markets = tickerMarkets(cfg);
+  if (!markets.length) return null;
+  const pool = (rowsCache || []).filter(r => r && r.id && markets.some(m => m.key === r.market) && (r.medianLine != null || r.vsOppLine != null));
+  if (!pool.length) return null;
+  const fresh = used ? pool.filter(r => !used.has(String(r.id) + "|" + String(r.market))) : pool;
+  const pick = (fresh.length ? fresh : pool)[Math.floor(Math.random() * (fresh.length ? fresh.length : pool.length))];
+  const median = pick.medianLine != null ? Number(pick.medianLine) : Number(pick.vsOppLine);
+  if (!isFinite(median)) return null;
+  return {
+    id: "pend|" + Date.now().toString(36) + "|" + Math.random().toString(36).slice(2, 8),
+    ts: Date.now(), tier: PACK_RAR_ORDER.includes(tier) ? tier : "common",
+    sport: cur, playerId: String(pick.id || ""), playerName: pick.name || "Player",
+    head: pick.headshot || "", team: pick.team || "",
+    market: pick.market || "", marketLabel: pick.marketLabel || pick.market || "Prop",
+    median, opp: ((pick.nextGame || {}).opp) || "",
+    game: pick.nextGame ? { home: pick.nextGame.opp || "", away: pick.team || "", date: pick.nextGame.date || "" } : {},
+    season: currentSeasonTag() || undefined
+  };
 }
-function ticketsSummary(){
-  const t = loadPacks().tickets || {};
-  return PACK_RAR_ORDER.filter(k => Math.max(0, Math.floor(Number(t[k]) || 0)) > 0)
-    .map(k => { const R = CARD_RARITY[k] || CARD_RARITY.common; return Math.max(0, Math.floor(Number(t[k]) || 0)) + " " + R.label.toLowerCase(); })
-    .join(" · ");
+/* Old builds handed out live tickets - convert them into pending cards. */
+function migrateTicketsToPending(){
+  const d = loadPacks();
+  const t = d.tickets || {};
+  const tiers = [];
+  PACK_RAR_ORDER.forEach(k => { for (let i = 0, n = Math.max(0, Math.floor(Number(t[k]) || 0)); i < n; i++) tiers.push(k); });
+  if (!tiers.length || !rowsCache.length) return;
+  const list = Array.isArray(d.pending) ? d.pending.slice() : [];
+  const used = new Set(list.map(pendingKey));
+  tiers.forEach(tier => { const p = makePendingCard(tier, used); if (p){ used.add(pendingKey(p)); list.push(p); } });
+  d.pending = list.slice(0, PENDING_CAP);
+  d.tickets = {};
+  savePacks(d);
+}
+function pendingCardHTML(p){
+  const R = CARD_RARITY[p.tier] || CARD_RARITY.common;
+  const last = String(p.playerName || "").split(" ").slice(-1)[0];
+  return `<div class="mcard" style="border-color:${R.color}55">
+    <span class="mcard-ed" style="color:${R.color}">⏳ PENDING</span>
+    <div class="mcard-top">${p.head ? `<img class="mcard-face" src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
+      <div style="min-width:0"><div class="mcard-name">${esc(p.playerName)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
+    <div class="mcard-sub">${esc(p.marketLabel)} · must clear ${esc(String(p.median))}</div>
+    <div class="mcard-game">${esc((p.game || {}).away || "")} @ ${esc((p.game || {}).home || "")} · ${esc(fmtDate(((p.game || {}).date) || p.ts))}</div>
+    <div class="mcard-wit">mints when ${esc(last || "he")} clears ${esc(String(p.median))} in a live game</div>
+  </div>`;
+}
+function mintPendingCard(g, p, pl, value){
+  const cid = "pm|" + p.id;
+  const cards = loadCards();
+  if (cards.some(c => c.id === cid)) return true;
+  const rar = PACK_RAR_ORDER.includes(p.tier) ? p.tier : "common";
+  const card = { id: cid, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: p.playerId, playerName: p.playerName || pl.name || "Player", head: p.head || pl.headshot || "", market: p.market, marketLabel: p.marketLabel || "Prop", value, median: Number(p.median), game: { home: (g.home || {}).abbr || "", away: (g.away || {}).abbr || "", date: g.date || "" }, witness: witnessName(), kind: "live", rar, edition: editionSizeFor(cid, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined, snap: { text: "Cleared median " + p.median + " · now " + value, clock: "", period: "" } };
+  cards.unshift(card);
+  saveCards(capCards(cards));
+  updateCardsCount();
+  try{ publishCardClaim(cid, rar); }catch(e){}
+  try{ announceClaim({ uk: "pm" + p.id, rar, label: card.playerName + " · " + card.marketLabel + " cleared " + card.median }); }catch(e){}
+  congoHaptic([30, 60, 30]); congoBeep(1040, 0.16, "triangle");
+  showToast("🏆 Live mint · " + ((CARD_RARITY[rar] || {}).label || rar) + " card: " + card.playerName);
+  _tickerEvents.unshift("🏆 <b>" + esc(card.playerName) + "</b> minted a " + esc((CARD_RARITY[rar] || {}).label || rar) + " card · cleared " + esc(String(card.median)));
+  _tickerEvents = _tickerEvents.slice(0, 30);
+  renderGameTicker();
+  return true;
+}
+function checkPendingMints(g, players){
+  if (!g || !Array.isArray(players) || !players.length) return;
+  const pend = pendingList();
+  if (!pend.length) return;
+  const cfg = SPORTS[g.sport] || {};
+  const keep = [];
+  let changed = false;
+  for (const p of pend){
+    if (p.sport && p.sport !== g.sport){ keep.push(p); continue; }
+    const pl = players.find(x => String(x.id) === String(p.playerId)) || players.find(x => normName(x.name || "") === normName(p.playerName || ""));
+    if (!pl){ keep.push(p); continue; }
+    const mk = (cfg.markets || []).find(m => m.key === p.market);
+    const v = (mk && typeof mk.get === "function") ? mk.get(pl.stats) : null;
+    if (v == null || !(Number(v) >= Number(p.median))){ keep.push(p); continue; }
+    if (mintPendingCard(g, p, pl, Number(v))) changed = true;
+    else keep.push(p);
+  }
+  if (changed) savePending(keep);
 }
 let _lastPack = [];
 function openPack(){
+  migrateTicketsToPending();
   const d = loadPacks();
   if (d.tokens < 1){ showToast("No pack tokens yet - stay in a live room to earn one"); return; }
+  if (!rowsCache.length){ showToast("Load the board first - a pending card needs a player and a median"); return; }
   d.tokens -= 1; d.opened += 1; savePacks(d);
-  const tickets = [];
+  const pulled = [];
+  const used = new Set((d.pending || []).map(pendingKey));
   for (let i = 0; i < PACK_SIZE; i++){
     const tier = packRarityRoll(i);
-    grantLiveTicket(tier);
-    tickets.push(tier);
+    const p = makePendingCard(tier, used);
+    if (p){ used.add(pendingKey(p)); pulled.push(p); }
   }
-  _lastPack = tickets;
+  savePending((d.pending || []).concat(pulled));
+  _lastPack = pulled;
   congoHaptic([15, 50, 15]); congoBeep(660, 0.1);
   setTimeout(() => congoBeep(880, 0.12), 130);
   setTimeout(() => congoBeep(1100, 0.16), 260);
@@ -6095,10 +6165,10 @@ function checkSets(){
 }
 function packRevealHTML(){
   if (!_lastPack.length) return "";
-  return `<div class="pack-reveal">${_lastPack.map((tier, i) => {
-    const R = CARD_RARITY[tier] || CARD_RARITY.common;
-    return `<div class="pack-flip" style="animation-delay:${i * 140}ms"><div class="vault-pack" style="margin:0;border-color:${R.color}55"><div style="font-weight:900;color:${R.color}">🎟️ ${R.icon} ${R.label} live ticket</div><div class="small" style="opacity:.75;margin-top:4px;line-height:1.4">Guarantees the next ${tier === "common" ? "" : R.label.toLowerCase() + "+ "}moment in a live room.</div></div></div>`;
-  }).join("")}</div>`;
+  const live = new Set(pendingList().map(x => x.id));
+  const shown = _lastPack.filter(p => live.has(p.id));
+  if (!shown.length) return "";
+  return `<div class="pack-reveal">${shown.map((p, i) => `<div class="pack-flip" style="animation-delay:${i * 140}ms">${pendingCardHTML(p)}</div>`).join("")}</div>`;
 }
 
 /* --- Oracle wiring --- */
