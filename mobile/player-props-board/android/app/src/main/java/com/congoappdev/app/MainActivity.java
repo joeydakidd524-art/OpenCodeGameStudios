@@ -342,6 +342,16 @@ public class MainActivity extends BridgeActivity {
         }catch(Exception ignored){}
     }
 
+    @Override protected void onPause() {
+        try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onPause(); getBridge().getWebView().pauseTimers(); } }catch(Throwable ignored){}
+        super.onPause();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        try{ if (getBridge() != null && getBridge().getWebView() != null) { getBridge().getWebView().onResume(); getBridge().getWebView().resumeTimers(); } }catch(Throwable ignored){}
+    }
+
     @Override public void onBackPressed() {
         if (miniRoot != null && miniRoot.getParent() != null){
             if (miniExpanded) toggleMiniExpand(); else hideMiniStream();

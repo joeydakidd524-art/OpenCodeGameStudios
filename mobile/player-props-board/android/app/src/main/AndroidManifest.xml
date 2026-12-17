@@ -34,6 +34,7 @@
         <activity
             android:name=".ArticleActivity"
             android:exported="false"
+            android:theme="@style/AppTheme.NoActionBar"
             android:configChanges="orientation|screenSize|keyboardHidden" />
 
         <activity

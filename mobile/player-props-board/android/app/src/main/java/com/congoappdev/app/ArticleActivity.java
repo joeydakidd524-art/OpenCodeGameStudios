@@ -56,6 +56,9 @@ public class ArticleActivity extends Activity {
     private String desktopUa = null;
     private boolean cfRetried = false;
     private boolean pxResetDone = false;
+    private boolean rendererDead = false;
+    private boolean leftForeground = false;
+    private static long lastRecreate = 0;
     private boolean appWallSwitched = false;
     private boolean geoWallHandled = false;
     private Button modeBtn = null;
@@ -550,7 +553,7 @@ public class ArticleActivity extends Activity {
             }
             @Override public void onPageFinished(WebView v, String u) {
                 if (isBook && !desktopView && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra) || "fanatics".equals(bookIdExtra))) injectMobileViewportFix(v);
-                v.animate().alpha(1f).setDuration(250).start();
+                revealWeb();
                 if (overlayView != null && overlayView.getVisibility() == View.VISIBLE) {
                     overlayView.animate().alpha(0f).setDuration(300).withEndAction(() -> overlayView.setVisibility(View.GONE)).start();
                 }
@@ -649,6 +652,12 @@ public class ArticleActivity extends Activity {
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 android.util.Log.e("PBWEB", "ARTICLE ERR " + r.getUrl() + " " + e.getDescription());
             }
+            @Override public boolean onRenderProcessGone(WebView v, android.webkit.RenderProcessGoneDetail d) {
+                // The renderer was killed (memory pressure, crash). This WebView can
+                // never be reused - remember it and recreate the screen on resume.
+                rendererDead = true;
+                return true;
+            }
         });
         rootCol.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1));
 
@@ -717,6 +726,9 @@ public class ArticleActivity extends Activity {
             try{ requestPermissions(new String[]{android.Manifest.permission.ACCESS_FINE_LOCATION, android.Manifest.permission.ACCESS_COARSE_LOCATION}, GEO_REQUEST); }catch(Exception ignored){}
         }
         web.loadUrl(url);
+        // If the page stalls (slow network, stuck challenge), show it anyway after
+        // 10s instead of leaving an invisible WebView over a blank window.
+        try{ new android.os.Handler(android.os.Looper.getMainLooper()).postDelayed(this::revealWeb, 10000); }catch(Throwable ignored){}
     }
 
     @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
@@ -733,7 +745,39 @@ public class ArticleActivity extends Activity {
         if (web != null && web.canGoBack()) web.goBack(); else super.onBackPressed();
     }
 
+    /** Makes the WebView visible - it starts at alpha 0 so a white window is never shown while loading. */
+    private void revealWeb() {
+        try {
+            if (web == null) return;
+            web.animate().alpha(1f).setDuration(250).start();
+            if (bar != null) bar.setVisibility(View.GONE);
+        } catch (Throwable ignored) {}
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        try {
+            if (web == null) return;
+            web.onResume();
+            web.resumeTimers();
+            if (rendererDead) {
+                rendererDead = false;
+                long now = android.os.SystemClock.elapsedRealtime();
+                if (now - lastRecreate > 15000) { lastRecreate = now; recreate(); return; }
+            }
+            if (leftForeground && web.getAlpha() < 1f) {
+                // Returned from the background with an unfinished load: reload and
+                // never leave the user looking at an invisible page.
+                web.reload();
+                revealWeb();
+            }
+        } catch (Throwable ignored) {}
+        leftForeground = false;
+    }
+
     @Override protected void onPause() {
+        leftForeground = true;
+        try{ if (web != null) { web.onPause(); web.pauseTimers(); } }catch(Throwable ignored){}
         super.onPause();
         try{ android.webkit.CookieManager.getInstance().flush(); }catch(Exception ignored){}
     }
