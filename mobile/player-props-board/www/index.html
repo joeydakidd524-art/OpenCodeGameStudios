@@ -79,6 +79,7 @@ window.hideSplash = function(force){
 };
 setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000);
 
+</script>
 <script>
 function showToast(msg, duration = 5000){
   const el = document.getElementById("cardToast");
@@ -88,7 +89,6 @@ function showToast(msg, duration = 5000){
   el.classList.add("show");
   setTimeout(() => { el.classList.remove("show"); }, duration);
 }
-</script>
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -855,6 +855,8 @@ function showToast(msg, duration = 5000){
   .tk-hl{cursor:pointer}
   .mcard-snap{font-size:10px;line-height:1.4;margin-top:6px;background:rgba(2,6,16,.55);border-radius:8px;padding:6px;font-style:italic}
   .mcard-snapmeta{font-style:normal;opacity:.7;margin-top:3px}
+  .tk-claim{background:rgba(34,211,238,.08);border-radius:8px;padding:3px 6px;margin:2px 0}
+  .claimbtn{padding:0 8px;margin-left:6px;font-size:11px}
   #hlPlayer{position:fixed;inset:0;z-index:1950;background:rgba(2,4,10,.94);display:flex;align-items:center;justify-content:center;padding:16px}
   #hlPlayer.hidden{display:none}
   .hl-box{width:100%;max-width:560px;background:#0b1020;border:1px solid var(--line2);border-radius:16px;padding:12px}
@@ -1314,7 +1316,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 264; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 265; // bump on every remote-content update (kept in sync with updates.json)
 /* Auto-update: fetch manifest; if newer, cache payload locally and reload through the bootstrapper.
    Offline / fetch failure = silently keep running the bundled/cached version. */
 function replaceWithRemote(html){
@@ -2346,7 +2348,9 @@ function renderGameTicker(){
   const el = document.getElementById("gameTicker");
   if (!el) return;
   el.classList.remove("hidden");
-  el.innerHTML = _tickerEvents.length ? _tickerEvents.map(h => `<div class="tk-line">${h}</div>`).join("") : `<div class="small">Waiting for live model events…</div>`;
+  const claims = _claims.map(claimRowHTML).join("");
+  const events = _tickerEvents.map(h => `<div class="tk-line">${h}</div>`).join("");
+  el.innerHTML = claims + events || `<div class="small">Waiting for live model events…</div>`;
 }
 async function startGameTicker(g){
   stopGameTicker();
@@ -2367,6 +2371,7 @@ async function startGameTicker(g){
 function stopGameTicker(){
   if (_tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false; _hlItems = {};
+  clearClaims();
   closeHighlight();
   const el = document.getElementById("gameTicker");
   if (el){ el.classList.add("hidden"); el.innerHTML = ""; }
@@ -2406,7 +2411,7 @@ async function pollGameTicker(){
       }
     }
     if (seedPoll){ _tickerSeeded = true; fresh.sort((a,b) => b.w - a.w); fresh.splice(6); }
-    else { for (const x of fresh) if (x.mint) mintMomentCard(g, x.mint); }
+    else { for (const x of fresh) if (x.mint) offerCardClaim(g, "stat", x.mint); }
     // Highlight clips (dunks, blocks, clutch plays): ESPN publishes them with a thumbnail + mp4 during the game.
     const freshHl = [];
     for (const v of (Array.isArray(s.videos) ? s.videos : [])){
@@ -2422,7 +2427,7 @@ async function pollGameTicker(){
       const item = { id: vid, headline: hl, thumb: typeof v.thumbnail === "string" ? v.thumbnail : "", mp4: ((((v.links || {}).mobile || {}).source) || {}).href || "", label: cls.label, rar: cls.rar };
       _hlItems[vid] = item;
       freshHl.push(item);
-      mintHighlightCard(g, item);
+      offerCardClaim(g, "hl", item);
     }
     const hlHtml = freshHl.map(it => `<div class="tk-line tk-hl" data-hl="${esc(it.id)}">${it.thumb ? `<img class="tk-thumb" src="${esc(it.thumb)}" loading="lazy" onerror="this.remove()">` : "🎬 "}<b>${esc(it.headline)}</b>${it.mp4 ? " ▶" : ""}</div>`);
     // Our own live snapshots: play-by-play moments (dunks, blocks, steals, buzzers) minted the moment we see them.
@@ -2441,7 +2446,7 @@ async function pollGameTicker(){
       const plA = players.find(x => String(x.id) === pidA) || {};
       const item = { id: plid, text: String(pp.text || ""), label: cls.label, rar: cls.rar, athleteId: pidA, playerName: plA.name || "", head: plA.headshot || "", clock: ((pp.clock || {}).displayValue) || "", period: ((pp.period || {}).displayValue) || "", awayScore: pp.awayScore, homeScore: pp.homeScore };
       freshPlays.push(item);
-      mintPlayCard(g, item);
+      offerCardClaim(g, "play", item);
       if (freshPlays.length >= 10) break;
     }
     const playHtml = freshPlays.map(it => `<div class="tk-line">${it.head ? `<img class="tk-face" src="${esc(it.head)}" loading="lazy" onerror="this.remove()">` : "🖼️ "}<b>${esc(it.playerName || "Play")}</b> · ${esc(it.label)}<span class="small"> · ${esc(it.period)}${it.clock ? " " + esc(it.clock) : ""}${it.awayScore != null ? ` · ${it.awayScore}-${it.homeScore}` : ""}</span></div>`);
