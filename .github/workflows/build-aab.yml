@@ -105,6 +105,9 @@ jobs:
           releaseFiles: mobile/player-props-board/android/app/build/outputs/bundle/release/*.aab
           track: internal
           status: completed
+          # Play requires the owner to send the first changes for review from the
+          # Play Console UI; the API can only commit an edit in that mode.
+          changesNotSentForReview: true
 
       - name: Play upload skipped (no service account)
         if: env.HAS_PLAY_KEY != 'true'
