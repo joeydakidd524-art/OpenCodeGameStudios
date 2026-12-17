@@ -1,8 +1,8 @@
 {
-  "build": 267,
+  "build": 268,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 267: Updates are applied on the next launch instead of mid-session, so the app always finishes its startup properly (fixes the 'build ?' footer and skipped init).",
-  "sha256": "b98face915b635852050159b10f8390334e8bd21e091a092d6bf7a5097520acd",
-  "sig": "EP16OPIpGbyv8+r8KUzJ0ZnkdqWg1z/NbNZjBR/WEbyaoBtqlX9XbTX+x3svpvKJmvEgRDX/JMnFbS8oxAgh/w=="
+  "notes": "Build 268: Removes a stray 'x>' artifact under the header caused by a malformed closing tag, and restores proper HTML structure.",
+  "sha256": "05d71e5a9015954a6b06b0c9bdecd6750baae0136288ad13bbd4bc1b301b4145",
+  "sig": "wqCVeVcSh6l1zYRsYldRUjCVt33nGSbLbB3hM8JzEmuHWqEzWjHBDnnunnw4Dk6WFc3sYnifkuRxDJL58xtcgA=="
 }
