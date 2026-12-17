@@ -1340,7 +1340,7 @@ try{
   <div class="profile-sec-title" style="margin-top:18px">✨ Chase wall</div>
   <div id="chaseWall" class="small" style="margin-top:8px;line-height:1.8"></div>
   <div class="cards-note">
-    <b>What are Live Cards?</b> Collectible cards minted from real in-game moments. Join a live game table from Oddsmaker and a card drops in the ticker whenever something happens - a dunk, a block, a steal, a buzzer-beater, or a player crossing his median vs that opponent. A claim button appears with a countdown: tap it before it expires and the card is yours, free, with no purchase. Rarity follows the moment (🔥 Common, 💥 Rare, 🏆 Epic, 👑 Legendary for a triple crown), and rare chase finishes (✨ Gold, 🌈 Holo, 🔥 Fire, ❄️ Ice, 💎 Diamond) can roll on any claim. Limited editions are serialized by the public editions registry, and every card is witnessed by you and stored on this device.
+    <b>What are Live Cards?</b> Collectible cards minted from real in-game moments. Join a live game table from Oddsmaker and a card drops in the ticker whenever something happens - a dunk, a block, a steal, a buzzer-beater, or a player crossing his median vs that opponent. A claim button appears with a countdown: tap it before it expires and the card is yours, free, with no purchase. Rarity follows the moment (🔥 Common, 💥 Rare, 🏆 Epic, 👑 Legendary for a triple crown), and rare chase finishes (✨ Gold, 💠 Holo, 🔥 Fire, ❄️ Ice, 💎 Diamond) can roll on any claim. Limited editions are serialized by the public editions registry, and every card is witnessed by you and stored on this device.
   </div>
 </div>
 <div id="hlPlayer" class="hidden">
@@ -2714,7 +2714,7 @@ const CARD_RARITY = {
 const _RAR_MIGRATE = { cross: "common", double: "rare", high: "epic", legendary: "legendary" };
 const CARD_STYLES = {
   gold: { label: "Gold", icon: "✨", cls: "sty-gold", p: 0.010 },
-  holo: { label: "Holo", icon: "🌈", cls: "sty-holo", p: 0.008 },
+  holo: { label: "Holo", icon: "💠", cls: "sty-holo", p: 0.008 },
   fire: { label: "Fire", icon: "🔥", cls: "sty-fire", p: 0.007 },
   ice: { label: "Ice", icon: "❄️", cls: "sty-ice", p: 0.004 },
   diamond: { label: "Diamond", icon: "💎", cls: "sty-diamond", p: 0.002 }
@@ -2822,7 +2822,7 @@ function renderChaseWall(){
     const S = CARD_STYLES[e.sty] || {};
     const R = CARD_RARITY[e.rar] || CARD_RARITY.common;
     return `<div class="chase-item"><span style="color:${R.color};font-weight:800">${S.icon || "✨"} ${esc(S.label || e.sty)}</span> <span style="opacity:.85">${esc(e.label || R.label)}</span> <span style="opacity:.6">· by ${esc(e.name || "Fan")} · ${timeAgo(e.ts)}</span></div>`;
-  }).join("") : `<div class="small" style="opacity:.7;margin-top:6px">No chase pulls yet - be the first to pull a ✨ Gold, 🌈 Holo, 🔥 Fire, ❄️ Ice or 💎 Diamond card.</div>`;
+  }).join("") : `<div class="small" style="opacity:.7;margin-top:6px">No chase pulls yet - be the first to pull a ✨ Gold, 💠 Holo, 🔥 Fire, ❄️ Ice or 💎 Diamond card.</div>`;
 }
 function editionRegistryHTML(c){
   const reg = editionsData && editionsData.cards && editionsData.cards[c.id];
