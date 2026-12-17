@@ -42,14 +42,19 @@ jobs:
         run: |
           export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
           yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --update >/dev/null 2>&1 || true
-          if sdkmanager "platforms;android-37"; then
-            echo "Android platform 37 installed."
+          SDK_LEVEL=37
+          if sdkmanager "platforms;android-37" "build-tools;37.0.0" >/dev/null 2>&1; then
+            echo "Android SDK 37 installed from the stable channel."
+          elif sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" >/dev/null 2>&1; then
+            echo "Android SDK 37 installed from the preview channel."
           else
-            echo "Android platform 37 not available yet - falling back to 36."
+            echo "Android platform 37 not available - using 36."
+            SDK_LEVEL=36
             sdkmanager "platforms;android-36" "build-tools;36.0.0"
-            sed -i 's/compileSdkVersion = 37/compileSdkVersion = 36/; s/targetSdkVersion = 37/targetSdkVersion = 36/' mobile/player-props-board/android/variables.gradle
           fi
+          sed -i "s/compileSdkVersion = [0-9.]*/compileSdkVersion = $SDK_LEVEL/; s/targetSdkVersion = [0-9.]*/targetSdkVersion = $SDK_LEVEL/" mobile/player-props-board/android/variables.gradle
+          echo "SDK_LEVEL=$SDK_LEVEL" >> "$GITHUB_ENV"
+          grep -E "compileSdkVersion|targetSdkVersion" mobile/player-props-board/android/variables.gradle
 
       - name: Decode upload keystore (if configured)
         env:
@@ -79,10 +84,6 @@ jobs:
           # an empty WebView wrapper.
           npx cap sync android
           test -f android/app/src/main/assets/public/index.html
-          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$PATH"
-          sdkmanager --update >/dev/null 2>&1 || true
-          sdkmanager --channel=3 "platforms;android-37" "build-tools;37.0.0" && sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle || true
-          sed -i 's/compileSdkVersion = 36/compileSdkVersion = 37.2/; s/targetSdkVersion = 36/targetSdkVersion = 37/' android/variables.gradle
           cd android
           cd "$GITHUB_WORKSPACE/mobile/player-props-board/android"
           chmod +x gradlew
