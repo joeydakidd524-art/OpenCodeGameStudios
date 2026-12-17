@@ -1,13 +1,27 @@
 name: Build Android App Bundle (AAB)
 
-# Manual cloud build for owners without a computer: Actions tab > Run workflow,
-# then download the app-release.aab artifact from the finished run.
+# Automatic cloud build: runs on every push to main that touches the Congo app
+# (and on pull requests), then the congo-app-release-aab artifact can be
+# downloaded from the run and uploaded to Play Console.
 # Signing: set repo secrets UPLOAD_KEYSTORE_BASE64, UPLOAD_STORE_PASSWORD,
 # UPLOAD_KEY_PASSWORD (see mobile/player-props-board/docs/CLOUD_AAB_BUILD.md).
 # Without them this produces an UNSIGNED bundle Play will reject.
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'mobile/player-props-board/**'
+      - '.github/workflows/build-aab.yml'
+  pull_request:
+    paths:
+      - 'mobile/player-props-board/**'
+      - '.github/workflows/build-aab.yml'
+
+concurrency:
+  group: build-aab-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
   bundle:
@@ -70,6 +84,8 @@ jobs:
           cd android
           cd "$GITHUB_WORKSPACE/mobile/player-props-board/android"
           chmod +x gradlew
+          sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
+          sed -i "s/versionName \".*\"/versionName \"3.${{ github.run_number }}\"/" app/build.gradle
           ./gradlew bundleRelease
 
       - uses: actions/upload-artifact@v7
