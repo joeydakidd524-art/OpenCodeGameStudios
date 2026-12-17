@@ -36,11 +36,11 @@
   <h2>What leaves your device, and why</h2>
   <div class="card">
     <ul>
-      <li><b>Live chat (worldwide rooms):</b> messages, your chosen username, a random per-device ID used for presence/reactions/blocking, and emoji reactions are sent through a public relay (ntfy.sh) so other CONGO users in the same room can see them in real time. <b>Treat chat as public — never post personal information.</b> Profanity/link/spam content is filtered on-device before sending. Photos shared in chat are resized and screened for inappropriate content on your device before upload; approved photos are stored on the same relay and expire after about 3 hours. Tap ··· on any message to report it or block that user on your device.</li>
+      <li><b>Live chat (worldwide rooms):</b> messages, your chosen username, a random per-device ID used for presence/reactions/blocking, and emoji reactions are sent through a public relay (ntfy.envs.net) so other CONGO users in the same room can see them in real time. <b>Treat chat as public — never post personal information.</b> Profanity/link/spam content is filtered on-device before sending. Photos shared in chat are resized and screened for inappropriate content on your device before upload; approved photos are stored on the same relay and expire after about 3 hours. Tap ··· on any message to report it or block that user on your device.</li>
       <li><b>Sports data:</b> the app fetches public, read-only data from ESPN APIs (scores, schedules, rosters, news, injuries). No personal data is sent; standard HTTPS request metadata (such as IP address) is visible to ESPN as with any web request.</li>
       <li><b>News/live articles and bookmaker sign-in:</b> tapping a story or a bookmaker opens that publisher/bookmaker’s own page inside the app’s built-in browser. Sign-in happens on their page; <b>CONGO never asks for or stores your bookmaker/social passwords, bets, balances, or payment details.</b> Sessions/cookies for those sites are held by the built-in browser on your device.</li>
       <li><b>Location (only inside bookmaker pages):</b> if a bookmaker page requests your location for its legal geo-check, you choose whether to allow it. CONGO itself does not collect or store location.</li>
-      <li><b>Payments (Premium Shop):</b> checkout is handled by our payment provider’s secure hosted page. Card/payment details go to the provider, never to CONGO.</li>
+      <li><b>Payments (Premium Shop, sideload build only):</b> checkout is handled by our payment provider’s secure hosted page. Card/payment details go to the provider, never to CONGO.</li>
       <li><b>Advertising (Play Store build only):</b> the Play build integrates Google AdMob. AdMob may collect and share the advertising ID and ad-interaction/device data as described in <a href="https://policies.google.com/privacy">Google’s policies</a>. The sideload build contains no ad SDK calls. Consent (UMP) is requested where required.</li>
     </ul>
   </div>
@@ -51,7 +51,7 @@
   </ul>
 
   <h2>Children</h2>
-  <p>CONGO is an 18+ stats app (Oddsmaker links to real-money sportsbooks). It is not directed at children.</p>
+  <p>CONGO is an 18+ sports statistics app (it can open licensed sportsbook or prediction-market pages for optional account features in the sideload build). It is not directed at children.</p>
 
   <h2>Contact</h2>
   <p>Questions: contact the app developer via the store listing contact email.</p>

@@ -24,8 +24,8 @@ on your device.
 
 - **Live chat (worldwide rooms):** messages, your chosen username, a random
   per-device ID used for presence/reactions/blocking, and emoji reactions are sent
-  through a public relay (ntfy.sh) so other CONGO users in the same room can see
-  them in real time. **Treat chat as public — never post personal information.**
+  through a public relay (ntfy.envs.net) so other CONGO users in the same room can
+  see them in real time. **Treat chat as public — never post personal information.**
   Profanity/link/spam content is filtered on-device before sending. Photos shared
   in chat are resized and screened for inappropriate content on your device before
   upload; approved photos are stored on the same relay and expire after about 3
@@ -56,8 +56,9 @@ on your device.
 
 ## Children
 
-CONGO is an 18+ stats app (Oddsmaker links to real-money sportsbooks). It is not
-directed at children.
+CONGO is an 18+ sports statistics app (it can open licensed sportsbook or
+prediction-market pages for optional account features in the sideload build).
+It is not directed at children.
 
 ## Contact
 
