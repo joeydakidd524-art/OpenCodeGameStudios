@@ -668,7 +668,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
   .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
   .pd-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-  .pd-val{position:relative;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both}
+  .pd-val{position:relative;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both,pdFloat 3.8s ease-in-out calc(.45s + var(--pd-d,0ms)) infinite}
+  @keyframes pdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
   .pd-val.over{border-color:rgba(52,245,197,.55);background:linear-gradient(160deg,rgba(52,245,197,.20),rgba(34,211,238,.10) 55%,rgba(8,22,28,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 10px rgba(52,245,197,.18)}
   .pd-val.under{border-color:rgba(251,113,133,.55);background:linear-gradient(160deg,rgba(251,113,133,.20),rgba(167,139,250,.10) 55%,rgba(26,10,18,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,113,133,.16)}
   .pd-val.push{border-color:rgba(251,191,36,.55);background:linear-gradient(160deg,rgba(251,191,36,.18),rgba(167,139,250,.08) 55%,rgba(24,18,6,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,191,36,.16)}
@@ -680,7 +681,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-rec .pd-rec-o{color:#34f5c5}
   .pd-rec .pd-rec-u{color:#fb7185}
   .pd-rec .pd-rec-p{color:#fbbf24}
-  @media (prefers-reduced-motion: reduce){ .pd-val{animation:none !important} }
+  .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#a5f3fc;min-width:62px}
+  .pd-line-opp{font-size:11px;font-weight:800;color:#8ea6c8}
+  .pd-line-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:120px}
+  .pd-val-sm{padding:3px 9px;font-size:11.5px;animation:pdPop .3s ease-out both}
+  @media (prefers-reduced-motion: reduce){ .pd-val,.pd-val-sm{animation:none !important} }
 
   /* === FanDuel link card (Games tab) === */
   .fd-card{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:20px;padding:20px 16px;margin-top:18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
@@ -3745,15 +3751,15 @@ async function openPlayerDetail(name, oppCtx){
     for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
     const _bubbles = _disp.map((v, vi) => {
       const cls = v > _M ? " over" : v < _M ? " under" : " push";
-      return `<span class="pd-val${cls}" style="animation-delay:${Math.min(vi * 40, 400)}ms">${esc(String(v))}</span>`;
+      return `<span class="pd-val${cls}" style="--pd-d:${(vi * 120) % 900}ms">${esc(String(v))}</span>`;
     }).join("");
     return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span><span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   // Game-by-game vs the next opponent: cached meetings first, then the full career on demand.
   const canLog = !!(ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && cfg.custom !== "tennis" && cfg.custom !== "cricket");
   const vsLine = gm => {
-    const chips = cfg.markets.map(mm => { const v = gm.vals ? gm.vals[mm.key] : mm.get(gm.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label)} ${v}</span>`; }).join("");
-    return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(gm.date))}</span><span class="gp-chips">${chips}</span></div>`;
+    const chips = cfg.markets.map(mm => { const v = gm.vals ? gm.vals[mm.key] : mm.get(gm.stats); return v == null ? "" : `<span class="pd-val pd-val-sm">${esc(mm.label)} ${esc(String(v))}</span>`; }).join("");
+    return `<div class="pd-line"><span class="pd-line-date">${esc(fmtDate(gm.date))}</span><span class="pd-line-chips">${chips}</span></div>`;
   };
   const vsGamesHtml = (vsList.length || canLog) ? `<div class="profile-sec"><div class="profile-sec-title">🗂️ Game by game vs ${esc(ng ? ng.opp : "opponent")} (<span id="pdCareerN">${vsList.length}</span>)</div><div id="pdCareerList">${vsList.map(vsLine).join("") || `<div class="small">Loading full career…</div>`}</div></div>` : "";
   const byDate = new Map();
@@ -3763,7 +3769,7 @@ async function openPlayerDetail(name, oppCtx){
   if (recent.length){
     formHtml = `<div class="profile-sec"><div class="profile-sec-title">📈 Recent form (last ${recent.length} games)</div>` + recent.map(pl => {
       const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
-      return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(pl.date))} vs ${esc(pl.opp || "")}</span><span class="gp-chips">${chips}</span></div>`;
+      return `<div class="pd-line"><span class="pd-line-date">${esc(fmtDate(pl.date))}</span><span class="pd-line-opp">vs ${esc(pl.opp || "")}</span><span class="pd-line-chips">${chips}</span></div>`;
     }).join("") + `</div>`;
   }
   body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + vsGamesHtml + formHtml;
