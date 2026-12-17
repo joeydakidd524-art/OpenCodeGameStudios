@@ -864,6 +864,7 @@ function showToast(msg, duration = 5000){
   .mcard-sub{font-size:10.5px;opacity:.85;margin-top:3px}
   .mcard-game{font-size:10px;opacity:.7;margin-top:6px}
   .mcard-wit{font-size:9.5px;opacity:.55;margin-top:2px}
+  .mcard-reg{font-size:9.5px;opacity:.8;margin-top:3px;color:#a5f3fc}
   .mcard-thumb{width:100%;height:84px;object-fit:cover;border-radius:9px;margin-bottom:8px;background:#0a0f1c}
   .mcard-ed{position:absolute;top:8px;right:8px;font-size:9px;font-weight:900;padding:2px 7px;border-radius:99px;background:rgba(2,4,10,.82);border:1px solid currentColor}
   .tk-thumb{width:46px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid rgba(103,210,255,.25)}
@@ -2553,14 +2554,51 @@ function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; 
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
 function updateCardsCount(){ const n = document.getElementById("omCardsN"); if (n) n.textContent = loadCards().length; }
-function rollEdition(rar){
+function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+/* Deterministic edition size so every device agrees on the same card.
+   Keep in sync with tools/editions-registry.mjs. */
+function editionSizeFor(cid, rar){
   if (rar === "legendary") return 1;
-  if (Math.random() < 0.05) return 1;
+  const roll = (hashCode(cid) % 1000) / 1000;
+  if (roll < 0.05) return 1;
   if (rar === "epic") return 5;
   if (rar === "rare") return 10;
   return null;
 }
 function editionLabel(n){ return n === 1 ? "1/1" : (n ? "Edition of " + n : ""); }
+/* Card editions registry: claims are published to a public ntfy topic and
+   serials are assigned by .github/workflows/editions.yml (data/editions.json). */
+const REGISTRY_TOPIC = "congo-card-registry-v1";
+const EDITIONS_URL = "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/data/editions.json";
+let editionsData = null, editionsTs = 0;
+async function fetchEditions(force){
+  if (!force && editionsData && Date.now() - editionsTs < 10*60000) return editionsData;
+  if (!force){
+    try{ const c = JSON.parse(localStorage.getItem("pb_editions_cache_v1") || "null"); if (c && c.data && Date.now() - (c.ts || 0) < 10*60000){ editionsData = c.data; editionsTs = c.ts; return editionsData; } }catch(e){}
+  }
+  try{
+    const r = await fetch(EDITIONS_URL + "?t=" + Math.floor(Date.now() / 600000));
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    const d = await r.json();
+    if (d && d.cards){ editionsData = d; editionsTs = Date.now(); try{ localStorage.setItem("pb_editions_cache_v1", JSON.stringify({ ts: editionsTs, data: d })); }catch(e){} }
+  }catch(e){}
+  return editionsData;
+}
+function publishCardClaim(cid, rar){
+  try{
+    const card = loadCards().find(x => x.id === cid) || {};
+    fetch(`https://ntfy.sh/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardclaim", cid, rar: rar || card.rar || "common", sty: card.sty || null, name: witnessName(), device: deviceId(), ts: Date.now() }) });
+  }catch(e){}
+}
+function editionRegistryHTML(c){
+  const reg = editionsData && editionsData.cards && editionsData.cards[c.id];
+  if (!reg || !reg.edition) return "";
+  const claims = Array.isArray(reg.claims) ? reg.claims : [];
+  let mine = null;
+  try{ mine = claims.find(x => x.device === deviceId()); }catch(e){}
+  const txt = mine ? `#${mine.serial} of ${reg.edition}` : `${claims.length} of ${reg.edition} claimed`;
+  return `<div class="mcard-reg">🏷️ ${esc(txt)}</div>`;
+}
 function capCards(cards){
   if (cards.length <= 300) return cards;
   for (let i = cards.length - 1; i >= 0 && cards.length > 300; i--){ if (cardRar(cards[i]) === "common") cards.splice(i, 1); }
@@ -2574,7 +2612,7 @@ function mintMomentCard(g, m){
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
   const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: rollEdition(rar), sty: rollCardStyle() };
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle() };
   cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
@@ -2619,7 +2657,7 @@ function mintPlayCard(g, it){
   cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: it.athleteId || "", playerName: it.playerName || "Live moment", head: it.head || "", thumb: "", market: "", marketLabel: "Live moment · " + (it.label || "Play"), value: null, median: null,
     game: { home: g.home.abbr, away: g.away.abbr, date: g.date, awayScore: it.awayScore, homeScore: it.homeScore },
     snap: { text: it.text || "", clock: it.clock || "", period: it.period || "" },
-    witness: witnessName(), kind: "play", rar, edition: rollEdition(rar), sty: rollCardStyle() });
+    witness: witnessName(), kind: "play", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle() });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -2629,7 +2667,7 @@ function mintHighlightCard(g, it){
   const id = g.id + "|hl|" + it.id;
   if (cards.some(c => c.id === id)) return;
   const rar = it.rar || "rare";
-  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: rollEdition(rar), sty: rollCardStyle(), headline: it.headline, mp4: it.mp4 || "" });
+  cards.unshift({ id, ts: Date.now(), sport: g.sport, eventId: g.id, playerId: "", playerName: it.headline, head: "", thumb: it.thumb || "", market: "", marketLabel: "Highlight · " + (it.label || "Play"), value: null, median: null, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), kind: "highlight", rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), headline: it.headline, mp4: it.mp4 || "" });
   saveCards(capCards(cards));
   updateCardsCount();
 }
@@ -2678,6 +2716,7 @@ function claimCardByUk(uk){
   if (c.type === "stat") mintMomentCard(c.g, c.data);
   else if (c.type === "hl") mintHighlightCard(c.g, c.data);
   else mintPlayCard(c.g, c.data);
+  publishCardClaim(c.cid, c.rar);
   announceClaim(c);
   renderGameTicker();
 }
@@ -2715,6 +2754,7 @@ function momentCardHTML(c){
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
+    ${editionRegistryHTML(c)}
   </div>`;
 }
 function renderCards(){
@@ -2729,7 +2769,7 @@ function renderCards(){
   if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
   updateCardsCount();
 }
-function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); }
+function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); fetchEditions(false).then(() => { if (s && !s.classList.contains("hidden")) renderCards(); }); }
 function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); }
 function openHighlight(id){
   const it = _hlItems[id];

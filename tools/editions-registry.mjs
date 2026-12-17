@@ -1,0 +1,88 @@
+#!/usr/bin/env node
+/* Card editions registry.
+   Reads claim messages from the public ntfy registry topic and assigns serials
+   (first claim wins), then writes data/editions.json which the CONGO app reads.
+   Runs for free in GitHub Actions - see .github/workflows/editions.yml. */
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
+import { dirname } from "node:path";
+import { pathToFileURL } from "node:url";
+
+const TOPIC = process.env.CONGO_REGISTRY_TOPIC || "congo-card-registry-v1";
+const OUT = process.env.CONGO_EDITIONS_FILE || "data/editions.json";
+const SINCE = process.env.CONGO_REGISTRY_SINCE || "12h";
+const MAX_CARDS = 5000;
+
+export function hashCode(s){
+  let h = 2166136261;
+  const str = String(s || "");
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+/* Deterministic edition size - keep in sync with
+   mobile/player-props-board/www/index.html (editionSizeFor). */
+export function editionSizeFor(cid, rar){
+  if (rar === "legendary") return 1;
+  const roll = (hashCode(cid) % 1000) / 1000;
+  if (roll < 0.05) return 1;
+  if (rar === "epic") return 5;
+  if (rar === "rare") return 10;
+  return null;
+}
+export function parseClaims(lines){
+  const out = [];
+  for (const line of String(lines || "").split("\n")){
+    if (!line.trim()) continue;
+    let env; try{ env = JSON.parse(line); }catch(e){ continue; }
+    if (!env || env.event !== "message" || !env.message) continue;
+    let m; try{ m = JSON.parse(env.message); }catch(e){ continue; }
+    if (!m || m.kind !== "cardclaim" || !m.cid) continue;
+    out.push({
+      mid: String(env.id || ""),
+      time: Number(env.time) || 0,
+      cid: String(m.cid).slice(0, 120),
+      device: String(m.device || "").slice(0, 40),
+      name: String(m.name || "Fan").slice(0, 24),
+      rar: String(m.rar || "common").slice(0, 20),
+      sty: m.sty ? String(m.sty).slice(0, 20) : null
+    });
+  }
+  return out;
+}
+export function assignClaims(reg, claims){
+  reg.cards = reg.cards || {};
+  const known = new Set();
+  for (const cid in reg.cards) for (const cl of (reg.cards[cid].claims || [])) if (cl.mid) known.add(cl.mid);
+  const sorted = [...claims].sort((a, b) => (a.time - b.time) || (a.mid < b.mid ? -1 : a.mid > b.mid ? 1 : 0));
+  let added = 0;
+  for (const cl of sorted){
+    if (!cl.mid || known.has(cl.mid)) continue;
+    known.add(cl.mid);
+    const edition = editionSizeFor(cl.cid, cl.rar);
+    if (!edition) continue; // open edition - nothing to serialize
+    const ent = reg.cards[cl.cid] = reg.cards[cl.cid] || { edition, claims: [] };
+    if (ent.claims.length >= ent.edition){ ent.rejected = (ent.rejected || 0) + 1; continue; }
+    ent.claims.push({ mid: cl.mid, serial: ent.claims.length + 1, device: cl.device, name: cl.name, rar: cl.rar, sty: cl.sty || null, at: new Date().toISOString() });
+    added++;
+  }
+  return added;
+}
+async function main(){
+  const r = await fetch(`https://ntfy.sh/${TOPIC}/json?poll=1&since=${SINCE}`);
+  if (!r.ok) throw new Error("relay HTTP " + r.status);
+  const claims = parseClaims(await r.text());
+  let reg = { updated: null, cards: {} };
+  if (existsSync(OUT)){ try{ reg = JSON.parse(readFileSync(OUT, "utf8")); }catch(e){} }
+  const added = assignClaims(reg, claims);
+  reg.updated = new Date().toISOString();
+  reg.cards = Object.fromEntries(
+    Object.entries(reg.cards)
+      .sort((a, b) => ((b[1].claims || []).length) - ((a[1].claims || []).length))
+      .slice(0, MAX_CARDS)
+  );
+  mkdirSync(dirname(OUT), { recursive: true });
+  writeFileSync(OUT, JSON.stringify(reg, null, 1) + "\n");
+  console.log(`claims seen: ${claims.length}, new: ${added}, cards: ${Object.keys(reg.cards).length}`);
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
+  main().catch(e => { console.error(e && e.message || e); process.exit(1); });
+}

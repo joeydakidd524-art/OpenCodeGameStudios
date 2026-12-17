@@ -1,0 +1,37 @@
+name: Card editions registry
+
+# Free backend: assigns card serials from claims published on the public relay
+# and commits data/editions.json, which the CONGO app reads.
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: editions-registry
+  cancel-in-progress: false
+
+jobs:
+  registry:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Assign card serials
+        run: node tools/editions-registry.mjs
+      - name: Commit registry
+        run: |
+          if git diff --quiet -- data/editions.json; then
+            echo "registry unchanged"
+            exit 0
+          fi
+          git config user.name "congo-registry-bot"
+          git config user.email "congo-registry@users.noreply.github.com"
+          git add data/editions.json
+          git commit -m "chore(cards): update editions registry [skip ci]"
+          git push
