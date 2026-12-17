@@ -573,6 +573,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pf-row .pf-rt{flex:1;min-width:0}
   .pf-row .pf-rs{font-size:10.5px;color:var(--mut);margin-top:2px}
   .pf-foot{text-align:center;font-size:10.5px;color:#5b6b85;margin-top:18px;line-height:1.6}
+  /* Quiet scrollbars: thin gradient thumb, no track */
+  *{scrollbar-width:thin;scrollbar-color:rgba(103,210,255,.28) transparent}
+  ::-webkit-scrollbar{width:5px;height:5px}
+  ::-webkit-scrollbar-track{background:transparent}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(180deg,rgba(34,211,238,.38),rgba(167,139,250,.38));border-radius:99px}
+  ::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,rgba(34,211,238,.65),rgba(167,139,250,.65))}
+  ::-webkit-scrollbar-corner{background:transparent}
   .profile-head{display:flex;gap:14px;align-items:flex-start}
   .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
@@ -1476,6 +1483,14 @@ try{
 
     <div class="pf-h">⚙️ Settings</div>
 
+    <details class="pf-group" id="pfGroupSocial">
+      <summary><span class="pf-ic">👥</span>Social<span class="pf-cnt">Friends</span><span class="pf-chv">▾</span></summary>
+      <div class="pf-gbody">
+        <div id="friendsBox"></div>
+        <div id="suggestionsBox" class="small" style="margin-top:6px;line-height:1.5"></div>
+      </div>
+    </details>
+
     <details class="pf-group">
       <summary><span class="pf-ic">🎨</span>Appearance &amp; language<span class="pf-cnt" id="pfAppearanceCnt"></span><span class="pf-chv">▾</span></summary>
       <div class="pf-gbody">
@@ -1485,14 +1500,6 @@ try{
         <div class="pf-row"><span class="pf-ric">🍂</span><div class="pf-rt"><div id="seasonThemeLabel">Seasonal theme</div><div class="pf-rs">US seasons &amp; holidays (Christmas, Halloween, July 4…)</div></div>
           <button type="button" id="seasonThemeSwitch" class="season-switch on" role="switch" aria-checked="true" aria-label="Seasonal theme"></button>
         </div>
-      </div>
-    </details>
-
-    <details class="pf-group" id="pfGroupSocial">
-      <summary><span class="pf-ic">👥</span>Social<span class="pf-cnt">Friends</span><span class="pf-chv">▾</span></summary>
-      <div class="pf-gbody">
-        <div id="friendsBox"></div>
-        <div id="suggestionsBox" class="small" style="margin-top:6px;line-height:1.5"></div>
       </div>
     </details>
 
