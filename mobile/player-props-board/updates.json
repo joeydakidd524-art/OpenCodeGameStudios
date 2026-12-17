@@ -1,8 +1,8 @@
 {
-  "build": 266,
+  "build": 267,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 266: Shows the running build number in Profile and on photo errors, so a stale cached version can always be identified.",
-  "sha256": "1bc5a51d6c822e61f821231dd752fb7d256dddf3376d9b1443bf7c1a0374993a",
-  "sig": "Fby3m/sv6npLMHdlX5V4vThqGQFirw43oPN72SBkOlNguSkubIHGBOrYvkjN6mwQDgkJn5ZepY8niHO8dPJ3Sw=="
+  "notes": "Build 267: Chat room redesign - flat slim bubbles, compact ghost reaction/action row, tighter header, callout card and composer for a cleaner professional look.",
+  "sha256": "0bf90ebe1773f56c76f98072c6b3dfbac924468d450af70436f05a63bcdee9cb",
+  "sig": "S2Ha+4TcPKv5W4J/5uqAUhxr95TxshI+Okw2DrTU2EsAwbWDauvHoIRZ2wR/rbla4XGL9A45i2HadmSLOoWz5A=="
 }
