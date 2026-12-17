@@ -1,8 +1,8 @@
 {
-  "build": 265,
+  "build": 266,
   "version": "2.2",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 265: Repairs a malformed script block that could break the app on fresh loads.",
-  "sha256": "1d92d68a9b3ca504f2c4efa645b78dd4ef0da55e6bd8c38f542256c17d96f600",
-  "sig": "a5B7lVIGVXqrjEydcmcDm41p/DD6pE2S0fJMDzmAK/STYyQ4wZ9DDwZlsd8ctH+Rv3l2LJqXUV1uqERHa7DDjg=="
+  "notes": "Build 266: Shows the running build number in Profile and on photo errors, so a stale cached version can always be identified.",
+  "sha256": "1bc5a51d6c822e61f821231dd752fb7d256dddf3376d9b1443bf7c1a0374993a",
+  "sig": "Fby3m/sv6npLMHdlX5V4vThqGQFirw43oPN72SBkOlNguSkubIHGBOrYvkjN6mwQDgkJn5ZepY8niHO8dPJ3Sw=="
 }
