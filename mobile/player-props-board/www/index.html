@@ -667,8 +667,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-head{display:flex;gap:14px;align-items:center;margin-top:16px}
   .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
   .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
-  .pd-values{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-  .pd-val{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:9px;padding:4px 10px;font-weight:800;font-size:13px;color:#eaf6ff}
+  .pd-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+  .pd-val{position:relative;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both}
+  .pd-val.over{border-color:rgba(52,245,197,.55);background:linear-gradient(160deg,rgba(52,245,197,.20),rgba(34,211,238,.10) 55%,rgba(8,22,28,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.18),0 0 10px rgba(52,245,197,.18)}
+  .pd-val.under{border-color:rgba(251,113,133,.55);background:linear-gradient(160deg,rgba(251,113,133,.20),rgba(167,139,250,.10) 55%,rgba(26,10,18,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,113,133,.16)}
+  .pd-val.push{border-color:rgba(251,191,36,.55);background:linear-gradient(160deg,rgba(251,191,36,.18),rgba(167,139,250,.08) 55%,rgba(24,18,6,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,191,36,.16)}
+  @keyframes pdPop{from{transform:scale(.82) translateY(3px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+  .pd-stat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
+  .pd-stat-name{font-weight:900;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pd-median{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;box-shadow:0 0 10px rgba(34,211,238,.18)}
+  .pd-rec{display:inline-flex;gap:7px;margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.02em}
+  .pd-rec .pd-rec-o{color:#34f5c5}
+  .pd-rec .pd-rec-u{color:#fb7185}
+  .pd-rec .pd-rec-p{color:#fbbf24}
+  @media (prefers-reduced-motion: reduce){ .pd-val{animation:none !important} }
 
   /* === FanDuel link card (Games tab) === */
   .fd-card{background:#141a29;border:1px solid rgba(103,210,255,.2);border-radius:20px;padding:20px 16px;margin-top:18px;box-shadow:0 8px 28px rgba(0,0,0,.35)}
@@ -3731,8 +3743,11 @@ async function openPlayerDetail(name, oppCtx){
     const _M = medianOf(_disp);
     let _ov = 0, _un = 0, _pu = 0;
     for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
-    const _recTag = ` · over ${_ov} · under ${_un} · push ${_pu}`;
-    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${_M}${_recTag}${emTag}</div><div class="pd-values">${_disp.map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
+    const _bubbles = _disp.map((v, vi) => {
+      const cls = v > _M ? " over" : v < _M ? " under" : " push";
+      return `<span class="pd-val${cls}" style="animation-delay:${Math.min(vi * 40, 400)}ms">${esc(String(v))}</span>`;
+    }).join("");
+    return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span><span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   // Game-by-game vs the next opponent: cached meetings first, then the full career on demand.
   const canLog = !!(ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && cfg.custom !== "tennis" && cfg.custom !== "cricket");
