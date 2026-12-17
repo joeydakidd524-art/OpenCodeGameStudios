@@ -367,6 +367,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
   .chat-img{display:block;margin-top:6px;max-width:100%;width:auto;height:auto;max-height:min(42vh,320px);object-fit:contain;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
   #chatImgSheet{position:fixed;inset:0;z-index:1700;background:rgba(2,4,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
+  #streamPopup{position:fixed;inset:0;z-index:1900;background:rgba(2,4,10,.78);display:flex;align-items:center;justify-content:center;padding:20px}
+  #streamPopup .store-card{max-height:calc(100dvh - 40px);overflow-y:auto;text-align:left}
+  #streamPopupTitle{font-weight:900;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
+  #streamPopupHost{color:#8ea6c8;overflow-wrap:anywhere}
   #chatImgSheet.hidden{display:none}
   .chat-img-card{background:#0b1220;border:1px solid rgba(103,210,255,.3);border-radius:16px;padding:14px;max-width:420px;width:100%}
   .chat-img-card img{max-width:100%;max-height:46vh;border-radius:10px;display:block;margin:8px auto}
@@ -450,8 +454,6 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
-  body.chat-open .bottomnav{display:none !important}
-  body.chat-open #chatSheet{z-index:1500}
   #chatMsgs{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
   .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
@@ -1530,6 +1532,17 @@ try{
       <button type="button" id="chatImgSend" class="act" style="flex:1" disabled>Send</button>
       <button type="button" id="chatImgCancel" class="pickbtn" style="flex:0 0 auto;padding:0 16px">Cancel</button>
     </div>
+  </div>
+</div>
+<div id="streamPopup" class="hidden" role="dialog" aria-label="Stream options">
+  <div class="store-card">
+    <div class="profile-sec-title" style="margin:0 0 8px">📺 Watch stream</div>
+    <div id="streamPopupTitle">Stream</div>
+    <div id="streamPopupHost" class="small" style="margin-top:4px"></div>
+    <div class="small" style="margin-top:8px;line-height:1.45">Watch stays inside CONGO in the mini player. You can shrink, drag or close it while you keep browsing.</div>
+    <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">▶ Watch in CONGO</button>
+    <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">🌐 Open in browser instead</button>
+    <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">✕ Cancel</button>
   </div>
 </div>
 <div id="chatImgLightbox" class="hidden"><img id="chatImgFull" alt="Shared photo"><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
@@ -2615,16 +2628,50 @@ async function renderStreams(force){
   const summary = groups.length ? `<div class="small" style="margin-top:12px"><span class="stream-live">🔴 ${liveCount} live now</span> · ${totalCount} games today across ${groups.length} leagues on ESPN</div>` : `<div class="small" style="margin-top:12px">No live or upcoming ESPN events found for today right now — check back closer to first pitch/tip-off, or use the official services at the top.</div>`;
   body.innerHTML = `<div style="display:flex;align-items:center;gap:10px;margin-top:12px"><span class="small">Everything ESPN is showing today — all sports, live first.</span><button type="button" class="pickbtn stream-refresh" data-streams-refresh="1" style="flex:0 0 auto;padding:0 14px">↻ Refresh</button></div>` + servicesOnly + summary + groupsHtml + servicesNote;
 }
+let _streamPopupUrl = "", _streamPopupTitle = "";
+function openStreamPopup(url, title){
+  const pop = document.getElementById("streamPopup");
+  if (!pop) return false;
+  _streamPopupUrl = url || ""; _streamPopupTitle = title || "Stream";
+  const tt = document.getElementById("streamPopupTitle"); if (tt) tt.textContent = _streamPopupTitle;
+  const hh = document.getElementById("streamPopupHost");
+  if (hh){ let host = ""; try{ host = new URL(url).hostname.replace(/^www\./, ""); }catch(e){} hh.textContent = host ? "From " + host : ""; }
+  pop.classList.remove("hidden");
+  return true;
+}
+function closeStreamPopup(){ document.getElementById("streamPopup")?.classList.add("hidden"); }
+function watchInCongo(){
+  const uu = _streamPopupUrl, tt = _streamPopupTitle;
+  closeStreamPopup();
+  if (!uu) return;
+  let doneMini = false;
+  if (window.CongoNative && window.CongoNative.openMiniStream){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err){} }
+  if (!doneMini) openInAppBrowser(uu);
+}
 document.getElementById("streamsSheet")?.addEventListener("click", (e) => {
   if (e.target.closest && e.target.closest("[data-streams-refresh]")){ renderStreams(true); return; }
   const b = e.target.closest && e.target.closest("[data-stream-url]");
   if (b){
     const uu = b.dataset.streamUrl, tt = b.dataset.streamTitle || "Stream";
+    if (openStreamPopup(uu, tt)) return;
     let doneMini = false;
     if (window.CongoNative && window.CongoNative.openMiniStream){ try{ window.CongoNative.openMiniStream(uu, tt); doneMini = true; }catch(err){} }
     if (!doneMini) openInAppBrowser(uu);
   }
 });
+try{
+  document.getElementById("streamPopupGo")?.addEventListener("click", watchInCongo);
+  document.getElementById("streamPopupBrowser")?.addEventListener("click", () => {
+    const uu = _streamPopupUrl;
+    closeStreamPopup();
+    if (!uu) return;
+    if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(uu); return; }catch(err){} }
+    window.open(uu, "_blank");
+  });
+  document.getElementById("streamPopupClose")?.addEventListener("click", closeStreamPopup);
+  document.getElementById("streamPopup")?.addEventListener("click", (e) => { if (e.target && e.target.id === "streamPopup") closeStreamPopup(); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStreamPopup(); });
+}catch(e){}
 /* ---------- Oddsmaker: live game tables (Median Rooms) ---------- */
 const omCache = { ts: 0, games: [] };
 const pairHistCache = {};

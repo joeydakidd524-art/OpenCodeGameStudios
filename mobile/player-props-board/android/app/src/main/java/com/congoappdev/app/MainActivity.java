@@ -265,6 +265,18 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "CongoNative");
         } catch (Exception ignored) {}
+        try{
+            getOnBackPressedDispatcher().addCallback(this, new androidx.activity.OnBackPressedCallback(true){
+                @Override public void handleOnBackPressed(){
+                    if (miniRoot != null && miniRoot.getParent() != null){
+                        if (miniExpanded) toggleMiniExpand(); else hideMiniStream();
+                        return;
+                    }
+                    setEnabled(false);
+                    getOnBackPressedDispatcher().onBackPressed();
+                }
+            });
+        }catch(Throwable ignored){}
         try { writeDebug(getApplicationContext(), "onCreate complete"); } catch (Throwable ignored) {}
         startWebViewWatchdog();
     }
@@ -333,10 +345,12 @@ public class MainActivity extends BridgeActivity {
             android.graphics.drawable.GradientDrawable cardBg = new android.graphics.drawable.GradientDrawable();
             cardBg.setColor(0xFF0B1020); cardBg.setCornerRadius(miniDp(14)); cardBg.setStroke(miniDp(1), 0xFF334155);
             card.setBackground(cardBg);
+            int statusH = 0;
+            try{ int id = getResources().getIdentifier("status_bar_height", "dimen", "android"); if (id > 0) statusH = getResources().getDimensionPixelSize(id); }catch(Exception ignored){}
             android.widget.LinearLayout head = new android.widget.LinearLayout(this);
             head.setOrientation(android.widget.LinearLayout.HORIZONTAL);
             head.setGravity(android.view.Gravity.CENTER_VERTICAL);
-            head.setPadding(miniDp(10), 0, miniDp(4), 0);
+            head.setPadding(miniDp(10), statusH, miniDp(6), miniDp(2));
             android.graphics.drawable.GradientDrawable headBg = new android.graphics.drawable.GradientDrawable();
             headBg.setColor(0xFF141A29); headBg.setCornerRadii(new float[]{miniDp(14), miniDp(14), miniDp(14), miniDp(14), 0, 0, 0, 0});
             head.setBackground(headBg);
@@ -349,10 +363,15 @@ public class MainActivity extends BridgeActivity {
             expBtn.setText("⤢"); expBtn.setTextColor(0xFFFFFFFF); expBtn.setTextSize(16); expBtn.setGravity(android.view.Gravity.CENTER);
             expBtn.setPadding(miniDp(10), miniDp(6), miniDp(10), miniDp(6));
             android.widget.TextView closeBtn = new android.widget.TextView(this);
-            closeBtn.setText("✕"); closeBtn.setTextColor(0xFFFDA4AF); closeBtn.setTextSize(15); closeBtn.setGravity(android.view.Gravity.CENTER);
-            closeBtn.setPadding(miniDp(10), miniDp(6), miniDp(10), miniDp(6));
-            head.addView(expBtn); head.addView(closeBtn);
-            card.addView(head, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, miniDp(38)));
+            closeBtn.setText("✕ Close"); closeBtn.setTextColor(0xFFFFFFFF); closeBtn.setTextSize(12); closeBtn.setTypeface(android.graphics.Typeface.DEFAULT_BOLD); closeBtn.setGravity(android.view.Gravity.CENTER);
+            android.graphics.drawable.GradientDrawable closeBg = new android.graphics.drawable.GradientDrawable();
+            closeBg.setColor(0xFFE11D2E); closeBg.setCornerRadius(miniDp(999));
+            closeBtn.setBackground(closeBg);
+            closeBtn.setPadding(miniDp(12), miniDp(5), miniDp(12), miniDp(5));
+            android.widget.LinearLayout.LayoutParams closeLp = new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.WRAP_CONTENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+            closeLp.setMargins(miniDp(4), 0, miniDp(4), 0);
+            head.addView(expBtn); head.addView(closeBtn, closeLp);
+            card.addView(head, new android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, miniDp(42) + statusH));
             miniWeb = new android.webkit.WebView(this);
             android.webkit.WebSettings ws = miniWeb.getSettings();
             ws.setJavaScriptEnabled(true);
@@ -375,7 +394,7 @@ public class MainActivity extends BridgeActivity {
             int sw = getResources().getDisplayMetrics().widthPixels;
             miniW = Math.min(sw - miniDp(24), miniDp(380));
             if (miniW < miniDp(220)) miniW = Math.max(miniDp(180), sw - miniDp(24));
-            miniH = (int) (miniW * 9f / 16f) + miniDp(38);
+            miniH = (int) (miniW * 9f / 16f) + miniDp(42) + statusH;
             miniEnd = miniDp(12); miniBottom = miniDp(86);
             miniExpanded = false;
             android.widget.FrameLayout.LayoutParams lp = new android.widget.FrameLayout.LayoutParams(miniW, miniH);
