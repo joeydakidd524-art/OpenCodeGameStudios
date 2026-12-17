@@ -8851,6 +8851,10 @@ try{ (function(){
   });
 })(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+/* Startup kick-off: the rewrite swallowed these three standalone statements. */
+try{ buildTabs(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ fillMarkets(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+try{ loadSport(false); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 /* ===== end restore ===== */
 </script>
 </body>
