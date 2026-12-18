@@ -7038,6 +7038,14 @@ function rankedQueuePick(s, idx, dir){
   saveRanked(s);
   rankedSend({ type: "ranked_queue", streak: s.streak, name: myDisplayName(),
     slate: (m.slate || []).map(p => ({ key: p.key, name: p.name, market: p.market, marketLabel: p.marketLabel, sport: p.sport, line: p.line, med: p.med, n: p.n })) });
+  /* Re-render right after the queue timeout so the house rival steps in even
+     if the screen is left untouched. */
+  setTimeout(() => {
+    try{
+      const now = loadRanked();
+      if (now.match && now.match.queuedTs && !now.match.myPick && !now.match.result && _oracleSec === "ask") renderOracleAsk();
+    }catch(e){}
+  }, 21000);
   return true;
 }
 function rankedOnFrame(f){
