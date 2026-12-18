@@ -717,7 +717,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .slot-logo{width:40px;height:40px;object-fit:contain}
   .slot-name{font-size:10.5px;font-weight:800;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .slot-team{font-size:9px;color:#8ea6c8;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .slot-remove{position:absolute;top:3px;right:3px;background:rgba(244,63,94,.9);border:0;color:#fff;border-radius:999px;width:20px;height:20px;font-size:11px;line-height:1;cursor:pointer;padding:0}
+  .slot-remove{position:absolute;top:3px;right:3px;background:rgba(8,12,24,.38);border:1px solid rgba(255,255,255,.26);color:rgba(255,255,255,.85);border-radius:999px;width:20px;height:20px;font-size:10px;line-height:1;cursor:pointer;padding:0;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);box-shadow:0 2px 8px rgba(0,0,0,.35);transition:background .15s,color .15s,border-color .15s}
+  .slot-remove:hover,.slot-remove:active{background:rgba(244,63,94,.35);border-color:rgba(244,63,94,.6);color:#fff}
   .fav-team-note{color:#fda4af;min-height:16px;font-size:12px;margin:4px 0 0}
 
   /* === Favorite chips + collapsed pickers === */
