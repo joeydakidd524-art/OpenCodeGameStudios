@@ -1,8 +1,8 @@
 {
-  "build": 289,
-  "version": "2.15",
+  "build": 290,
+  "version": "2.16",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 289: every upcoming game preview shows the Players to watch structure, and injured players are excluded from it.",
-  "sha256": "e62751fcb53d4fa190cc730b537822fb9fbe90509b1c64256542d4f9033b223c",
-  "sig": "x1/eCJOxbsUuRJtV0TPUoCK71EBpVRFXQ9PDzFLAYRei1IiFDaAkwvyiHh4FlpV6mKMTlyoxMvwCvpvMvee90w=="
+  "notes": "Build 290: traded players are re-enriched against their upcoming opponent so their cross-team career history shows on the board.",
+  "sha256": "d3d3fbee5f40d6489dd384b7134d1853209bccc05a39f862394a57bcd23d692a",
+  "sig": "Cc4R50vdMEzYoGvJR45L1SKzuOlZsnU2I2ZSTcDsoC7XslqDDWaI/C2fL7jlX5mHspuHre45W8VpzPyjz9F12w=="
 }

@@ -1910,7 +1910,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 289; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 290; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -5078,7 +5078,7 @@ function poorConnection(){
     return et === "slow-2g" || et === "2g" || et === "3g";
   }catch(e){ return false; }
 }
-async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints){
+async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints, onlyIds){
   if (!cfg || cfg.custom === "ufc" || key !== cur) return false;
   if (poorConnection()) return false;
   const nextMap = nextBySport[key];
@@ -5099,6 +5099,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints){
   });
   const cands = [];
   prof.forEach(pr => {
+    if (onlyIds && !onlyIds.has(String(pr.id))) return;
     const hinted = !!(teamHints && teamHints[pr.id]);
     if (pr.n < 3 && !pr.rosterOnly && !hinted) return;
     /* A just-traded player may still carry his old team in the boxscore cache -
@@ -5754,7 +5755,33 @@ const needBase = 0;
       }
     }
   }
+  try{ maybeEnrichTradedPlayers(); }catch(e){}
   $("stRows").textContent = rowsCache.length;
+}
+/* Traded players: the cached vs-history may predate the trade, so pull their
+   career games vs the upcoming opponent across every team they played for. */
+function maybeEnrichTradedPlayers(){
+  try{
+    if (window.__tradeEnriching || poorConnection()) return;
+    const cfg = SPORTS[cur];
+    if (!cfg || !cfg.path || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return;
+    window.__tradeEnriched = window.__tradeEnriched || {};
+    const hints = {}, ids = new Set();
+    for (const r of rowsCache){
+      if (!r.teamChange || !r.nextGame || (r.vsOppN || 0) >= 10) continue;
+      const k = String(r.id) + "|" + String(r.nextGame.oppId || normName(r.nextGame.opp || ""));
+      if (window.__tradeEnriched[k]) continue;
+      window.__tradeEnriched[k] = 1;
+      hints[String(r.id)] = r.team;
+      ids.add(String(r.id));
+    }
+    if (!ids.size) return;
+    if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
+    window.__tradeEnriching = true;
+    enrichVsHistory(cur, cfg, vsHistBySport[cur], () => { if (rowsCache.length) scheduleRebuild(); }, hints, ids)
+      .then(() => { window.__tradeEnriching = false; if (rowsCache.length) scheduleRebuild(); })
+      .catch(() => { window.__tradeEnriching = false; });
+  }catch(e){}
 }
 
 /* ---------- Tennis player photos ----------
