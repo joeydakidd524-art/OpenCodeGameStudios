@@ -494,6 +494,19 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
   #chatMsgs{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
+  /* Game rooms are a dedicated drop-watch screen - no chat UI. */
+  body.game-room #chatMsgs,
+  body.game-room .chatfoot,
+  body.game-room #chatViewers,
+  body.game-room .chat-reply-bar{display:none !important}
+  body.game-room #gameTicker{flex:1;max-height:none;overflow-y:auto;border-bottom:none;padding-bottom:8px}
+  body.game-room .chat-head{padding:10px 14px}
+  body.game-room #chatSheet{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  .drop-hero{display:flex;align-items:center;gap:12px;margin-top:8px}
+  .drop-hero-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--p) * 1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex:0 0 auto;box-shadow:0 0 12px rgba(34,211,238,.25)}
+  .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#a5f3fc}
+  .drop-hero-name{font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .tk-next-row.hot .tk-next-bar i{background:linear-gradient(90deg,#f472b6,#fb7185);box-shadow:0 0 8px rgba(244,114,182,.6)}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
   .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
   .live-badge{display:inline-block;color:#34f5c5;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid rgba(52,245,197,.45);border-radius:999px;padding:3px 10px;margin-left:8px;animation:livePulse 1.8s ease-in-out infinite}
@@ -3092,19 +3105,33 @@ function tickerScoreHTML(){
 }
 function tickerNextDropsHTML(){
   const rows = [];
+  const now = Date.now();
   for (const kk in _tickerSeen){
     const x = _tickerSeen[kk];
-    if (!x || !(x.med > 0) || x.cur == null || x.cur >= x.med || x.v <= 0) continue;
-    rows.push({ name: x.name || "Player", label: x.mlabel || "", cur: x.cur, med: x.med, p: Math.max(0, Math.min(1, x.cur / x.med)) });
+    if (!x || !(x.med > 0) || x.cur == null || x.v <= 0) continue;
+    const p = Math.max(0, Math.min(1, x.cur / x.med));
+    const eta = (x.rate > 0 && x.rateTs && (now - x.rateTs < 5*60000) && x.cur < x.med) ? Math.max(1, Math.round((x.med - x.cur) / x.rate)) : null;
+    rows.push({ name: x.name || "Player", label: x.mlabel || "", cur: x.cur, med: x.med, p: p, eta: eta, moved: !!(x.movedAt && (now - x.movedAt < 90000)), hot: p >= .9 });
   }
   rows.sort((a,b) => b.p - a.p);
   if (!rows.length) return "";
-  const shown = _dropsOpen ? rows : rows.slice(0, 4);
-  return `<div class="tk-next"><button type="button" class="tk-next-title" data-drops-toggle="1" aria-expanded="${_dropsOpen ? "true" : "false"}">⏳ Closest to a card drop · ${rows.length}<span>${_dropsOpen ? "▴ collapse" : "▾ see all"}</span></button>
-    <div class="tk-next-list${_dropsOpen ? " open" : ""}">${shown.map((r, i) =>
-    `<div class="tk-next-row"><span class="tk-next-rank">#${i + 1}</span><span class="tk-next-name">${esc(r.name)}</span><span class="tk-next-bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="tk-next-num">${esc(String(r.cur))}/${esc(String(r.med))} ${esc(r.label)}</span></div>`
-  ).join("")}</div>
-    <div class="tk-next-pitch">🎴 Live Cards mint from real moments - chat while you watch the drop land.</div></div>`;
+  const hero = rows[0];
+  const all = rows.slice(0, 12);
+  return `<div class="tk-next">
+    <div class="tk-next-title" style="cursor:default">⏳ Closest to a card drop · ${rows.length}</div>
+    <div class="drop-hero">
+      <div class="drop-hero-ring" style="--p:${Math.round(hero.p * 100)}"><span>${Math.round(hero.p * 100)}%</span></div>
+      <div style="flex:1;min-width:0">
+        <div class="drop-hero-name">${esc(hero.name)}${hero.moved ? " ⚡" : ""}</div>
+        <div class="small" style="opacity:.75;margin-top:2px">${esc(String(hero.cur))} of ${esc(String(hero.med))} ${esc(hero.label)}${hero.eta ? " · ~" + hero.eta + " min" : ""}</div>
+        <div class="tk-next-bar" style="margin-top:6px"><i style="width:${Math.round(hero.p * 100)}%"></i></div>
+      </div>
+    </div>
+    <div class="tk-next-list open">${all.map((r, i) =>
+      `<div class="tk-next-row${r.hot ? " hot" : ""}"><span class="tk-next-rank">#${i + 1}</span><span class="tk-next-name">${esc(r.name)}</span><span class="tk-next-bar"><i style="width:${Math.round(r.p * 100)}%"></i></span><span class="tk-next-num">${esc(String(r.cur))}/${esc(String(r.med))} ${esc(r.label)}${r.eta ? " · ~" + r.eta + "m" : ""}${r.moved ? " ⚡" : ""}</span></div>`
+    ).join("")}</div>
+    <div class="tk-next-pitch">🎴 Live Cards mint from real moments - watch the drop land.</div>
+  </div>`;
 }
 function tickerBoothHTML(){
   const b = loadBooth();
@@ -3144,7 +3171,7 @@ function renderGameTicker(){
   const claims = _claims.map(claimRowHTML).join("");
   const events = _tickerEvents.map(h => `<div class="tk-line">${h}</div>`).join("");
   const body = claims + events;
-  el.innerHTML = tickerScoreHTML() + tickerBoothHTML() + tickerNextDropsHTML() + (body || `<div class="small">Waiting for live model events…</div>`);
+  el.innerHTML = tickerScoreHTML() + tickerNextDropsHTML() + (body || `<div class="small">Waiting for live model events…</div>`);
 }
 /* When the two teams have no stored meetings (or the pair lookup fails), build
    a median baseline from the board rows and each player's career vs-opponent
@@ -3326,6 +3353,7 @@ async function pollGameTicker(){
         if (seen.prevCur != null && seen.prevTs && cur > seen.prevCur){
           const mins = (Date.now() - seen.prevTs) / 60000;
           if (mins > 0.2){ seen.rate = (cur - seen.prevCur) / mins; seen.rateTs = Date.now(); }
+          seen.movedAt = Date.now();
         }
         seen.prevCur = cur; seen.prevTs = Date.now();
         seen.name = pl.name; seen.mlabel = mk.label; seen.cur = cur; seen.med = med;
@@ -4237,9 +4265,6 @@ document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
 document.getElementById("cardsClose")?.addEventListener("click", closeCards);
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
-  const bb = e.target.closest && e.target.closest("[data-booth]");
-  if (bb){ boothAction(bb.dataset.booth); return; }
-  if (e.target.closest && e.target.closest("[data-drops-toggle]")){ _dropsOpen = !_dropsOpen; renderGameTicker(); return; }
   const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
   if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, watchServicesFor(_gameRoom.broadcast))) openInAppBrowser(wu); return; }
   const b = e.target.closest && e.target.closest("[data-claim]");
@@ -7445,6 +7470,7 @@ function openChat(key, title){
   updateChatNameBadge();
   renderMsgs();
   document.body.classList.add("chat-open");
+  document.body.classList.toggle("game-room", String(key || "").startsWith("game-"));
   const sheet = document.getElementById("chatSheet");
   if (sheet) sheet.classList.remove("hidden");
   requestAnimationFrame(() => { const m = document.getElementById("chatMsgs"); if (m) m.scrollTop = m.scrollHeight; });
@@ -7457,6 +7483,7 @@ function closeChat(){
   flushChatSave();
   stopPresence();
   document.body.classList.remove("chat-open");
+  document.body.classList.remove("game-room");
   document.getElementById("chatSheet").classList.add("hidden");
   stopGameTicker();
   const tw = document.querySelector(".tor-wrap"); if (tw) tw.remove();
