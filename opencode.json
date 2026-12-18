@@ -43,6 +43,10 @@
         "command": ["unity", "mcp"],
         "disabled": true,
         "codemode": false
+      },
+      "Neon": {
+        "type": "remote",
+        "url": "https://mcp.neon.tech/mcp"
       }
     }
   },
