@@ -576,6 +576,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Injury status pills === */
   .pill.inj-out{background:linear-gradient(90deg,#fb7185,#f43f5e);color:#fff;border-color:transparent;box-shadow:0 0 12px rgba(251,113,133,.5)}
   .pill.inj-gtd{background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#241300;border-color:transparent;box-shadow:0 0 12px rgba(251,191,36,.45)}
+  .pill.inj-stale{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.4)}
 
   #chatNameLabel{padding:2px 2px 0}
   #profileSheet{position:fixed;inset:0;z-index:850;display:block;overflow-y:auto;background:#0a0e1a}
@@ -5641,6 +5642,31 @@ async function fetchInjuries(key, force){
   injuriesBySport[key] = map; injuriesTs[key] = Date.now();
   try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: map })); }catch(e){}
 }
+function lastPlayedTs(name){
+  const k = normName(name || "");
+  if (!k) return 0;
+  let best = 0;
+  try{
+    for (const g of (gamesCache || [])){
+      const t = new Date(g.date || 0).getTime();
+      for (const pl of (g.players || [])) if (normName(pl.name) === k){ if (isFinite(t) && t > best) best = t; break; }
+    }
+  }catch(e){}
+  return best;
+}
+function reconcileInjury(name, inj){
+  /* A report that says OUT while the player has played since is stale -
+     mark it so every display can stop showing a contradiction. */
+  if (!inj || !inj.cls) return inj;
+  try{
+    const played = lastPlayedTs(name);
+    if (!played) return inj;
+    const reported = new Date(inj.date || 0).getTime();
+    inj.playedAfter = (isFinite(reported) && reported > 0) ? (played > reported) : ((Date.now() - played) < 48*3600000);
+    if (inj.playedAfter) inj.playedAt = played;
+  }catch(e){}
+  return inj;
+}
 function injuryFor(player, effTeam){
   const m = injuriesBySport[cur];
   if (!m) return null;
@@ -5655,17 +5681,18 @@ function injuryFor(player, effTeam){
     return list.find(x => !x.team) || null;
   };
   const direct = pick(m[normName(player.name || "")]);
-  if (direct) return direct;
+  if (direct) return reconcileInjury(player.name, direct);
   const parts = normName(player.name || "").split(" ").filter(w => w && !["jr", "sr", "ii", "iii", "iv"].includes(w));
   if (parts.length >= 2){
     const viaShort = pick(m[parts[0][0] + ". " + parts[parts.length - 1]]);
-    if (viaShort) return viaShort;
+    if (viaShort) return reconcileInjury(player.name, viaShort);
   }
   return null;
 }
 function injuryPillHTML(r){
   if (!r.injury) return "";
   const isOut = r.injury.cls === "out";
+  if (r.injury.playedAfter) return `<div><span class="pill inj-stale" title="${esc(r.injury.title || "")}">🩹 Report outdated · has played since${r.injury.detail ? " · " + esc(r.injury.detail) : ""}</span></div>`;
   return `<div><span class="pill ${isOut ? "inj-out" : "inj-gtd"}" title="${esc(r.injury.title || "")}">${isOut ? "🚑 OUT" : "🟡 GTD"}${r.injury.detail ? " · " + esc(r.injury.detail) : ""}</span></div>`;
 }
 /* The board has one row per player PER MARKET, and every market row carries the
@@ -6418,6 +6445,7 @@ function radarProjectionEntries(){
   rowsCache.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
   const out = [];
   byId.forEach(r => {
+    if (r.injury && r.injury.cls === "out" && !r.injury.playedAfter) return;
     const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : ((r.medianLine != null && r.medianLine > 0) ? r.medianLine : null);
     const proj = (r.l5avg != null) ? r.l5avg : null;
     if (med == null || proj == null) return;
