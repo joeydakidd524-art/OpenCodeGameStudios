@@ -93,6 +93,17 @@ public class MainActivity extends BridgeActivity {
             // so the web layout cannot do this itself.
             getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             final android.view.View webv = getBridge().getWebView();
+            final Runnable applyInsets = () -> {
+                try {
+                    androidx.core.view.WindowInsetsCompat wi = androidx.core.view.ViewCompat.getRootWindowInsets(webv);
+                    if (wi == null) return;
+                    int top = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+                    int nav = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
+                    int ime = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
+                    webv.setPadding(0, top, 0, Math.max(nav, ime));
+                    writeDebug(getApplicationContext(), "insets applied top=" + top + " nav=" + nav + " ime=" + ime);
+                } catch (Throwable ignored) {}
+            };
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(webv, (v, insets) -> {
                 int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
                 int nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
@@ -100,6 +111,11 @@ public class MainActivity extends BridgeActivity {
                 v.setPadding(0, top, 0, Math.max(nav, ime));
                 return insets;
             });
+            // Insets may already have been dispatched before this listener existed,
+            // so ask for a fresh dispatch and re-apply once the first layout is done.
+            androidx.core.view.ViewCompat.requestApplyInsets(webv);
+            webv.post(applyInsets);
+            webv.postDelayed(applyInsets, 1500);
         } catch (Throwable ignored) {}
         try {
             try{
