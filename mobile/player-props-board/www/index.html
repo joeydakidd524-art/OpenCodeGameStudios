@@ -1209,6 +1209,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-pin.on{background:linear-gradient(135deg,#22d3ee,#a78bfa);border-color:transparent;box-shadow:0 0 10px rgba(34,211,238,.6)}
   .showcase-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .showcase-slot{flex:1 1 30%;min-width:90px}
+  .mcard-tamper{font-size:8.5px;font-weight:900;color:#fb7185;margin-top:3px;letter-spacing:.03em}
   .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
   @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
   #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)}
@@ -3525,7 +3526,7 @@ function rollCardStyle(){
 }
 function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
-function saveCards(a){ try{ lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
+function saveCards(a){ try{ sealCards(a); lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
 let _lastCardCount = -1;
 function updateCardsCount(){
   const cnt = loadCards().length;
@@ -3688,7 +3689,7 @@ function expCard(cc, fromName){
   return { id: String(cc.i || ""), ts: Number(cc.t) || Date.now(), sport: "", eventId: "", playerId: "",
     playerName: String(cc.n || "Card").slice(0,40), head: String(cc.h || ""), thumb: "", market: "",
     marketLabel: String(cc.m || "").slice(0,60), value: (cc.v == null ? null : cc.v), median: (cc.med == null ? null : cc.med),
-    game: cc.g || {}, witness: me.slice(0,40), witnesses: [me], tradedFrom: String(fromName || "Fan").slice(0,24), kind: String(cc.k || "traded"),
+    game: cc.g || {}, witness: me.slice(0,40), witnesses: [{ name: me }], tradedFrom: String(fromName || "Fan").slice(0,24), tradeReceipt: String(cc.receipt || "").slice(0,40), kind: String(cc.k || "traded"),
     rar: String(cc.r || "common"), edition: Number(cc.e) || 0, sty: String(cc.s || ""), snap: cc.sn || undefined,
     headline: String(cc.hl || "") };
 }
@@ -3756,12 +3757,12 @@ function addTradeHistory(rec){
   h[rec.id] = { id: rec.id, withName: String(rec.name || "Fan").slice(0,24), give: rec.give || [], want: rec.want || [], status: rec.status || "done", ts: Date.now() };
   pruneObj(h, TRADE_HIST_CAP); saveTradesHist(h);
 }
-function applyTradeToCards(removeIds, addCards, fromName){
+function applyTradeToCards(removeIds, addCards, fromName, receipt){
   const cards = loadCards();
   const rm = new Set(removeIds);
   let next = cards.filter(c => !rm.has(c.id));
   const have = new Set(next.map(c => c.id));
-  (addCards || []).forEach(cc => { if (!have.has(cc.i)){ next.unshift(expCard(cc, fromName)); have.add(cc.i); } });
+  (addCards || []).forEach(cc => { if (!have.has(cc.i)){ const ex = expCard(cc, fromName); ex.tradeReceipt = String(receipt || cc.receipt || "").slice(0,40); next.unshift(ex); have.add(cc.i); } });
   saveCards(capCards(next));
   updateCardsCount();
 }
@@ -3809,6 +3810,13 @@ function applyTradeEvent(p){
     if (tradeDone(tradeId)) return;
     const out = loadTradesOut(); const o = out[tradeId];
     if (!o || o.dev !== fromDev || o.status !== "pending") return;
+    const expect = tradeReceipt(tradeId, o.give.map(x => x.i), o.want.map(x => x.i), deviceId(), fromDev);
+    if (String(p.receipt || "") !== expect){
+      o.status = "failed"; o.failNote = "receipt mismatch"; saveTradesOut(out); markTradeDone(tradeId);
+      addTradeHistory(Object.assign({}, o, { status: "failed" }));
+      showToast("⚠️ Trade receipt mismatch - nothing was moved");
+      updateTradeBadges(); renderTradeSheet(); return;
+    }
     const cards = loadCards();
     const giveIds = o.give.map(g => g.i);
     if (!giveIds.every(id => cards.some(c => c.id === id))){
@@ -3817,8 +3825,8 @@ function applyTradeEvent(p){
       showToast("⚠️ " + fromName + " accepted, but you no longer have those cards");
       updateTradeBadges(); renderTradeSheet(); return;
     }
-    applyTradeToCards(giveIds, o.want, fromName);
-    o.status = "accepted"; o.doneTs = Date.now(); saveTradesOut(out); markTradeDone(tradeId);
+    applyTradeToCards(giveIds, o.want, fromName, expect);
+    o.status = "accepted"; o.doneTs = Date.now(); o.receipt = expect; saveTradesOut(out); markTradeDone(tradeId);
     addTradeHistory(Object.assign({}, o, { status: "accepted" }));
     showToast("✅ " + fromName + " accepted your trade");
     updateTradeBadges(); renderTradeSheet(); return;
@@ -3842,9 +3850,12 @@ function acceptTrade(id){
   const cards = loadCards();
   const missing = off.want.filter(w => !cards.some(c => c.id === w.i));
   if (missing.length){ showToast("You no longer have " + missing.length + " of those cards"); return; }
-  applyTradeToCards(off.want.map(w => w.i), off.give, off.name);
-  off.status = "accepted"; off.doneTs = Date.now(); saveTradesIn(inn); markTradeDone(id);
-  publishTrade("accept", { toDevice: off.dev, tradeId: id });
+  const receipt = tradeReceipt(id, off.give.map(x => x.i), off.want.map(x => x.i), off.dev, deviceId());
+  applyTradeToCards(off.want.map(w => w.i), off.give, off.name, receipt);
+  off.status = "accepted"; off.doneTs = Date.now(); off.receipt = receipt; saveTradesIn(inn); markTradeDone(id);
+  publishTrade("accept", { toDevice: off.dev, tradeId: id, receipt: receipt });
+  /* Public transfer record (the registry workflow keeps the independent log). */
+  try{ fetch(`${NTFY_BASE}/${REGISTRY_TOPIC}`, { method: "POST", body: JSON.stringify({ kind: "cardtransfer", tradeId: id, receipt: receipt, fromDevice: off.dev, toDevice: deviceId(), cids: off.give.map(x => x.i).slice(0, 6), ts: Date.now() }) }); }catch(e){}
   addTradeHistory(Object.assign({}, off));
   showToast("✅ Trade complete with " + off.name);
   updateTradeBadges(); renderTradeSheet();
@@ -4270,7 +4281,8 @@ function momentCardHTML(c){
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
-    <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}</div>
+    <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}${c.tradeReceipt ? " · 🔏" : ""}</div>
+    ${!cardSealOk(c) ? `<div class="mcard-tamper">⚠ modified outside CONGO</div>` : ""}
     ${(c.witnesses && c.witnesses.length) ? `<div class="mcard-wit" style="opacity:.45">👁️ with ${c.witnesses.slice(0,4).map(w => esc(w.name)).join(", ")}${c.witnesses.length > 4 ? " +" + (c.witnesses.length - 4) : ""}</div>` : ""}
     ${c.mp4 ? `<button type="button" class="pickbtn mcard-replay" data-clip="${esc(c.mp4)}" data-clip-title="${esc(c.headline || c.playerName || "Moment replay")}">▶ Replay</button>` : ""}
     ${c.season ? `<div class="mcard-season" style="color:${seasonSkinOf(c.season).color}">${seasonSkinOf(c.season).icon} ${esc(seasonSkinOf(c.season).label)} edition</div>` : ""}
@@ -6528,7 +6540,9 @@ function renderOracleVault(){
   const seasonOn = !!currentSeasonTag();
   const sets = cardSets();
   const showcase = loadShowcase();
+  const badSeals = cards.filter(c => !cardSealOk(c)).length;
   el.innerHTML = `<div class="vault-world" style="--wc:${world.color}"><span>${world.icon} ${esc(world.label)} world</span><em>${seasonOn ? "cards minted now join the " + esc(world.label) + " set" : "no seasonal world active - set a holiday date to see one"}</em></div>
+    <div class="small" style="margin-top:8px">🛡️ Integrity: ${cards.length - badSeals}/${cards.length} cards sealed${badSeals ? ` · <b style="color:#fb7185">${badSeals} modified</b>` : " · trade receipts on received cards"}</div>
     <div class="vault-pack">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="pack-emoji">🎁</div>
@@ -7151,6 +7165,31 @@ const CALL_ICE = [{ urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.
 const _call = { ws: null, pc: null, local: null, peer: null, id: null, media: "video", incoming: null, pendingIce: [], timer: null, startedAt: 0, facing: "user", reTimer: null, ringTimer: null };
 function callTopicFor(dev){ return CALL_TOPIC_PREFIX + String(dev || "").toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
 function myCallName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
+/* ---------- Card integrity & trade receipts ----------
+   Local storage can't be made un-cheatable without a server, but it can be
+   made tamper-evident: every card carries a seal over its identity fields and
+   every trade carries a receipt both sides must agree on. */
+function hashStr(s){
+  let h = 2166136261;
+  const str = String(s || "");
+  for (let i = 0; i < str.length; i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  h = Math.imul(h ^ (h >>> 13), 0x5bd1e995); h ^= h >>> 15;
+  return (h >>> 0).toString(36) + "." + str.length.toString(36);
+}
+function cardSealBase(c){
+  const wit = (c.witnesses || []).map(x => (x && x.name) ? x.name : String(x)).join(",");
+  return [c.id, c.ts || 0, c.witness || "", wit, c.edition || 0, c.rar || "", c.sty || "", c.tradedFrom || "", c.tradeReceipt || ""].join("|");
+}
+function cardSeal(c){ return c ? hashStr(cardSealBase(c)) : ""; }
+function sealCards(a){ (a || []).forEach(c => { if (c) c.seal = cardSeal(c); }); return a; }
+function cardSealOk(c){
+  if (!c) return true;
+  if (!c.seal) return true; /* legacy cards are sealed on the next save */
+  return c.seal === cardSeal(c);
+}
+function tradeReceipt(tradeId, giveIds, wantIds, fromDev, toDev){
+  return hashStr(["trade", tradeId, (giveIds || []).slice().sort().join(","), (wantIds || []).slice().sort().join(","), fromDev || "", toDev || ""].join("|"));
+}
 function isFriendDevice(dev){ try{ return loadFriendsData().friends.some(f => f.device === dev); }catch(e){ return false; } }
 function friendNameOf(dev){ try{ const f = loadFriendsData().friends.find(f => f.device === dev); return (f && f.name) || "Friend"; }catch(e){ return "Friend"; } }
 function sendCallSignal(toDev, payload){

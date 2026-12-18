@@ -50,6 +50,37 @@ export function parseClaims(lines){
   }
   return out;
 }
+export function parseTransfers(lines){
+  const out = [];
+  for (const line of String(lines || "").split("\n")){
+    if (!line.trim()) continue;
+    let env; try{ env = JSON.parse(line); }catch(e){ continue; }
+    if (!env || env.event !== "message" || !env.message) continue;
+    let m; try{ m = JSON.parse(env.message); }catch(e){ continue; }
+    if (!m || m.kind !== "cardtransfer" || !m.tradeId) continue;
+    out.push({
+      tradeId: String(m.tradeId).slice(0, 40),
+      receipt: String(m.receipt || "").slice(0, 40),
+      fromDevice: String(m.fromDevice || "").slice(0, 40),
+      toDevice: String(m.toDevice || "").slice(0, 40),
+      cids: Array.isArray(m.cids) ? m.cids.slice(0, 6).map(x => String(x).slice(0, 80)) : [],
+      time: Number(env.time) || 0
+    });
+  }
+  return out;
+}
+export function assignTransfers(reg, transfers){
+  reg.transfers = reg.transfers || {};
+  let added = 0;
+  for (const t of transfers){
+    if (reg.transfers[t.tradeId]) continue;
+    reg.transfers[t.tradeId] = { receipt: t.receipt, fromDevice: t.fromDevice, toDevice: t.toDevice, cids: t.cids, at: new Date((t.time || 0) * 1000 || Date.now()).toISOString() };
+    added++;
+  }
+  const ids = Object.keys(reg.transfers);
+  if (ids.length > 500){ ids.sort((a, b) => String(reg.transfers[a].at).localeCompare(String(reg.transfers[b].at))); ids.slice(0, ids.length - 500).forEach(id => delete reg.transfers[id]); }
+  return added;
+}
 export function assignClaims(reg, claims){
   reg.cards = reg.cards || {};
   const known = new Set();
@@ -71,10 +102,13 @@ export function assignClaims(reg, claims){
 async function main(){
   const r = await fetch(`${NTFY_BASE}/${TOPIC}/json?poll=1&since=${SINCE}`);
   if (!r.ok) throw new Error("relay HTTP " + r.status);
-  const claims = parseClaims(await r.text());
+  const raw = await r.text();
+  const claims = parseClaims(raw);
+  const transfers = parseTransfers(raw);
   let reg = { updated: null, cards: {} };
   if (existsSync(OUT)){ try{ reg = JSON.parse(readFileSync(OUT, "utf8")); }catch(e){} }
   const added = assignClaims(reg, claims);
+  const addedTransfers = assignTransfers(reg, transfers);
   reg.updated = new Date().toISOString();
   reg.cards = Object.fromEntries(
     Object.entries(reg.cards)
@@ -83,7 +117,7 @@ async function main(){
   );
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify(reg, null, 1) + "\n");
-  console.log(`claims seen: ${claims.length}, new: ${added}, cards: ${Object.keys(reg.cards).length}`);
+  console.log(`claims seen: ${claims.length}, new: ${added}, cards: ${Object.keys(reg.cards).length}, transfers: ${addedTransfers}`);
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href){
   main().catch(e => { console.error(e && e.message || e); process.exit(1); });
