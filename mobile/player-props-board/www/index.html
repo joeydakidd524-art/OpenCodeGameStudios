@@ -1348,8 +1348,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* Tap any card to enlarge it */
   #cardZoom{position:fixed;inset:0;z-index:2400;background:rgba(2,4,10,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
   #cardZoom.hidden{display:none}
-  .card-zoom-body{width:min(92vw,380px);max-height:86vh;overflow-y:auto;border-radius:18px;animation:cardZoomIn .25s ease-out}
-  .card-zoom-body .mcard{font-size:1.1em}
+  .card-zoom-body{width:min(94vw,420px);max-height:88vh;overflow-y:auto;border-radius:18px;animation:cardZoomIn .25s ease-out}
+  .card-zoom-body .mcard{font-size:1.22em;padding:14px;min-height:320px;display:flex;flex-direction:column;justify-content:flex-start}
+  .card-zoom-body .mcard-big{font-size:34px}
+  .zoom-profile{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.22)}
+  .zoom-profile .zp-face{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#1e293b}
+  .zoom-profile .zp-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
+  .zoom-profile .zp-name{font-weight:900;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zoom-profile .zp-sub{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .card-zoom-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
   .mcard-val{font-size:9px;font-weight:900;color:#a7f3d0;margin-top:3px;letter-spacing:.04em}
@@ -4378,6 +4384,8 @@ document.addEventListener("click", (e) => {
   const zoom = document.getElementById("cardZoom");
   if (zoom && !zoom.classList.contains("hidden")){
     if ((e.target && e.target.id === "cardZoom") || (e.target.closest && e.target.closest("#cardZoomClose"))){ zoom.classList.add("hidden"); return; }
+    const zp = e.target.closest && e.target.closest("[data-zoom-profile]");
+    if (zp){ zoom.classList.add("hidden"); openPlayerDetail(zp.dataset.zoomProfile); return; }
   }
   const mc = e.target.closest && e.target.closest(".mcard");
   if (mc && !(e.target.closest && e.target.closest("button"))){
@@ -4385,8 +4393,19 @@ document.addEventListener("click", (e) => {
     if (body && zoom){
       const clone = mc.cloneNode(true);
       clone.querySelectorAll("button").forEach(b => b.remove());
+      const nm = ((clone.querySelector(".mcard-name") || {}).textContent || "").trim();
+      const faceImg = clone.querySelector("img.mcard-face");
+      const faceSrc = faceImg ? faceImg.getAttribute("src") : "";
       body.innerHTML = "";
       body.appendChild(clone);
+      if (nm){
+        const strip = document.createElement("div");
+        strip.className = "zoom-profile";
+        strip.innerHTML = `${faceSrc ? `<img class="zp-face" src="${esc(faceSrc)}" alt="" onerror="this.remove()">` : `<span class="zp-face zp-initials">${esc(nm.charAt(0).toUpperCase())}</span>`}
+          <div style="flex:1;min-width:0"><div class="zp-name">${esc(nm)}</div><div class="zp-sub">Player profile &amp; full history</div></div>
+          <button type="button" class="pickbtn" data-zoom-profile="${esc(nm)}">Open →</button>`;
+        body.appendChild(strip);
+      }
       zoom.classList.remove("hidden");
       return;
     }
