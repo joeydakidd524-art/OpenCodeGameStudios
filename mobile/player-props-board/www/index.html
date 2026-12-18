@@ -1609,6 +1609,7 @@ try{
       <button id="tradeClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
     </div>
     <div class="small" style="margin-top:8px;line-height:1.5">Trade cards with other players - no need to be in the same chat room. Offers land in their CONGO inbox while their app is open.</div>
+    <div class="small" style="margin-top:6px;line-height:1.5;opacity:.75">📜 Trade agreement: the sender gives up the witness tag on every traded card - the receiving user becomes its witness of record.</div>
     <div id="tradeBody"></div>
   </div>
 </div>
@@ -3681,10 +3682,13 @@ function cmpCard(c){
     hl: String(c.headline || "").slice(0,120), sn: c.snap || null };
 }
 function expCard(cc, fromName){
+  /* Trade rule: the sender gives up the witness tag - the receiving user
+     becomes the witness of record for the card. */
+  const me = witnessName();
   return { id: String(cc.i || ""), ts: Number(cc.t) || Date.now(), sport: "", eventId: "", playerId: "",
     playerName: String(cc.n || "Card").slice(0,40), head: String(cc.h || ""), thumb: "", market: "",
     marketLabel: String(cc.m || "").slice(0,60), value: (cc.v == null ? null : cc.v), median: (cc.med == null ? null : cc.med),
-    game: cc.g || {}, witness: ("traded from " + String(fromName || "Fan")).slice(0,40), kind: String(cc.k || "traded"),
+    game: cc.g || {}, witness: me.slice(0,40), witnesses: [me], tradedFrom: String(fromName || "Fan").slice(0,24), kind: String(cc.k || "traded"),
     rar: String(cc.r || "common"), edition: Number(cc.e) || 0, sty: String(cc.s || ""), snap: cc.sn || undefined,
     headline: String(cc.hl || "") };
 }
