@@ -1654,7 +1654,11 @@ try{
   <section class="card" id="boardCard">
     <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
     <div class="controls">
-      <button class="act" id="reload" data-i18n="reloadBtn">↻ Reload live data</button>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button class="act" id="reload" data-i18n="reloadBtn">↻ Reload live data</button>
+        <button class="pickbtn" id="autoLoad" type="button" style="padding:0 12px;min-height:38px;font-size:12px">⚡ Auto</button>
+      </div>
+      <div class="small" style="margin-top:6px;line-height:1.4;opacity:.65">⚡ Auto warms every sport's cache in one pass.</div>
       
     <div class="disclaimer-note" data-i18n="disclaimerNote">ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.</div>
       <label><span data-i18n="marketLabel">Market</span>
@@ -3449,6 +3453,26 @@ async function pollGameTicker(){
     if (done && _tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   } finally { _tickerBusy = false; }
 }
+let _autoRunning = false;
+async function autoLoadAll(){
+  if (_autoRunning) return;
+  _autoRunning = true;
+  const btn = document.getElementById("autoLoad");
+  const setTxt = (s) => { if (btn) btn.textContent = s; };
+  const keys = ORDER.filter(k => SPORTS[k] && !isOffseasonSport(k));
+  let done = 0;
+  for (const k of keys){
+    setTxt(`⚡ Auto ${done}/${keys.length}`);
+    try{ await prefetchSport(k); }catch(e){}
+    try{ await fetchInjuries(k, false); }catch(e){}
+    done++;
+  }
+  setTxt("⚡ Auto ✓");
+  showToast("⚡ All sport caches loaded");
+  _autoRunning = false;
+  setTimeout(() => setTxt("⚡ Auto"), 4000);
+}
+document.getElementById("autoLoad")?.addEventListener("click", autoLoadAll);
 function joinGameTable(eventId){
   const g = window.__omGames && window.__omGames[eventId];
   if (!g) return;
