@@ -2336,17 +2336,6 @@ const isIndividualCfg = cfg => !!cfg && cfg.custom === "ufc";
    A dynamically detected offseason (cfg._dynOffseason) forces offseason.
    A statically flagged offseason (cfg.offseason) is date-gated by cfg.start:
    with a start date, the sport counts as in-season on/after that day. */
-function isOffseasonSport(k){
-  const c = SPORTS[k];
-  if (!c) return false;
-  if (c.start){
-    const t = Date.parse(c.start);
-    if (!isNaN(t) && Date.now() >= t) return false;
-  }
-  if (c._dynOffseason) return true;
-  if (c.offseason) return true;
-  return false;
-}
 
 /* Effective offseason state for a sport (internal track).
    A dynamically detected offseason (cfg._dynOffseason) forces offseason.
@@ -2365,30 +2354,6 @@ function isOffseasonSport(k){
 }
 /* Season window info for a sport: earliest/latest event dates.
    Data: gamesCache (boxscore events) + vsHistBySport[key] (vs-history entries). */
-function seasonInfo(key){
-  const dates = new Set();
-  for (const g of (gamesCache || [])){
-    if (g && g.date) dates.add(String(g.date).slice(0, 10));
-  }
-  const vs = (vsHistBySport[key] || {});
-  for (const pid in vs){
-    const rec = vs[pid] || {};
-    for (const ok in (rec.vs || {})){
-      for (const gm of (rec.vs[ok] || [])){
-        if (gm && gm.date) dates.add(String(gm.date).slice(0, 10));
-      }
-    }
-  }
-  let start = null, end = null;
-  for (const d of dates){
-    if (!start || d < start) start = d;
-    if (!end || d > end) end = d;
-  }
-  const cfg = SPORTS[key];
-  if (!start && cfg && cfg.start) start = String(cfg.start).slice(0, 10);
-  if (!end && cfg && cfg.start) end = String(cfg.start).slice(0, 10);
-  return { start: start || null, end: end || null, games: dates.size };
-}
 /* List players with active injury entries for a sport. */
 
 /* List players with active injury entries for a sport. */
@@ -2426,13 +2391,24 @@ function injurySportsReport(){
   out.sort((a, b) => (a.key === cur ? -1 : b.key === cur ? 1 : b.list.length - a.list.length) || a.label.localeCompare(b.label));
   return out;
 }
+const _headshotMemo = new Map();
 function headshotForName(name, head){
   if (head) return head;
+  const k = normName(name || "");
+  if (!k) return "";
+  const ck = cur + "|" + k;
+  if (_headshotMemo.has(ck)) return _headshotMemo.get(ck);
+  let url = "";
   try{
-    const n = normName(name);
-    const row = (rowsCache || []).find(r => normName(r.name) === n && r.headshot);
-    return row ? row.headshot : "";
-  }catch(e){ return ""; }
+    const r = (rowsCache || []).find(x => normName(x.name) === k && x.headshot);
+    if (r) url = r.headshot;
+    if (!url){
+      const ros = rosterBySport[cur] || {};
+      for (const pid in ros){ if (ros[pid] && normName(ros[pid].name) === k && ros[pid].headshot){ url = ros[pid].headshot; break; } }
+    }
+  }catch(e){}
+  if (url){ if (_headshotMemo.size > 2000) _headshotMemo.clear(); _headshotMemo.set(ck, url); }
+  return url;
 }
 function renderInjuryAlerts(k){
   const el = $("offInjuries");
@@ -3054,17 +3030,6 @@ function boardMedianMap(cfg){
     }
   }catch(e){}
   return map;
-}
-function headshotForName(name){
-  try{
-    const k = normName(name || "");
-    if (!k) return "";
-    const r = rowsCache.find(x => normName(x.name) === k && x.headshot);
-    if (r) return r.headshot;
-    const ros = rosterBySport[cur] || {};
-    for (const pid in ros){ if (ros[pid] && normName(ros[pid].name) === k && ros[pid].headshot) return ros[pid].headshot; }
-  }catch(e){}
-  return "";
 }
 async function ensurePairHistory(sportKey, teamAId, teamBId){
   const cfg = SPORTS[sportKey];
@@ -3944,7 +3909,7 @@ function miniCardHTML(x, extra){
   const ts = x.ts || x.t || 0;
   const head = headshotForName(name, x.h);
   return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}" style="border-color:${R.color}55">
-    <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
+    <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
     <div style="min-width:0"><div class="mcard-name">${esc(name)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${x.value != null ? `<div class="mcard-big">${esc(String(x.value))}</div>` : ""}
     ${market ? `<div class="mcard-sub">${esc(market)}</div>` : ""}
@@ -6785,7 +6750,7 @@ function renderOracleVault(){
       ${packRevealHTML()}
     </div>
     <div class="profile-sec-title" style="margin-top:18px">⏳ Pending mints (${(pk.pending || []).length})</div>
-    <div class="cards-grid" style="margin-top:12px">${(pk.pending || []).slice(0, 30).map(p => `<div class="vault-card-wrap"><div class="vault-card">${pendingCardHTML(p)}</div></div>`).join("") || `<div class="small" style="opacity:.75;line-height:1.45">No pending cards - open a pack, then watch a live game: each card mints when its player clears the median.</div>`}</div>
+    <div class="cards-grid" style="margin-top:12px">${(() => { const all = pk.pending || []; const shown = Math.max(10, Number(window.__pendingShown) || 10); return all.slice(0, shown).map(p => `<div class="vault-card-wrap"><div class="vault-card">${pendingCardHTML(p)}</div></div>`).join("") + (all.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1" data-pending-more="1">Show ${Math.min(10, all.length - shown)} more · ${all.length - shown} left</button>` : "") || `<div class="small" style="opacity:.75;line-height:1.45">No pending cards - open a pack, then watch a live game: each card mints when its player clears the median.</div>`; })()}</div>
     <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
     ${sets.length ? sets.map(s => `<div class="vault-set"><div class="vault-set-name">${esc(s.label)}</div><div class="vault-set-bar"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div class="vault-set-n">${s.have}/${s.need}</div></div>`).join("") : `<div class="small" style="margin-top:6px;opacity:.75">Collect more cards to form sets.</div>`}
     <div class="profile-sec-title" style="margin-top:18px">⇪ Trade-up</div>
@@ -7316,6 +7281,7 @@ try{
     if (t.closest("#simRun")){ runSimBars(); return; }
     const tu = t.closest("[data-tradeup]"); if (tu){ doTradeUp(tu.dataset.tradeup); return; }
     if (t.closest("[data-openpack]")){ openPack(); return; }
+    if (t.closest("[data-pending-more]")){ window.__pendingShown = (Number(window.__pendingShown) || 10) + 10; renderOracleVault(); return; }
     const pin = t.closest("[data-pin]"); if (pin){ toggleShowcase(pin.dataset.pin); return; }
   });
   document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
