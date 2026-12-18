@@ -175,6 +175,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 </script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<style>
+/* System-bar insets. The native shell overrides these on :root; the
+   env() fallback covers browsers that report safe areas themselves. */
+:root{--safe-area-inset-top:env(safe-area-inset-top,0px);--safe-area-inset-right:env(safe-area-inset-right,0px);--safe-area-inset-bottom:env(safe-area-inset-bottom,0px);--safe-area-inset-left:env(safe-area-inset-left,0px)}
+</style>
+
 <meta name="theme-color" content="#04050d">
 <meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>CONGO — Vs Opponent Median Board</title>
@@ -256,7 +262,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pick-trigger .pick-chev{color:#67e8f9;font-size:10px;flex:0 0 auto}
   #pickSheet{position:fixed;inset:0;z-index:1720;background:rgba(2,4,10,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end}
   #pickSheet.hidden{display:none}
-  .pick-card{width:100%;max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,#0d1526,#070b16 70%);border-radius:26px 26px 0 0;border-top:1px solid rgba(103,210,255,.30);padding:18px 16px calc(22px + env(safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:pickUp .22s ease-out}
+  .pick-card{width:100%;max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,#0d1526,#070b16 70%);border-radius:26px 26px 0 0;border-top:1px solid rgba(103,210,255,.30);padding:18px 16px calc(22px + var(--safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:pickUp .22s ease-out}
   @keyframes pickUp{from{transform:translateY(24px);opacity:.4}to{transform:translateY(0);opacity:1}}
   .pick-title{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;padding:2px 6px 8px}
   .pick-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;margin-top:7px;border-radius:999px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:#dbeafe;font-size:14px;font-weight:600;text-align:left}
@@ -331,7 +337,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #splash{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
-    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+    padding:var(--safe-area-inset-top) 0 var(--safe-area-inset-bottom);
     transition:opacity .45s ease}
   #splash::-webkit-scrollbar{display:none;width:0;height:0}
   #splash.hide{opacity:0;pointer-events:none}
@@ -414,7 +420,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .msg .meta{font-size:12.5px;color:var(--mut)}
   .likebtn{margin-top:4px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
   .likebtn.liked{background:rgba(244,114,182,.25);border-color:#f472b6}
-  .chatfoot{padding:6px 10px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
+  .chatfoot{padding:6px 10px calc(8px + var(--safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
   .chatfoot input{min-height:38px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
@@ -444,8 +450,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatImgLightbox{position:fixed;inset:0;z-index:2300;background:rgba(2,4,10,.95);display:flex;align-items:center;justify-content:center;padding:16px}
   #chatImgLightbox.hidden{display:none}
   #chatImgLightbox img{max-width:100%;max-height:90vh;border-radius:12px}
-  #chatImgLightbox button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;background:rgba(16,24,40,.9);color:#dbeafe;border:1px solid rgba(103,210,255,.35);border-radius:999px;width:40px;height:40px;font-size:18px}
-  body{padding-top:env(safe-area-inset-top)}
+  #chatImgLightbox button{position:absolute;top:calc(var(--safe-area-inset-top) + 10px);right:12px;background:rgba(16,24,40,.9);color:#dbeafe;border:1px solid rgba(103,210,255,.35);border-radius:999px;width:40px;height:40px;font-size:18px}
+  body{padding-top:var(--safe-area-inset-top)}
   /* === Player name emphasis === */
   td.p{font-weight:900;letter-spacing:.015em;font-size:18px;text-shadow:0 0 12px rgba(103,232,249,.22)}
   @media(max-width:760px){ td.p{font-size:22px;line-height:1.25} }
@@ -468,7 +474,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .name-choice{display:block;width:100%;min-height:56px;margin:8px 0;border-radius:999px;font-size:18px}
   #termsSheet{position:fixed;inset:0;z-index:1100;background:var(--panel);display:flex;flex-direction:column}
   #termsSheet.hidden{display:none}
-  .terms-body{flex:1;min-height:0;overflow-y:auto;padding:16px 20px calc(92px + env(safe-area-inset-bottom));font-size:14.5px;line-height:1.65;color:var(--mut)}
+  .terms-body{flex:1;min-height:0;overflow-y:auto;padding:16px 20px calc(92px + var(--safe-area-inset-bottom));font-size:14.5px;line-height:1.65;color:var(--mut)}
   .terms-body h4{color:var(--txt);margin:18px 0 6px}
   .terms-body p{margin:0 0 10px}
   .terms-open{color:var(--acc);font-size:11.5px}
@@ -498,13 +504,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .cmp-chip{background:rgba(4,8,20,.55);border:1px solid rgba(167,139,250,.35);border-radius:10px;padding:5px 8px;text-align:center;min-width:52px}
   .cmp-chip .cl{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#8ea6c8;font-weight:700}
   .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#a5f3fc}
-  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(6,10,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom))}
+  .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(6,10,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-area-inset-bottom))}
   .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px;cursor:pointer;min-width:50px;min-height:44px;justify-content:center}
   .bottomnav .bic{font-size:21px;line-height:1.1}
   .bottomnav button.nav-on{color:#22d3ee}
   .bottomnav .nav-orb{display:none}
   /* === Games tab: fresh dedicated page (center orb keeps the board) === */
-  #gamesSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #gamesSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #gamesSheet.hidden{display:none}
   .games-page{max-width:640px;margin:0 auto;padding:18px 16px 110px}
   .games-empty{border:1.5px dashed rgba(103,210,255,.35);border-radius:20px;padding:44px 20px;text-align:center;margin-top:26px;background:rgba(20,26,41,.6)}
@@ -512,7 +518,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
 
   /* === Safe-area: keep sheet headers below the phone status bar === */
-  #chatSheet,#termsSheet,#profileSheet{padding-top:max(env(safe-area-inset-top),30px)}
+  #chatSheet,#termsSheet,#profileSheet{padding-top:max(var(--safe-area-inset-top),30px)}
   body.nav-locked .bottomnav{display:none}
   /* While the splash is up the page behind it must not scroll (no scrollbar flash). */
   html.splash-lock, body.splash-lock{overflow:hidden;height:100%;scrollbar-gutter:auto}
@@ -534,7 +540,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   body.game-room .chat-reply-bar{display:none !important}
   body.game-room #gameTicker{flex:1;max-height:none;overflow-y:auto;border-bottom:none;padding-bottom:8px}
   body.game-room .chat-head{padding:10px 14px}
-  body.game-room #chatSheet{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
+  body.game-room #chatSheet{padding-bottom:calc(74px + var(--safe-area-inset-bottom))}
   .drop-hero{display:flex;align-items:center;gap:12px;margin-top:8px}
   .drop-hero-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--p) * 1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex:0 0 auto;box-shadow:0 0 12px rgba(34,211,238,.25)}
   .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#a5f3fc}
@@ -562,7 +568,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
   /* === Live Wire: dedicated full-screen view, opened only from the Wire tab === */
   #newsCard{display:none}
-  body.wire-open #newsCard{display:block;position:fixed;inset:0;z-index:850;overflow-y:auto;margin:0;border-radius:0;padding-top:max(env(safe-area-inset-top),30px);padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  body.wire-open #newsCard{display:block;position:fixed;inset:0;z-index:850;overflow-y:auto;margin:0;border-radius:0;padding-top:max(var(--safe-area-inset-top),30px);padding-bottom:calc(96px + var(--safe-area-inset-bottom))}
   /* === Live Wire ESPN-style solid home tab === */
   body.wire-open #newsCard{background:#0a0e1a}
   .wire-sports{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 10px;scrollbar-width:none}
@@ -681,7 +687,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Game preview sheet (tap a score card in Live Wire) === */
   .wire-score{cursor:pointer;transition:transform .12s ease}
   .wire-score:active{transform:scale(.97)}
-  #gamePreview{position:fixed;inset:0;z-index:950;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #gamePreview{position:fixed;inset:0;z-index:950;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #gamePreview.hidden{display:none}
   .gp-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:18px;padding:18px 14px;margin-top:16px;text-align:center}
   .gp-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-weight:900;min-width:0}
@@ -752,14 +758,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #authErase{display:block;background:none;border:0;color:#fb7185;font-size:12px;margin:12px auto 0;cursor:pointer;text-decoration:underline}
 
 
-  header{padding-top:max(env(safe-area-inset-top),12px)}
+  header{padding-top:max(var(--safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;padding:13px 15px}
     td::before{color:#67e8f9}
   }
 
   /* === Slim futuristic chat bubbles + emoji reactions; chat footer clears the bottom nav === */
-  #chatSheet{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+  #chatSheet{padding-bottom:calc(80px + var(--safe-area-inset-bottom))}
   #chatMsgs{padding:12px 12px 10px}
   #chatMsgs .msg{gap:7px;margin:0 0 8px}
   #chatMsgs .avatar{width:28px;height:28px;font-size:13px}
@@ -776,7 +782,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-player-btn:active{transform:scale(.99)}
   .gp-rank{color:#67e8f9;font-weight:900;min-width:24px;text-align:center}
   .gp-chip-best{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5);color:#fde68a}
-  #playerDetail{position:fixed;inset:0;z-index:960;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #playerDetail{position:fixed;inset:0;z-index:960;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #playerDetail.hidden{display:none}
   .pd-head{display:flex;gap:14px;align-items:center;margin-top:16px}
   .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
@@ -842,7 +848,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
 
   /* === STREAMS tab (legal watch listings) === */
-  #oracleSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(env(safe-area-inset-top),30px)}
+  #oracleSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #oracleSheet.hidden{display:none}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
   .stream-game{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;padding:13px 14px}
@@ -1063,11 +1069,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #callOverlay{position:fixed;inset:0;z-index:1900;background:radial-gradient(120% 90% at 50% 0%,#0b1a33 0%,#02040a 70%);display:flex;flex-direction:column}
   #callOverlay.hidden{display:none}
   #callRemoteVideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#02040a}
-  #callLocalVideo{position:absolute;right:14px;top:calc(env(safe-area-inset-top, 0px) + 76px);width:108px;height:148px;object-fit:cover;border-radius:14px;border:1px solid rgba(103,210,255,.35);background:#0a0e1a;z-index:2}
-  .call-top{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top, 0px) + 18px);text-align:center;z-index:2;color:#e3f2ff;pointer-events:none}
+  #callLocalVideo{position:absolute;right:14px;top:calc(var(--safe-area-inset-top) + 76px);width:108px;height:148px;object-fit:cover;border-radius:14px;border:1px solid rgba(103,210,255,.35);background:#0a0e1a;z-index:2}
+  .call-top{position:absolute;left:0;right:0;top:calc(var(--safe-area-inset-top) + 18px);text-align:center;z-index:2;color:#e3f2ff;pointer-events:none}
   .call-name{font-size:21px;font-weight:900;text-shadow:0 2px 14px rgba(0,0,0,.7)}
   .call-status{font-size:14px;opacity:.9;margin-top:2px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
-  .call-actions{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom, 0px) + 28px);display:flex;gap:14px;justify-content:center;z-index:3}
+  .call-actions{position:absolute;left:0;right:0;bottom:calc(var(--safe-area-inset-bottom) + 28px);display:flex;gap:14px;justify-content:center;z-index:3}
   .call-actions button{width:58px;height:58px;border-radius:50%;font-size:24px;line-height:1;background:rgba(16,24,40,.92);color:#dbeafe;border:1px solid rgba(103,210,255,.35);box-shadow:0 8px 22px rgba(0,0,0,.45)}
   .call-actions button.call-end{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent}
   .om-toolbar{display:flex;align-items:center;gap:10px;margin-top:12px}
@@ -1102,7 +1108,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #gameTicker.hidden{display:none}
   .tk-line{padding:1px 0}
   .tk-line b{color:#e3f2ff}
-  #cardsSheet{position:fixed;inset:0;z-index:1650;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px)}
+  #cardsSheet{position:fixed;inset:0;z-index:1650;overflow-y:auto;background:#0a0e1a;padding:max(var(--safe-area-inset-top),18px) 16px calc(var(--safe-area-inset-bottom) + 24px)}
   #cardsSheet.hidden{display:none}
   .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
   .vault-card-wrap, .pack-flip{content-visibility:auto;contain-intrinsic-size:auto 230px}
@@ -1382,12 +1388,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .zoom-profile .zp-name{font-weight:900;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .zoom-profile .zp-sub{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
-  .card-zoom-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
+  .card-zoom-x{position:absolute;top:calc(var(--safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
   .mcard-val{font-size:9px;font-weight:900;color:#a7f3d0;margin-top:3px;letter-spacing:.04em}
   .mcard-tamper{font-size:8.5px;font-weight:900;color:#fb7185;margin-top:3px;letter-spacing:.03em}
   .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
   @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
-  #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 0 calc(env(safe-area-inset-bottom, 0px) + 24px)}
+  #tradeSheet,#peerCardsSheet{position:fixed;inset:0;z-index:1350;overflow-y:auto;background:#0a0e1a;padding:max(var(--safe-area-inset-top),18px) 0 calc(var(--safe-area-inset-bottom) + 24px)}
   .trade-page{max-width:640px;margin:0 auto;padding:0 16px}
   .trade-offer{border:1px solid rgba(103,210,255,.20);border-radius:14px;padding:10px 12px;margin-top:10px;background:rgba(17,26,46,.65)}
   .trade-offer-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
@@ -1472,7 +1478,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #hlVideo{width:100%;border-radius:10px;background:#000;max-height:60vh}
   .hl-head{font-weight:800;font-size:13px;margin-top:8px;line-height:1.4}
 
-  #nativeUpd{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom, 0px) + 12px);z-index:1700;background:#101828;border:1px solid rgba(103,210,255,.4);border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
+  #nativeUpd{position:fixed;left:12px;right:12px;bottom:calc(var(--safe-area-inset-bottom) + 12px);z-index:1700;background:#101828;border:1px solid rgba(103,210,255,.4);border-radius:16px;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.6)}
   #nativeUpd.hidden{display:none}
   @font-face{font-family:'Cinzel';src:url('fonts/cinzel-600.woff2') format('woff2');font-weight:600;font-style:normal;font-display:swap}
   #splash .splash-slogan{font-family:'Cinzel',Georgia,'Times New Roman',serif;font-weight:600;font-size:17px;letter-spacing:.22em;text-transform:uppercase;color:#ece5d3;text-shadow:0 0 18px rgba(236,229,211,.28);margin-top:14px;text-align:center}
@@ -1509,7 +1515,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatMsgs .bubble .replybtn:active{transform:scale(.95)}
 
   /* composer */
-  .chatfoot{padding:6px 10px calc(8px + env(safe-area-inset-bottom));gap:5px;background:rgba(10,15,28,.92);border-top:1px solid rgba(255,255,255,.07)}
+  .chatfoot{padding:6px 10px calc(8px + var(--safe-area-inset-bottom));gap:5px;background:rgba(10,15,28,.92);border-top:1px solid rgba(255,255,255,.07)}
   #chatNameLabel{font-size:10px;color:#65758e}
   .chatrow{gap:6px;align-items:center}
   .chatfoot input[type=text]{min-height:38px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:14px;padding:0 12px}

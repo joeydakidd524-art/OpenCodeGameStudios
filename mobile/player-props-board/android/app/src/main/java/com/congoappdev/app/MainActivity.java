@@ -86,36 +86,34 @@ public class MainActivity extends BridgeActivity {
         try { EdgeToEdge.enable(this); } catch (Throwable ignored) {}
         try { writeDebug(getApplicationContext(), "edgeToEdge ok"); } catch (Throwable ignored) {}
         try {
-            // ADJUST_RESIZE is a deprecated window parameter under edge-to-edge.
-            // Pad the WebView from the real window insets instead: status bar on
-            // top, and the keyboard or navigation bar at the bottom. Android
-            // WebView does not report these through CSS env(safe-area-inset-*),
-            // so the web layout cannot do this itself.
+            // Android WebView reports 0 for CSS env(safe-area-inset-*), so the web
+            // layout cannot reserve space for the system bars by itself. Push the
+            // real insets into CSS variables that the page reads instead. Also
+            // ADJUST_RESIZE is deprecated under edge-to-edge: keep adjustNothing and
+            // include the keyboard height in the bottom inset ourselves.
             getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
-            final android.view.View webv = getBridge().getWebView();
-            final Runnable applyInsets = () -> {
+            final android.webkit.WebView webv = getBridge().getWebView();
+            final Runnable pushInsets = () -> {
                 try {
                     androidx.core.view.WindowInsetsCompat wi = androidx.core.view.ViewCompat.getRootWindowInsets(webv);
                     if (wi == null) return;
-                    int top = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
-                    int nav = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
-                    int ime = wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
-                    webv.setPadding(0, top, 0, Math.max(nav, ime));
-                    writeDebug(getApplicationContext(), "insets applied top=" + top + " nav=" + nav + " ime=" + ime);
+                    float d = getResources().getDisplayMetrics().density;
+                    int top = Math.round(wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top / d);
+                    int bottom = Math.round(Math.max(
+                            wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom,
+                            wi.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom) / d);
+                    webv.evaluateJavascript(
+                            "try{document.documentElement.style.setProperty('--safe-area-inset-top','" + top + "px');"
+                          + "document.documentElement.style.setProperty('--safe-area-inset-bottom','" + bottom + "px');}catch(e){}", null);
+                    android.util.Log.i("CONGO_INSETS", "pushed top=" + top + " bottom=" + bottom);
                 } catch (Throwable ignored) {}
             };
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(webv, (v, insets) -> {
-                int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
-                int nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
-                int ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
-                v.setPadding(0, top, 0, Math.max(nav, ime));
-                return insets;
-            });
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(webv, (v, insets) -> { v.post(pushInsets); return insets; });
             // Insets may already have been dispatched before this listener existed,
-            // so ask for a fresh dispatch and re-apply once the first layout is done.
+            // so ask for a fresh dispatch and push again once layout is done.
             androidx.core.view.ViewCompat.requestApplyInsets(webv);
-            webv.post(applyInsets);
-            webv.postDelayed(applyInsets, 1500);
+            webv.post(pushInsets);
+            webv.postDelayed(pushInsets, 1500);
         } catch (Throwable ignored) {}
         try {
             try{
