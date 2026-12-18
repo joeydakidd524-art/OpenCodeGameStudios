@@ -14,7 +14,7 @@ in Play Console / AdMob behind your paid developer account.
       wipes all `pb_*`/`props*` storage and reloads to a fresh gate); auth-gate erase too
 - [x] No bookmaker/social passwords, bets, or balances collected; masked emails with reveal toggle
 - [x] Cleartext off, backups off, signed fail-closed updates, WebView lockdown (see security docs)
-- [x] targetSdk 37 (≥ Play minimum), 64-bit AAB via desktop Android Studio
+- [x] targetSdk 36 (≥ Play minimum; platform 37 does not exist yet), 64-bit AAB built in CI
 - [x] Play installs hide money features (balance/shop/marketplace/tips/send-money)
       and the remote payload updater via a runtime `isPlayInstall()` check
       (installer = com.android.vending); sideload builds keep them
@@ -22,8 +22,8 @@ in Play Console / AdMob behind your paid developer account.
 ## [Console] steps before production release
 1. **Privacy policy URL**: host `docs/PRIVACY_POLICY.md` publicly, paste URL in Play Console.
 2. **Ads declaration**: declare “Contains ads” (AdMob is in the Play build). Replace
-   Google **test** ad unit IDs with your real AdMob unit IDs first (docs/ADMOB.md);
-   keep test IDs while in internal testing.
+   Real CONGO ad units are already configured (docs/ADMOB.md); register test devices in AdMob
+   instead of tapping live ads while testing.
 3. **Data Safety form** — declare per the inventory below.
 4. **Content rating**: complete the questionnaire honestly — gambling references
    (links to real-money sportsbooks/prediction markets), user messaging/chat,
