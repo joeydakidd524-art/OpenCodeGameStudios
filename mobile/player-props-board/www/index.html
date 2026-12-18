@@ -1221,6 +1221,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-card b{font-size:13px}
   .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
   .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
+  .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
+  .oracle-chip:active{background:rgba(34,211,238,.18)}
+  .oracle-mic{flex:0 0 auto;padding:0 12px}
   .oracle-log{margin-top:10px}
   .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
   .oracle-msg b{color:#a5f3fc;font-size:12.5px}
@@ -6274,56 +6278,124 @@ function renderOracleTrend(){
 function fmtMed(v){ const n = Number(v); return isFinite(n) ? (n % 1 ? n.toFixed(1) : String(n)) : "–"; }
 
 /* --- Oracle: proactive insights + ask --- */
+const ORACLE_STOP = new Set(["another","player","players","who","will","win","wins","tonight","hot","injury","injured","injuries","median","medians","best","worst","game","games","the","his","her","and","what","about","compare","with","over","under","more","less","show","give","find","that","this","from","have","has","does","did"]);
+function oracleMarketMatch(lower, cfg){
+  const ms = (cfg.markets || []);
+  for (const m of ms){
+    const first = String(m.label || "").toLowerCase().split(/[^a-z+]+/).filter(Boolean)[0];
+    if (first && first.length >= 3 && lower.includes(first)) return m;
+  }
+  const words = { points: "PTS", rebounds: "REB", assists: "AST", steals: "STL", blocks: "BLK" };
+  for (const w in words){ if (lower.includes(w)){ const m = ms.find(x => x.key === words[w]); if (m) return m; } }
+  return null;
+}
+function oraclePlayerMatch(lower){
+  const names = [...new Set(rowsCache.map(r => r.name).concat((gamesCache || []).flatMap(g => (g.players || []).map(p => p.name))))].filter(Boolean);
+  const norm = names.map(n => ({ n: n, k: normName(n) }));
+  let best = null;
+  for (const x of norm){
+    if (!x.k) continue;
+    if (lower.includes(x.k) && (!best || x.k.length > best.k.length)) best = x;
+  }
+  if (best) return { name: best.n };
+  const toks = lower.split(/[^a-z0-9]+/).filter(w => w.length >= 4 && !ORACLE_STOP.has(w));
+  for (const tok of toks){
+    const hits = [...new Set(norm.filter(x => x.k.split(/[^a-z0-9]+/).includes(tok)).map(x => x.n))];
+    if (hits.length === 1) return { name: hits[0] };
+    if (hits.length > 1) return { ambiguous: hits.slice(0, 3) };
+  }
+  return null;
+}
+function oraclePlayerReport(name, mk, lower){
+  const rs = rowsCache.filter(r => r.name === name);
+  _oracleCtx.lastPlayer = name;
+  if (!rs.length) return ["🔎 I know " + name + ", but he isn't on this board - switch sport tabs and ask again."];
+  const r0 = rs[0];
+  const lines = ["🔎 " + name + (r0.team ? " · " + r0.team : "")];
+  if (/injur|hurt|out\b/.test(lower)){
+    lines.push(r0.injury && r0.injury.cls
+      ? "🩹 " + (r0.injury.cls === "out" ? "OUT" : "GTD") + (r0.injury.detail ? " · " + r0.injury.detail : "") + (r0.injury.playedAfter ? " (has played since - report may be stale)" : "")
+      : "🩹 Not on the injury report.");
+    return lines;
+  }
+  const list = mk ? rs.filter(r => r.market === mk.key) : rs;
+  if (mk && !list.length) lines.push("No " + mk.label + " line for him here.");
+  list.slice(0, 5).forEach(r => lines.push("• " + (r.marketLabel || r.market) + ": median " + fmtMed(r.vsOppAvg) + (r.l5avg != null ? " · last 5 " + fmtMed(r.l5avg) : "") + (r.vsOppN ? " · " + r.vsOppN + " meetings" : "")));
+  if (r0.careerFights) lines.push("• Record " + r0.careerW + "W–" + r0.careerL + "L (" + r0.careerWinPct + "%) · last 10 " + (r0.careerStreak || "–"));
+  if (r0.injury && r0.injury.cls) lines.push("🩹 " + (r0.injury.cls === "out" ? "OUT" : "GTD") + (r0.injury.detail ? " · " + r0.injury.detail : ""));
+  if (r0.nextGame) lines.push("🕒 Next: vs " + r0.nextGame.opp + " · " + fmtDate(r0.nextGame.date));
+  return lines;
+}
+function oracleWinnerLines(){
+  const teams = new Map();
+  rowsCache.forEach(r => {
+    if (!r.team || r.vsOppAvg == null) return;
+    const t = teams.get(r.team) || { sum: 0, n: 0 };
+    t.sum += r.vsOppAvg; t.n++;
+    teams.set(r.team, t);
+  });
+  const strength = t => { const x = teams.get(t); return x && x.n ? x.sum / x.n : null; };
+  const matchups = new Map();
+  rowsCache.forEach(r => {
+    if (!r.team || !r.nextGame || !r.nextGame.opp) return;
+    const k = [normName(r.team), normName(r.nextGame.opp)].sort().join("|");
+    if (!matchups.has(k)) matchups.set(k, [r.team, r.nextGame.opp]);
+  });
+  const out = [];
+  matchups.forEach(pair => { const av = strength(pair[0]), bv = strength(pair[1]); if (av != null && bv != null) out.push({ a: pair[0], b: pair[1], av: av, bv: bv }); });
+  if (!out.length){
+    const top = [...teams.entries()].map(x => ({ t: x[0], v: x[1].sum / x[1].n })).sort((p, q) => q.v - p.v).slice(0, 5);
+    return top.length ? ["🏆 No matchups on the board yet - strongest teams by median right now:"].concat(top.map((x, i) => "#" + (i + 1) + " " + x.t + " · " + fmtMed(x.v)))
+      : ["Load a board on the Stats tab and I can break down tonight's games."];
+  }
+  out.sort((p, q) => Math.abs(q.av - q.bv) - Math.abs(p.av - p.bv));
+  return ["🏆 Tonight's leans from median strength:"].concat(out.slice(0, 5).map(x => {
+    const fav = x.av >= x.bv ? x.a : x.b, dog = fav === x.a ? x.b : x.a;
+    return "• " + fav + " over " + dog + " · +" + fmtMed(Math.abs(x.av - x.bv)) + " median edge";
+  }));
+}
 function oracleAnswer(q){
   const lower = String(q || "").toLowerCase();
   const cfg = SPORTS[cur] || {};
-  const lines = [];
-  const uniq = [...new Set(rowsCache.map(r => r.name))];
-  const found = uniq.filter(n => normName(n).length > 4 && lower.includes(normName(n)));
-  /* compare two players side by side */
-  if (found.length >= 2 && /compare|versus|\bvs\b/.test(lower)){
-    const [a, b] = found;
-    const ra = rowsCache.find(r => r.name === a) || {}, rb = rowsCache.find(r => r.name === b) || {};
-    _oracleCtx.lastPlayer = a;
-    return ["⚖️ " + a + " vs " + b,
-      "• median: " + fmtMed(ra.vsOppAvg) + " vs " + fmtMed(rb.vsOppAvg),
-      "• last 5 avg: " + fmtMed(ra.l5avg) + " vs " + fmtMed(rb.l5avg),
-      "• meetings: " + (ra.vsOppN || 0) + " vs " + (rb.vsOppN || 0)];
-  }
-  /* follow-up like "and his rebounds?" remembers the last player */
-  if (!found.length && _oracleCtx.lastPlayer && /^(and|also|what about|his|her|their)\b/.test(lower)){
-    const mkWord = (lower.match(/points|pts|rebounds|reb|assists|ast|steals|blocks|threes/) || [])[0] || "";
-    const rs = rowsCache.filter(r => r.name === _oracleCtx.lastPlayer);
-    const hit = rs.find(r => mkWord && normName(r.marketLabel || "").includes(normName(mkWord))) || rs[0];
-    if (hit){
-      _oracleCtx.lastMarket = hit.market;
-      return ["Following up on " + _oracleCtx.lastPlayer + " · " + (hit.marketLabel || hit.market),
-        "• median " + fmtMed(hit.vsOppAvg) + " over " + (hit.vsOppN || 0) + " meetings",
-        "• last 5 avg " + fmtMed(hit.l5avg),
-        "• open Simulate to see the full probability curve"];
+  if (/compare|versus|\bvs\b/.test(lower)){
+    const names = [], seenN = new Set();
+    rowsCache.forEach(r => { const k = normName(r.name); if (!seenN.has(k) && k && lower.includes(k)){ seenN.add(k); names.push(r.name); } });
+    if (names.length >= 2){
+      const a = names[0], b = names[1];
+      const ra = rowsCache.find(r => r.name === a) || {}, rb = rowsCache.find(r => r.name === b) || {};
+      _oracleCtx.lastPlayer = a;
+      return ["⚖️ " + a + " vs " + b,
+        "• median: " + fmtMed(ra.vsOppAvg) + " vs " + fmtMed(rb.vsOppAvg),
+        "• last 5 avg: " + fmtMed(ra.l5avg) + " vs " + fmtMed(rb.l5avg),
+        "• meetings: " + (ra.vsOppN || 0) + " vs " + (rb.vsOppN || 0)];
     }
   }
-  const named = found[0];
-  if (named){
-    _oracleCtx.lastPlayer = named;
-    const rs = rowsCache.filter(r => r.name === named);
-    const r0 = rs[0] || {};
-    lines.push("🎾 " + named + (r0.team ? " · " + r0.team : ""));
-    rs.slice(0, 4).forEach(r => lines.push("• " + (r.marketLabel || r.market) + ": median " + fmtMed(r.vsOppAvg) + " over " + (r.vsOppN || 0) + " meetings vs " + ((r.nextGame && r.nextGame.opp) || "next opponent")));
-    if (r0.careerFights) lines.push("• Record " + r0.careerW + "W–" + r0.careerL + "L (" + r0.careerWinPct + "%) · last 10 " + (r0.careerStreak || "–"));
-    return lines;
-  }
+  const pm = oraclePlayerMatch(lower);
+  if (pm && pm.ambiguous) return ["🤔 I know more than one player like that: " + pm.ambiguous.join(", ") + ".", "Type a bit more of the name and I'll pull him up."];
+  const mk = oracleMarketMatch(lower, cfg);
+  if (pm && pm.name) return oraclePlayerReport(pm.name, mk, lower);
+  if (/who.*(win|beat)|winner|predict/.test(lower)) return oracleWinnerLines();
   if (/injur|hurt|out\b/.test(lower)){
     const inj = uniqueInjuredPlayers(rowsCache);
-    return inj.length ? ["🩹 " + inj.length + " on the injury report in " + (cfg.label || cur) + ":"] .concat(inj.slice(0,8).map(p => "• " + p.name + " · " + (p.injury.cls === "out" ? "OUT" : "GTD") + (p.injury.status ? " (" + p.injury.status + ")" : ""))) : ["No injuries reported on the board right now."];
+    return inj.length ? ["🩹 " + inj.length + " on the injury report in " + (cfg.label || cur) + ":"].concat(inj.slice(0, 8).map(p => "• " + p.name + " · " + (p.injury.cls === "out" ? "OUT" : "GTD") + (p.injury.status ? " (" + p.injury.status + ")" : "")))
+      : ["No injuries reported on the board right now."];
   }
   if (/hot|form|streak/.test(lower)){
-    const top = [...new Map(rowsCache.map(r => [r.id, r])).values()].filter(r => r.careerStreak).sort((a,b) => formScore(b.careerStreak) - formScore(a.careerStreak)).slice(0,5);
-    return top.length ? ["🔥 Best form right now:"] .concat(top.map(r => "• " + r.name + " · last 10: " + r.careerStreak)) : ["No form data loaded for this sport yet."];
+    const byId = new Map(rowsCache.map(r => [r.id, r]));
+    const scored = [...byId.values()].map(r => {
+      const st = String(r.careerStreak || "").trim().split(/\s+/).filter(Boolean);
+      let run = 0;
+      for (let i = st.length - 1; i >= 0 && st[i] === "W"; i--) run++;
+      const ratio = (r.l5avg != null && r.vsOppAvg) ? r.l5avg / r.vsOppAvg : 0;
+      return { r: r, score: run * 2 + ratio };
+    }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
+    return scored.length ? ["🔥 Running hot right now:"].concat(scored.map((x, i) => "#" + (i + 1) + " " + x.r.name + " · last 5 " + fmtMed(x.r.l5avg) + " vs median " + fmtMed(x.r.vsOppAvg)))
+      : ["No form data loaded for this sport yet - try Reload live data on the Stats board."];
   }
   if (/median|edge|best|matchup/.test(lower)){
-    const top = rowsCache.filter(r => r.vsOppAvg != null).sort((a,b) => b.vsOppAvg - a.vsOppAvg).slice(0,5);
-    return top.length ? ["🎯 Highest vs-opponent medians:"] .concat(top.map(r => "• " + r.name + " · " + (r.marketLabel || "") + " " + fmtMed(r.vsOppAvg) + " (" + r.vsOppN + " meetings)")) : ["No meetings loaded yet - try Reload live data."];
+    const pool2 = mk ? rowsCache.filter(r => r.market === mk.key) : rowsCache;
+    const top = pool2.filter(r => r.vsOppAvg != null).sort((a, b) => b.vsOppAvg - a.vsOppAvg).slice(0, 5);
+    return top.length ? ["🎯 Highest vs-opponent medians" + (mk ? " · " + mk.label : "") + ":"].concat(top.map(r => "• " + r.name + " · " + (r.marketLabel || "") + " " + fmtMed(r.vsOppAvg) + " (" + r.vsOppN + " meetings)")) : ["No meetings loaded yet - try Reload live data."];
   }
   if (/trade/.test(lower)){
     const pend = pendingTradesIn();
@@ -6332,14 +6404,16 @@ function oracleAnswer(q){
   if (/card|vault|chase/.test(lower)){
     const cards = loadCards();
     const chase = cards.filter(c => c.sty).length;
-    return ["🃏 " + cards.length + " cards in your vault · " + chase + " chase pulls.", "Open the Vault section to browse and trade up duplicates."];
+    return ["🃏 " + cards.length + " cards in your vault · " + chase + " chase pulls.", "Open the Vault lens to browse and trade up duplicates."];
   }
-  if (/sim|chance|probability|odds of/.test(lower)) return ["🎲 Use the Simulate section: pick a player, market and line, and CONGO runs 10,000 simulations from their real history."];
+  if (/sim|chance|probability|odds of/.test(lower)) return ["🎲 Open the Simulate lens: pick a player, market and line, then run 10,000 simulations from his real history."];
   if (/who.*(play|game)|next game/.test(lower)){
     const withNext = rowsCache.filter(r => r.nextGame).slice(0, 6);
-    return withNext.length ? ["🕒 Upcoming games:"] .concat(withNext.map(r => "• " + r.name + " vs " + r.nextGame.opp + " · " + fmtDate(r.nextGame.date))) : ["No upcoming games found for " + (cfg.label || cur) + " right now."];
+    return withNext.length ? ["🕒 Upcoming games:"].concat(withNext.map(r => "• " + r.name + " vs " + r.nextGame.opp + " · " + fmtDate(r.nextGame.date))) : ["No upcoming games found for " + (cfg.label || cur) + " right now."];
   }
-  return ["I can answer about players, medians, form, injuries, trades, cards and simulations in " + (cfg.label || cur) + ". Try: \"hot players\", \"injuries\", \"Ja Morant\", or use Simulate for probabilities."];
+  return ["I didn't catch that one - try a player name, a market, or one of these:",
+    "• \"Anthony Edwards injured\"  · \"hot players\"  · \"who wins tonight\"",
+    "• \"best rebounds\"  · \"compare Morant and Haliburton\"  · \"my cards\""];
 }
 function prefetchInjurySports(){
   const missing = ORDER.filter(k => SPORTS[k] && SPORTS[k].path && k !== cur && !injuriesBySport[k]);
@@ -6386,7 +6460,8 @@ function renderOracleAsk(){
   el.innerHTML = `${coachHTML}
     ${edgeRows ? `<div class="profile-sec-title" style="margin-top:16px">🎯 Edge board</div><div class="coach-list">${edgeRows}</div>` : ""}
     <div class="profile-sec-title" style="margin-top:16px">🗣️ Ask the Oracle</div>
-    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
+    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… a player, a market, or who wins tonight" maxlength="120" autocomplete="off"><button type="button" id="oracleMic" class="pickbtn oracle-mic" aria-label="Speak your question">🎤</button><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
+    <div class="oracle-suggest">${["who wins tonight","hot players","injuries","best rebounds","compare Morant and Haliburton"].map(s => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("")}</div>
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
     <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>`;
@@ -7063,6 +7138,27 @@ try{
       return;
     }
     if (t.closest("#oracleSend")){ oracleAskNow(); return; }
+    const sug = t.closest("[data-oracle-suggest]");
+    if (sug){ const inp = document.getElementById("oracleQ"); if (inp) inp.value = sug.dataset.oracleSuggest; oracleAskNow(); return; }
+    if (t.closest("#oracleMic")){
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR){ showToast("Voice input isn't available here - type your question"); return; }
+      try{
+        const rec = new SR();
+        rec.lang = navigator.language || "en-US";
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.onresult = (ev) => {
+          const txt = (ev.results && ev.results[0] && ev.results[0][0] && ev.results[0][0].transcript) || "";
+          const inp = document.getElementById("oracleQ");
+          if (inp && txt){ inp.value = txt; oracleAskNow(); }
+        };
+        rec.onerror = () => showToast("Couldn't hear that - try again");
+        rec.start();
+        showToast("🎤 Listening…");
+      }catch(e){ showToast("Voice input isn't available here"); }
+      return;
+    }
     const rdOpen = t.closest("[data-reading-open]"); if (rdOpen){ openPlayerDetail(rdOpen.dataset.readingOpen); return; }
     const rsim = t.closest("[data-reading-sim]"); if (rsim){ _simPlayer = rsim.dataset.readingSim; _simLine = null; oracleSetSec("sim"); return; }
     const rtr = t.closest("[data-reading-track]");
