@@ -853,7 +853,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oddball-title{display:inline-flex;align-items:center;gap:9px}
   /* LIVE CARDS brand lockup */
   .lc-brand{display:flex;flex-direction:column;gap:7px}
-  .lc-title{line-height:1}
+  .lc-title{line-height:1;filter:drop-shadow(0 0 10px rgba(34,211,238,.22))}
+  .lc-title .od1{background:linear-gradient(180deg,#e0fbff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lc-title .od2{background:linear-gradient(180deg,#ffffff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lc-slogan{display:flex;align-items:center;gap:8px;font-size:8.5px;font-weight:900;letter-spacing:.42em;text-transform:uppercase}
   .lc-slogan-rule{width:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.8))}
   .lc-slogan-txt{background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6,#67e8f9);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lcShimmer 7s linear infinite}
