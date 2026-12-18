@@ -1274,6 +1274,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .pickem-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .pickem-name{flex:1;min-width:0;text-align:left;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.22);border-radius:12px;color:#e2f3ff;font:inherit;font-weight:800;font-size:12.5px;padding:8px 10px;cursor:pointer}
+  .pickem-name span{font-weight:600;opacity:.6;font-size:10.5px}
+  .pickem-edge{flex:0 0 auto;font-weight:900;font-size:12px;color:#4ade80}
   .oracle-chip.agent{color:#c7d2fe;background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.28)}
   .oracle-chip.agent.on{color:#04050d;background:linear-gradient(90deg,#22d3ee,#a78bfa);border-color:transparent}
   .oracle-agent-tag{font-size:9px;font-weight:800;color:#22d3ee;margin-right:6px;text-transform:uppercase;letter-spacing:.4px}
@@ -6921,6 +6925,28 @@ function simRowsForSport(key){
 function simSelectedRow(){
   return simRowsForSport(_simSport || cur).find(r => r.name === _simPlayer && r.market === _simMarket) || null;
 }
+function pickemCandidates(rows, n){
+  /* Best available picks: recent form (last 5 avg) versus the player's own
+     vs-opponent median, one entry per player-market, strongest edge first. */
+  const byKey = new Map();
+  (rows || []).forEach(r => {
+    const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : ((r.medianLine != null && r.medianLine > 0) ? r.medianLine : null);
+    const proj = (r.l5avg != null) ? r.l5avg : null;
+    if (med == null || proj == null) return;
+    const ratio = proj / med;
+    if (!isFinite(ratio) || ratio <= 1) return;
+    const k = r.name + "|" + r.market;
+    const prev = byKey.get(k);
+    if (!prev || ratio > prev.ratio){
+      byKey.set(k, { name: r.name, market: r.market, marketLabel: r.marketLabel || r.market, team: r.team || "", med: med, proj: proj, ratio: ratio, n: r.vsOppN || 0 });
+    }
+  });
+  return [...byKey.values()].sort((a, b) => b.ratio - a.ratio).slice(0, n || 3);
+}
+function pickemReason(p){
+  const pct = Math.round((p.ratio - 1) * 100);
+  return "last 5 avg " + fmtMed(p.proj) + " vs " + fmtMed(p.med) + " median (+" + pct + "%)" + (p.n ? " over " + p.n + " meetings" : "");
+}
 function renderOracleSim(){
   const el = document.getElementById("oracleSim");
   if (!el) return;
@@ -6947,6 +6973,10 @@ function renderOracleSim(){
       <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>` : ""}
     </div>
     <div class="small" style="margin-top:8px;opacity:.7;line-height:1.45">${rows.length ? rows.length + " player-market lines · " + names.length + " players from the " + esc(cfg.label || _simSport) + " data" : ""}</div>
+    <div class="oracle-card" style="margin-top:12px">
+      <div class="profile-sec-title" style="margin-top:0">🎯 Pick'em Coach</div>
+      ${(() => { const picks = pickemCandidates(rows, 3); window.__pickem = picks; return picks.length ? picks.map((p, i) => `<div class="pickem-row"><button type="button" class="pickem-name" data-pickem="${i}">${esc(p.name)} <span>${esc(p.marketLabel)}</span></button><span class="pickem-edge">+${Math.round((p.ratio - 1) * 100)}%</span></div><div class="small" style="opacity:.65;margin:0 0 8px 2px">${esc(pickemReason(p))}</div>`).join("") : `<div class="small" style="line-height:1.5;opacity:.75">No positive edges in this sport's data yet - open its board once so it has form and matchups.</div>`; })()}
+    </div>
     <div id="simStage" class="sim-stage"><div class="small" style="margin-top:12px;line-height:1.5">Press run - the bars stream in and turn red below the line, yellow on it and green above it${med ? " (board median " + fmtMed(med) + ")" : ""}.</div></div>`;
 }
 
@@ -7545,6 +7575,8 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
+    const pk = t.closest("[data-pickem]");
+    if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ _simPlayer = p.name; _simMarket = p.market; _simLine = Math.round(p.med * 10) / 10; renderOracleSim(); } return; }
     else if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simMarket"){ _simMarket = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simLine"){ _simLine = t.value; renderOracleSim(); }
