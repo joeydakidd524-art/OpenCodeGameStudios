@@ -3441,6 +3441,7 @@ async function pollGameTicker(){
     }catch(e){}
     try{ if (_gameRoom){ const _pk = loadPacks(); if (Date.now() - (_pk.lastEarn || 0) > PACK_EARN_MS) grantPackToken("watching live"); } }catch(e){}
     const done = !!(hcomp && hcomp.status && hcomp.status.type && hcomp.status.type.completed);
+    if (done){ try{ clearPendingsForGame(g); }catch(e){} }
     if (done && _tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   } finally { _tickerBusy = false; }
 }
@@ -6637,7 +6638,34 @@ function packRarityRoll(slot){
    A pack pull is a full card of any tier, but it is minted to you only when
    its player clears the card's median during a live game you are watching. */
 const PENDING_CAP = 60;
-function pendingList(){ const d = loadPacks(); return Array.isArray(d.pending) ? d.pending.filter(Boolean) : []; }
+const PENDING_GAME_MS = 4 * 3600000; /* a game lives ~4h from tip-off */
+function pendingExpired(p){
+  if (!p) return true;
+  const start = new Date(((p.game || {}).date) || p.ts || 0).getTime();
+  if (!isFinite(start) || start <= 0) return Date.now() - (Number(p.ts) || 0) > 24 * 3600000;
+  return Date.now() > start + PENDING_GAME_MS;
+}
+function pendingList(){
+  const d = loadPacks();
+  const all = Array.isArray(d.pending) ? d.pending.filter(Boolean) : [];
+  const alive = all.filter(p => !pendingExpired(p));
+  if (alive.length !== all.length){ d.pending = alive; savePacks(d); }
+  return alive;
+}
+function clearPendingsForGame(g){
+  if (!g) return 0;
+  const list = pendingList();
+  const gDate = new Date(g.date || 0).getTime();
+  const keep = list.filter(p => {
+    if (String(p.sport || "") !== String(g.sport || "")) return true;
+    const pDate = new Date(((p.game || {}).date) || p.ts || 0).getTime();
+    const sameDay = isFinite(gDate) && isFinite(pDate) && Math.abs(gDate - pDate) < 86400000;
+    return !sameDay;
+  });
+  const gone = list.length - keep.length;
+  if (gone > 0){ savePending(keep); showToast("⏳ " + gone + " pending card" + (gone > 1 ? "s" : "") + " expired - the game ended"); }
+  return gone;
+}
 function savePending(list){
   const d = loadPacks();
   d.pending = list.filter(Boolean).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, PENDING_CAP);
