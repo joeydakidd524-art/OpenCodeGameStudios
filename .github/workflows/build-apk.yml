@@ -90,6 +90,9 @@ jobs:
           test -f android/app/src/main/assets/public/index.html
           cd "$GITHUB_WORKSPACE/mobile/player-props-board/android"
           chmod +x gradlew
+          # The sideload build installs its own APK updates; the Play bundle must NOT
+          # carry REQUEST_INSTALL_PACKAGES (Play rejects it unless declared).
+          grep -q REQUEST_INSTALL_PACKAGES app/src/main/AndroidManifest.xml || sed -i 's#</manifest>#    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />\n</manifest>#' app/src/main/AndroidManifest.xml
           sed -i "s/versionCode [0-9]*/versionCode $((1000 + ${{ github.run_number }}))/" app/build.gradle
           sed -i "s/versionName \".*\"/versionName \"3.${{ github.run_number }}\"/" app/build.gradle
           ./gradlew :app:assembleRelease
