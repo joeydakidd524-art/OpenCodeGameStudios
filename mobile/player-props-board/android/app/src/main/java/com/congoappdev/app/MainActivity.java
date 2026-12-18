@@ -229,6 +229,10 @@ public class MainActivity extends BridgeActivity {
                     try { AdMobManager.showInterstitialIfReady(MainActivity.this); } catch (Exception ignored) {}
                 }
                 @android.webkit.JavascriptInterface
+                public void adsShowRewarded(String unitId, String rewardKey) {
+                    try { AdMobManager.showRewarded(MainActivity.this, unitId, rewardKey, getBridge().getWebView()); } catch (Exception ignored) {}
+                }
+                @android.webkit.JavascriptInterface
                 public void openPlayStore() {
                     try {
                         String pkg = getPackageName();

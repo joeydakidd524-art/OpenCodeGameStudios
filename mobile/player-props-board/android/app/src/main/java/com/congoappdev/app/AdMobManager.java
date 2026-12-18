@@ -14,6 +14,9 @@ import com.google.android.gms.ads.FullScreenContentCallback;
 import com.google.android.gms.ads.MobileAds;
 import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
+import com.google.android.gms.ads.rewarded.RewardedAd;
+import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.ads.OnUserEarnedRewardListener;
 import com.google.android.ump.ConsentInformation;
 import com.google.android.ump.ConsentRequestParameters;
 import com.google.android.ump.UserMessagingPlatform;
@@ -34,6 +37,8 @@ public final class AdMobManager {
     private static AdView bannerView = null;
     private static InterstitialAd interstitial = null;
     private static boolean interstitialLoading = false;
+    private static RewardedAd rewarded = null;
+    private static boolean rewardedLoading = false;
     private static View shiftedWebView = null;
     private static int savedBottomMargin = 0;
     private static boolean marginsShifted = false;
@@ -216,5 +221,86 @@ public final class AdMobManager {
                 ad.show(activity);
             } catch (Exception ignored) {}
         });
+    }
+
+    /** Loads a rewarded ad in the background; safe to call repeatedly. */
+    public static void loadRewarded(Activity activity, String unitId) {
+        if (activity == null || unitId == null || unitId.isEmpty()) return;
+        if (rewarded != null || rewardedLoading) return;
+        rewardedLoading = true;
+        try {
+            RewardedAd.load(activity, unitId, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                @Override
+                public void onAdLoaded(RewardedAd ad) {
+                    rewarded = ad;
+                    rewardedLoading = false;
+                }
+
+                @Override
+                public void onAdFailedToLoad(com.google.android.gms.ads.LoadAdError error) {
+                    rewarded = null;
+                    rewardedLoading = false;
+                }
+            });
+        } catch (Exception ignored) {
+            rewardedLoading = false;
+        }
+    }
+
+    /**
+     * Shows a rewarded ad and, only when the user actually earns the reward,
+     * calls window.__congoReward(rewardKey) in the web app. Loads first if needed.
+     */
+    public static void showRewarded(Activity activity, String unitId, String rewardKey, WebView web) {
+        if (activity == null || unitId == null || unitId.isEmpty()) return;
+        final String key = String.valueOf(rewardKey == null ? "" : rewardKey).replaceAll("[^A-Za-z0-9_-]", "");
+        final Runnable grant = () -> {
+            if (web == null) return;
+            try {
+                web.post(() -> web.evaluateJavascript(
+                        "try{window.__congoReward&&window.__congoReward('" + key + "')}catch(e){}", null));
+            } catch (Exception ignored) {}
+        };
+        activity.runOnUiThread(() -> {
+            try {
+                final RewardedAd ad = rewarded;
+                if (ad == null) {
+                    // Load, then show as soon as it is ready.
+                    if (rewardedLoading) return;
+                    rewardedLoading = true;
+                    RewardedAd.load(activity, unitId, new AdRequest.Builder().build(), new RewardedAdLoadCallback() {
+                        @Override
+                        public void onAdLoaded(RewardedAd loaded) {
+                            rewarded = null;
+                            rewardedLoading = false;
+                            showLoaded(activity, loaded, unitId, grant);
+                        }
+
+                        @Override
+                        public void onAdFailedToLoad(com.google.android.gms.ads.LoadAdError error) {
+                            rewardedLoading = false;
+                        }
+                    });
+                    return;
+                }
+                rewarded = null;
+                showLoaded(activity, ad, unitId, grant);
+            } catch (Exception ignored) {}
+        });
+    }
+
+    private static void showLoaded(Activity activity, RewardedAd ad, String unitId, Runnable grant) {
+        ad.setFullScreenContentCallback(new FullScreenContentCallback() {
+            @Override
+            public void onAdDismissedFullScreenContent() {
+                loadRewarded(activity, unitId);
+            }
+
+            @Override
+            public void onAdFailedToShowFullScreenContent(com.google.android.gms.ads.AdError error) {
+                loadRewarded(activity, unitId);
+            }
+        });
+        ad.show(activity, rewardItem -> grant.run());
     }
 }

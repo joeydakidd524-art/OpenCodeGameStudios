@@ -57,6 +57,16 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     implementation 'com.google.android.gms:play-services-ads:23.6.0'
+    // AdMob mediation adapters - each pulls in its network SDK. Configure the
+    // ad sources (Unity Ads, AppLovin, Meta) in the AdMob console to use them.
+    // The adapters declare their network SDK as compile-only, so each SDK is
+    // added explicitly with the version the adapter was built against.
+    implementation 'com.google.ads.mediation:unity:4.22.0.0'
+    implementation 'com.unity3d.ads:unity-ads:4.22.0'
+    implementation 'com.google.ads.mediation:applovin:13.7.1.0'
+    implementation 'com.applovin:applovin-sdk:13.7.1'
+    implementation 'com.google.ads.mediation:facebook:6.22.1.0'
+    implementation 'com.facebook.android:audience-network-sdk:6.22.1'
     testImplementation "junit:junit:$junitVersion"
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"

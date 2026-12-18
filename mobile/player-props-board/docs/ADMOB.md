@@ -64,3 +64,39 @@ testing, register the phone as a test device in AdMob instead of tapping live ad
 
 - Never click your own live ads; use test units/internal test devices ad inspector while testing.
 - Revenue only starts after step 3 + a production Play release of the Gradle build.
+
+## Mediation, placements and rewarded ads
+
+**Mediation.** `app/build.gradle` includes the AdMob adapters for Unity Ads,
+AppLovin and Meta plus each network's SDK (the adapters declare their SDK as
+compile-only, so the SDK versions must match the adapter versions). To turn
+mediation on: AdMob console -> Mediation -> create a mediation group, add the
+three ad sources, and map them to the ad units. Fill rate below ~95% during
+games is the signal that mediation is needed.
+
+**Placements.** Every surface has its own AdMob unit so eCPM/RPM can be read
+per placement instead of blended. The units live in `AD_UNITS` in
+`www/index.html` and can be overridden in the field without a build:
+
+```js
+localStorage.pb_ad_config = JSON.stringify({
+  banner: "ca-app-pub-.../...",
+  interstitial: "ca-app-pub-.../...",
+  rewarded: "ca-app-pub-.../...",
+  minDwellMs: 20000,
+  minGapMs: 180000
+});
+```
+
+**Rewarded ads.** The native bridge exposes `adsShowRewarded(unitId, rewardKey)`
+(`AdMobManager.showRewarded`). When - and only when - the user earns the reward,
+the app calls `window.__congoReward(rewardKey)`. The first reward is
+`streak`: it buys a streak shield that forgives one future Oracle miss
+(shields only cover misses that settle after they were bought).
+
+**app-ads.txt.** `www/app-ads.txt` contains the AdMob line
+(`google.com, pub-6561268823734922, DIRECT, ...`). AdMob crawls it at the ROOT
+of the developer website domain - this Pages site serves it under
+`/OpenCodeGameStudios/`, so it must also be published at
+`https://joeydakidd524-art.github.io/app-ads.txt` (the user-site repo) or on a
+custom domain for the verification to pass.

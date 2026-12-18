@@ -1274,6 +1274,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .oracle-rec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#fbbf24;margin-top:6px}
+  .oracle-shield-btn{margin-left:auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fde68a;font:inherit;font-size:10px;font-weight:800;padding:5px 10px;cursor:pointer}
   .pickem-row{display:flex;align-items:center;gap:8px;margin-top:6px}
   .pickem-name{flex:1;min-width:0;text-align:left;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.22);border-radius:12px;color:#e2f3ff;font:inherit;font-weight:800;font-size:12.5px;padding:8px 10px;cursor:pointer}
   .pickem-name span{font-weight:600;opacity:.6;font-size:10.5px}
@@ -6746,6 +6748,7 @@ function renderOracleAsk(){
     ${saved.length ? `<div class="oracle-saved"><span class="oracle-saved-label">📌 Saved</span>${saved.map((x, i) => `<span class="oracle-saved-chip"><button type="button" data-oracle-saved-show="${i}">${esc(x.q)}</button><button type="button" class="oracle-saved-x" data-oracle-saved-del="${i}" aria-label="Remove">✕</button></span>`).join("")}</div>` : ""}
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0">${x.agent ? `<span class="oracle-agent-tag">${esc((ORACLE_AGENTS.find(a => a.id === x.agent) || {}).label || "")}</span>` : ""}${esc(x.q)}</b><button type="button" class="oracle-save-btn" data-oracle-save="1">📌 Save</button></div>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
+    <div class="oracle-rec-head">🔥 ${oracleHitStreak()} call streak${loadStreakShields().length ? ` · 🛡️ ${loadStreakShields().length}` : ""}${adConfig().rewarded && adsBridge() ? ` <button type="button" class="oracle-shield-btn" data-streak-insure="1">Insure · watch ad</button>` : ""}</div>
     <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>
     <div class="oracle-card oracle-drop" style="margin-top:16px">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
@@ -7361,6 +7364,42 @@ function settleOracleCalls(){
   }
   if (changed) saveOracleCalls(calls);
 }
+const STREAK_SHIELD_KEY = "pb_streak_shields_v1";
+function loadStreakShields(){
+  try{ const a = JSON.parse(localStorage.getItem(STREAK_SHIELD_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && isFinite(x.ts)) : []; }catch(e){ return []; }
+}
+function saveStreakShields(a){ try{ localStorage.setItem(STREAK_SHIELD_KEY, JSON.stringify((a || []).slice(-20))); }catch(e){} }
+function oracleHitStreak(){
+  /* Consecutive graded hits, newest first. A shield forgives one miss that
+     settled after the shield was bought, so it never protects old history. */
+  let pool = loadStreakShields().slice();
+  let n = 0;
+  for (const c of loadOracleCalls()){
+    if (!c) continue;
+    if (c.status === "hit"){ n++; continue; }
+    if (c.status === "miss"){
+      const at = c.settledTs || c.ts || 0;
+      const i = pool.findIndex(s => at > s.ts);
+      if (i >= 0){ pool.splice(i, 1); continue; }
+      break;
+    }
+  }
+  return n;
+}
+function offerStreakInsurance(){
+  const b = adsBridge();
+  const unit = adConfig().rewarded;
+  if (!b || typeof b.adsShowRewarded !== "function" || !unit){ showToast("Streak insurance needs the updated app and a rewarded ad unit"); return false; }
+  try{ b.adsShowRewarded(unit, "streak"); return true; }catch(e){ return false; }
+}
+window.__congoReward = function(key){
+  if (key === "streak"){
+    const a = loadStreakShields(); a.push({ ts: Date.now() });
+    saveStreakShields(a);
+    showToast("🛡️ Streak insurance active");
+    try{ renderOracleAsk(); }catch(e){}
+  }
+};
 function oracleTrust(){
   const graded = loadOracleCalls().filter(c => c.status === "hit" || c.status === "miss");
   if (!graded.length) return { pct: 0, n: 0 };
@@ -7575,6 +7614,7 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
+    if (t.closest("[data-streak-insure]")){ offerStreakInsurance(); return; }
     const pk = t.closest("[data-pickem]");
     if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ _simPlayer = p.name; _simMarket = p.market; _simLine = Math.round(p.med * 10) / 10; renderOracleSim(); } return; }
     else if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
@@ -10325,10 +10365,28 @@ const profPlayersInflight = {};
 const profTeamsCache = {};
 const profTeamsInflight = {};
 let _perfRaf = null, _perfFrames = 0, _perfLast = 0;
-const ADMOB_BANNER_UNIT = "ca-app-pub-6561268823734922/3668012063";
-const ADMOB_INTERSTITIAL_UNIT = "ca-app-pub-6561268823734922/8657769818";
-const ADMOB_IS_TEST = /3940256099942544/.test(ADMOB_BANNER_UNIT + ADMOB_INTERSTITIAL_UNIT);
-const ADMOB_MIN_DWELL_MS = 20000, ADMOB_MIN_GAP_MS = 180000;
+/* Ad placements. Each surface has its own AdMob unit so eCPM and RPM can be
+   measured separately instead of blended. Tune from the field without a build
+   by setting localStorage pb_ad_config, e.g.
+   {"rewarded":"ca-app-pub-.../...","minGapMs":300000} */
+const AD_UNITS = {
+  banner: "ca-app-pub-6561268823734922/3668012063",
+  interstitial: "ca-app-pub-6561268823734922/8657769818",
+  rewarded: ""
+};
+function adConfig(){
+  let over = {};
+  try{ over = JSON.parse(localStorage.getItem("pb_ad_config") || "{}") || {}; }catch(e){ over = {}; }
+  const num = (k, d) => { const v = Number(over[k]); return isFinite(v) && v >= 0 ? v : d; };
+  return {
+    banner: over.banner || AD_UNITS.banner,
+    interstitial: over.interstitial || AD_UNITS.interstitial,
+    rewarded: over.rewarded || AD_UNITS.rewarded,
+    minDwellMs: num("minDwellMs", 20000),
+    minGapMs: num("minGapMs", 180000)
+  };
+}
+function adIsTest(){ const c = adConfig(); return /3940256099942544/.test(c.banner + c.interstitial + c.rewarded); }
 let _adsOddsOpen = false, _adsOddsOpenedAt = 0, _adsShownThisOpen = false;
 let _logoutArmed = false;
 function collectProfileBackup(){
@@ -11218,8 +11276,9 @@ function adsOddsOpened(){
   try{
     if (!_adsOddsOpen){ _adsOddsOpenedAt = Date.now(); _adsShownThisOpen = false; }
     _adsOddsOpen = true;
-    b.adsSetBannerVisible(ADMOB_BANNER_UNIT, true);
-    if (typeof b.adsLoadInterstitial === "function") b.adsLoadInterstitial(ADMOB_INTERSTITIAL_UNIT);
+    const ac = adConfig();
+    b.adsSetBannerVisible(ac.banner, true);
+    if (typeof b.adsLoadInterstitial === "function") b.adsLoadInterstitial(ac.interstitial);
   }catch(e){}
 }
 function adsOddsClosed(){
@@ -11229,12 +11288,12 @@ function adsOddsClosed(){
   const openedAt = _adsOddsOpenedAt;
   _adsOddsOpenedAt = 0;
   if (!b) return;
-  try{ if (typeof b.adsSetBannerVisible === "function") b.adsSetBannerVisible(ADMOB_BANNER_UNIT, false); }catch(e){}
+  try{ if (typeof b.adsSetBannerVisible === "function") b.adsSetBannerVisible(adConfig().banner, false); }catch(e){}
   if (!wasOpen || _adsShownThisOpen) return;
-  if (Date.now() - openedAt < ADMOB_MIN_DWELL_MS) return;
+  if (Date.now() - openedAt < adConfig().minDwellMs) return;
   let last = 0;
   try{ last = parseInt(localStorage.getItem("pb_ad_last_interstitial") || "0", 10) || 0; }catch(e){}
-  if (Date.now() - last < ADMOB_MIN_GAP_MS) return;
+  if (Date.now() - last < adConfig().minGapMs) return;
   try{
     if (typeof b.adsShowInterstitial === "function"){
       _adsShownThisOpen = true;
