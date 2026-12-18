@@ -87,13 +87,17 @@ public class MainActivity extends BridgeActivity {
         try { writeDebug(getApplicationContext(), "edgeToEdge ok"); } catch (Throwable ignored) {}
         try {
             // ADJUST_RESIZE is a deprecated window parameter under edge-to-edge.
-            // Handle the keyboard through window insets instead: shrink the WebView
-            // by the IME height, which is what resize used to do.
+            // Pad the WebView from the real window insets instead: status bar on
+            // top, and the keyboard or navigation bar at the bottom. Android
+            // WebView does not report these through CSS env(safe-area-inset-*),
+            // so the web layout cannot do this itself.
             getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
             final android.view.View webv = getBridge().getWebView();
             androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(webv, (v, insets) -> {
+                int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+                int nav = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.navigationBars()).bottom;
                 int ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
-                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), ime);
+                v.setPadding(0, top, 0, Math.max(nav, ime));
                 return insets;
             });
         } catch (Throwable ignored) {}
