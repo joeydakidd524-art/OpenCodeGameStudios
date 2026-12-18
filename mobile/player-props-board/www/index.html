@@ -1169,6 +1169,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .radar-blip b{font-size:8.5px;opacity:.9}
   .radar-blip em{font-style:normal;font-size:8px;opacity:.7}
   .radar-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+  .radar-blip b{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .radar-legend{margin-top:12px;display:flex;flex-direction:column;gap:6px}
+  .radar-legend-row{display:flex;align-items:center;gap:8px;width:100%;padding:8px 11px;border-radius:999px;border:1px solid rgba(103,210,255,.18);background:linear-gradient(160deg,rgba(34,211,238,.06),rgba(10,16,32,.7));color:var(--txt);font:inherit;font-size:11.5px;text-align:left}
+  .radar-legend-row:active{transform:scale(.99);border-color:rgba(34,211,238,.45)}
+  .radar-legend-rank{flex:0 0 auto;opacity:.5;font-weight:800;font-size:9.5px}
+  .radar-legend-name{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .radar-legend-line{flex:0 0 auto;color:#a5f3fc;font-weight:700}
+  .radar-legend-edge{flex:0 0 auto;color:#34f5c5;font-weight:900}
   @keyframes blipPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
   .sim-controls select,.sim-controls input{border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:10px 14px;font:inherit;font-size:13px}
   .sim-result{margin-top:12px;border-radius:16px;padding:12px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.2)}
@@ -6399,10 +6407,11 @@ function radarProjectionEntries(){
     if (med == null || proj == null) return;
     const ratio = proj / med;
     if (!isFinite(ratio) || ratio <= 1) return;
-    out.push({ name: r.name, cur: proj, med: med, ratio: ratio, team: r.team || "" });
+    out.push({ name: r.name, cur: proj, med: med, ratio: ratio, label: r.marketLabel || "", team: r.team || "" });
   });
   return out.sort((a,b) => b.ratio - a.ratio).slice(0, 8);
 }
+function radarRadius(ratio){ return Math.max(0, Math.min(1, Math.sqrt(Math.max(0, Number(ratio) - 1) / 4))); }
 function renderOracleRadar(){
   const el = document.getElementById("oracleRadar");
   if (!el) return;
@@ -6411,29 +6420,30 @@ function renderOracleRadar(){
   const proj = useLive ? [] : radarProjectionEntries();
   const items = useLive
     ? live.sort((a,b) => (b.cur/b.med) - (a.cur/a.med)).slice(0, 7).map(x => ({
-        name: x.name, p: Math.max(0, Math.min(1, x.cur / x.med)), a: String(x.cur), b: String(x.med), hot: (x.cur / x.med) >= .9,
+        name: x.name, p: Math.max(0, Math.min(1, x.cur / x.med)), a: String(x.cur), b: String(x.med), label: x.mlabel || "", hot: (x.cur / x.med) >= .9,
         tag: (x.rate && x.rateTs && (Date.now() - x.rateTs < 5*60000) && x.cur < x.med) ? "~" + Math.max(1, Math.round((x.med - x.cur) / x.rate)) + "m" : ""
       }))
-    : proj.map(x => ({ name: x.name, p: Math.max(0, Math.min(1, (x.ratio - 1) / 0.6)), a: fmtMed(x.cur), b: fmtMed(x.med), hot: x.ratio >= 1.25, tag: "+" + Math.round((x.ratio - 1) * 100) + "%" }));
+    : proj.map(x => ({ name: x.name, p: radarRadius(x.ratio), a: fmtMed(x.cur), b: fmtMed(x.med), label: x.label, hot: x.ratio >= 1.25, tag: "+" + Math.round((x.ratio - 1) * 100) + "%" }));
+  const clipName = n => String(n || "").length > 17 ? String(n).slice(0, 15) + "…" : String(n || "");
   const blips = items.map((x, i) => {
     const ang = (i / Math.max(1, items.length)) * Math.PI * 2 - Math.PI / 2;
     const rad = 12 + x.p * 76;
     const left = 50 + Math.cos(ang) * rad * 0.46;
     const topP = 50 + Math.sin(ang) * rad * 0.46;
-    return `<span class="radar-blip${x.hot ? " hot" : ""}" style="left:${left.toFixed(1)}%;top:${topP.toFixed(1)}%"><i></i><b>${esc(String(x.name).split(" ").slice(-1)[0])}</b><em>${esc(x.a)}/${esc(x.b)}${x.tag ? " · " + esc(x.tag) : ""}</em></span>`;
+    return `<span class="radar-blip${x.hot ? " hot" : ""}" style="left:${left.toFixed(1)}%;top:${topP.toFixed(1)}%" title="${esc(x.name)}${x.label ? " · " + esc(x.label) : ""}"><i></i><b>${esc(clipName(x.name))}</b><em>${esc(x.a)}/${esc(x.b)}${x.tag ? " · " + esc(x.tag) : ""}</em></span>`;
   }).join("");
+  const legend = items.length ? `<div class="radar-legend">${items.map((x, i) => `<button type="button" class="radar-legend-row" data-radar-name="${esc(x.name)}"><span class="radar-legend-rank">#${i + 1}</span><span class="radar-legend-name">${esc(x.name)}</span><span class="radar-legend-line">${esc(x.a)} of ${esc(x.b)}${x.label ? " " + esc(x.label) : ""}</span><span class="radar-legend-edge">${esc(x.tag || "")}</span></button>`).join("")}</div>` : "";
   const modeNote = useLive
     ? `Live table tracking - closer to the edge = closer to a card drop. <b>~min</b> comes from the live pace.`
     : proj.length
-      ? `Projected to <b>beat their median</b>: recent form above the vs-opponent median. Bigger edge = further out.`
+      ? `Projected to <b>beat their median</b>: recent form above the vs-opponent median. Tap a name for the full player profile.`
       : `No projections yet - load a sport board on the Stats tab first.`;
   el.innerHTML = `<div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for data…</div>`}</div></div>
+    ${legend}
     <div class="small" style="margin-top:10px;line-height:1.5">${modeNote}</div>
     <div style="display:flex;gap:8px;margin-top:10px">${useLive
-      ? `<button type="button" class="act" style="flex:1" data-oracle-go="chat">Open room chat</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="watch">📺 Watch game</button>`
-      : `<button type="button" class="act" style="flex:1" data-oracle-go="home">Stats board</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="games">Open Live Cards</button>`}</div>
-    <div class="profile-sec-title" style="margin-top:18px">🧭 Game timeline</div>
-    <div class="tl-wrap">${_timeline.slice(-40).reverse().map(tlItemHTML).join("") || `<div class="small">Moments appear here as the game runs - dunks, blocks, buzzer beaters, median crosses and card drops.</div>`}</div>`;
+      ? `<button type="button" class="act" style="flex:1" data-oracle-go="chat">Open room</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="watch">📺 Watch game</button>`
+      : `<button type="button" class="act" style="flex:1" data-oracle-go="home">Stats board</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="games">Open Live Cards</button>`}</div>`;
   if (items.some(x => x.hot)) congoHaptic(18);
 }
 
@@ -6818,6 +6828,7 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
+    const rn = t.closest("[data-radar-name]"); if (rn){ openPlayerDetail(rn.dataset.radarName); return; }
     if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; if (_injuryOpen) prefetchInjurySports(); renderOracleAsk(); return; }
     const isp = t.closest("[data-injury-sport]");
     if (isp){ _injurySportOpen = _injurySportOpen || {}; const k = isp.dataset.injurySport; _injurySportOpen[k] = !_injurySportOpen[k]; renderOracleAsk(); return; }
