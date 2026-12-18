@@ -1144,6 +1144,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-verdict.fade{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#fecdd3}
   .coach-verdict.watch{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fde68a}
   .coach-verdict.out{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#cbd5e1}
+  /* Analyst desk - 2029 glass with a scanline sheen */
+  .analyst-desk{position:relative;overflow:hidden}
+  .analyst-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(103,210,255,.035) 0 1px,transparent 1px 4px);opacity:.5}
+  .ad-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+  .ad-quote{display:flex;gap:9px;padding:10px 11px;border-radius:14px;background:linear-gradient(165deg,rgba(34,211,238,.07),rgba(5,8,16,.85));border:1px solid rgba(103,210,255,.18)}
+  .ad-mark{font-size:22px;line-height:1;color:#67e8f9;opacity:.7;flex:0 0 auto}
+  .ad-text{font-size:12.5px;font-weight:700;line-height:1.4}
+  .ad-sub{font-size:10.5px;opacity:.65;line-height:1.4;margin-top:2px}
+  .ad-src{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8ea6c8}
+  .ad-who{color:#fde68a;border:1px solid rgba(251,191,36,.4);border-radius:99px;padding:1px 7px}
+  .ad-note{font-size:8.5px;opacity:.5;margin-top:2px}
+  .ad-empty{font-size:11px;opacity:.65;margin-top:8px}
+  .ad-congo{margin-top:10px;font-size:11.5px;line-height:1.45;color:#fde68a;border-left:2px solid rgba(251,191,36,.6);padding-left:8px}
+  .ad-congo b{color:#fbbf24}
   .coach-why{margin-top:10px;font-size:11.5px;line-height:1.45;font-weight:700;color:#fde68a;border-left:2px solid rgba(251,191,36,.6);padding-left:8px}
   .coach-notes{margin-top:10px;display:flex;flex-direction:column;gap:5px}
   .coach-note{font-size:11.5px;line-height:1.45;color:#d7e4f7}
@@ -6544,16 +6558,17 @@ function renderOracleAsk(){
   const reads = coachReads();
   const top = reads[0] || null;
   const coachHTML = top
-    ? `<div class="coach-card">
-        <div class="coach-kicker">🧠 Coach's read</div>
+    ? `<div class="coach-card analyst-desk">
+        <div class="coach-kicker">🎙️ Analyst desk</div>
         <div class="coach-head">${top.r.headshot ? `<img class="coach-face" src="${esc(top.r.headshot)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="coach-face coach-initials">${esc(String(top.r.name || "P").charAt(0))}</span>`}
           <div style="flex:1;min-width:0"><div class="coach-name">${esc(top.r.name)}</div><div class="coach-team">${esc(top.r.team || "")}${top.r.marketLabel ? " · " + esc(top.r.marketLabel) : ""}</div></div>
           <span class="coach-verdict ${top.verdict.cls}">${top.verdict.label}</span></div>
-        <div class="coach-why">💡 ${esc(coachWhy(top.verdict, top.edge))}</div>
-        <div class="coach-notes">${coachRemarks(top.r).map(n => `<div class="coach-note">▸ ${esc(n)}</div>`).join("")}</div>
+        <div class="ad-list">${analystDeskHTML(top.r.name, top.r.team)}</div>
+        <div class="ad-congo"><b>CONGO read</b> ${esc(coachWhy(top.verdict, top.edge))}</div>
+        <div class="coach-notes">${coachRemarks(top.r).slice(0, 3).map(n => `<div class="coach-note">▸ ${esc(n)}</div>`).join("")}</div>
         <div class="reading-acts"><button type="button" class="pickbtn" data-reading-open="${esc(top.r.name)}">Open player</button><button type="button" class="pickbtn" data-reading-sim="${esc(top.r.name)}">🎲 Sim</button></div>
       </div>`
-    : `<div class="small" style="opacity:.75">Load a board and the coach's read appears here.</div>`;
+    : `<div class="small" style="opacity:.75">Load a board and the analyst desk appears here.</div>`;
   const edgeRows = reads.slice(1).map((x, i) => `<button type="button" class="coach-row" data-reading-open="${esc(x.r.name)}">
       <span class="coach-row-rank">#${i + 2}</span>
       <span class="coach-row-name">${esc(x.r.name)}</span>
@@ -7210,6 +7225,37 @@ function coachVerdict(r, edge){
   if (r.l5avg != null && r.vsOppAvg != null && r.l5avg >= r.vsOppAvg * 1.15) return { key: "play", label: "🔥 HOT HAND", cls: "play" };
   if (r.l5avg != null && r.vsOppAvg != null && r.l5avg <= r.vsOppAvg * 0.75) return { key: "fade", label: "⚠️ FADE", cls: "fade" };
   return { key: "watch", label: "👀 WATCH", cls: "watch" };
+}
+const ANALYST_NAMES = ["Adam Schefter", "Stephen A. Smith", "Adrian Wojnarowski", "Brian Windhorst", "Shams Charania", "Kendrick Perkins", "JJ Redick", "Doris Burke", "Chris Broussard", "Dan Orlovsky"];
+function analystDeskEntries(playerName, teamName, limit){
+  /* Real ESPN wire lines only - never invented quotes. Analyst names are
+     tagged when the wire text actually mentions them. */
+  const arts = (typeof newsCache !== "undefined" && newsCache[cur]) ? newsCache[cur] : [];
+  const last = normName(String(playerName || "").split(" ").slice(-1)[0]);
+  const team = normName(teamName || "");
+  const scored = (arts || []).map(a => {
+    const txt = String((a.headline || "") + " " + (a.description || ""));
+    const t = normName(txt);
+    let ps = 0;
+    if (last && last.length > 3 && t.includes(last)) ps += 3;
+    if (team && team.length > 3 && t.includes(team)) ps += 2;
+    const who = ANALYST_NAMES.find(n => t.includes(normName(n)));
+    return { a: a, ps: ps, who: who || "" };
+  });
+  const related = scored.filter(x => x.ps > 0)
+    .sort((x, y) => (y.ps + (y.who ? 4 : 0)) - (x.ps + (x.who ? 4 : 0)))
+    .slice(0, limit || 2);
+  if (related.length) return related;
+  return scored.slice(0, Math.min(2, limit || 2));
+}
+function analystDeskHTML(playerName, teamName){
+  const list = analystDeskEntries(playerName, teamName, 2);
+  if (!list.length) return `<div class="ad-empty">Analyst wire is quiet right now - open the Wire tab to refresh ESPN headlines.</div>`;
+  return list.map(x => {
+    const a = x.a || {};
+    const who = x.who ? `<span class="ad-who">${esc(x.who)}</span>` : "";
+    return `<div class="ad-quote"><span class="ad-mark">❝</span><div style="min-width:0"><div class="ad-text">${esc(a.headline || "")}</div>${a.description ? `<div class="ad-sub">${esc(String(a.description).slice(0, 140))}</div>` : ""}<div class="ad-src">${who}<span>ESPN wire · ${esc(timeAgo(a.published))}</span></div></div></div>`;
+  }).join("") + `<div class="ad-note">Headlines from ESPN - shown as published, not reworded.</div>`;
 }
 function coachReads(){
   const byId = new Map();
