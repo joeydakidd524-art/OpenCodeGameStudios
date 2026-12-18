@@ -85,7 +85,18 @@ public class MainActivity extends BridgeActivity {
         try { writeDebug(getApplicationContext(), "admob init ok"); } catch (Throwable ignored) {}
         try { EdgeToEdge.enable(this); } catch (Throwable ignored) {}
         try { writeDebug(getApplicationContext(), "edgeToEdge ok"); } catch (Throwable ignored) {}
-        try { getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE); } catch (Exception ignored) {}
+        try {
+            // ADJUST_RESIZE is a deprecated window parameter under edge-to-edge.
+            // Handle the keyboard through window insets instead: shrink the WebView
+            // by the IME height, which is what resize used to do.
+            getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_ADJUST_NOTHING);
+            final android.view.View webv = getBridge().getWebView();
+            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(webv, (v, insets) -> {
+                int ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime()).bottom;
+                v.setPadding(v.getPaddingLeft(), v.getPaddingTop(), v.getPaddingRight(), ime);
+                return insets;
+            });
+        } catch (Throwable ignored) {}
         try {
             try{
                 android.webkit.WebSettings ws = getBridge().getWebView().getSettings();

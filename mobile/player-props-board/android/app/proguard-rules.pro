@@ -25,4 +25,18 @@
 -keepclassmembers class * {
     @android.webkit.JavascriptInterface <methods>;
 }
--keep class com.congoappdev.app.** { *; }
+
+# WorkManager opens a Room database at startup through generated classes.
+# Without these keeps, R8 strips the generated implementation and the app
+# crashes before the crash handler exists.
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.work.ListenableWorker { *; }
+-keep class androidx.room.** { *; }
+-keep class * extends androidx.room.RoomDatabase { *; }
+
+# Capacitor plugins are discovered and instantiated by reflection.
+-keep class com.getcapacitor.** { *; }
+-keep @com.getcapacitor.annotation.CapacitorPlugin class * { *; }
+
+# App widget provider is instantiated from XML by the launcher.
+-keep class com.congoappdev.app.CongoLiveWidget { *; }

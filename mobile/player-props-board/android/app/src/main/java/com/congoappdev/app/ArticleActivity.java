@@ -209,8 +209,20 @@ public class ArticleActivity extends Activity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(0xFF04050D);
-        getWindow().setNavigationBarColor(0xFF04050D);
+        // Android 15+ draws every app edge-to-edge, and the old bar-colour setters
+        // are deprecated. Keep the bars transparent over our dark background, use
+        // light icons, and let the inset listener below pad the content instead.
+        if (Build.VERSION.SDK_INT >= 30) {
+            try { getWindow().setDecorFitsSystemWindows(false); } catch (Throwable ignored) {}
+            try {
+                android.view.WindowInsetsController c = getWindow().getInsetsController();
+                if (c != null) {
+                    c.setSystemBarsAppearance(0,
+                            android.view.WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS
+                            | android.view.WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS);
+                }
+            } catch (Throwable ignored) {}
+        }
 
         android.widget.FrameLayout root = new android.widget.FrameLayout(this);
         root.setBackgroundColor(0xFF0A0E1A);
@@ -664,7 +676,9 @@ public class ArticleActivity extends Activity {
         if (Build.VERSION.SDK_INT >= 30) {
             root.setOnApplyWindowInsetsListener((v, insets) -> {
                 int top = insets.getInsets(WindowInsets.Type.statusBars()).top;
+                int bottom = insets.getInsets(WindowInsets.Type.navigationBars()).bottom;
                 toolbar.setPadding(dp(8), top + dp(8), dp(8), dp(10));
+                rootCol.setPadding(0, 0, 0, bottom);
                 return insets;
             });
         }

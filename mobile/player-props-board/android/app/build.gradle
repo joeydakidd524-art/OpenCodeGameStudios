@@ -35,10 +35,13 @@ android {
     }
     buildTypes {
         release {
-            // R8 broke WorkManager's Room database at startup (crash before the
-            // crash handler runs). Keep shrinking off until a minified build is
-            // properly tested with keep rules.
-            minifyEnabled false
+            // R8 shrinks and obfuscates the release build (Play flags 0%
+            // obfuscation as below threshold). The keep rules that protect
+            // WorkManager's Room database at startup, Capacitor plugins and the
+            // WebView bridge live in proguard-rules.pro - test a minified build
+            // on a device before promoting it.
+            minifyEnabled true
+            shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (signingConfigs.release.storeFile) {
                 signingConfig signingConfigs.release
