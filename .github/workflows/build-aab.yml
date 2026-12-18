@@ -108,7 +108,9 @@ jobs:
           status: completed
           # Play requires the owner to send the first changes for review from the
           # Play Console UI; the API can only commit an edit in that mode.
-          changesNotSentForReview: true
+          # Play now requires uploaded changes to be sent for review
+          # automatically; setting this to true makes the commit step fail.
+          changesNotSentForReview: false
 
       - name: Play upload skipped (no service account)
         if: env.HAS_PLAY_KEY != 'true'
