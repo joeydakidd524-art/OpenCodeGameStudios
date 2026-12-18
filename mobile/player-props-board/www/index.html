@@ -1961,8 +1961,6 @@ try{
 <div id="userProfileSheet" class="hidden">
   <div class="store-card">
     <div id="userProfileBody"></div>
-    <div id="paySendRow" style="display:none;gap:8px;margin-top:10px"><input id="payAmtInp" class="fd-input" type="number" min="0.5" max="500" step="0.01" inputmode="decimal" placeholder="Amount $ (0.50–500)" style="flex:1;min-width:0"><button type="button" class="act" id="paySendGo" style="flex:0 0 auto">Send 💸</button></div>
-    <div id="paySendNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
     <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
     <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="pickbtn" id="userProfileTrade" style="flex:1">🔄 Trade</button><button type="button" class="pickbtn" id="userProfileCards" style="flex:1">🃏 Cards</button></div>
   </div>
@@ -2149,10 +2147,10 @@ try{
     <p>CONGO is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
     <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
     <p>Chat messages are sent through a public live relay so CONGO users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by CONGO. Tap ··· on any message to report it or block that user — reported messages are hidden for you and blocked users’ messages stay hidden on your device.</p>
-    <p>Purchased items and badges from the Premium Shop are digital in-app items. Buying, gifting, resale, and any earnings or withdrawal options work only as described inside the app. CONGO may update or reset virtual items/features as needed for service, security, or legal reasons.</p>
+    <p>Badges and chat items are cosmetic digital items with no cash value. CONGO does not sell items or process payments in the app, and virtual items cannot be bought, gifted, resold, or withdrawn. CONGO may update or reset virtual items/features as needed for service, security, or legal reasons.</p>
     <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
     <h4 id="privacyAnchor">Privacy</h4>
-    <p>CONGO collects no personal data. There are no accounts on a server, no analytics, and no trackers in the sideload build; the Google Play build shows ads via Google AdMob (see the Privacy Policy) — we save nothing about you and track nothing ourselves. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, purchased items and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
+    <p>CONGO collects no personal data. There are no accounts on a server, no analytics, and no trackers in the sideload build; the Google Play build shows ads via Google AdMob (see the Privacy Policy) — we save nothing about you and track nothing ourselves. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, badges and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other CONGO users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
     <p>Questions: contact the app developer via the store listing.</p>
   </div>
 </div>
@@ -8400,9 +8398,7 @@ function renderPremiumShop(){
     const soldOut = it.id === "psa10" && !has && psa10SoldCount() >= PSA10_TOTAL;
     const edition = it.id === "psa10" ? psa10MyEdition() : 0;
     const priceLine = has ? (isCons ? `${t("owned")} ×${stock} ✓` : (edition ? `${t("owned")} · Edition #${edition} of 10 ✓` : `${t("owned")} ✓`)) : esc(it.price);
-    const btnLine = isCons
-      ? `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${has ? t("buyAnother") : t("buy")} ${esc(it.price)}</button>`
-      : (has ? `<div class="prem-owned">${t("inTray")}</div>` : `<button type="button" class="act prem-buy" data-buy-prem="${it.id}">🔒 ${t("buy")} ${esc(it.price)}</button>`);
+    const btnLine = has ? `<div class="prem-owned">${t("inTray")}${isCons ? " ×" + stock : ""}</div>` : "";
     const saleEnded = it.id === "psa10" && psa10SaleEnded();
     const verClosed = it.id === "verified" && !has && !verifiedWindowNow();
     const priceLine2 = verClosed ? `${esc(it.price)} · Sundays 1–4pm CT only` : (saleEnded && !has ? t("saleEnded") : (soldOut ? "Sold out — all 10 claimed 🚫" : priceLine));
@@ -8739,11 +8735,6 @@ function renderPremiumTray(){
   tray.classList.remove("hidden");
   tray.innerHTML = owned.map(it => `<button type="button" class="prem-tray-btn" data-prem-item="${it.id}" aria-label="${isConsumablePrem(it.id) ? "Use " : "Insert "}${esc(it.name)}">${premiumSvg(it.id, 26)}${isConsumablePrem(it.id) ? `<span class="prem-count">×${premStock(it.id)}</span>` : ""}</button>`).join("");
 }
-document.getElementById("premiumShop")?.addEventListener("click", (e) => {
-  const b = e.target.closest && e.target.closest("[data-buy-prem]");
-  if (b) openStoreSheet(b.dataset.buyPrem);
-});
-document.getElementById("storeClose")?.addEventListener("click", () => { const s = document.getElementById("storeSheet"); if (s) s.classList.add("hidden"); });
 document.getElementById("premiumTray")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-prem-item]");
   if (!b) return;
@@ -10020,24 +10011,6 @@ document.getElementById("userProfileMsg")?.addEventListener("click", (e) => {
   const dev = e.currentTarget.dataset.dmDev || "", nm = e.currentTarget.dataset.dmName || "Fan";
   document.getElementById("userProfileSheet")?.classList.add("hidden");
   if (dev) openDmSheet(dev, nm);
-});
-document.getElementById("userProfilePay")?.addEventListener("click", () => {
-  const row = document.getElementById("paySendRow");
-  if (row){
-    const show = row.style.display !== "flex";
-    row.style.display = show ? "flex" : "none";
-    const inp = document.getElementById("payAmtInp");
-    if (inp && show) setTimeout(() => { try{ inp.focus(); }catch(e){} }, 60);
-  }
-});
-document.getElementById("paySendGo")?.addEventListener("click", () => {
-  if (PLAY_BUILD) return; /* Play build: no money transfers */
-  const btn = document.getElementById("userProfilePay");
-  const mv = document.getElementById("userProfileMsg");
-  const dev = btn && btn.dataset ? (btn.dataset.dmDev || "") : "";
-  const nm2 = mv && mv.dataset ? (mv.dataset.dmName || "CONGO user") : "CONGO user";
-  const amt = document.getElementById("payAmtInp");
-  if (sendCondoMoney(dev, nm2, amt ? amt.value : "") && amt) amt.value = "";
 });
 document.getElementById("dmClose")?.addEventListener("click", () => { document.getElementById("dmSheet")?.classList.add("hidden"); _dmPeer = null; });
 document.getElementById("dmSend")?.addEventListener("click", sendDm);

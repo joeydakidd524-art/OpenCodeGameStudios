@@ -20,7 +20,7 @@
 
   <h2>What stays on your device only</h2>
   <ul>
-    <li>Username, salted password hash (never the password itself), optional saved-login token (only if you tick “Save my username &amp; password”), optional recovery email/phone <strong>if you choose to save one</strong>, profile picture (safety-filtered and resized on-device), favorites, purchases/badges, chat history (last 50 messages per room), language and age-confirmation choices.</li>
+    <li>Username, salted password hash (never the password itself), optional saved-login token (only if you tick “Save my username &amp; password”), optional recovery email/phone <strong>if you choose to save one</strong>, profile picture (safety-filtered and resized on-device), favorites, badges, chat history (last 50 messages per room), language and age-confirmation choices.</li>
     <li>Erasing the app, clearing its storage, or using <strong>Profile → Erase my local data</strong> permanently deletes all of the above. There is nothing to recover from us because we never received it.</li>
   </ul>
 
@@ -30,7 +30,6 @@
     <li><strong>Sports data:</strong> the app fetches public, read-only data from ESPN APIs (scores, schedules, rosters, news, injuries). No personal data is sent; standard HTTPS request metadata (such as IP address) is visible to ESPN as with any web request.</li>
     <li><strong>News/live articles and bookmaker sign-in:</strong> tapping a story or a bookmaker opens that publisher/bookmaker’s own page inside the app’s built-in browser. Sign-in happens on their page; <strong>CONGO never asks for or stores your bookmaker/social passwords, bets, balances, or payment details.</strong> Sessions/cookies for those sites are held by the built-in browser on your device.</li>
     <li><strong>Location (only inside bookmaker pages):</strong> if a bookmaker page requests your location for its legal geo-check, you choose whether to allow it. CONGO itself does not collect or store location.</li>
-    <li><strong>Payments (Premium Shop):</strong> checkout is handled by our payment provider’s secure hosted page. Card/payment details go to the provider, never to CONGO.</li>
     <li><strong>Advertising (Play Store build only):</strong> the Play build integrates Google AdMob. AdMob may collect and share the advertising ID and ad-interaction/device data as described in Google’s policies (<a href="https://policies.google.com/privacy">policies.google.com/privacy</a>). The sideload build contains no ad SDK calls. Consent (UMP) is requested where required.</li>
   </ul>
 
