@@ -3848,6 +3848,18 @@ function relayConfig(){
     };
   }catch(e){ return { base: DEFAULT_RELAY_BASE, token: DEFAULT_RELAY_TOKEN }; }
 }
+let _relayFailCount = 0, _relayDownUntil = 0;
+function relayDown(){
+  if (_relayDownUntil && _relayDownUntil <= Date.now()){ _relayDownUntil = 0; _relayFailCount = 0; }
+  return _relayDownUntil > Date.now();
+}
+function relayFailed(){
+  /* Three failed sockets in a row park the relay for two minutes so the app
+     can fall back to ntfy instead of going dark. */
+  _relayFailCount++;
+  if (_relayFailCount >= 3) _relayDownUntil = Date.now() + 120000;
+}
+function relayOpened(){ _relayFailCount = 0; _relayDownUntil = 0; }
 function relayWsUrl(topics){
   const c = relayConfig();
   if (!c.base) return "";
@@ -3857,7 +3869,7 @@ function relayWsUrl(topics){
 function publishFetch(topic, payload){
   const pri = priorityFor(payload);
   const c = relayConfig();
-  if (c.base){
+  if (c.base && !relayDown()){
     return fetch(c.base + "/publish", { method: "POST",
       body: JSON.stringify(Object.assign({ topic: topic }, payload)),
       headers: Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + c.token }, pri ? { Priority: pri } : {}) });
@@ -3915,19 +3927,20 @@ function startInboxPoll(topic){
 function startInbox(){
   if (_inboxWS || _inboxPollTimer) return;
   const topic = inboxTopicFor(deviceId());
-  const relayUrl = relayWsUrl([topic]);
+  const relayUrl = relayDown() ? "" : relayWsUrl([topic]);
   const wsUrl = relayUrl ? relayUrl + "&device=" + encodeURIComponent(deviceId()) : `${NTFY_WS}/${topic}/ws`;
   let ws = null;
   try{ ws = new WebSocket(wsUrl); }catch(e){ ws = null; }
   if (!ws){ if (!relayUrl) startInboxPoll(topic); return; }
   _inboxWS = ws;
-  ws.addEventListener("open", () => { _inboxAttempt = 0; });
+  ws.addEventListener("open", () => { _inboxAttempt = 0; if (relayUrl) relayOpened(); });
   ws.addEventListener("message", (ev) => {
     try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message && !envSeen(env)) applyInboxPayload(JSON.parse(env.message)); }catch(e){}
   });
   ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
   ws.addEventListener("close", () => {
     if (_inboxWS === ws) _inboxWS = null;
+    if (relayUrl) relayFailed();
     clearTimeout(_inboxRetry);
     const wait = backoffDelay(_inboxAttempt++, 1000, 60000);
     _inboxRetry = setTimeout(() => { try{ if (!relayUrl && document.hidden) startInboxPoll(topic); else startInbox(); }catch(e){} }, wait);
@@ -6968,12 +6981,13 @@ let _relayOpen = false;
 function startRankedBoard(){
   if (_rankedWS) return;
   const topic = rankedBoardTopic();
-  const relayUrl = relayWsUrl([topic]);
+  const relayUrl = relayDown() ? "" : relayWsUrl([topic]);
+  const wsUrl = relayUrl ? relayUrl + "&device=" + encodeURIComponent(deviceId()) : `${NTFY_WS}/${topic}/ws`;
   let ws = null;
-  try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
+  try{ ws = new WebSocket(wsUrl); }catch(e){ ws = null; }
   if (!ws) return;
   _rankedWS = ws;
-  ws.addEventListener("open", () => { _rankedAttempt = 0; });
+  ws.addEventListener("open", () => { _rankedAttempt = 0; if (relayUrl) relayOpened(); });
   ws.addEventListener("message", (ev) => {
     try{
       const env = JSON.parse(ev.data);
@@ -6988,6 +7002,7 @@ function startRankedBoard(){
   ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
   ws.addEventListener("close", () => {
     if (_rankedWS === ws) _rankedWS = null;
+    if (relayUrl) relayFailed();
     clearTimeout(_rankedRetry);
     _rankedRetry = setTimeout(() => { try{ if (!document.hidden) startRankedBoard(); }catch(e){} }, backoffDelay(_rankedAttempt++, 1000, 60000));
   });
@@ -8647,7 +8662,7 @@ function closeChatSocket(){
   if (_chatPollTimer){ clearInterval(_chatPollTimer); _chatPollTimer = null; }
 }
 function startChatPoll(key){
-  if (relayConfig().base) return; /* owned relay: socket only */
+  if (relayConfig().base && !relayDown()) return; /* owned relay: socket only */
   if (_chatPollTimer) return;
   const poll = async () => {
     if (_chatRoomNow !== key) return;
@@ -8671,12 +8686,12 @@ function startChatPoll(key){
 function subscribeChat(key){
   closeChatSocket();
   _chatRoomNow = key;
-  const relayUrl = relayWsUrl([chatTopic(key)]);
+  const relayUrl = relayDown() ? "" : relayWsUrl([chatTopic(key)]);
   let ws = null;
   try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
   if (!ws){ if (!relayUrl) startChatPoll(key); return; }
   _chatWS = ws;
-  ws.addEventListener("open", () => { _chatAttempt = 0; });
+  ws.addEventListener("open", () => { _chatAttempt = 0; if (relayUrl) relayOpened(); });
   ws.addEventListener("message", (ev) => {
     try{
       const env = JSON.parse(ev.data);
@@ -8687,6 +8702,7 @@ function subscribeChat(key){
   ws.addEventListener("close", () => {
     if (_chatRoomNow !== key) return;
     _chatWS = null;
+    if (relayUrl) relayFailed();
     if (!relayUrl) startChatPoll(key);
     /* Keep trying the socket (the poll, when used, keeps the room alive). */
     clearTimeout(_chatRetry);
