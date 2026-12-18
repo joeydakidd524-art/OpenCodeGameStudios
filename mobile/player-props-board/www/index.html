@@ -3582,10 +3582,11 @@ function cardValue(c){
   return Math.round(v);
 }
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
+function visibleCards(){ return loadCards().filter(c => c && c.kind !== "tradeup"); }
 function saveCards(a){ try{ sealCards(a); lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
 let _lastCardCount = -1;
 function updateCardsCount(){
-  const cnt = loadCards().length;
+  const cnt = visibleCards().length;
   const n = document.getElementById("omCardsN"); if (n) n.textContent = cnt;
   const p = document.getElementById("profCardsN"); if (p) p.textContent = cnt;
   if (cnt !== _lastCardCount){ _lastCardCount = cnt; try{ checkSets(); }catch(e){} }
@@ -4353,7 +4354,7 @@ function momentCardHTML(c){
 }
 function renderCards(){
   const grid = document.getElementById("cardsGrid");
-  const cards = loadCards();
+  const cards = visibleCards();
   const ce = document.getElementById("cardsCounts");
   if (ce){
     const counts = {};
@@ -6922,7 +6923,7 @@ let _vaultTier = "";
 function renderOracleVault(){
   const el = document.getElementById("oracleVault");
   if (!el) return;
-  const cards = loadCards();
+  const cards = visibleCards();
   const counts = {};
   cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
   const pk = loadPacks();
