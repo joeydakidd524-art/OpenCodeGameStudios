@@ -851,6 +851,15 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oddball-word .od1{color:#38bdf8}
   .oddball-word .od2{color:#d7dee8}
   .oddball-title{display:inline-flex;align-items:center;gap:9px}
+  /* LIVE CARDS brand lockup */
+  .lc-brand{display:flex;flex-direction:column;gap:7px}
+  .lc-title{line-height:1}
+  .lc-slogan{display:flex;align-items:center;gap:8px;font-size:8.5px;font-weight:900;letter-spacing:.42em;text-transform:uppercase}
+  .lc-slogan-rule{width:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.8))}
+  .lc-slogan-txt{background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6,#67e8f9);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lcShimmer 7s linear infinite}
+  @keyframes lcShimmer{0%{background-position:0% 0}100%{background-position:220% 0}}
+  .lc-gem{color:#e11d2e;font-size:7px;letter-spacing:0;text-shadow:0 0 8px rgba(225,29,46,.85)}
+  @media (prefers-reduced-motion: reduce){ .lc-slogan-txt{animation:none} }
 
   .stream-live{color:#fb7185;font-weight:900}
   .stream-bcast{color:#a5f3fc}
@@ -1836,7 +1845,10 @@ try{
 </div>
 <div id="gamesSheet" class="hidden">
   <div class="games-page">
-    <div class="profile-sec-title oddball-title" style="font-size:19px;gap:0"><span><span class="od1">LIVE</span><span class="od2">CARDS</span></span></div>
+    <div class="lc-brand">
+      <div class="profile-sec-title oddball-title lc-title" style="font-size:22px;gap:0"><span><span class="od1">LIVE</span><span class="od2">CARDS</span></span></div>
+      <div class="lc-slogan"><span class="lc-slogan-rule"></span><span class="lc-slogan-txt">Prove you saw it</span><span class="lc-gem">◆</span></div>
+    </div>
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
     <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
     <div id="predictionCard" class="hidden" style="margin-top:12px;border-top:1px solid rgba(103,210,255,.16);padding-top:12px">
