@@ -1,8 +1,8 @@
 {
-  "build": 296,
-  "version": "2.22",
+  "build": 297,
+  "version": "2.23",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 296: expandable Drop Radar (all closest-to-a-card players while chatting), modeled medians from each player's own game log when team history is missing, and the blue tap highlight removed.",
-  "sha256": "f314fc850bcb3b5b7406b66abdc2b604fa7d6dc8211fd1863a5cea81ee9b86ab",
-  "sig": "J0V4FRXJqhPtLaX/taOj+zII8NyLbkHgOcCVgbtWgTitWj5+a1TmrgeCDTfOGKUy84dkDKSC4VYgJ+y4SxWXnA=="
+  "notes": "Build 297: the Injury report moved out of Ranked into its own Injuries lens on the Oracle, so Ranked stays focused on the daily 1v1 match.",
+  "sha256": "b60e2f6d252dc05767be50975661786a94faf8f20359cab56cc77dcd7ddc6251",
+  "sig": "s7OXrETVtrOkUwGt9wc/zH5dwz96ceV9zFTbDhnGCKvVNWLMfUmHtjVQOXSg71I1beku5zQF/kyXhtHtsiVRDA=="
 }

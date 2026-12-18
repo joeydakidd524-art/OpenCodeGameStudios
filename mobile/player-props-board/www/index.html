@@ -1963,6 +1963,7 @@ try{
       <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
       <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
       <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎲 Simulate</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
       <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
     </div>
     <div id="oracleHome" class="oracle-panel"></div>
@@ -1970,6 +1971,7 @@ try{
     <div id="oracleTrend" class="oracle-panel hidden"></div>
     <div id="oracleRadar" class="oracle-panel hidden"></div>
     <div id="oracleSim" class="oracle-panel hidden"></div>
+    <div id="oracleInjuries" class="oracle-panel hidden"></div>
     <div id="oracleVault" class="oracle-panel hidden"></div>
   </div>
 </div>
@@ -2215,7 +2217,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 296; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 297; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -6584,7 +6586,7 @@ function removeSavedAnswer(i){
   saveOracleSaved(saved);
   renderOracleAsk();
 }
-let _injuryOpen = false, _injurySportOpen = null;
+let _injuryOpen = true, _injurySportOpen = null;
 /* Oracle agents: the same engine and live data, seen through a different lens. */
 const ORACLE_AGENTS = [
   { id: "statcheck", label: "🛡️ Stat-Check", hint: "verify numbers against the board", sys: "You are in Stat-Check mode: verify every number against DATA before using it; if DATA does not cover it, say that plainly. Name the player, market and median you checked." },
@@ -6611,16 +6613,18 @@ function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
   document.querySelectorAll(".oracle-lens,.oracle-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.oracleSec === _oracleSec));
-  [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
+  [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["injuries","oracleInjuries"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
+  if (_oracleSec === "injuries"){ try{ prefetchInjurySports(); }catch(e){} }
   renderOracle();
 }
 function renderOracle(){
-  const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", vault:"oracleVault" }[_oracleSec] || "oracleAsk";
+  const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault" }[_oracleSec] || "oracleAsk";
   try{
     if (_oracleSec === "home") renderOracleHome();
     else if (_oracleSec === "trend") renderOracleTrend();
     else if (_oracleSec === "radar") renderOracleRadar();
     else if (_oracleSec === "sim") renderOracleSim();
+    else if (_oracleSec === "injuries") renderOracleInjuries();
     else if (_oracleSec === "vault") renderOracleVault();
     else renderOracleAsk();
   }catch(e){
@@ -6639,7 +6643,7 @@ function renderOracleHome(){
   const rd = oracleReadings();
   el.innerHTML = `<div class="oracle-home">
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
-    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Ranked for the daily 1v1 prop match, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
+    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Ranked for the daily 1v1 prop match, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Injuries for who's out, Vault for your cards. Tap the orb anytime to come back here.</div>
     ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
   </div>`;
 }
@@ -6825,7 +6829,7 @@ function prefetchInjurySports(){
   const missing = ORDER.filter(k => SPORTS[k] && SPORTS[k].path && k !== cur && !injuriesBySport[k]);
   if (!missing.length) return;
   pool(missing, 2, async k => { try{ await fetchInjuries(k, false); }catch(e){} })
-    .then(() => { if (_injuryOpen) renderOracleAsk(); })
+    .then(() => { if (_injuryOpen && _oracleSec === "injuries") renderOracleInjuries(); })
     .catch(() => {});
 }
 function injuryRowHTML(x, cfg){
@@ -7128,9 +7132,6 @@ function renderOracleAsk(){
     if (qp) rankedLockPick(s, qp.idx, qp.dir);
     s = loadRanked(); m = s.match;
   }
-  const injSports = injurySportsReport();
-  const injTotal = injSports.reduce((n, x) => n + x.list.length, 0);
-  if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
 
   const head = `<div class="rk-head"><div class="rk-title">🏆 Ranked</div><span class="rk-streak">🔥 ${s.streak}</span></div>
     <div class="rk-sub">best ${s.best} · ${ticket ? "1 ticket today" : "ticket used · next at UTC midnight"}</div>`;
@@ -7169,7 +7170,19 @@ function renderOracleAsk(){
 
   const histHTML = s.history.length ? `<div class="profile-sec-title" style="margin-top:16px">📜 Your ranked history</div><div class="rk-hist">${s.history.slice(0, 5).map(h => `<div class="rk-hist-row"><span>${h.result === "win" ? "🏆" : h.result === "loss" ? "💀" : "🤝"}</span><span>${esc(h.day)}</span><span>🔥 ${h.streak}</span><span class="small" style="opacity:.6">${esc(h.my.name)} ${esc(h.my.dir)} ${h.my.line} · ${esc(h.my.status)}</span></div>`).join("")}</div>` : "";
 
-  el.innerHTML = head + body + boardHTML + histHTML + `<div class="oracle-card oracle-drop" style="margin-top:16px">
+  el.innerHTML = head + body + boardHTML + histHTML;
+}
+/* Injuries get their own lens: the full multi-sport report lives here, so the
+   Ranked lens stays focused on the daily 1v1 match. */
+function renderOracleInjuries(){
+  const el = document.getElementById("oracleInjuries");
+  if (!el) return;
+  const injSports = injurySportsReport();
+  const injTotal = injSports.reduce((n, x) => n + x.list.length, 0);
+  if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
+  el.innerHTML = `<div class="profile-sec-title">🚑 Injury report</div>
+    <div class="small" style="margin-top:4px;line-height:1.5;opacity:.75">Live OUT / GTD statuses grouped by sport${injTotal ? " · " + injTotal + " player" + (injTotal === 1 ? "" : "s") + " on the report" : ""}.</div>
+    <div class="oracle-card oracle-drop" style="margin-top:12px">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
       ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(sp => {
         const on = !!_injurySportOpen[sp.key];
@@ -7964,9 +7977,9 @@ try{
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
     if (t.closest("[data-radar-close]")){ document.getElementById("radarCard")?.classList.add("hidden"); return; }
     const ro = t.closest("[data-radar-open]"); if (ro){ document.getElementById("radarCard")?.classList.add("hidden"); openPlayerDetail(ro.dataset.radarOpen); return; }
-    if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; if (_injuryOpen) prefetchInjurySports(); renderOracleAsk(); return; }
+    if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; if (_injuryOpen) prefetchInjurySports(); renderOracleInjuries(); return; }
     const isp = t.closest("[data-injury-sport]");
-    if (isp){ _injurySportOpen = _injurySportOpen || {}; const k = isp.dataset.injurySport; _injurySportOpen[k] = !_injurySportOpen[k]; renderOracleAsk(); return; }
+    if (isp){ _injurySportOpen = _injurySportOpen || {}; const k = isp.dataset.injurySport; _injurySportOpen[k] = !_injurySportOpen[k]; renderOracleInjuries(); return; }
     const go = t.closest("[data-oracle-go]");
     if (go){
       const what = go.dataset.oracleGo;
