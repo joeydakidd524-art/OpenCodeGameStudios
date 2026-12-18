@@ -1,8 +1,8 @@
 {
-  "build": 294,
-  "version": "2.20",
+  "build": 295,
+  "version": "2.21",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 294: block/steal cards credit the player who made the play, the live ticker runs in every sport with board/career median fallbacks, and radio listening opens inside CONGO.",
-  "sha256": "74749b1f8a572184891f26d2b7bac92c43ded12417f79b040e371c3df668d82d",
-  "sig": "3SimUqBrweeWzdO08//eg297zdjmO3zNZpc2Ij7hSydQmPIlqq9ByJNbsvULAhPEZaze8WSD6D5WDNEEEJVcaQ=="
+  "notes": "Build 295: native home-screen widget and Live Updates notification for the followed game, voice-note playback fixes (survives chat re-renders, AAC preferred), and the splash scroll lock applied from first paint.",
+  "sha256": "d49eafdc0f70a4331ef760f3ee0e2e46abc86705688ef64b2c12dd7b55dd773a",
+  "sig": "tzY+94aq6HX4f+9BB2kxU+7lmQbD8FlSAXRfd6D/zIy++8M9kal+Y4gZuYomC3oPWcU7txwK6sLswkQAUVoY2Q=="
 }

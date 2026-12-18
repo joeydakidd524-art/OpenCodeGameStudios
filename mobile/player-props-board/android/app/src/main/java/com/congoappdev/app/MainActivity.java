@@ -297,6 +297,12 @@ public class MainActivity extends BridgeActivity {
                 @android.webkit.JavascriptInterface public void closeMiniStream(){
                     try{ runOnUiThread(() -> hideMiniStream()); }catch(Exception ignored){}
                 }
+                @android.webkit.JavascriptInterface public void setLiveCard(String json){
+                    try{ final String j = json; runOnUiThread(new Runnable(){ public void run(){ updateAmbientLiveCard(j); } }); }catch(Throwable ignored){}
+                }
+                @android.webkit.JavascriptInterface public void clearLiveCard(){
+                    try{ runOnUiThread(new Runnable(){ public void run(){ clearAmbientLiveCard(); } }); }catch(Throwable ignored){}
+                }
             }, "CongoNative");
         } catch (Exception ignored) {}
         try{
@@ -541,6 +547,60 @@ public class MainActivity extends BridgeActivity {
                 }).start();
             });
         }catch(Throwable ignored){}
+    }
+
+    /** Ambient presence: home-screen widget + Live Updates notification. */
+    private static final int LIVE_NOTIF_ID = 4242;
+    private static final String LIVE_CHANNEL = "congo_live";
+
+    private void updateAmbientLiveCard(String json){
+        if (json == null) json = "";
+        try{ getSharedPreferences(CongoLiveWidget.PREFS, MODE_PRIVATE).edit().putString(CongoLiveWidget.KEY_DATA, json).apply(); }catch(Throwable ignored){}
+        try{ CongoLiveWidget.refresh(this); }catch(Throwable ignored){}
+        try{
+            if (android.os.Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS") != android.content.pm.PackageManager.PERMISSION_GRANTED){
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 4243);
+                return;
+            }
+        }catch(Throwable ignored){}
+        postLiveNotification(json);
+    }
+
+    private void postLiveNotification(String json){
+        try{
+            String title = "CONGO live", text = "Tap to open the game";
+            try{
+                org.json.JSONObject o = new org.json.JSONObject(json);
+                String a = o.optString("away"), h = o.optString("home");
+                title = (a.isEmpty() ? "" : a + " ") + o.optString("awayScore") + " @ " + (h.isEmpty() ? "" : h + " ") + o.optString("homeScore");
+                String st = o.optString("state");
+                text = ("in".equals(st) ? "🔴 LIVE" : "post".equals(st) ? "FINAL" : "UPCOMING") + (o.optString("status").isEmpty() ? "" : " · " + o.optString("status"));
+            }catch(Throwable ignored){}
+            android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            android.app.Notification.Builder b;
+            if (android.os.Build.VERSION.SDK_INT >= 26){
+                android.app.NotificationChannel ch = new android.app.NotificationChannel(LIVE_CHANNEL, "Live game", android.app.NotificationManager.IMPORTANCE_LOW);
+                ch.setShowBadge(false);
+                nm.createNotificationChannel(ch);
+                b = new android.app.Notification.Builder(this, LIVE_CHANNEL);
+            } else {
+                b = new android.app.Notification.Builder(this);
+            }
+            android.content.Intent i = new android.content.Intent(this, MainActivity.class);
+            android.app.PendingIntent pi = android.app.PendingIntent.getActivity(this, 0, i, android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE);
+            b.setSmallIcon(R.drawable.ic_live).setContentTitle(title).setContentText(text)
+                    .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi)
+                    .setCategory(android.app.Notification.CATEGORY_EVENT)
+                    .setVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+            nm.notify(LIVE_NOTIF_ID, b.build());
+        }catch(Throwable ignored){}
+    }
+
+    private void clearAmbientLiveCard(){
+        try{ getSharedPreferences(CongoLiveWidget.PREFS, MODE_PRIVATE).edit().remove(CongoLiveWidget.KEY_DATA).apply(); }catch(Throwable ignored){}
+        try{ CongoLiveWidget.refresh(this); }catch(Throwable ignored){}
+        try{ ((android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE)).cancel(LIVE_NOTIF_ID); }catch(Throwable ignored){}
     }
 
     @Override public void onBackPressed() {
