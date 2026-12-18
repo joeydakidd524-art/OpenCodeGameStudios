@@ -1310,6 +1310,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .card-zoom-body .mcard{font-size:1.1em}
   @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .card-zoom-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
+  .mcard-val{font-size:9px;font-weight:900;color:#a7f3d0;margin-top:3px;letter-spacing:.04em}
   .mcard-tamper{font-size:8.5px;font-weight:900;color:#fb7185;margin-top:3px;letter-spacing:.03em}
   .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
   @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
@@ -1783,6 +1784,8 @@ try{
       <div class="pf-gbody">
         <div class="pf-row"><span class="pf-ric">📚</span><div class="pf-rt"><div>Odds comparison key</div><div class="pf-rs">Optional · the-odds-api.com · stored on this device only</div></div></div>
         <div id="oddsKeyBox"></div>
+        <div class="pf-row"><span class="pf-ric">🤖</span><div class="pf-rt"><div>Oracle AI key</div><div class="pf-rs">Optional · OpenAI-compatible · lets the Oracle ask a real model (stored on this device only)</div></div></div>
+        <div id="oracleKeyBox"></div>
         <div class="pf-row" style="margin-top:6px"><span class="pf-ric">💾</span><div class="pf-rt"><div>Backup &amp; restore</div><div class="pf-rs">Includes your name, favorites, badges and chats — keep it private</div></div></div>
         <button id="profBackup" type="button" class="pickbtn" style="width:100%">📤 Back up my profile</button>
         <button id="profRestore" type="button" class="pickbtn" style="width:100%;margin-top:8px">📥 Restore from backup</button>
@@ -3505,6 +3508,16 @@ function rollCardStyle(){
   return null;
 }
 function cardRar(c){ return (c && (c.rar || _RAR_MIGRATE[c.kind])) || "common"; }
+const CARD_VALUE_BASE = { common: 10, rare: 40, epic: 120, legendary: 500 };
+function cardValue(c){
+  if (!c) return 0;
+  let v = CARD_VALUE_BASE[cardRar(c)] || 10;
+  v *= ({ gold: 1.5, holo: 1.8, fire: 2, ice: 2.5, diamond: 4 })[c.sty] || 1;
+  const ed = Number(c.edition) || 0;
+  v *= ed === 1 ? 10 : ed <= 5 ? 4 : ed <= 10 ? 2.5 : ed <= 100 ? 1.5 : 1;
+  if (c.kind === "legendary") v *= 2;
+  return Math.round(v);
+}
 function loadCards(){ try{ const a = JSON.parse(localStorage.getItem("pb_cards_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
 function saveCards(a){ try{ sealCards(a); lsSetWithEviction("pb_cards_v1", JSON.stringify(a)); }catch(e){} }
 let _lastCardCount = -1;
@@ -4266,6 +4279,7 @@ function momentCardHTML(c){
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}${c.tradeReceipt ? " · 🔏" : ""}</div>
+    <div class="mcard-val">◆ ${cardValue(c)} value</div>
     ${!cardSealOk(c) ? `<div class="mcard-tamper">⚠ modified outside CONGO</div>` : ""}
     ${(c.witnesses && c.witnesses.length) ? `<div class="mcard-wit" style="opacity:.45">👁️ with ${c.witnesses.slice(0,4).map(w => esc(w.name)).join(", ")}${c.witnesses.length > 4 ? " +" + (c.witnesses.length - 4) : ""}</div>` : ""}
     ${c.mp4 ? `<button type="button" class="pickbtn mcard-replay" data-clip="${esc(c.mp4)}" data-clip-title="${esc(c.headline || c.playerName || "Moment replay")}">▶ Replay</button>` : ""}
@@ -5373,6 +5387,16 @@ function renderProfileFollows(){
   }
 }
 
+function renderOracleKey(){
+  const box = document.getElementById("oracleKeyBox");
+  if (!box) return;
+  let key = "", base = "", model = "";
+  try{ key = localStorage.getItem("pb_llm_key") || ""; base = localStorage.getItem("pb_llm_base") || ""; model = localStorage.getItem("pb_llm_model") || ""; }catch(e){}
+  box.innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="oracleKeyInp" class="fd-input" type="password" placeholder="Paste your API key" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0" value="${esc(key)}"><button type="button" class="pickbtn" data-oracle-key-save style="padding:0 14px">Save</button></div>
+    <div style="display:flex;gap:8px;margin-top:6px"><input id="oracleBaseInp" class="fd-input" type="url" placeholder="https://api.openai.com/v1 (endpoint)" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0" value="${esc(base)}"><input id="oracleModelInp" class="fd-input" type="text" placeholder="gpt-4o-mini (model)" autocomplete="off" style="flex:0 0 130px" value="${esc(model)}"></div>
+    <div class="small" style="margin-top:6px;line-height:1.45;opacity:.75">With a key the Oracle answers through a real model; without one it uses CONGO's built-in engine. Requests go from your phone straight to the provider - CONGO never sees the key.</div>
+    <div id="oracleKeyNote" class="small" style="margin-top:6px;color:#fbbf24;min-height:16px"></div>`;
+}
 function renderOddsKey(){
   const box = document.getElementById("oddsKeyBox");
   if (!box) return;
@@ -5380,6 +5404,20 @@ function renderOddsKey(){
   try{ saved = localStorage.getItem("pb_odds_key") || ""; }catch(e){}
   box.innerHTML = `<div style="display:flex;gap:8px;margin-top:8px"><input id="oddsKeyInp" class="fd-input" type="password" placeholder="Paste your Odds API key (optional)" autocomplete="off" autocapitalize="none" spellcheck="false" style="flex:1;min-width:0" value="${esc(saved)}"><button type="button" class="pickbtn" data-odds-save style="padding:0 14px">Save</button></div><div id="oddsKeyNote" class="small" style="margin-top:6px;color:#fbbf24;min-height:16px"></div>`;
 }
+document.getElementById("oracleKeyBox")?.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-oracle-key-save]");
+  if (!b) return;
+  const k = ((document.getElementById("oracleKeyInp") || {}).value || "").trim();
+  const base = ((document.getElementById("oracleBaseInp") || {}).value || "").trim();
+  const model = ((document.getElementById("oracleModelInp") || {}).value || "").trim();
+  const nt = document.getElementById("oracleKeyNote");
+  try{
+    if (k) localStorage.setItem("pb_llm_key", k); else localStorage.removeItem("pb_llm_key");
+    if (base) localStorage.setItem("pb_llm_base", base); else localStorage.removeItem("pb_llm_base");
+    if (model) localStorage.setItem("pb_llm_model", model); else localStorage.removeItem("pb_llm_model");
+    if (nt){ nt.textContent = k ? "✓ Saved - the Oracle will use the AI model" : "Key cleared - using the built-in engine"; nt.style.color = "#34d399"; setTimeout(() => { try{ nt.textContent = ""; }catch(e2){} }, 2500); }
+  }catch(err){ if (nt) nt.textContent = "Could not save the key"; }
+});
 document.getElementById("oddsKeyBox")?.addEventListener("click", async (e) => {
   const b = e.target.closest && e.target.closest("[data-odds-save]");
   if (!b) return;
@@ -6358,6 +6396,29 @@ function oracleWinnerLines(){
     return "• " + fav + " over " + dog + " · +" + fmtMed(Math.abs(x.av - x.bv)) + " median edge";
   }));
 }
+function oracleLLMReady(){ try{ return !!(localStorage.getItem("pb_llm_key") || "").trim(); }catch(e){ return false; } }
+function oracleContextForLLM(){
+  const cfg = SPORTS[cur] || {};
+  const rows = rowsCache.filter(r => r.vsOppAvg != null).slice(0, 12).map(r => r.name + " " + (r.marketLabel || "") + " median " + fmtMed(r.vsOppAvg) + " over " + (r.vsOppN || 0) + " meetings, last5 " + fmtMed(r.l5avg));
+  const inj = uniqueInjuredPlayers(rowsCache).slice(0, 6).map(p => p.name + " " + (p.injury.cls === "out" ? "OUT" : "GTD"));
+  return ("sport " + (cfg.label || cur) + "; " + rows.join("; ") + (inj.length ? "; injuries: " + inj.join(", ") : "")).slice(0, 2400);
+}
+async function oracleAskLLM(q){
+  let key = "", base = "", model = "";
+  try{ key = localStorage.getItem("pb_llm_key") || ""; base = localStorage.getItem("pb_llm_base") || ""; model = localStorage.getItem("pb_llm_model") || ""; }catch(e){}
+  if (!key) throw new Error("no key");
+  base = (base || "https://api.openai.com/v1").replace(/\/+$/, "");
+  model = model || "gpt-4o-mini";
+  const body = { model: model, temperature: 0.4, max_tokens: 220, messages: [
+    { role: "system", content: "You are CONGO's Oracle, a concise sports stats assistant. Answer only from the DATA given. 2-4 short plain-text lines, no markdown, no emoji spam." },
+    { role: "user", content: "DATA: " + oracleContextForLLM() + "\nQUESTION: " + String(q || "").slice(0, 300) }
+  ] };
+  const r = await fetch(base + "/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", "Authorization": "Bearer " + key }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error("provider HTTP " + r.status);
+  const j = await r.json();
+  const txt = ((((j.choices || [])[0] || {}).message || {}).content) || "";
+  return String(txt).split("\n").map(s => s.trim()).filter(Boolean).slice(0, 6);
+}
 function oracleAnswer(q){
   const lower = String(q || "").toLowerCase();
   const cfg = SPORTS[cur] || {};
@@ -6472,13 +6533,24 @@ function renderOracleAsk(){
   const q = document.getElementById("oracleQ");
   if (q && typed) q.value = typed;
 }
-function oracleAskNow(){
+async function oracleAskNow(){
   const inp = document.getElementById("oracleQ");
   const q = inp ? inp.value.trim() : "";
   if (!q) return;
-  const a = oracleAnswer(q);
-  _oracleLog.unshift({ q: q, a: a });
-  if (_oracleLog.length > 6) _oracleLog.length = 6;
+  if (oracleLLMReady()){
+    _oracleLog.unshift({ q: q, a: ["… thinking"] });
+    if (_oracleLog.length > 6) _oracleLog.length = 6;
+    renderOracleAsk();
+    try{
+      const a = await oracleAskLLM(q);
+      _oracleLog[0] = { q: q, a: a.length ? a : oracleAnswer(q) };
+    }catch(e){
+      _oracleLog[0] = { q: q, a: oracleAnswer(q).concat(["(" + ((e && e.message) || "AI error") + " - answered locally)"]) };
+    }
+  } else {
+    _oracleLog.unshift({ q: q, a: oracleAnswer(q) });
+    if (_oracleLog.length > 6) _oracleLog.length = 6;
+  }
   renderOracleAsk();
 }
 
@@ -6627,7 +6699,8 @@ function renderOracleVault(){
     const R = CARD_RARITY[r] || CARD_RARITY.common;
     const next = nextOf[r];
     const can = (counts[r] || 0) >= 5 && !!next;
-    return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0}</div>
+    const tierVal = cards.filter(c => cardRar(c) === r).reduce((n, c) => n + cardValue(c), 0);
+    return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0} <span style="opacity:.6;font-weight:700">· ◆ ${tierVal}</span></div>
       <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
   }).join("");
   migrateTicketsToPending();
@@ -10829,7 +10902,7 @@ function showProfile(){
   }
   const pkP = document.getElementById("favPlayerPicker"); if (pkP) pkP.hidden = true;
   const tgP = document.getElementById("favPlayerToggle"); if (tgP) tgP.textContent = t("findFavPlayers");
-  renderProfileFavs(); renderOddsKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
+  renderProfileFavs(); renderOddsKey(); renderOracleKey(); renderBalance(); renderEarnings(); renderTipJar(); renderPremiumShop(); renderBadges(); renderMarket(); renderBlockedUsers(); renderFriends();
   renderShowcaseMine();
   const ps = document.getElementById("profileSheet"); if (ps) ps.classList.remove("hidden");
   updateProfileSummaries();
