@@ -6873,6 +6873,20 @@ function buildRankedSlate(rows, n){
     });
   return out.slice(0, n || 4);
 }
+function rankedSlateStale(slate){
+  /* A stored slate from before the one-prop-per-player or upcoming-game rules
+     must not stick around for the rest of the day. */
+  if (!Array.isArray(slate) || !slate.length) return true;
+  const names = new Set();
+  for (const p of slate){
+    if (!p || !p.name) return true;
+    const k = normName(p.name);
+    if (names.has(k)) return true;
+    names.add(k);
+    if (!p.gameDate || !(new Date(p.gameDate).getTime() > Date.now())) return true;
+  }
+  return false;
+}
 function rankedOutcome(mine, theirs){
   if (mine === "void" || theirs === "void") return "draw";
   if (mine === "hit" && theirs === "miss") return "win";
@@ -7091,6 +7105,9 @@ function renderOracleAsk(){
   if (!s.match && ticket && !s.match){
     const slate = buildRankedSlate(rowsCache, 4);
     if (slate.length){ s.match = { id: "rm" + rankedDayKey(), day: rankedDayKey(), slate: slate, myPick: null, oppPick: null, result: null }; saveRanked(s); }
+  } else if (s.match && !s.match.server && !s.match.myPick && !s.match.result && rankedSlateStale(s.match.slate)){
+    const fresh = buildRankedSlate(rowsCache, 4);
+    if (fresh.length){ s.match.slate = fresh; saveRanked(s); }
   }
   let m = s.match;
   if (m && m.queuedTs && !m.myPick && !m.result && Date.now() - m.queuedTs > 20000){
