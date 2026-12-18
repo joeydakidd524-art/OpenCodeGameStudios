@@ -6460,6 +6460,7 @@ function oracleSetSec(sec){
   renderOracle();
 }
 function renderOracle(){
+  const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", vault:"oracleVault" }[_oracleSec] || "oracleAsk";
   try{
     if (_oracleSec === "home") renderOracleHome();
     else if (_oracleSec === "trend") renderOracleTrend();
@@ -6467,7 +6468,14 @@ function renderOracle(){
     else if (_oracleSec === "sim") renderOracleSim();
     else if (_oracleSec === "vault") renderOracleVault();
     else renderOracleAsk();
-  }catch(e){ try{ console.warn("Oracle render failed:", (e && e.message) || e); }catch(e2){} }
+  }catch(e){
+    try{ console.warn("Oracle render failed:", (e && e.message) || e); }catch(e2){}
+    /* Never leave a blank panel: say what broke so it can be reported. */
+    try{
+      const el = document.getElementById(panelId);
+      if (el) el.innerHTML = `<div class="small" style="color:#fda4af;margin-top:14px;line-height:1.5">Oracle couldn't load this view: ${esc((e && e.message) || String(e))}. Pull to update the app, or send this line to the developer.</div>`;
+    }catch(e3){}
+  }
 }
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
