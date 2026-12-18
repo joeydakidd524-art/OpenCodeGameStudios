@@ -1,8 +1,8 @@
 {
-  "build": 291,
-  "version": "2.17",
+  "build": 292,
+  "version": "2.18",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 291: the splash shows the loading phase only (no game/player counts) and never shows a scrollbar.",
-  "sha256": "ffe96a7bc8bedf8e457306d35f04fed38b7c955adabe020891f4330187866da9",
-  "sig": "I9pj4gkXcADjmihXPpOkoXdxclAM5ptm3t67IoN4uuslf+frKDrYNURyMFV0WfZeODm7noLZ+kNemK0TS2RAEg=="
+  "notes": "Build 292: Live Audio Booth (TTS commentary, ambience, radio links), Moment Replay, Game Timeline, Watch Party invites and a Witness Network on cards.",
+  "sha256": "43b056c299b15013594f8112a77c2075cea44f457e3ca1722d13cab545b90876",
+  "sig": "BVeyCWpm9R4qDw8foNUCPpcPG1FSC3miRGyDnObEcg0vagbLxBJhrDq8z3wDljICqflAZv58dGl5eDvZUTpELw=="
 }
