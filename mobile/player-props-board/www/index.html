@@ -2403,22 +2403,22 @@ const SPORTS = {
       {key:"AST",label:"Assists",get:s=>anyVal(s,"AST")},
       {key:"STL",label:"Steals",get:s=>anyVal(s,"STL")},
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
-      {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
-      {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
+      {key:"STK",label:"Blocks+Steals",parts:["BLK","STL"],get:s=>sumVals(s,["BLK","STL"])},
+      {key:"PRA",label:"Pts+Reb+Ast",parts:["PTS","REB","AST"],get:s=>sumVals(s,["PTS","REB","AST"])} ] },
   nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", kalshi:{passYds:"KXNFLPASSYDS",rushYds:"KXNFLRSHYDS",recYds:"KXNFLRECYDS",rec:"KXNFLREC"}, roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:84, cap:320, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
-      {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
-      {key:"rushYds",label:"Rush Yards",get:s=>gVal(s,"rushing","YDS")},
-      {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
-      {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
-      {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
+      {key:"passYds",label:"Pass Yards",stat:"passing:YDS",get:s=>gVal(s,"passing","YDS")},
+      {key:"rushYds",label:"Rush Yards",stat:"rushing:YDS",get:s=>gVal(s,"rushing","YDS")},
+      {key:"recYds",label:"Receiving Yards",stat:"receiving:YDS",get:s=>gVal(s,"receiving","YDS")},
+      {key:"rec",label:"Receptions",stat:"receiving:REC",get:s=>gVal(s,"receiving","REC")},
+      {key:"rushRecTD",label:"Rush+Rec TDs",parts:["rushing:TD","receiving:TD"],get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
   ncaaf:{ label:"NCAAF", emoji:"🎓🏈", tint:"rgba(59,90,246,.20)", roster:true, rosterTrackedOnly:true, logo:{league:"ncaa", key:"id"}, path:"football/college-football", weeks:true, cap:400, collectCap:900, groups:"80", rankedOnly:true, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
-      {key:"passYds",label:"Pass Yards",get:s=>gVal(s,"passing","YDS")},
-      {key:"rushYds",label:"Rushing Yards",get:s=>gVal(s,"rushing","YDS")},
-      {key:"recYds",label:"Receiving Yards",get:s=>gVal(s,"receiving","YDS")},
-      {key:"rec",label:"Receptions",get:s=>gVal(s,"receiving","REC")},
-      {key:"rushRecTD",label:"Rush+Rec TDs",get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
+      {key:"passYds",label:"Pass Yards",stat:"passing:YDS",get:s=>gVal(s,"passing","YDS")},
+      {key:"rushYds",label:"Rushing Yards",stat:"rushing:YDS",get:s=>gVal(s,"rushing","YDS")},
+      {key:"recYds",label:"Receiving Yards",stat:"receiving:YDS",get:s=>gVal(s,"receiving","YDS")},
+      {key:"rec",label:"Receptions",stat:"receiving:REC",get:s=>gVal(s,"receiving","REC")},
+      {key:"rushRecTD",label:"Rush+Rec TDs",parts:["rushing:TD","receiving:TD"],get:s=>sumVals(s,["rushing:TD","receiving:TD"])} ] },
   ncaab:{ label:"NCAAB", emoji:"🎓🏀", tint:"rgba(56,189,248,.18)", roster:true, rosterTrackedOnly:true, logo:{league:"ncaa", key:"id"}, path:"basketball/mens-college-basketball", windowDays:28, cap:400, groups:"50", rankedOnly:true, keep:["PTS","REB","AST","STL","BLK"],
     markets:[
       {key:"PTS",label:"Points",get:s=>anyVal(s,"PTS")},
@@ -2426,14 +2426,14 @@ const SPORTS = {
       {key:"AST",label:"Assists",get:s=>anyVal(s,"AST")},
       {key:"STL",label:"Steals",get:s=>anyVal(s,"STL")},
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
-      {key:"STK",label:"Blocks+Steals",get:s=>sumVals(s,["BLK","STL"])},
-      {key:"PRA",label:"Pts+Reb+Ast",get:s=>sumVals(s,["PTS","REB","AST"])} ] },
+      {key:"STK",label:"Blocks+Steals",parts:["BLK","STL"],get:s=>sumVals(s,["BLK","STL"])},
+      {key:"PRA",label:"Pts+Reb+Ast",parts:["PTS","REB","AST"],get:s=>sumVals(s,["PTS","REB","AST"])} ] },
   nhl:{ label:"NHL", emoji:"🏒", tint:"rgba(125,211,252,.18)", kalshi:{points:"KXNHLPTS",assists:"KXNHLAST"}, roster:true, logo:{league:"nhl", key:"abbr"}, path:"hockey/nhl", windowDays:28, cap:240, keep:["G","A","SOG"],
     markets:[
-      {key:"points",label:"Points (G+A)",get:s=>sumVals(s,["G","A"])},
-      {key:"goals",label:"Goals",get:s=>anyVal(s,"G")},
-      {key:"assists",label:"Assists",get:s=>anyVal(s,"A")},
-      {key:"sog",label:"Shots on Goal",get:s=>anyVal(s,"SOG")} ] },
+      {key:"points",label:"Points (G+A)",parts:["G","A"],get:s=>sumVals(s,["G","A"])},
+      {key:"goals",label:"Goals",stat:"G",get:s=>anyVal(s,"G")},
+      {key:"assists",label:"Assists",stat:"A",get:s=>anyVal(s,"A")},
+      {key:"sog",label:"Shots on Goal",stat:"SOG",get:s=>anyVal(s,"SOG")} ] },
   ufc:{ label:"UFC", emoji:"🥊", tint:"rgba(220,38,38,.20)", path:"mma/ufc", custom:"ufc", cap:200, minBaseline:1,
     markets:[
       {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
@@ -6860,15 +6860,22 @@ function buildRankedSlate(rows, n){
      (biggest matchup sample wins), so the same board always gives the same
      slate and no player ever appears twice. */
   const seen = new Set(), out = [];
+  const mkts = (SPORTS[cur] || {}).markets || [];
   (rows || []).filter(r => r && r.name && r.market && r.vsOppAvg != null && r.vsOppAvg > 0
       && r.nextGame && r.nextGame.date && new Date(r.nextGame.date).getTime() > Date.now())
     .sort((a, b) => (b.vsOppN || 0) - (a.vsOppN || 0))
     .forEach(r => {
       const k = normName(r.name);
       if (seen.has(k)) return;
+      const mk = mkts.find(x => x.key === r.market);
+      /* The relay grades with stat or parts; markets without a resolvable
+         stat (binary/raw UFC lines) are not ranked material. */
+      if (!mk || mk.binary || mk.rawLine) return;
       seen.add(k);
       out.push({ key: r.name + "|" + r.market, name: r.name, market: r.market, marketLabel: r.marketLabel || r.market, sport: cur,
         line: Math.round(r.vsOppAvg * 2) / 2, med: r.vsOppAvg, n: r.vsOppN || 0,
+        stat: mk.parts ? "" : (mk.stat || mk.key), parts: mk.parts || null,
+        path: (SPORTS[cur] || {}).path || "",
         game: r.nextGame.opp || "", gameDate: r.nextGame.date || "" });
     });
   return out.slice(0, n || 4);
@@ -6933,13 +6940,9 @@ function rankedTryResolve(s){
   const m = s.match;
   if (!m) return false;
   if (m.server && !m.result){
-    /* The relay decides the match; this side only reports its graded pick. */
+    /* The relay grades and decides; ranked_over brings the verdict. */
     const mine0 = rankedPickStatus(m.myPick, m.lockedTs);
     m.myStatus = mine0.status; m.myActual = mine0.actual;
-    if (mine0.status !== "pending" && !m.myReported){
-      m.myReported = true; saveRanked(s);
-      rankedSend({ type: "ranked_result", matchId: m.id, status: mine0.status });
-    }
     return false;
   }
   if (!m.myPick || !m.oppPick || m.result) return false;

@@ -27,6 +27,7 @@ const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 const core = require('./core');
 const rk = require('./ranked');
+const grading = require('./grading');
 
 const PORT = Number(process.env.PORT || 8787);
 const RELAY_TOKEN = process.env.RELAY_TOKEN || '';
@@ -179,7 +180,7 @@ server.on('upgrade', (req, sock, head) => {
   if (url.pathname !== '/ws') { sock.destroy(); return; }
   if (!authorized(req) && url.searchParams.get('token') !== RELAY_TOKEN) { sock.destroy(); return; }
   wss.handleUpgrade(req, sock, head, ws => {
-    ws.device = String(url.searchParams.get('device') || '').slice(0, 60);
+    ws.device = String(url.searchParams.get('device') || '').slice(0, 60) || ('s' + crypto.randomBytes(4).toString('hex'));
     ws.topics = new Set((url.searchParams.get('topics') || '').split(',').filter(Boolean).slice(0, 20));
     for (const t of ws.topics) {
       if (!sockets.has(t)) sockets.set(t, new Set());
@@ -195,6 +196,87 @@ server.on('upgrade', (req, sock, head) => {
 });
 
 function rkSend(entry, obj) { if (entry && entry.ws) send(entry.ws, obj); }
+
+const ESPN_BASE = 'https://site.api.espn.com/apis/site/v2/sports/';
+
+async function fetchJson(url, timeoutMs) {
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), timeoutMs || 12000);
+  try {
+    const r = await fetch(url, { signal: ctl.signal });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return await r.json();
+  } finally { clearTimeout(to); }
+}
+
+function ymd(ms) {
+  const d = new Date(ms);
+  return d.getUTCFullYear() + String(d.getUTCMonth() + 1).padStart(2, '0') + String(d.getUTCDate()).padStart(2, '0');
+}
+
+/** Scoreboard games in a window; completed is what grading cares about. */
+async function espnGames(path, fromMs, toMs) {
+  const days = new Set();
+  for (let t = fromMs; t <= toMs; t += 86400000) days.add(ymd(t));
+  days.add(ymd(toMs));
+  const games = [];
+  for (const day of days) {
+    try {
+      const j = await fetchJson(`${ESPN_BASE}${path}/scoreboard?dates=${day}&limit=100`);
+      for (const ev of j.events || []) {
+        games.push({ id: String(ev.id), date: ev.date, completed: !!(ev.status && ev.status.type && ev.status.type.completed) });
+      }
+    } catch (e) {}
+  }
+  return games;
+}
+
+async function espnPlayerStats(path, eventId, name) {
+  const j = await fetchJson(`${ESPN_BASE}${path}/summary?event=${eventId}`);
+  return grading.findPlayer((j.boxscore && j.boxscore.players) || [], name);
+}
+
+async function rkGradeSide(m, slate) {
+  if (m.status || !m.pick) return;
+  const prop = slate[m.pick.idx];
+  if (!prop || !prop.path) return;
+  const games = await espnGames(prop.path, m.pick.lockedAt, m.pick.lockedAt + 10 * 86400000);
+  const game = grading.findGameAfter(games, m.pick.lockedAt);
+  if (!game) return;
+  const pl = await espnPlayerStats(prop.path, game.id, prop.name);
+  if (!pl) { m.status = 'void'; return; } /* did not play */
+  m.status = grading.gradePick({ line: prop.line, dir: m.pick.dir }, grading.statValue(pl.stats, prop));
+  m.gameId = game.id;
+}
+
+function rkFinish(match) {
+  if (match.result || !match.a.status || !match.b.status) return;
+  match.result = { a: rk.resolveRanked(match.a.status, match.b.status), b: rk.resolveRanked(match.b.status, match.a.status) };
+  const now = Date.now();
+  for (const side of ['a', 'b']) {
+    const m = match[side];
+    rk.applyStreak(rkPlayer(m.device, m.name), match.result[side], now);
+    rkPersist(m.device).catch(() => {});
+  }
+  const over = { type: 'ranked_over', matchId: match.id, result: match.result,
+    statuses: { a: match.a.status, b: match.b.status }, board: rk.boardTop(rkPlayers) };
+  send(match.a.ws, over);
+  send(match.b.ws, over);
+  rkMatches.delete(match.id);
+}
+
+async function rkGradeMatch(match) {
+  if (!match || match.result) return;
+  for (const side of ['a', 'b']) {
+    const m = match[side];
+    if (m.status || !m.pick) continue;
+    try { await rkGradeSide(m, match.slate); } catch (e) {}
+  }
+  rkFinish(match);
+}
+
+/* The picks are for upcoming games, so grading runs until the games are final. */
+setInterval(() => { for (const match of rkMatches.values()) rkGradeMatch(match).catch(() => {}); }, 60000);
 
 function rkPlayer(device, name) {
   if (!rkPlayers[device]) rkPlayers[device] = { device, name: name || 'Fan', streak: 0, best: 0, reachedAt: Date.now() };
@@ -253,25 +335,9 @@ function rkHandle(ws, f) {
     if (match.a.pick && match.b.pick) {
       const reveal = { type: 'ranked_reveal', matchId: match.id, picks: { a: match.a.pick, b: match.b.pick } };
       send(match.a.ws, reveal); send(match.b.ws, reveal);
+      rkGradeMatch(match).catch(() => {});
     }
     return;
-  }
-  if (f.type === 'ranked_result' && f.status) {
-    const me = match[side];
-    if (!me.status) me.status = f.status;
-    if (match.a.status && match.b.status && !match.result) {
-      match.result = { a: rk.resolveRanked(match.a.status, match.b.status), b: rk.resolveRanked(match.b.status, match.a.status) };
-      const now = Date.now();
-      for (const s2 of ['a', 'b']) {
-        const m = match[s2];
-        rk.applyStreak(rkPlayer(m.device, m.name), match.result[s2], now);
-        rkPersist(m.device).catch(() => {});
-      }
-      const over = { type: 'ranked_over', matchId: match.id, result: match.result,
-        statuses: { a: match.a.status, b: match.b.status }, board: rk.boardTop(rkPlayers) };
-      send(match.a.ws, over); send(match.b.ws, over);
-      rkMatches.delete(match.id);
-    }
   }
 }
 

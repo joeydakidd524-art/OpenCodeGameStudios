@@ -36,10 +36,12 @@ devices appear on the global board.
 **Implemented in the relay now** (`server/relay/ranked.js`, wired in
 `server.js`): the queue, bracket expansion, pairing, frozen slate, blind
 locks, reveal, result computation and streak persistence. The app talks to it
-with `ranked_queue`, `ranked_pick` and `ranked_result` frames and shows
-`ranked_match`, `ranked_reveal` and `ranked_over`; when no relay is
-configured or no rival appears within 20s, the ghost rival steps in so the
-daily ticket is never wasted.
+with `ranked_queue` and `ranked_pick` frames and shows `ranked_match`,
+`ranked_reveal` and `ranked_over`. The relay grades both picks itself
+(`grading.js`: ESPN scoreboard + boxscore, the same public feed the app
+reads) and sends the verdict - clients no longer report their own results.
+When no relay is configured or no rival appears within 20s, the ghost rival
+steps in so the daily ticket is never wasted.
 
 The relay protocol (V2 detail):
 
@@ -150,7 +152,10 @@ create index ranked_player_streak_idx on ranked_player (streak desc, best_streak
   the pick grades `void` (draw), never a free win.
 - **Replay / duplicate messages**: idempotency keys on every publish, and the
   relay dedupes by them.
-- **Client trust**: the MVP ghost rival and local streak are client-side and
-  therefore cosmetic. Only the relay (V2) can make the leaderboard
-  trustworthy; the app shows streaks from devices, so treat the global board
-  as social, not ranked-official, until the relay pool is live.
+- **Grading authority**: relay matches are graded server-side from the
+  sports feed (`grading.js`), never from a client claim, so a tampered app
+  cannot report a win. The ghost fallback (no rival in 20s) is still graded
+  on-device and is therefore cosmetic - it never touches the relay
+  leaderboard.
+- **Slate integrity**: the slate snapshot is frozen in the match when pairing
+  happens; the client submits only an index and a side.
