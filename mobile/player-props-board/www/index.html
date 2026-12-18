@@ -1104,15 +1104,35 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
   /* === Oracle tab === */
   .oracle-seg{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
-  .oracle-orbit{position:relative;width:min(92vw,400px);aspect-ratio:1;margin:18px auto 6px}
+  .oracle-orbit{position:relative;width:min(86vw,360px);aspect-ratio:1;margin:16px auto 4px;max-width:100%}
   .oo-ring{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(103,210,255,.20);animation:ooSpin 40s linear infinite}
   .oo-ring2{position:absolute;inset:25%;border-radius:50%;border:1px solid rgba(167,139,250,.16)}
   @keyframes ooSpin{to{transform:rotate(360deg)}}
-  .oo-orb{position:absolute;left:50%;top:50%;width:116px;height:116px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite;padding:0;cursor:pointer}
+  .oo-orb{position:absolute;left:50%;top:50%;width:104px;height:104px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite;padding:0;cursor:pointer}
   .oo-orb:active{transform:translate(-50%,-50%) scale(.94)}
   @keyframes ooPulse{0%,100%{box-shadow:0 0 26px rgba(34,211,238,.30),inset 0 0 18px rgba(167,139,250,.22)}50%{box-shadow:0 0 44px rgba(34,211,238,.5),inset 0 0 26px rgba(167,139,250,.35)}}
-  .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:9px 14px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
+  .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:8px 12px;font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
   .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .coach-card{margin-top:12px;border-radius:18px;padding:14px;background:linear-gradient(165deg,rgba(34,211,238,.10),rgba(10,16,32,.9));border:1px solid rgba(103,210,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
+  .coach-kicker{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .coach-head{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .coach-face{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 2px rgba(34,211,238,.25),0 0 14px rgba(34,211,238,.3)}
+  .coach-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
+  .coach-name{font-weight:900;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .coach-team{font-size:10.5px;color:#8ea6c8;margin-top:2px}
+  .coach-verdict{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);white-space:nowrap}
+  .coach-verdict.play{background:linear-gradient(90deg,rgba(52,245,197,.22),rgba(34,211,238,.18));border-color:rgba(52,245,197,.6);color:#a7f3d0}
+  .coach-verdict.fade{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#fecdd3}
+  .coach-verdict.watch{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fde68a}
+  .coach-verdict.out{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#cbd5e1}
+  .coach-notes{margin-top:10px;display:flex;flex-direction:column;gap:5px}
+  .coach-note{font-size:11.5px;line-height:1.45;color:#d7e4f7}
+  .coach-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+  .coach-row{display:flex;align-items:center;gap:8px;width:100%;padding:9px 12px;border-radius:999px;border:1px solid rgba(103,210,255,.16);background:linear-gradient(160deg,rgba(34,211,238,.05),rgba(10,16,32,.7));color:var(--txt);font:inherit;font-size:11.5px;text-align:left}
+  .coach-row:active{transform:scale(.995)}
+  .coach-row-rank{flex:0 0 auto;opacity:.5;font-weight:800;font-size:9.5px}
+  .coach-row-name{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .coach-row-edge{flex:0 0 auto;font-weight:900;color:#34f5c5;font-size:11px}
   .oracle-home{text-align:center;padding-top:6px}
   .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
@@ -1791,10 +1811,10 @@ try{
       <div class="oo-ring2"></div>
       <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
       <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">✨ Foresight</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:94%;top:27%">🔥 Trending</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:82%;top:85%">📡 Radar</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:18%;top:85%">🎲 Simulate</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:6%;top:27%">🃏 Vault</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎲 Simulate</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
     </div>
     <div id="oracleHome" class="oracle-panel"></div>
     <div id="oracleAsk" class="oracle-panel hidden"></div>
@@ -6227,22 +6247,6 @@ function renderOracleTrend(){
 function fmtMed(v){ const n = Number(v); return isFinite(n) ? (n % 1 ? n.toFixed(1) : String(n)) : "–"; }
 
 /* --- Oracle: proactive insights + ask --- */
-function oracleInsights(){
-  const out = [];
-  const cfg = SPORTS[cur] || {};
-  const rows = rowsCache;
-  if (!rows.length){ out.push({ icon:"⏳", title:"Loading the board", text:"Insights appear as soon as " + (cfg.label || "the sport") + " data loads." }); return out; }
-  const byId = new Map();
-  rows.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
-  if (cfg.custom === "ufc"){
-    const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
-    if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
-  }
-  try{ const pend = pendingTradesIn(); if (pend) out.push({ icon:"🔄", title: pend + " trade offer" + (pend > 1 ? "s" : "") + " waiting", text: "Open Profile → Trades to accept or decline." }); }catch(e){}
-  try{ const cards = loadCards(); if (cards.length) out.push({ icon:"🃏", title: cards.length + " cards in your vault", text: "Vault tab: browse them and trade up 5 of a tier for the next." }); }catch(e){}
-  if (_gameRoom && _tickerScore) out.push({ icon:"📡", title: "Live: " + (_tickerScore.awayAbbr || "") + " " + (_tickerScore.awayScore || "") + " @ " + (_tickerScore.homeAbbr || "") + " " + (_tickerScore.homeScore || ""), text: (_tickerScore.status || "") + " · Radar tab tracks your players." });
-  return out.slice(0, 8);
-}
 function oracleAnswer(q){
   const lower = String(q || "").toLowerCase();
   const cfg = SPORTS[cur] || {};
@@ -6333,23 +6337,28 @@ function renderOracleAsk(){
   if (!el) return;
   const typed = ((document.getElementById("oracleQ") || {}).value) || "";
   const calls = loadOracleCalls().slice(0, 8);
-  const insights = oracleInsights();
-  const injSports = injurySportsReport();
-  const injTotal = injSports.reduce((n, s) => n + s.list.length, 0);
-  if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
-  el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}
-    <div class="oracle-card oracle-drop">
-      <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
-      ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(s => {
-        const on = !!_injurySportOpen[s.key];
-        return `<div class="inj-sport${on ? " on" : ""}">
-          <button type="button" class="inj-sport-head" data-injury-sport="${esc(s.key)}"><span class="inj-sport-emoji">${s.emoji}</span><span class="inj-sport-name">${esc(s.label)}</span><span class="inj-sport-n">${s.list.length}</span><span class="inj-sport-arrow">▾</span></button>
-          ${on ? `<div class="inj-sport-body">${s.list.map(x => injuryRowHTML(x, s.cfg)).join("")}</div>` : ""}
-        </div>`;
-      }).join("") || `<div class="small" style="padding:12px 14px">No injuries reported right now.</div>`}</div>` : ""}
-    </div>
-  </div>
-    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask the Oracle… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
+  const reads = coachReads();
+  const top = reads[0] || null;
+  const coachHTML = top
+    ? `<div class="coach-card">
+        <div class="coach-kicker">🧠 Coach's read</div>
+        <div class="coach-head">${top.r.headshot ? `<img class="coach-face" src="${esc(top.r.headshot)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="coach-face coach-initials">${esc(String(top.r.name || "P").charAt(0))}</span>`}
+          <div style="flex:1;min-width:0"><div class="coach-name">${esc(top.r.name)}</div><div class="coach-team">${esc(top.r.team || "")}${top.r.marketLabel ? " · " + esc(top.r.marketLabel) : ""}</div></div>
+          <span class="coach-verdict ${top.verdict.cls}">${top.verdict.label}</span></div>
+        <div class="coach-notes">${coachRemarks(top.r).map(n => `<div class="coach-note">▸ ${esc(n)}</div>`).join("")}</div>
+        <div class="reading-acts"><button type="button" class="pickbtn" data-reading-open="${esc(top.r.name)}">Open player</button><button type="button" class="pickbtn" data-reading-sim="${esc(top.r.name)}">🎲 Sim</button></div>
+      </div>`
+    : `<div class="small" style="opacity:.75">Load a board and the coach's read appears here.</div>`;
+  const edgeRows = reads.slice(1).map((x, i) => `<button type="button" class="coach-row" data-reading-open="${esc(x.r.name)}">
+      <span class="coach-row-rank">#${i + 2}</span>
+      <span class="coach-row-name">${esc(x.r.name)}</span>
+      <span class="coach-row-edge">${x.edge != null ? (x.edge >= 0 ? "+" : "") + fmtMed(x.edge) : ""}</span>
+      <span class="coach-verdict ${x.verdict.cls}">${x.verdict.label}</span>
+    </button>`).join("");
+  el.innerHTML = `${coachHTML}
+    ${edgeRows ? `<div class="profile-sec-title" style="margin-top:16px">🎯 Edge board</div><div class="coach-list">${edgeRows}</div>` : ""}
+    <div class="profile-sec-title" style="margin-top:16px">🗣️ Ask the Oracle</div>
+    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… e.g. hot players, injuries, Ja Morant" maxlength="120" autocomplete="off"><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
     <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>`;
@@ -6883,6 +6892,48 @@ function oracleReadings(){
   const seen = new Set();
   return out.sort((a,b) => b.conf - a.conf).filter(x => { const k = x.player + "|" + x.kind; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
 }
+function coachEdge(r){
+  /* Positive = the book line sits below his median (over has room). */
+  const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : null;
+  const line = (r.bestBook && r.bestBook.line != null) ? Number(r.bestBook.line) : (r.bookNextLine != null ? Number(r.bookNextLine) : null);
+  if (med == null || line == null) return null;
+  return Math.round((med - line) * 100) / 100;
+}
+function coachRemarks(r){
+  const out = [];
+  const opp = r.nextGame ? String(r.nextGame.opp || "").split(" ").slice(-1)[0] : "";
+  if (r.vsOppAvg != null && r.vsOppN) out.push(`vs ${opp}: median ${fmtMed(r.vsOppAvg)} across ${r.vsOppN} meetings`);
+  if (r.l5avg != null) out.push(`last 5 avg ${fmtMed(r.l5avg)}${r.vsOppAvg != null ? ` (${r.l5avg >= r.vsOppAvg ? "+" : ""}${fmtMed(r.l5avg - r.vsOppAvg)} vs median)` : ""}`);
+  const line = (r.bestBook && r.bestBook.line != null) ? r.bestBook.line : r.bookNextLine;
+  if (line != null && r.vsOppAvg != null) out.push(`book line ${line} is ${line < r.vsOppAvg ? "below" : line > r.vsOppAvg ? "above" : "at"} his median ${fmtMed(r.vsOppAvg)}${(r.bestBook && r.bestBook.label) ? " (" + r.bestBook.label + ")" : ""}`);
+  const st = String(r.careerStreak || "").trim().split(/\s+/).filter(Boolean);
+  let run = 0;
+  for (let i = st.length - 1; i >= 0 && st[i] === "W"; i--) run++;
+  if (run >= 2) out.push(`${run} straight games over his median`);
+  if (r.injury && r.injury.cls) out.push(r.injury.playedAfter ? "on the injury report, but has played since" : (r.injury.cls === "out" ? "listed OUT - fade him" : "game-time decision - confirm the lineup"));
+  return out.slice(0, 5);
+}
+function coachVerdict(r, edge){
+  if (r.injury && r.injury.cls === "out" && !r.injury.playedAfter) return { key: "out", label: "🚑 OUT", cls: "out" };
+  if (edge != null && edge >= 1) return { key: "play", label: "🔥 PLAY THE OVER", cls: "play" };
+  if (r.l5avg != null && r.vsOppAvg != null && r.l5avg >= r.vsOppAvg * 1.15) return { key: "play", label: "🔥 HOT HAND", cls: "play" };
+  if (r.l5avg != null && r.vsOppAvg != null && r.l5avg <= r.vsOppAvg * 0.75) return { key: "fade", label: "⚠️ FADE", cls: "fade" };
+  return { key: "watch", label: "👀 WATCH", cls: "watch" };
+}
+function coachReads(){
+  const byId = new Map();
+  rowsCache.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
+  const out = [];
+  byId.forEach(r => {
+    const edge = coachEdge(r);
+    const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : 1;
+    const score = (edge != null ? edge / med : 0) + (r.l5avg != null ? (r.l5avg - med) / med : 0);
+    const v = coachVerdict(r, edge);
+    out.push({ r: r, edge: edge, score: score, verdict: v });
+  });
+  return out.sort((a, b) => b.score - a.score).slice(0, 6);
+}
+
 function readingCardHTML(x, i){
   return `<div class="reading-card">
     <div class="reading-head"><div style="flex:1;min-width:0"><div class="reading-title">${esc(x.title)}</div><div class="reading-sub">${esc(x.sub)}</div></div>
