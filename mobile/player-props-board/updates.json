@@ -1,8 +1,8 @@
 {
-  "build": 295,
-  "version": "2.21",
+  "build": 296,
+  "version": "2.22",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 295: native home-screen widget and Live Updates notification for the followed game, voice-note playback fixes (survives chat re-renders, AAC preferred), and the splash scroll lock applied from first paint.",
-  "sha256": "d49eafdc0f70a4331ef760f3ee0e2e46abc86705688ef64b2c12dd7b55dd773a",
-  "sig": "tzY+94aq6HX4f+9BB2kxU+7lmQbD8FlSAXRfd6D/zIy++8M9kal+Y4gZuYomC3oPWcU7txwK6sLswkQAUVoY2Q=="
+  "notes": "Build 296: expandable Drop Radar (all closest-to-a-card players while chatting), modeled medians from each player's own game log when team history is missing, and the blue tap highlight removed.",
+  "sha256": "f314fc850bcb3b5b7406b66abdc2b604fa7d6dc8211fd1863a5cea81ee9b86ab",
+  "sig": "J0V4FRXJqhPtLaX/taOj+zII8NyLbkHgOcCVgbtWgTitWj5+a1TmrgeCDTfOGKUy84dkDKSC4VYgJ+y4SxWXnA=="
 }

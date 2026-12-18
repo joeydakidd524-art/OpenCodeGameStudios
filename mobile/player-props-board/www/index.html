@@ -186,7 +186,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     --grn:#34f5c5; --red:#fb7185; --blu:#818cf8;
     --glow:0 0 24px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.05);
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
+  button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
+  button:focus-visible,a:focus-visible{outline:2px solid rgba(34,211,238,.7);outline-offset:2px}
   html{scrollbar-color:#312e81 #04050d;scrollbar-width:thin;scrollbar-gutter:stable}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
     background:
@@ -1023,12 +1026,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .tk-score-state{font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:.03em}
   .tk-watch{margin-left:auto;padding:0 10px;font-size:11px}
   .tk-next{border:1px dashed rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px}
-  .tk-next-title{font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#67e8f9}
+  .tk-next-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:#67e8f9;font:inherit;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;text-align:left}
+  .tk-next-title span{margin-left:auto;opacity:.75;font-size:9px;letter-spacing:.04em}
+  .tk-next-list{max-height:0;overflow:hidden;transition:max-height .25s ease}
+  .tk-next-list.open{max-height:34vh;overflow-y:auto;padding-right:2px}
   .tk-next-row{display:flex;align-items:center;gap:7px;margin-top:4px;font-size:10.5px}
+  .tk-next-rank{flex:0 0 auto;width:16px;opacity:.55;font-weight:800;font-size:9px}
   .tk-next-name{flex:0 0 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
   .tk-next-bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;min-width:40px}
   .tk-next-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
   .tk-next-num{flex:0 0 auto;opacity:.8}
+  .tk-next-pitch{font-size:9px;opacity:.6;line-height:1.45;margin-top:6px}
   #gameTicker.hidden{display:none}
   .tk-line{padding:1px 0}
   .tk-line b{color:#e3f2ff}
@@ -1943,7 +1951,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 295; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 296; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2952,7 +2960,7 @@ try{
 /* ---------- Oddsmaker: live game tables (Median Rooms) ---------- */
 const omCache = { ts: 0, games: [] };
 const pairHistCache = {};
-let _tickerTimer = null, _gameRoom = null, _tickerSeen = {}, _tickerEvents = [], _tickerSeeded = false, _tickerBusy = false, _hlItems = {}, _timeline = [];
+let _tickerTimer = null, _gameRoom = null, _tickerSeen = {}, _tickerEvents = [], _tickerSeeded = false, _tickerBusy = false, _hlItems = {}, _timeline = [], _dropsOpen = false;
 function ymdLocal(d){ d = d || new Date(); const p = n => String(n).padStart(2, "0"); return d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()); }
 function omTeam(c){
   const t = (c && c.team) || {};
@@ -3090,11 +3098,13 @@ function tickerNextDropsHTML(){
     rows.push({ name: x.name || "Player", label: x.mlabel || "", cur: x.cur, med: x.med, p: Math.max(0, Math.min(1, x.cur / x.med)) });
   }
   rows.sort((a,b) => b.p - a.p);
-  const top = rows.slice(0, 4);
-  if (!top.length) return "";
-  return `<div class="tk-next"><div class="tk-next-title">⏳ Closest to a card drop</div>` + top.map(r =>
-    `<div class="tk-next-row"><span class="tk-next-name">${esc(r.name)}</span><span class="tk-next-bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="tk-next-num">${esc(String(r.cur))}/${esc(String(r.med))} ${esc(r.label)}</span></div>`
-  ).join("") + `</div>`;
+  if (!rows.length) return "";
+  const shown = _dropsOpen ? rows : rows.slice(0, 4);
+  return `<div class="tk-next"><button type="button" class="tk-next-title" data-drops-toggle="1" aria-expanded="${_dropsOpen ? "true" : "false"}">⏳ Closest to a card drop · ${rows.length}<span>${_dropsOpen ? "▴ collapse" : "▾ see all"}</span></button>
+    <div class="tk-next-list${_dropsOpen ? " open" : ""}">${shown.map((r, i) =>
+    `<div class="tk-next-row"><span class="tk-next-rank">#${i + 1}</span><span class="tk-next-name">${esc(r.name)}</span><span class="tk-next-bar"><i style="width:${Math.round(r.p*100)}%"></i></span><span class="tk-next-num">${esc(String(r.cur))}/${esc(String(r.med))} ${esc(r.label)}</span></div>`
+  ).join("")}</div>
+    <div class="tk-next-pitch">🎴 Live Cards mint from real moments - chat while you watch the drop land.</div></div>`;
 }
 function tickerBoothHTML(){
   const b = loadBooth();
@@ -3173,6 +3183,41 @@ function fallbackPairHistory(sportKey, teamAId, teamBId){
   }catch(e){}
   return Object.keys(byPlayer).length ? { byPlayer } : null;
 }
+/* Players the pair/board history can't cover (new teams, cross-conference,
+   college) still get a modeled median from their own season game log. */
+const _tickerMedians = {}, _tickerMedianBusy = {};
+function ensureTickerMedians(g, players){
+  try{
+    const cfg = SPORTS[g.sport];
+    if (!cfg || !cfg.path || poorConnection()) return;
+    const hist = (g.hist && g.hist.byPlayer) || {};
+    const todo = (players || []).filter(pl => pl && pl.id && !hist[pl.id] && !_tickerMedians[pl.id] && !_tickerMedianBusy[pl.id]).slice(0, 30);
+    if (!todo.length) return;
+    todo.forEach(pl => { _tickerMedianBusy[pl.id] = 1; });
+    const season = gamelogStartLabel(g.sport);
+    const oppIds = new Set([String((g.home || {}).id || ""), String((g.away || {}).id || "")]);
+    pool(todo, 4, async pl => {
+      try{
+        const gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pl.id}/gamelog?season=${season}`, 30000);
+        const games = parseGamelogAll(gl);
+        if (!games || !games.length) return;
+        const vs = games.filter(gm => oppIds.has(String(gm.oppId || "")));
+        const src = vs.length ? vs : games;
+        const out = {};
+        for (const mk of tickerMarkets(cfg)){
+          const vals = src.map(gm => mk.get(gm.stats)).filter(v => v != null);
+          if (vals.length) out[mk.key] = vals;
+        }
+        if (Object.keys(out).length) _tickerMedians[pl.id] = { markets: out, vs: vs.length };
+      }catch(e){}
+    }).then(() => {
+      if (_gameRoom && _gameRoom.id === g.id){
+        if (_oracleSec === "radar") renderOracleRadar();
+        renderGameTicker();
+      }
+    });
+  }catch(e){}
+}
 async function startGameTicker(g){
   stopGameTicker();
   _gameRoom = g;
@@ -3192,6 +3237,8 @@ async function startGameTicker(g){
 function stopGameTicker(){
   if (_tickerTimer){ clearInterval(_tickerTimer); _tickerTimer = null; }
   try{ if (window.CongoNative && CongoNative.clearLiveCard) CongoNative.clearLiveCard(); }catch(e){}
+  for (const k in _tickerMedians) delete _tickerMedians[k];
+  for (const k in _tickerMedianBusy) delete _tickerMedianBusy[k];
   _gameRoom = null; _tickerSeen = {}; _tickerEvents = []; _tickerSeeded = false; _hlItems = {}; _tickerScore = null; _timeline = [];
   clearClaims();
   closeHighlight();
@@ -3258,13 +3305,15 @@ async function pollGameTicker(){
     if (!_gameRoom || _gameRoom.id !== g.id) return;
     const players = parseBoxscore(s, { date: g.date, id: g.id }, cfg);
     const seedPoll = !_tickerSeeded;
+    /* Fill medians for players the pair/board history doesn't cover. */
+    try{ ensureTickerMedians(g, players); }catch(e){}
     /* Pending pack cards mint the moment their player clears the median -
        independent of new-event detection, so a late join still completes them. */
     try{ checkPendingMints(g, players); }catch(e){}
     const hist = (g.hist && g.hist.byPlayer) || {};
     const fresh = [];
     for (const pl of players){
-      const hr = hist[pl.id];
+      const hr = hist[pl.id] || _tickerMedians[pl.id];
       if (!hr) continue;
       for (const mk of tickerMarkets(cfg)){
         const vals = hr.markets[mk.key];
@@ -4159,6 +4208,7 @@ document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
   const bb = e.target.closest && e.target.closest("[data-booth]");
   if (bb){ boothAction(bb.dataset.booth); return; }
+  if (e.target.closest && e.target.closest("[data-drops-toggle]")){ _dropsOpen = !_dropsOpen; renderGameTicker(); return; }
   const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
   if (wb && _gameRoom){ const wu = tickerWatchURL(_gameRoom); const wt = ((_tickerScore && (_tickerScore.awayAbbr + " @ " + _tickerScore.homeAbbr)) || "Live game"); if (!openStreamPopup(wu, wt, watchServicesFor(_gameRoom.broadcast))) openInAppBrowser(wu); return; }
   const b = e.target.closest && e.target.closest("[data-claim]");
