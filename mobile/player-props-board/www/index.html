@@ -2251,23 +2251,9 @@ const SPORTS = {
     body:"The WNBA is in the <b>offseason</b>. The 2026 season ran May 8 – Oct 31, 2026 (Golden State won the Finals in Game 7). For 2027 the league is reportedly opening <b>May 7, 2027</b> with a record 50-game schedule (dates shared at the November 2026 league meetings, per ESPN) — the full schedule has not been officially released yet, and the draft is expected around April 12, 2027. This board will populate automatically once games are being played and ESPN publishes boxscores." },
   mlb:{ label:"MLB", path:"baseball/mlb", logo:{league:"mlb", key:"abbr"}, roster:true, emoji:"⚾", tint:"rgba(34,197,94,.18)", offseason:true, start:"2027-03-24", whenTxt:"until Opening Night — March 24, 2027",
     body:"Major League Baseball is in the <b>offseason</b>. ESPN already lists spring-training games from <b>Feb 19, 2027</b>. MLB has announced the 2027 regular season begins with a standalone Opening Night game on <b>Wednesday, March 24, 2027</b>, followed by traditional Opening Day (14 games) on Thursday, March 25 — the earliest traditional Opening Day in MLB history. The regular season is scheduled to end Sep 26, 2027. This board will populate automatically once regular-season games are being played. (Watch item: the current labor deal was set to expire Dec 1, 2026.)" },
-  atp:{ label:"ATP", emoji:"🎾", tint:"rgba(45,212,191,.18)", path:"tennis/atp", custom:"tennis", cap:900, minBaseline:1,
-    markets:[
-      {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
-      {key:"sets",label:"Sets Won",get:s=>anyVal(s,"sets")},
-      {key:"games",label:"Games Won",get:s=>anyVal(s,"games")} ] },
-  wta:{ label:"WTA", emoji:"🎾", tint:"rgba(251,113,133,.18)", path:"tennis/wta", custom:"tennis", cap:900, minBaseline:1,
-    markets:[
-      {key:"win",label:"Win (1/0)",rawLine:true,binary:true,get:s=>anyVal(s,"win")},
-      {key:"sets",label:"Sets Won",get:s=>anyVal(s,"sets")},
-      {key:"games",label:"Games Won",get:s=>anyVal(s,"games")} ] },
-  cricket:{ label:"CRICKET", emoji:"🏏", tint:"rgba(250,204,21,.16)", path:null, custom:"cricket", cap:48, windowDays:28, logo:{league:"cricket", key:"id"}, minBaseline:1,
-    markets:[
-      {key:"RUNS",label:"Batting Runs",get:s=>anyVal(s,"RUNS")},
-      {key:"WKTS",label:"Bowling Wickets",get:s=>anyVal(s,"WKTS")} ] }
 };
-const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb","atp","wta","cricket"];
-const isIndividualCfg = cfg => !!cfg && (cfg.custom === "ufc" || cfg.custom === "tennis");
+const ORDER = ["nba","nfl","ncaaf","ncaab","nhl","ufc","wnba","mlb"];
+const isIndividualCfg = cfg => !!cfg && cfg.custom === "ufc";
 /* Effective offseason state for a sport (internal track).
    A dynamically detected offseason (cfg._dynOffseason) forces offseason.
    A statically flagged offseason (cfg.offseason) is date-gated by cfg.start:
@@ -2443,7 +2429,7 @@ function buildTabs(){
     const followHtml = "";
     b.innerHTML = '<span class="tab-emoji">' + (cfg.emoji || "🏀") + '</span><span class="tab-label">' + esc(cfg.label) + '</span>' + ((isOffseasonSport(k)) ? '<span class="off">OFFSEASON</span>' : "");
     if (cfg.tint) b.style.setProperty("--tint", cfg.tint);
-    b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc" || k === "tennis"){ const ss = $("sort"); if (ss) ss.value = "wins"; try{ syncPickTriggers(); }catch(e){} } loadSport(false); } };
+    b.onclick = ()=>{ cur = k; buildTabs(); if (isOffseasonSport(k)){ showOffseason(k); window.scrollTo({ top: 0, behavior: "smooth" }); } else { $("offseasonCard").classList.add("hidden"); $("boardCard").classList.remove("hidden"); fillMarkets(); if (k === "ufc"){ const ss = $("sort"); if (ss) ss.value = "wins"; try{ syncPickTriggers(); }catch(e){} } loadSport(false); } };
     nav.appendChild(b);
   });
 }
@@ -2523,70 +2509,7 @@ async function pool(items, limit, fn, onEach){
   }
   await Promise.all(Array.from({length: Math.min(limit, items.length || 1)}, worker));
 }
-let _cricketSeriesCache = null, _cricketSeriesTs = 0;
-async function fetchCricketSeries(force){
-  if (!force && _cricketSeriesCache && Date.now() - _cricketSeriesTs < 3600000) return _cricketSeriesCache;
-  try{ const c = JSON.parse(localStorage.getItem("propsCricketSeries.v1") || "null"); if (!force && c && Date.now() - c.ts < 6*3600000 && Array.isArray(c.series) && c.series.length){ _cricketSeriesCache = c.series; _cricketSeriesTs = c.ts; return c.series; } }catch(e){}
-  const fromHeader = (d) => ((((d.sports || [])[0] || {}).leagues) || []).map(l => ({ id: String(l.id || ""), name: l.name || l.shortName || "" })).filter(s => s.id);
-  let series = [];
-  try{ series = fromHeader(await fetchJSON("https://site.web.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket", 30000)); }catch(e){}
-  if (!series.length){ try{ series = fromHeader(await fetchJSON("https://site.api.espn.com/apis/personalized/v2/scoreboard/header?sport=cricket", 30000)); }catch(e){} }
-  if (!series.length) series = [{ id: "8048", name: "Indian Premier League" }];
-  _cricketSeriesCache = series; _cricketSeriesTs = Date.now();
-  try{ lsSetWithEviction("propsCricketSeries.v1", JSON.stringify({ ts: Date.now(), series })); }catch(e){}
-  return series;
-}
 async function fetchEvents(cfg){
-  if (cfg.custom === "tennis"){
-    const yr = new Date().getFullYear();
-    const seenT = new Set(); const flat = [];
-    await pool([yr, yr - 1], 2, async yy => {
-      try{
-        const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${yy}`, 30000);
-        for (const ev of (d.events || [])){
-          for (const gr of (ev.groupings || [])){
-            const slug = ((gr.grouping || {}).slug || "");
-            if (/doubles/i.test(slug)) continue;
-            for (const comp of (gr.competitions || [])){
-              const st = comp.status && comp.status.type;
-              if (!st || !st.completed) continue;
-              if (new Date(comp.date).getTime() > Date.now()) continue;
-              const kk = String(comp.id || "");
-              if (!kk || seenT.has(kk)) continue;
-              seenT.add(kk);
-              flat.push({ id: kk, date: comp.date, name: ev.name || "", competitions: [comp] });
-            }
-          }
-        }
-      }catch(e){}
-    });
-    return flat.sort((a,b) => new Date(b.date) - new Date(a.date)).slice(0, cfg.cap || 900);
-  }
-  if (cfg.custom === "cricket"){
-    const series = await fetchCricketSeries();
-    const seenC = new Set(); const evsC = [];
-    await pool(series.slice(0, 8), 4, async sr => {
-      const _yrC = new Date().getFullYear();
-      const urls = [`${API}cricket/${sr.id}/scoreboard`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date())}`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date(Date.now() - 86400000))}`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date(Date.now() - 7*86400000))}`, `${API}cricket/${sr.id}/scoreboard?dates=${_yrC}`, `${API}cricket/${sr.id}/scoreboard?dates=${_yrC - 1}`];
-      for (const u of urls){
-        try{
-          const d = await fetchJSON(u, 30000);
-          for (const e of (d.events || [])){
-            const kk = sr.id + ":" + e.id;
-            if (!e.id || seenC.has(kk)) continue;
-            const comp = e.competitions && e.competitions[0];
-            const st = (comp && comp.status && comp.status.type) || (e.status && e.status.type) || {};
-            if (!(st.completed === true || st.state === "post")) continue;
-            if (new Date(e.date).getTime() > Date.now()) continue;
-            seenC.add(kk);
-            evsC.push({ ...e, _seriesId: String(sr.id), _seriesName: sr.name || "" });
-          }
-        }catch(err){}
-      }
-    });
-    const perSeriesC = {};
-    return evsC.sort((a,b) => new Date(b.date) - new Date(a.date)).filter(e => { const n = (perSeriesC[e._seriesId] = (perSeriesC[e._seriesId] || 0) + 1); return n <= 12; }).slice(0, cfg.cap || 48);
-  }
   if (cfg.custom === "ufc"){
     let anchor = new Date();
     try{ const d0 = await fetchJSON(`${API}${cfg.path}/scoreboard`); const ev0 = (d0.events||[])[0]; if (ev0) anchor = new Date(ev0.date); }catch(e){}
@@ -2684,61 +2607,6 @@ function parseBoxscore(summary, event, cfg2){
   }
   return out;
 }
-function parseTennisEvent(ev, cfg2){
-  const out = [];
-  const comp = ((ev && ev.competitions) || [])[0] || {};
-  const comps = comp.competitors || [];
-  if (comps.length < 2) return out;
-  const tour = (cfg2 && cfg2.label) || "TENNIS";
-  comps.forEach((c, idx) => {
-    const ath = c.athlete || {};
-    const id = String(c.id || ath.id || "");
-    const nm = ath.displayName || "";
-    if (!id || !nm || nm.includes("/")) return;
-    const oppAth = (comps[1-idx] || {}).athlete || {};
-    const ls = c.linescores || [];
-    const stats = { win: c.winner ? 1 : 0, sets: ls.filter(x => x.winner).length, games: ls.reduce((tt, x) => tt + (Number(x.value) || 0), 0) };
-    const flagAlt = (ath.flag && ath.flag.alt) || "";
-    const photo = (ath.headshot && ath.headshot.href) || (typeof tennisPhotoOf === "function" ? tennisPhotoOf(nm) : "");
-    out.push({ id, name: nm, team: flagAlt || tour, teamAbbr: flagAlt || tour, teamId: "", opp: oppAth.displayName || "", oppId: String((comps[1-idx] || {}).id || ""), headshot: photo, stats, date: ev.date || comp.date });
-  });
-  return out;
-}
-function parseCricketSummary(sm, ev){
-  const byId = new Map();
-  const teamByPlayer = new Map(), nameByPlayer = new Map(), shotByPlayer = new Map();
-  const rosterTeams = [];
-  for (const r of (sm.rosters || [])){
-    const tname = (r.team && r.team.displayName) || "";
-    if (tname && !rosterTeams.includes(tname)) rosterTeams.push(tname);
-    for (const ra of (r.roster || [])){
-      const a = ra.athlete || {};
-      const pid = String(a.id || "");
-      if (!pid) continue;
-      teamByPlayer.set(pid, tname);
-      nameByPlayer.set(pid, a.displayName || a.fullName || "");
-      const hs = (a.headshot && a.headshot.href) || "";
-      if (hs && !/default/i.test(hs)) shotByPlayer.set(pid, hs);
-    }
-  }
-  const ensureP = (pid, nm) => {
-    if (!byId.has(pid)) byId.set(pid, { id: pid, name: nm || nameByPlayer.get(pid) || "Unknown", team: teamByPlayer.get(pid) || "", teamAbbr: "", teamId: "", headshot: shotByPlayer.get(pid) || "", stats: {}, date: ev.date, opp: "" });
-    return byId.get(pid);
-  };
-  for (const mc of (sm.matchcards || [])){
-    const isBat = /bat/i.test(mc.headline || "");
-    const isBowl = /bowl/i.test(mc.headline || "");
-    if (!isBat && !isBowl) continue;
-    for (const pd of (mc.playerDetails || [])){
-      const pid = String(pd.playerID || "");
-      if (!pid) continue;
-      const p = ensureP(pid, pd.playerName);
-      if (isBat){ const runs = parseFloat(pd.runs); if (isFinite(runs)) p.stats.RUNS = (p.stats.RUNS || 0) + runs; }
-      if (isBowl){ const wk = parseFloat(pd.wickets); if (isFinite(wk)) p.stats.WKTS = (p.stats.WKTS || 0) + wk; }
-    }
-  }
-  return [...byId.values()].filter(p => p.team).map(p => ({ ...p, opp: rosterTeams.find(t => t !== p.team) || "" }));
-}
 function parseUfcEvent(detail, event){
   const out = [];
   for (const c of (detail.competitions || [])){
@@ -2778,7 +2646,7 @@ const newsTs = {};
 const normName = s => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 async function fetchNews(key, force){
   const cfg = SPORTS[key];
-  if (!cfg || (!cfg.path && cfg.custom !== "cricket")) return [];
+  if (!cfg || !cfg.path) return [];
   const ck = "propsNews.v2." + key;
   if (!force && newsCache[key] && Date.now() - (newsTs[key] || 0) < 15*60000) return newsCache[key];
   try{
@@ -2786,16 +2654,7 @@ async function fetchNews(key, force){
     if (!force && c && Date.now() - c.ts < 15*60000){ newsCache[key] = c.articles; newsTs[key] = c.ts; return c.articles; }
   }catch(e){}
   try{
-    let d = null;
-    if (cfg.custom === "cricket"){
-      const series = await fetchCricketSeries();
-      for (const sr of series.slice(0, 3)){
-        try{ const dc = await fetchJSON(`${API}cricket/${sr.id}/news?limit=60${force ? `&_=${Date.now()}` : ""}`); if ((dc.articles || []).length){ d = dc; break; } }catch(e){}
-      }
-      if (!d) d = { articles: [] };
-    } else {
-      d = await fetchJSON(`${API}${cfg.path}/news?limit=60${force ? `&_=${Date.now()}` : ""}`);
-    }
+    const d = await fetchJSON(`${API}${cfg.path}/news?limit=60${force ? `&_=${Date.now()}` : ""}`);
     const arts = (d.articles || []).map(a=>({ headline: a.headline || "", description: a.description || "",
       published: a.published || "", image: (((a.images || [])[0] || {}).url || ""), url: (((a.links && a.links.web && a.links.web.href) || "").replace(/^http:/, "https:")) })).filter(a=>a.headline);
     newsCache[key] = arts; newsTs[key] = Date.now();
@@ -2950,8 +2809,6 @@ const STREAM_LEAGUES = [
   { label: "Ligue 1", emoji: "⚽", path: "soccer/fra.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
   { label: "MLS", emoji: "⚽", path: "soccer/usa.1", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
   { label: "Champions League", emoji: "🏆", path: "soccer/uefa.champions", web: "soccer", kind: "match", logoLeague: "soccer", logoKey: "id" },
-  { label: "ATP Tennis", emoji: "🎾", path: "tennis/atp", web: "tennis", kind: "schedule", logoLeague: "", logoKey: "" },
-  { label: "WTA Tennis", emoji: "🎾", path: "tennis/wta", web: "tennis", kind: "schedule", logoLeague: "", logoKey: "" },
   { label: "PGA Golf", emoji: "⛳", path: "golf/pga", web: "golf", kind: "schedule", logoLeague: "", logoKey: "" },
   { label: "LPGA Golf", emoji: "⛳", path: "golf/lpga", web: "golf", kind: "schedule", logoLeague: "", logoKey: "" },
   { label: "UFC", emoji: "🥊", path: "mma/ufc", web: "mma", kind: "schedule", logoLeague: "", logoKey: "" }
@@ -4771,35 +4628,7 @@ async function fetchNextGames(key){
     }
   };
   try{
-    if (cfg.custom === "tennis"){
-      const from = ymd(new Date(Date.now() - 86400000));
-      const to = ymd(new Date(Date.now() + 21*86400000));
-      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${from}-${to}`, 30000);
-      const future = [];
-      for (const ev of (d.events || [])) for (const gr of (ev.groupings || [])){
-        if (/doubles/i.test(((gr.grouping || {}).slug || ""))) continue;
-        for (const comp of (gr.competitions || [])){
-          const st = comp.status && comp.status.type;
-          if (st && st.completed) continue;
-          if (new Date(comp.date).getTime() <= Date.now()) continue;
-          future.push({ date: comp.date, comps: comp.competitors || [], name: ev.name || "" });
-        }
-      }
-      future.sort((a,b) => new Date(a.date) - new Date(b.date));
-      for (const f of future) f.comps.forEach((c, idx) => {
-        const ath = c.athlete || {};
-        if (ath.displayName && !map.byName[normName(ath.displayName)]) map.byName[normName(ath.displayName)] = { opp: ((f.comps[1-idx] || {}).athlete || {}).displayName || "TBD", date: f.date, name: f.name };
-      });
-    } else if (cfg.custom === "cricket"){
-      const series = await fetchCricketSeries();
-      const collected = [];
-      await pool(series.slice(0, 6), 3, async sr => {
-        for (const u of [`${API}cricket/${sr.id}/scoreboard`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date(Date.now() + 86400000))}`]){
-          try{ const d = await fetchJSON(u, 30000); for (const e of (d.events || [])) collected.push({ ...e, _seriesId: String(sr.id) }); }catch(err){}
-        }
-      });
-      collected.sort((a,b) => new Date(a.date) - new Date(b.date)).forEach(addTeamEvent);
-    } else if (cfg.custom === "ufc"){
+    if (cfg.custom === "ufc"){
       const from = ymd(new Date(Date.now() - 86400000));
       const to = ymd(new Date(Date.now() + 35*86400000));
       const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${from}-${to}`);
@@ -4848,20 +4677,7 @@ async function prefetchSport(key){
     const events = await fetchEvents(cfg);
     if (!events.length) return;
     const games = [];
-    await pool(events, cfg.custom === "cricket" ? 3 : 4, async ev=>{
-      if (cfg.custom === "tennis"){
-        const players = parseTennisEvent(ev, cfg);
-        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
-        await new Promise(r => setTimeout(r, 0));
-        return;
-      }
-      if (cfg.custom === "cricket"){
-        const s = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
-        const players = parseCricketSummary(s, ev);
-        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name || ev._seriesName || "", players });
-        await new Promise(r => setTimeout(r, 0));
-        return;
-      }
+    await pool(events, 4, async ev=>{
       if (cfg.custom === "ufc"){
         const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
         const players = parseUfcEvent(det, ev);
@@ -5759,7 +5575,7 @@ function canonPlayerName(nm){
 }
 async function fetchVsHistory(key, force){
   const cfg = SPORTS[key];
-  if (!cfg || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return;
+  if (!cfg || cfg.custom === "ufc") return;
   if (!force && vsHistBySport[key] && Date.now() - vsHistTs[key] < 24*3600000) return;
   const ck = "propsVsHist.v6." + key;
   if (!force){
@@ -6033,26 +5849,13 @@ async function loadSport(force){
         return;
       }
       setProg(100); if (window.hideSplash) window.hideSplash();
-      setStatus(cfg.custom === "cricket" ? "No completed cricket matches found in the active ESPN series right now — tap Reload live data to retry." : "No completed games found in the fetch window — this league may be between seasons right now.", true);
+      setStatus("No completed games found in the fetch window — this league may be between seasons right now.", true);
       $("coverage").textContent = "0 games processed";
       btn.disabled = false; return;
     }else{ cfg._dynOffseason = false; }
     setStatus(`${events.length} games — loading…`);
     const games = [];
-    await pool(events, cfg.custom === "cricket" ? 3 : 10, async ev=>{
-      if (cfg.custom === "tennis"){
-        const players = parseTennisEvent(ev, cfg);
-        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name, players });
-        await new Promise(r => setTimeout(r, 0));
-        return;
-      }
-      if (cfg.custom === "cricket"){
-        const s = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
-        const players = parseCricketSummary(s, ev);
-        if (players.length) games.push({ eventId: ev.id, date: ev.date, name: ev.name || ev._seriesName || "", players });
-        await new Promise(r => setTimeout(r, 0));
-        return;
-      }
+    await pool(events, 10, async ev=>{
       if (cfg.custom === "ufc"){
         const det = await fetchJSON(`${API}${cfg.path}/scoreboard/${ev.id}`);
         const players = parseUfcEvent(det, ev);
@@ -6136,7 +5939,7 @@ function buildRows(){
     const _lastG = (player.games && player.games.length) ? player.games[player.games.length - 1] : null;
     const _lastGame = _lastG ? { date: _lastG.date, opp: _lastG.opp || "", win: ((_lastG.stats || {}).win === 1) } : null;
     let _career = null;
-    if (cfg.custom === "ufc" || cfg.custom === "tennis"){
+    if (cfg.custom === "ufc"){
       let _w = 0, _l = 0, _ko = 0, _sub = 0, _rTot = 0, _rN = 0;
       const _seqRes = [];
       for (const gm of player.games){
@@ -6172,14 +5975,14 @@ const needBase = 0;
       const _histRec = _ng && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
       const _histVs = _histRec ? ((_ng.oppId ? _histRec.vs["id:" + _ng.oppId] : null) || _histRec.vs[normName(_ng.opp)] || null) : null;
       const _histList = _histVs ? _histVs.map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null) : [];
-      const _seqList = ((isIndividualCfg(cfg) || cfg.custom === "cricket") && _ng) ? seq.filter(x => normName(x.opp) === normName(_ng.opp)).slice(-10) : [];
+      const _seqList = (isIndividualCfg(cfg) && _ng) ? seq.filter(x => normName(x.opp) === normName(_ng.opp)).slice(-10) : [];
       const _meetList = _histList.length ? _histList.slice(0, 10) : _seqList;
       const _vsVals = _meetList.map(x => x.v);
       const _vsOppAvg = _vsVals.length ? medianOf(_vsVals) : null;
       const _vsOppLine = _vsOppAvg != null ? (m.rawLine ? Math.round(_vsOppAvg * 100) : Math.round(_vsOppAvg * 2) / 2) : null;
       const _vsMeetings = _vsVals;
       const _dispMeetings = _meetList.slice(0, 5).reverse();
-      const _histReady = (isIndividualCfg(cfg) || cfg.custom === "cricket") || !!vsHistBySport[cur];
+      const _histReady = isIndividualCfg(cfg) || !!vsHistBySport[cur];
       if (_vsVals.length && !m.binary){
         over = 0; under = 0; push = 0;
         marks = _dispMeetings.map(x => x.v > _vsOppLine ? "o" : x.v < _vsOppLine ? "u" : "p");
@@ -6243,7 +6046,7 @@ function maybeEnrichTradedPlayers(){
   try{
     if (window.__tradeEnriching || poorConnection()) return;
     const cfg = SPORTS[cur];
-    if (!cfg || !cfg.path || cfg.custom === "ufc" || cfg.custom === "tennis" || cfg.custom === "cricket") return;
+    if (!cfg || !cfg.path || cfg.custom === "ufc") return;
     window.__tradeEnriched = window.__tradeEnriched || {};
     const hints = {}, ids = new Set();
     for (const r of rowsCache){
@@ -6263,69 +6066,6 @@ function maybeEnrichTradedPlayers(){
   }catch(e){}
 }
 
-/* ---------- Tennis player photos ----------
-   ESPN gives tennis players no headshot, so photos come from Wikipedia/Wikimedia
-   (page images, CORS-enabled) and are cached per player on the device. */
-const TENNIS_PHOTO_TTL = 30 * 86400000, TENNIS_PHOTO_MISS_TTL = 7 * 86400000;
-function loadTennisPhotos(){ try{ const d = JSON.parse(localStorage.getItem("pb_tennis_photos_v1") || "{}"); return (d && typeof d === "object" && !Array.isArray(d)) ? d : {}; }catch(e){ return {}; } }
-function saveTennisPhotos(d){ try{ lsSetWithEviction("pb_tennis_photos_v1", JSON.stringify(d)); }catch(e){} }
-function tennisPhotoOf(name){
-  const rec = loadTennisPhotos()[normName(name)];
-  if (!rec) return "";
-  const ttl = rec.url ? TENNIS_PHOTO_TTL : TENNIS_PHOTO_MISS_TTL;
-  return (Date.now() - (rec.ts || 0) < ttl) ? (rec.url || "") : "";
-}
-let _tennisPhotoBusy = false, _tennisPhotoTimer = null;
-const _tennisPhotoQueue = new Set();
-function queueTennisPhotos(names){
-  (names || []).forEach(n => { if (n && !tennisPhotoOf(n)) _tennisPhotoQueue.add(n); });
-  if (_tennisPhotoTimer || _tennisPhotoBusy) return;
-  _tennisPhotoTimer = setTimeout(flushTennisPhotos, 900);
-}
-async function flushTennisPhotos(){
-  _tennisPhotoTimer = null;
-  if (_tennisPhotoBusy) return;
-  _tennisPhotoBusy = true;
-  try{
-    while (_tennisPhotoQueue.size){
-      const batch = [..._tennisPhotoQueue].slice(0, 10);
-      batch.forEach(n => _tennisPhotoQueue.delete(n));
-      try{
-        const url = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageimages&pithumbsize=160&redirects=1&origin=*&titles=" + encodeURIComponent(batch.join("|"));
-        const r = await fetch(url);
-        const d = await r.json();
-        const q = (d && d.query) || {};
-        const byTitle = {};
-        Object.values(q.pages || {}).forEach(pg => { if (pg && pg.title) byTitle[normName(pg.title)] = (pg.thumbnail && pg.thumbnail.source) || ""; });
-        const norm = {}, redir = {};
-        (q.normalized || []).forEach(x => { norm[normName(x.from)] = normName(x.to); });
-        (q.redirects || []).forEach(x => { redir[normName(x.from)] = normName(x.to); });
-        const store = loadTennisPhotos();
-        const found = [];
-        for (const nm of batch){
-          let k = normName(nm);
-          if (norm[k]) k = norm[k];
-          if (redir[k]) k = redir[k];
-          const img = byTitle[k] || "";
-          store[normName(nm)] = { url: img, ts: Date.now() };
-          if (img) found.push([nm, img]);
-        }
-        saveTennisPhotos(store);
-        if (found.length) applyTennisPhotos(found);
-      }catch(e){}
-      await new Promise(res => setTimeout(res, 350));
-    }
-  } finally { _tennisPhotoBusy = false; }
-}
-function applyTennisPhotos(found){
-  const map = new Map(found.map(x => [normName(x[0]), x[1]]));
-  let changed = false;
-  try{
-    for (const r of rowsCache){ const u = map.get(normName(r.name)); if (u && !r.headshot){ r.headshot = u; changed = true; } }
-    for (const g of (gamesCache || [])) for (const pl of (g.players || [])){ const u = map.get(normName(pl.name)); if (u && !pl.headshot){ pl.headshot = u; changed = true; } }
-  }catch(e){}
-  if (changed){ try{ render(); }catch(e){} }
-}
 /* ---------- Oracle tab: insights, radar, simulation, vault ---------- */
 function congoHaptic(pattern){ try{ if (navigator.vibrate) navigator.vibrate(pattern || 15); }catch(e){} }
 function congoBeep(freq, dur, type){
@@ -6374,7 +6114,7 @@ function oracleInsights(){
     .map(r => ({ r, d: r.vsOppAvg - r.l5avg }))
     .sort((a,b) => b.d - a.d).slice(0, 3)
     .forEach(e => out.push({ icon:"🎯", title: e.r.name + " · " + (e.r.marketLabel || ""), text: "vs-opponent median " + fmtMed(e.r.vsOppAvg) + " over " + e.r.vsOppN + " meetings · last-5 avg " + fmtMed(e.r.l5avg) + " (" + (e.d >= 0 ? "+" : "") + fmtMed(e.d) + ")" }));
-  if (cfg.custom === "ufc" || cfg.custom === "tennis"){
+  if (cfg.custom === "ufc"){
     const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
     if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
   }
@@ -7104,7 +6844,7 @@ function fillMarkets(){
   const sel = $("market"); sel.innerHTML = "";
   SPORTS[cur].markets.forEach(m=>{ const o=document.createElement("option"); o.value=m.key; o.textContent=m.label; sel.appendChild(o); });
   const sortSel = $("sort");
-  if (sortSel) [...sortSel.options].forEach(o => { o.style.display = (o.dataset && o.dataset.ufcOnly && !(cur === "ufc" || cur === "tennis")) ? "none" : ""; });
+  if (sortSel) [...sortSel.options].forEach(o => { o.style.display = (o.dataset && o.dataset.ufcOnly && cur !== "ufc") ? "none" : ""; });
   try{ syncPickTriggers(); }catch(e){}
 }
 function fillTeams(){
@@ -10206,26 +9946,13 @@ function formScore(streak){
 function renderUfcLeaderboard(){
   const el = document.getElementById("ufcLeaderboard");
   if (!el) return;
-  const isT = cur === "tennis";
-  if (cur !== "ufc" && !isT){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  if (cur !== "ufc"){ el.classList.add("hidden"); el.innerHTML = ""; return; }
   const byId = new Map();
   rowsCache.filter(r => r.market === "win").forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
-  const pool = [...byId.values()].filter(r => (r.careerFights || 0) >= (isT ? 5 : 3));
+  const pool = [...byId.values()].filter(r => (r.careerFights || 0) >= 3);
   if (!pool.length){ el.classList.add("hidden"); el.innerHTML = ""; return; }
-  const rowLine = (r, nums) => `<button type="button" class="ufc-lead-row" data-ufc-fighter="${esc(r.name)}"><span class="ufc-lead-name">${r.headshot ? `<img class="player-face-sm" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}${esc(r.name)}${isT && r.team ? `<span style="opacity:.55;font-weight:600;margin-left:6px;font-size:10px">${esc(r.team)}</span>` : ""}</span><b>${esc(nums)}</b></button>`;
+  const rowLine = (r, nums) => `<button type="button" class="ufc-lead-row" data-ufc-fighter="${esc(r.name)}"><span class="ufc-lead-name">${r.headshot ? `<img class="player-face-sm" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ""}${esc(r.name)}</span><b>${esc(nums)}</b></button>`;
   let out = "";
-  if (isT){
-    const byWins = [...pool].sort((a,b) => (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name)).slice(0, 8);
-    const byPct = pool.filter(r => (r.careerFights||0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerW||0)-(a.careerW||0)).slice(0, 6);
-    const byForm = [...pool].sort((a,b) => formScore(b.careerStreak) - formScore(a.careerStreak)).slice(0, 6);
-    out = `<div class="profile-sec-title">🎾 Tennis leaderboard — most wins</div>`
-      + byWins.map((r,i) => rowLine(r, `#${i+1} · ${r.careerW}W–${r.careerL}L · ${r.careerWinPct}%`)).join("")
-      + `<div class="profile-sec-title" style="margin-top:14px">🎯 Best win rate (10+ matches)</div>`
-      + byPct.map((r,i) => rowLine(r, `#${i+1} · ${r.careerWinPct}% · ${r.careerW}W–${r.careerL}L`)).join("")
-      + `<div class="profile-sec-title" style="margin-top:14px">🔥 Best form (last 10)</div>`
-      + byForm.map((r,i) => rowLine(r, `#${i+1} · ${String(r.careerStreak || "").split(" ").filter(Boolean).slice(-10).join(" ")}`)).join("")
-      + `<div class="small" style="margin-top:8px">Tap a player to filter the board. Records built from the 900 tennis matches CONGO has stored.</div>`;
-  } else {
     const byWins = [...pool].sort((a,b) => (b.careerW||0)-(a.careerW||0) || (b.careerWinPct||0)-(a.careerWinPct||0) || a.name.localeCompare(b.name)).slice(0, 8);
     const byLosses = [...pool].sort((a,b) => (b.careerL||0)-(a.careerL||0) || (a.careerWinPct||0)-(b.careerWinPct||0)).slice(0, 5);
     const byPct = pool.filter(r => (r.careerFights||0) >= 5).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0) || (b.careerW||0)-(a.careerW||0)).slice(0, 5);
@@ -10236,13 +9963,12 @@ function renderUfcLeaderboard(){
       + `<div class="profile-sec-title" style="margin-top:14px">🎯 Best win rate (5+ fights)</div>`
       + byPct.map((r,i) => rowLine(r, `#${i+1} · ${r.careerWinPct}% · ${r.careerW}W–${r.careerL}L`)).join("")
       + `<div class="small" style="margin-top:8px">Tap a fighter to filter the board to them. Records built from the ~200 UFC events in CONGO’s window.</div>`;
-  }
+  
   el.innerHTML = out;
   el.classList.remove("hidden");
 }
 function render(){
   renderUfcLeaderboard();
-  try{ if (SPORTS[cur] && SPORTS[cur].custom === "tennis") queueTennisPhotos(rowsCache.map(r => r.name)); }catch(e){}
   const market = $("market").value;
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
@@ -10251,7 +9977,7 @@ function render(){
   if (team) rows = rows.filter(r=> r.team===team);
   if (q) rows = rows.filter(r=> (r.name+" "+r.team).toLowerCase().includes(q));
   let noMeetRows = [];
-  if (SPORTS[cur].custom !== "ufc" && SPORTS[cur].custom !== "tennis" && rows.some(r=> r.histReady)){
+  if (SPORTS[cur].custom !== "ufc" && rows.some(r=> r.histReady)){
     noMeetRows = rows.filter(r=> r.histReady && !r.vsOppN);
     rows = rows.filter(r=> !r.histReady || r.vsOppN);
   }
@@ -10285,12 +10011,12 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
+      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : ""))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="small">"🥋 "${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} "fights"${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} "rounds"` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><div class="nextline-row"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b></div><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : (SPORTS[cur].custom === "tennis" && r.lastGame) ? "last: " + (r.lastGame.win ? "W" : "L") + " vs " + esc(String(r.lastGame.opp).split(" ").slice(-1)[0]) + " \u2022 " + esc(fmtDate(r.lastGame.date)) : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}</td>
+      <td data-label="Next game line"><div class="nextline-row"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b></div><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
-      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
+      <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : (SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
       `;
     tbody.appendChild(tr);
   });
@@ -10333,7 +10059,7 @@ function lsSetWithEviction(key, raw){
 }
 function saveFavs(f){ lsSetWithEviction("pb_favs", JSON.stringify(f)); }
 function expectedProfileTeams(key){
-  const exact = { nba: 30, nfl: 32, nhl: 32, mlb: 30, wnba: 13, cricket: 12 };
+  const exact = { nba: 30, nfl: 32, nhl: 32, mlb: 30, wnba: 13 };
   if (exact[key]) return exact[key];
   const cfg0 = SPORTS[key];
   return cfg0 && cfg0.path && cfg0.path.includes("college") ? 100 : 12;
@@ -10344,7 +10070,7 @@ async function ensureProfileTeams(key){
   const run = (async () => {
     const cfg = SPORTS[key];
     const map = new Map();
-    if (!cfg || (!cfg.path && cfg.custom !== "cricket") || cfg.custom === "ufc" || cfg.custom === "tennis") return map;
+    if (!cfg || !cfg.path || cfg.custom === "ufc") return map;
     const add = (name, abbr, id) => { const k = normName(name || ""); if (k && !map.has(k)) map.set(k, { name: name || "", abbr: abbr || "", id: id || "" }); };
     const nm = nextBySport[key];
     if (nm && nm.byTeam) for (const tk in nm.byTeam){ const e = nm.byTeam[tk]; add(e.opp, e.oppAbbr, e.oppId); }
@@ -10353,23 +10079,6 @@ async function ensureProfileTeams(key){
     const expectedTeams = expectedProfileTeams(key);
     const dbgAll = window.__profTeamsDebug = window.__profTeamsDebug || {};
     const D = dbgAll[key] = { teams: 0, err: "", via: "" };
-    if (cfg.custom === "cricket"){
-      try{
-        const series = await fetchCricketSeries();
-        await pool(series.slice(0, 6), 3, async sr => {
-          for (const u of [`${API}cricket/${sr.id}/scoreboard`, `${API}cricket/${sr.id}/scoreboard?dates=${ymd(new Date(Date.now() - 86400000))}`]){
-            try{
-              const d = await fetchJSON(u, 30000);
-              for (const ev of (d.events || [])) for (const comp of ((((ev || {}).competitions || [])[0] || {}).competitors || [])){ const tm = (comp || {}).team || {}; add(tm.displayName, tm.abbreviation, tm.id); }
-            }catch(e){}
-          }
-        });
-        if (map.size) D.via = "series";
-        D.teams = map.size;
-      }catch(e){ if (!D.err) D.err = String((e && e.message) || e).slice(0, 90); }
-      if (map.size >= expectedTeams) profTeamsCache[key] = map;
-      return map;
-    }
     const addTeamsPayload = (d) => {
       const teams = ((((d.sports || [])[0] || {}).leagues || [])[0] || {}).teams || [];
       teams.map(x => x.team).filter(Boolean).forEach(tm => add(tm.displayName, tm.abbreviation, tm.id));
@@ -10433,49 +10142,7 @@ async function ensureProfilePlayers(key){
   const run = (async () => {
     let out = [];
     try{
-      if (cfg.custom === "tennis"){
-        const seen = new Map();
-        try{
-          const d = await fetchJSON(`${API}${cfg.path}/rankings`, 30000);
-          const ranks = ((((d.rankings || [])[0] || {}).ranks) || []);
-          for (const rk of ranks){
-            const a = (rk && rk.athlete) || {};
-            const nm = a.displayName || a.fullName || "";
-            const aid = String(a.id || "");
-            if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (a.flag && a.flag.alt) || cfg.label, headshot: (a.headshot && a.headshot.href) || ((a.flag && a.flag.href) || "") });
-          }
-        }catch(e){}
-        try{
-          const evsT = await fetchEvents(cfg);
-          for (const e of (evsT || [])){
-            for (const comp of ((((e || {}).competitions || [])[0] || {}).competitors || [])){
-              const a = (comp || {}).athlete || {};
-              const nm = a.displayName || a.fullName || "";
-              const aid = String(a.id || "");
-              if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (a.flag && a.flag.alt) || cfg.label, headshot: (a.headshot && a.headshot.href) || ((a.flag && a.flag.href) || "") });
-            }
-          }
-        }catch(e){}
-        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
-      } else if (cfg.custom === "cricket"){
-        const seen = new Map();
-        try{
-          const evsC = await fetchEvents(cfg);
-          await pool((evsC || []).slice(0, 8), 3, async ev => {
-            try{
-              const sm = await fetchJSON(`${API}cricket/${ev._seriesId}/summary?event=${ev.id}`, 30000);
-              for (const r of (sm.rosters || [])) for (const ra of (r.roster || [])){
-                const a = (ra && ra.athlete) || {};
-                const nm = a.displayName || a.fullName || "";
-                const aid = String(a.id || "");
-                const hs = (a.headshot && a.headshot.href) || "";
-                if (nm && !seen.has(aid || normName(nm))) seen.set(aid || normName(nm), { id: aid, name: nm, team: (r.team && r.team.displayName) || "", headshot: /default/i.test(hs) ? "" : hs });
-              }
-            }catch(e){}
-          });
-        }catch(e){}
-        out = [...seen.values()].sort((a,b) => a.name.localeCompare(b.name));
-      } else if (cfg.custom === "ufc"){
+      if (cfg.custom === "ufc"){
         const evs = await fetchEvents(cfg);
         const seen = new Map();
         for (const e of (evs || [])){
