@@ -3518,12 +3518,16 @@ function hashCode(s){ let h = 2166136261; const str = String(s || ""); for (let 
 /* Deterministic edition size so every device agrees on the same card.
    1/1 is reserved for the very top of the legendary tier (1% of legendaries)
    so a 1/1 stays a true chase. Keep in sync with tools/editions-registry.mjs. */
+/* Edition caps sized for a large audience (100k+ installs): every card id can
+   serve thousands of players, while 1/1s and Legendaries stay rare.
+   Keep in sync with tools/editions-registry.mjs. */
+const EDITION_CAPS = { common:[2500, 5000], rare:[500, 1000], epic:[100, 250] };
 function editionSizeFor(cid, rar){
   const roll = (hashCode(cid) % 1000) / 1000;
   if (rar === "legendary") return roll < 0.01 ? 1 : (roll < 0.30 ? 3 : 5);
-  if (rar === "epic") return roll < 0.10 ? 3 : 5;
-  if (rar === "rare") return roll < 0.30 ? 5 : 10;
-  return roll < 0.35 ? 10 : 25; /* common: numbered too, capped */
+  if (roll < 0.05) return 1; /* any other tier can still be a 1/1 */
+  const caps = EDITION_CAPS[rar] || EDITION_CAPS.common;
+  return roll < 0.35 ? caps[0] : caps[1];
 }
 function editionLabel(n){ return n === 1 ? "1/1" : (n ? "Edition of " + n : ""); }
 /* Card editions registry: claims are published to a public ntfy topic and
@@ -11228,6 +11232,31 @@ function openPickSheet(id, title){
   document.getElementById("pickSheet")?.classList.remove("hidden");
 }
 function closePickSheet(){ document.getElementById("pickSheet")?.classList.add("hidden"); }
+/* Every native select becomes a CONGO pill + bottom sheet - no grey system popup anywhere. */
+let _fselSeq = 0;
+function futurizeSelect(sel){
+  if (!sel || sel.__futurized || sel.dataset.nativeOk !== undefined) return;
+  if (sel.parentElement && sel.id && sel.parentElement.querySelector('.pick-trigger[data-pick-for="' + sel.id + '"]')){ sel.__futurized = true; return; }
+  sel.__futurized = true;
+  if (!sel.id) sel.id = "fsel" + (++_fselSeq);
+  const btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "pick-trigger";
+  btn.dataset.pickFor = sel.id;
+  btn.innerHTML = '<span class="pick-label"></span><span class="pick-chev">▾</span>';
+  try{ sel.insertAdjacentElement("afterend", btn); }catch(e){ return; }
+  sel.style.display = "none";
+  const sync = () => {
+    const o = sel.options[Math.max(0, sel.selectedIndex)];
+    const l = btn.querySelector(".pick-label");
+    if (l) l.textContent = o ? o.textContent : "";
+    btn.style.display = sel.options.length > 1 ? "" : "none";
+  };
+  sel.addEventListener("change", sync);
+  try{ new MutationObserver(sync).observe(sel, { childList: true, subtree: true, attributes: true }); }catch(e){}
+  sync();
+}
+function futurizeSelects(){ try{ document.querySelectorAll("select").forEach(futurizeSelect); }catch(e){} }
 try{
   document.addEventListener("click", (e) => {
     const trg = e.target.closest && e.target.closest(".pick-trigger[data-pick-for]");
@@ -11249,6 +11278,11 @@ try{
     }
   });
   document.getElementById("pickClose")?.addEventListener("click", closePickSheet);
+  futurizeSelects();
+  try{
+    let _futT = null;
+    new MutationObserver(() => { if (_futT) return; _futT = setTimeout(() => { _futT = null; futurizeSelects(); }, 150); }).observe(document.body, { childList: true, subtree: true });
+  }catch(e){}
   document.getElementById("pickSheet")?.addEventListener("click", (e) => { if (e.target && e.target.id === "pickSheet") closePickSheet(); });
   syncPickTriggers();
 }catch(e){}

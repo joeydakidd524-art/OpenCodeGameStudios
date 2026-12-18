@@ -22,12 +22,13 @@ export function hashCode(s){
 /* Deterministic edition size - keep in sync with
    mobile/player-props-board/www/index.html (editionSizeFor).
    1/1 is reserved for the very top of the legendary tier. */
+export const EDITION_CAPS = { common:[2500, 5000], rare:[500, 1000], epic:[100, 250] };
 export function editionSizeFor(cid, rar){
   const roll = (hashCode(cid) % 1000) / 1000;
   if (rar === "legendary") return roll < 0.01 ? 1 : (roll < 0.30 ? 3 : 5);
-  if (rar === "epic") return roll < 0.10 ? 3 : 5;
-  if (rar === "rare") return roll < 0.30 ? 5 : 10;
-  return roll < 0.35 ? 10 : 25; /* common: numbered too, capped */
+  if (roll < 0.05) return 1;
+  const caps = EDITION_CAPS[rar] || EDITION_CAPS.common;
+  return roll < 0.35 ? caps[0] : caps[1];
 }
 export function parseClaims(lines){
   const out = [];

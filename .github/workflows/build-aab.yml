@@ -104,7 +104,7 @@ jobs:
           serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
           packageName: com.congoappdev.app
           releaseFiles: mobile/player-props-board/android/app/build/outputs/bundle/release/*.aab
-          track: internal
+          track: alpha
           status: completed
           # Play requires the owner to send the first changes for review from the
           # Play Console UI; the API can only commit an edit in that mode.
