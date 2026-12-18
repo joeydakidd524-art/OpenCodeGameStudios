@@ -112,7 +112,9 @@ function parseFrame(raw) {
   if (type === 'publish') {
     if (!f.topic || typeof f.text !== 'string') return null;
     return { type, topic: String(f.topic).slice(0, 120), id: f.id ? String(f.id).slice(0, 64) : '',
-      text: f.text.slice(0, 2000), kind: String(f.kind || 'msg').slice(0, 16), ts: Number(f.ts) || Date.now() };
+      text: f.text.slice(0, 2000), kind: String(f.kind || 'msg').slice(0, 16), ts: Number(f.ts) || Date.now(),
+      device: f.device ? String(f.device).slice(0, 80) : '',
+      payload: (f.payload && typeof f.payload === 'object') ? f.payload : null };
   }
   if (type === 'ack') {
     if (!f.id) return null;

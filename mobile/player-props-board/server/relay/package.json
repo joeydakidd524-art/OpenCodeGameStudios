@@ -2,7 +2,7 @@
   "name": "congo-relay",
   "version": "0.1.0",
   "private": true,
-  "description": "WebSocket message relay for CONGO: fan-out, offline queue, moderation, delivery receipts.",
+  "description": "WebSocket message relay for CONGO: fan-out, offline queue, moderation, delivery receipts. Runs with no external services, or upgrades to Redis + Postgres.",
   "main": "server.js",
   "engines": { "node": ">=20" },
   "scripts": {
@@ -10,8 +10,10 @@
     "test": "node --test core.test.js"
   },
   "dependencies": {
-    "ioredis": "^5.4.1",
-    "pg": "^8.13.1",
     "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1"
   }
 }

@@ -3805,8 +3805,29 @@ function queuePublish(topic, payload){
   q.push({ topic: String(topic), payload: payload, ts: Date.now() });
   savePublishQueue(q);
 }
+function relayConfig(){
+  /* Point the app at an owned relay (server/relay) without a rebuild:
+     localStorage pb_relay_base = "https://my-relay.onrender.com"
+     localStorage pb_relay_token = "the RELAY_TOKEN you deployed with"
+     Empty base keeps the current ntfy relay. */
+  try{
+    return { base: (localStorage.getItem("pb_relay_base") || "").replace(/\/+$/, ""), token: localStorage.getItem("pb_relay_token") || "" };
+  }catch(e){ return { base: "", token: "" }; }
+}
+function relayWsUrl(topics){
+  const c = relayConfig();
+  if (!c.base) return "";
+  const ws = c.base.replace(/^https:/, "wss:").replace(/^http:/, "ws:");
+  return ws + "/ws?topics=" + encodeURIComponent((topics || []).join(",")) + "&token=" + encodeURIComponent(c.token);
+}
 function publishFetch(topic, payload){
   const pri = priorityFor(payload);
+  const c = relayConfig();
+  if (c.base){
+    return fetch(c.base + "/publish", { method: "POST",
+      body: JSON.stringify(Object.assign({ topic: topic }, payload)),
+      headers: Object.assign({ "Content-Type": "application/json", Authorization: "Bearer " + c.token }, pri ? { Priority: pri } : {}) });
+  }
   return fetch(`${NTFY_BASE}/${topic}`, { method: "POST", body: JSON.stringify(payload), headers: pri ? { Priority: pri } : {} });
 }
 function publishToTopic(topic, payload){
@@ -3839,6 +3860,7 @@ function applyInboxPayload(p){
   else if (p.kind === "cardshare" && p.toDevice) applyCardShareEvent(p);
 }
 function startInboxPoll(topic){
+  if (relayConfig().base) return; /* owned relay: socket only */
   if (_inboxPollTimer) return;
   const tp = topic || inboxTopicFor(deviceId());
   const poll = async () => {
@@ -3859,9 +3881,10 @@ function startInboxPoll(topic){
 function startInbox(){
   if (_inboxWS || _inboxPollTimer) return;
   const topic = inboxTopicFor(deviceId());
+  const relayUrl = relayWsUrl([topic]);
   let ws = null;
-  try{ ws = new WebSocket(`${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
-  if (!ws){ startInboxPoll(topic); return; }
+  try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
+  if (!ws){ if (!relayUrl) startInboxPoll(topic); return; }
   _inboxWS = ws;
   ws.addEventListener("open", () => { _inboxAttempt = 0; });
   ws.addEventListener("message", (ev) => {
@@ -3872,7 +3895,7 @@ function startInbox(){
     if (_inboxWS === ws) _inboxWS = null;
     clearTimeout(_inboxRetry);
     const wait = backoffDelay(_inboxAttempt++, 1000, 60000);
-    _inboxRetry = setTimeout(() => { try{ if (document.hidden) startInboxPoll(topic); else startInbox(); }catch(e){} }, wait);
+    _inboxRetry = setTimeout(() => { try{ if (!relayUrl && document.hidden) startInboxPoll(topic); else startInbox(); }catch(e){} }, wait);
   });
 }
 document.addEventListener("visibilitychange", () => { try{ if (!document.hidden && !_inboxWS && !_inboxPollTimer) startInbox(); }catch(e){} });
@@ -8286,6 +8309,7 @@ function closeChatSocket(){
   if (_chatPollTimer){ clearInterval(_chatPollTimer); _chatPollTimer = null; }
 }
 function startChatPoll(key){
+  if (relayConfig().base) return; /* owned relay: socket only */
   if (_chatPollTimer) return;
   const poll = async () => {
     if (_chatRoomNow !== key) return;
@@ -8309,9 +8333,10 @@ function startChatPoll(key){
 function subscribeChat(key){
   closeChatSocket();
   _chatRoomNow = key;
+  const relayUrl = relayWsUrl([chatTopic(key)]);
   let ws = null;
-  try{ ws = new WebSocket(`${NTFY_WS}/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
-  if (!ws){ startChatPoll(key); return; }
+  try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
+  if (!ws){ if (!relayUrl) startChatPoll(key); return; }
   _chatWS = ws;
   ws.addEventListener("open", () => { _chatAttempt = 0; });
   ws.addEventListener("message", (ev) => {
@@ -8324,8 +8349,8 @@ function subscribeChat(key){
   ws.addEventListener("close", () => {
     if (_chatRoomNow !== key) return;
     _chatWS = null;
-    startChatPoll(key);
-    /* Keep trying the socket while the poll keeps the room alive. */
+    if (!relayUrl) startChatPoll(key);
+    /* Keep trying the socket (the poll, when used, keeps the room alive). */
     clearTimeout(_chatRetry);
     _chatRetry = setTimeout(() => { if (_chatRoomNow === key) subscribeChat(key); }, backoffDelay(_chatAttempt++, 1000, 60000));
   });
