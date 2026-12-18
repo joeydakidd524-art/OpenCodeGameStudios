@@ -325,8 +325,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
   /* The splash covers the screen already - never lock page overflow (a stuck lock froze scrolling).
      Only the scrollbar is hidden while it shows; this can never block scrolling. */
-  html.splash-lock{scrollbar-width:none}
-  html.splash-lock::-webkit-scrollbar{display:none;width:0;height:0}
+  /* The root scrollbar is never shown - it was the grey line on the splash.
+     Hiding the indicator cannot block scrolling. */
+  html{scrollbar-width:none}
+  html::-webkit-scrollbar{display:none;width:0;height:0}
   /* Last resort: even if every script fails, the splash can't block the app forever. */
   @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
   #splash{animation:splashAutoHide .3s 20s forwards}
