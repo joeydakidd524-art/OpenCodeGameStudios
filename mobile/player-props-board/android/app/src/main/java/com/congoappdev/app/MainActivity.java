@@ -568,13 +568,30 @@ public class MainActivity extends BridgeActivity {
 
     private void postLiveNotification(String json){
         try{
-            String title = "CONGO live", text = "Tap to open the game";
+            String title = "CONGO live", text = "Tap to open the game", big = "";
             try{
                 org.json.JSONObject o = new org.json.JSONObject(json);
                 String a = o.optString("away"), h = o.optString("home");
                 title = (a.isEmpty() ? "" : a + " ") + o.optString("awayScore") + " @ " + (h.isEmpty() ? "" : h + " ") + o.optString("homeScore");
                 String st = o.optString("state");
-                text = ("in".equals(st) ? "🔴 LIVE" : "post".equals(st) ? "FINAL" : "UPCOMING") + (o.optString("status").isEmpty() ? "" : " · " + o.optString("status"));
+                String state = "in".equals(st) ? "🔴 LIVE" : "post".equals(st) ? "FINAL" : "UPCOMING";
+                text = state + (o.optString("status").isEmpty() ? "" : " · " + o.optString("status"));
+                StringBuilder bb = new StringBuilder();
+                bb.append("▸ ").append(state);
+                if (!o.optString("status").isEmpty()) bb.append("  ·  ").append(o.optString("status").toUpperCase());
+                if (!o.optString("league").isEmpty()) bb.append("  ·  ").append(o.optString("league"));
+                String detail = o.optString("detail");
+                if (!detail.isEmpty()) bb.append("\n▸ LAST  ·  ").append(detail);
+                try{
+                    org.json.JSONArray near = o.optJSONArray("near");
+                    if (near != null && near.length() > 0){
+                        bb.append("\n▸ NEAR MEDIAN  ·  ");
+                        for (int i = 0; i < near.length(); i++){ if (i > 0) bb.append("  ·  "); bb.append(near.optString(i)); }
+                    }
+                }catch(Throwable ignored){}
+                int drops = o.optInt("drops", 0);
+                bb.append("\n▸ DROPS READY  ·  ").append(drops);
+                big = bb.toString();
             }catch(Throwable ignored){}
             android.app.NotificationManager nm = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
             if (nm == null) return;
@@ -592,7 +609,11 @@ public class MainActivity extends BridgeActivity {
             b.setSmallIcon(R.drawable.ic_live).setContentTitle(title).setContentText(text)
                     .setOngoing(true).setOnlyAlertOnce(true).setContentIntent(pi)
                     .setCategory(android.app.Notification.CATEGORY_EVENT)
-                    .setVisibility(android.app.Notification.VISIBILITY_PUBLIC);
+                    .setVisibility(android.app.Notification.VISIBILITY_PUBLIC)
+                    .setShowWhen(false)
+                    .setColor(0xFF22D3EE)
+                    .setSubText("CONGO · LIVE BOARD");
+            if (!big.isEmpty()) b.setStyle(new android.app.Notification.BigTextStyle().bigText(big));
             nm.notify(LIVE_NOTIF_ID, b.build());
         }catch(Throwable ignored){}
     }
