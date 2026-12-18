@@ -1910,7 +1910,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 286; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 287; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3991,6 +3991,15 @@ async function openPlayerDetail(name, oppCtx){
       if (headshot && pgames.length >= 5) break outerPD;
     }
   }
+  /* Roster fallback: players reached from a game preview may not be in a loaded
+     boxscore yet - use the cached team roster for id, team and photo. */
+  if (!pid || !headshot){
+    try{
+      const ros = rosterBySport[cur] || {};
+      const rid = Object.keys(ros).find(id => normName((ros[id] || {}).name) === normName(name));
+      if (rid){ pid = pid || rid; headshot = headshot || ros[rid].headshot || ""; teamName = teamName || ros[rid].team || ""; }
+    }catch(e){}
+  }
   const titleEl = document.getElementById("playerDetailTitle");
   if (titleEl) titleEl.textContent = "⭐ " + String(name).toUpperCase();
   sheet.classList.remove("hidden");
@@ -4112,9 +4121,26 @@ async function openGamePreview(g){
       const vals = rowsCache.filter(r => r.market === mm.key && r.vsOppAvg != null).map(r => r.vsOppAvg).sort((a,b) => a - b);
       leagueMedByMarket[mm.key] = vals.length ? vals[Math.floor(vals.length / 2)] : 0;
     });
-    const side = (teamName) => {
+    const sameTeam = (a, b) => { const x = normName(a), y = normName(b); return !!x && !!y && (x === y || x.includes(y) || y.includes(x)); };
+    const rosterOfGame = (teamName, teamId) => {
+      const out = [], seen = new Set();
+      const push = (name, head, pos) => { const nm = String(name || "").trim(); if (!nm || seen.has(normName(nm))) return; seen.add(normName(nm)); out.push({ name: nm, head: head || "", pos: pos || "" }); };
+      try{
+        for (const rt of ((sm && sm.rosters) || [])){
+          const tm = rt.team || {};
+          if (teamId ? String(tm.id || "") !== String(teamId) : !sameTeam(tm.displayName, teamName)) continue;
+          for (const a of (rt.athletes || [])){ const ath = a.athlete || a; push(ath.displayName || ath.fullName, ((ath.headshot || {}).href) || "", ((a.position || ath.position || {}).abbreviation) || ""); }
+        }
+      }catch(e){}
+      if (!out.length){
+        const ros = rosterBySport[cur] || {};
+        for (const aid in ros){ const p = ros[aid]; if (p && (teamId ? String(p.id) === String(teamId) : sameTeam(p.team, teamName))) push(p.name, p.headshot, ""); }
+      }
+      return out;
+    };
+    const side = (teamName, teamId) => {
       const byPlayer = new Map();
-      rowsCache.filter(r => normName(r.team) === normName(teamName || "")).forEach(r => { if (!byPlayer.has(r.id)) byPlayer.set(r.id, r); });
+      rowsCache.filter(r => (teamId && String(r.teamId || "") === String(teamId)) || sameTeam(r.team, teamName)).forEach(r => { if (!byPlayer.has(r.id)) byPlayer.set(r.id, r); });
       const players = [...byPlayer.values()];
       const medsOf = (r) => r.vsMarketMedians && r.vsMarketMedians.length ? r.vsMarketMedians : (r.vsOppAvg != null ? [{ key: r.market, label: r.marketLabel, med: r.vsOppAvg }] : []);
       const isPrimary = (mm) => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary && !(mm.label || "").includes("+") && !(mm.label || "").includes("(G+A)"); };
@@ -4141,12 +4167,16 @@ async function openGamePreview(g){
       collect(isPrimary);
       if (leaders.length < 3) collect(mm => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary; });
       const top = leaders.sort((a,b) => b.ratio - a.ratio).slice(0, 5);
-      if (!top.length) return "";
       const oppName = normName(teamName) === normName(g.awayName) ? g.homeName : g.awayName;
       const oppId = normName(teamName) === normName(g.awayName) ? g.homeId : g.awayId;
+      if (!top.length){
+        const rost = rosterOfGame(teamName, teamId);
+        if (!rost.length) return "";
+        return `<div class="gp-sec-title">${esc(teamName)}</div>` + rost.slice(0, 6).map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.name)}" data-preview-opp="${esc(oppName || "")}" data-preview-oppid="${esc(oppId || "")}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.name)}</span><span class="gp-chips"><span class="gp-chip">${esc(x.pos || "Roster")}</span></span></button>`).join("");
+      }
       return `<div class="gp-sec-title">${esc(teamName)}</div>` + top.map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.row.name)}" data-preview-opp="${esc(oppName || "")}" data-preview-oppid="${esc(oppId || "")}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.row.name)}</span><span class="gp-chips"><span class="gp-chip gp-chip-best">🏆 ${esc(x.label)} ${x.med % 1 ? x.med.toFixed(1) : x.med} vs opp</span></span></button>`).join("");
     };
-    const inner2 = side(g.awayName) + side(g.homeName);
+    const inner2 = side(g.awayName, g.awayId) + side(g.homeName, g.homeId);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
   }
 
@@ -5681,7 +5711,7 @@ const needBase = 0;
       const _medForValue = _vsOppAvg != null ? _vsOppAvg : ((_vsMarketMedians0.find(mm => mm.key === m.key) || {}).med ?? null);
       const _isValue = !!(_bestBook && _medForValue != null && _bestBook.line < _medForValue);
       const _polyNextLine = null;
-      rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line: _vsOppLine != null ? _vsOppLine : line,
+      rowsCache.push({ name:player.name, team:_effTeam, teamId:String(_corr.id || player.teamId || ""), market:m.key, marketLabel:m.label, line: _vsOppLine != null ? _vsOppLine : line,
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,

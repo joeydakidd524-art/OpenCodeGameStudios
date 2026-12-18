@@ -1,8 +1,8 @@
 {
-  "build": 286,
-  "version": "2.12",
+  "build": 287,
+  "version": "2.13",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 286: tier-scaled card animations (glow, sheen, float, foil border) on every card, with player profile pictures across card views and a reduced-motion fallback.",
-  "sha256": "9e9c65130d44923518e0591513f4697b47906135605ff931a5fe7407aace954b",
-  "sig": "+EiQiP1H8rT44gubpDmVF0fRf3tU9o+NE9NvkK2mMAOX/Q61M5VSsXDm+J2nvDR0qMuRJqmVk4VBZ2Icxg0Txw=="
+  "notes": "Build 287: game previews always show players to watch - board rows are matched by team id/name and fall back to the game or team roster with photos.",
+  "sha256": "969a39ad65dd4684a60240ec0f76f649ac592e6d80b4f3440a22f8a12bf2dee4",
+  "sig": "hhcthHs4fRJj4nDHMvnTcLN/QdRDWqZMeDa4HYHb160K4XJb1hfc3seXQBEqdYQ7DwPdJcwOaMbapvC75Xh8dg=="
 }
