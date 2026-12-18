@@ -3831,14 +3831,22 @@ function queuePublish(topic, payload){
   q.push({ topic: String(topic), payload: payload, ts: Date.now() });
   savePublishQueue(q);
 }
+/* The owned relay is the default transport for everyone now: one network for
+   chat, inbox, the ranked board and 1v1 matchmaking. It can still be changed
+   per device from Ranked -> Relay; setting pb_relay_base to "" (not removing
+   it) opts back into the shared ntfy relay. The token ships publicly with the
+   payload by design - the relay's rate limits and moderation are the guard. */
+const DEFAULT_RELAY_BASE = "https://opencodegamestudios.onrender.com";
+const DEFAULT_RELAY_TOKEN = "69ed08f66280f755d5f063e7b8c3766bc404855c2480a70a";
 function relayConfig(){
-  /* Point the app at an owned relay (server/relay) without a rebuild:
-     localStorage pb_relay_base = "https://my-relay.onrender.com"
-     localStorage pb_relay_token = "the RELAY_TOKEN you deployed with"
-     Empty base keeps the current ntfy relay. */
   try{
-    return { base: (localStorage.getItem("pb_relay_base") || "").replace(/\/+$/, ""), token: localStorage.getItem("pb_relay_token") || "" };
-  }catch(e){ return { base: "", token: "" }; }
+    const storedBase = localStorage.getItem("pb_relay_base");
+    const storedToken = localStorage.getItem("pb_relay_token");
+    return {
+      base: (storedBase === null ? DEFAULT_RELAY_BASE : storedBase).replace(/\/+$/, ""),
+      token: storedToken === null ? DEFAULT_RELAY_TOKEN : storedToken
+    };
+  }catch(e){ return { base: DEFAULT_RELAY_BASE, token: DEFAULT_RELAY_TOKEN }; }
 }
 function relayWsUrl(topics){
   const c = relayConfig();
@@ -7117,10 +7125,10 @@ function renderOracleAsk(){
   const relayHTML = `<div class="oracle-card" style="margin-top:16px;padding:0">
       <button type="button" class="oracle-drop-head" data-relay-toggle="1" aria-expanded="${_relayOpen ? "true" : "false"}"><span class="hud-dot"></span><b>🔌 Relay</b><span>${relayConfig().base ? "your server" : "shared"} ${_relayOpen ? "▴" : "▾"}</span></button>
       ${_relayOpen ? `<div style="padding:0 14px 12px">
-        <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:8px">Point the app at your own relay (chat, inbox, ranked). Leave empty for the shared one.</div>
+        <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:8px">The app runs on the CONGO relay by default. Enter another server to override it, or tap below to go back to the shared ntfy relay.</div>
         <input id="relayBaseInp" class="fd-input" placeholder="https://your-relay.onrender.com" value="${esc(relayConfig().base)}" autocomplete="off">
         <input id="relayTokenInp" class="fd-input" placeholder="RELAY_TOKEN" value="${esc(relayConfig().token)}" style="margin-top:6px" autocomplete="off">
-        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="act" data-relay-save="1">Save</button><button type="button" class="pickbtn" data-relay-clear="1">Use shared relay</button></div>
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="act" data-relay-save="1">Save</button><button type="button" class="pickbtn" data-relay-clear="1">Use ntfy instead</button></div>
       </div>` : ""}
     </div>`;
   el.innerHTML = head + body + boardHTML + histHTML + relayHTML + `<div class="oracle-card oracle-drop" style="margin-top:16px">
@@ -7985,7 +7993,7 @@ try{
       return;
     }
     if (t.closest("[data-relay-clear]")){
-      try{ localStorage.removeItem("pb_relay_base"); localStorage.removeItem("pb_relay_token"); }catch(e){}
+      try{ localStorage.setItem("pb_relay_base", ""); localStorage.setItem("pb_relay_token", ""); }catch(e){}
       try{ if (_rankedWS) _rankedWS.close(); }catch(e){}
       showToast("Back on the shared relay");
       renderOracleAsk();
