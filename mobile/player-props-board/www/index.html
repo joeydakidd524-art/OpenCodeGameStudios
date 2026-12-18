@@ -6956,6 +6956,7 @@ function publishRankedBoard(){
   publishToTopic(rankedBoardTopic(), { kind: "ranked", device: deviceId(), name: myDisplayName(), streak: s.streak, best: s.best, ts: Date.now() });
 }
 let _rankedWS = null, _rankedRetry = null, _rankedAttempt = 0;
+let _relayOpen = false;
 function startRankedBoard(){
   if (_rankedWS) return;
   const topic = rankedBoardTopic();
@@ -7113,7 +7114,16 @@ function renderOracleAsk(){
 
   const histHTML = s.history.length ? `<div class="profile-sec-title" style="margin-top:16px">📜 Your ranked history</div><div class="rk-hist">${s.history.slice(0, 5).map(h => `<div class="rk-hist-row"><span>${h.result === "win" ? "🏆" : h.result === "loss" ? "💀" : "🤝"}</span><span>${esc(h.day)}</span><span>🔥 ${h.streak}</span><span class="small" style="opacity:.6">${esc(h.my.name)} ${esc(h.my.dir)} ${h.my.line} · ${esc(h.my.status)}</span></div>`).join("")}</div>` : "";
 
-  el.innerHTML = head + body + boardHTML + histHTML + `<div class="oracle-card oracle-drop" style="margin-top:16px">
+  const relayHTML = `<div class="oracle-card" style="margin-top:16px;padding:0">
+      <button type="button" class="oracle-drop-head" data-relay-toggle="1" aria-expanded="${_relayOpen ? "true" : "false"}"><span class="hud-dot"></span><b>🔌 Relay</b><span>${relayConfig().base ? "your server" : "shared"} ${_relayOpen ? "▴" : "▾"}</span></button>
+      ${_relayOpen ? `<div style="padding:0 14px 12px">
+        <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:8px">Point the app at your own relay (chat, inbox, ranked). Leave empty for the shared one.</div>
+        <input id="relayBaseInp" class="fd-input" placeholder="https://your-relay.onrender.com" value="${esc(relayConfig().base)}" autocomplete="off">
+        <input id="relayTokenInp" class="fd-input" placeholder="RELAY_TOKEN" value="${esc(relayConfig().token)}" style="margin-top:6px" autocomplete="off">
+        <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="act" data-relay-save="1">Save</button><button type="button" class="pickbtn" data-relay-clear="1">Use shared relay</button></div>
+      </div>` : ""}
+    </div>`;
+  el.innerHTML = head + body + boardHTML + histHTML + relayHTML + `<div class="oracle-card oracle-drop" style="margin-top:16px">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
       ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(sp => {
         const on = !!_injurySportOpen[sp.key];
@@ -7974,6 +7984,26 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
+    if (t.closest("[data-relay-toggle]")){ _relayOpen = !_relayOpen; renderOracleAsk(); return; }
+    if (t.closest("[data-relay-save]")){
+      const b = ((document.getElementById("relayBaseInp") || {}).value || "").trim();
+      const k = ((document.getElementById("relayTokenInp") || {}).value || "").trim();
+      try{
+        if (b) localStorage.setItem("pb_relay_base", b.replace(/\/+$/, "")); else localStorage.removeItem("pb_relay_base");
+        if (k) localStorage.setItem("pb_relay_token", k); else localStorage.removeItem("pb_relay_token");
+      }catch(e){}
+      try{ if (_rankedWS) _rankedWS.close(); }catch(e){}
+      showToast("🔌 Relay saved - reconnecting");
+      renderOracleAsk();
+      return;
+    }
+    if (t.closest("[data-relay-clear]")){
+      try{ localStorage.removeItem("pb_relay_base"); localStorage.removeItem("pb_relay_token"); }catch(e){}
+      try{ if (_rankedWS) _rankedWS.close(); }catch(e){}
+      showToast("Back on the shared relay");
+      renderOracleAsk();
+      return;
+    }
     const rp = t.closest("[data-ranked-pick]");
     if (rp){
       const s = loadRanked();
