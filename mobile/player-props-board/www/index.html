@@ -6249,7 +6249,7 @@ function renderOracle(){
     else if (_oracleSec === "sim") renderOracleSim();
     else if (_oracleSec === "vault") renderOracleVault();
     else renderOracleAsk();
-  }catch(e){}
+  }catch(e){ try{ console.warn("Oracle render failed:", (e && e.message) || e); }catch(e2){} }
 }
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
@@ -6459,6 +6459,7 @@ function renderOracleRadar(){
 }
 
 /* --- Simulation --- */
+let _simPlayer = "", _simMarket = "", _simLine = null;
 let _simBarsTimer = null;
 function stopSimBars(){ if (_simBarsTimer){ clearInterval(_simBarsTimer); _simBarsTimer = null; } }
 function simDraw(vals, line, counts, lo, span, bins, times){
