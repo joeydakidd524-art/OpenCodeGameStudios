@@ -1,0 +1,182 @@
+#!/usr/bin/env node
+'use strict';
+/**
+ * Headless CONGO web-app check - runs without opening the app.
+ *
+ *   node mobile/player-props-board/tests/web-core.test.js
+ *
+ * It reads www/index.html, extracts the real functions (brace matching, no
+ * copies), evaluates them in a sandbox with small stubs and asserts the core
+ * rules: ranked outcomes/streaks/slate, streak shields, transport backoff and
+ * dedupe, ad placement config, Pick'em Coach ranking and the Oracle agents.
+ * Exits non-zero on any failure, so CI can gate on it.
+ */
+
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const HTML = path.join(__dirname, '..', 'www', 'index.html');
+const src = fs.readFileSync(HTML, 'utf8');
+
+/** Returns the source from `marker` through the end of function `lastFn`. */
+function grabBlock(marker, lastFn) {
+  const i = src.indexOf(marker);
+  if (i < 0) throw new Error('marker not found: ' + marker);
+  if (!lastFn) return src.slice(i, src.indexOf('\n', i));
+  const f = src.indexOf(lastFn, i);
+  if (f < 0) throw new Error('function not found: ' + lastFn);
+  let j = src.indexOf('{', f), depth = 0, started = false;
+  for (; j < src.length; j++) {
+    if (src[j] === '{') { depth++; started = true; }
+    else if (src[j] === '}') { depth--; if (started && depth === 0) break; }
+  }
+  return src.slice(i, j + 1);
+}
+
+const store = {};
+const sandbox = {
+  console,
+  process,
+  Date,
+  Math,
+  JSON,
+  isFinite,
+  parseFloat,
+  parseInt,
+  Set,
+  Map,
+  Array,
+  String,
+  Number,
+  Object,
+  Promise,
+  setTimeout: () => 0,
+  clearTimeout: () => {},
+  localStorage: {
+    getItem: k => (k in store ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: k => { delete store[k]; }
+  },
+  document: { hidden: false, addEventListener() {}, getElementById() { return null; } },
+  window: { addEventListener() {} },
+  navigator: {},
+  WebSocket: class { addEventListener() {} close() {} },
+  cur: 'nba',
+  rowsCache: [],
+  gamesCache: [],
+  SPORTS: { nba: { label: 'NBA', path: 'basketball/nba', markets: [
+    { key: 'PTS', label: 'Points', get: s => (s || {}).PTS },
+    { key: 'REB', label: 'Rebounds', get: s => (s || {}).REB },
+    { key: 'AST', label: 'Assists', get: s => (s || {}).AST } ] } },
+  NTFY_WS: 'wss://ntfy.example',
+  esc: s => String(s == null ? '' : s),
+  normName: s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(),
+  fmtMed: v => String(v),
+  deviceId: () => 'dev-me',
+  myDisplayName: () => 'Joel',
+  congoHaptic: () => {},
+  publishToTopic: () => {},
+  relayWsUrl: () => '',
+  relayConfig: () => ({ base: '', token: '' }),
+  renderOracleAsk: () => {},
+  showToast: () => {},
+  adsBridge: () => null
+};
+sandbox.globalThis = sandbox;
+vm.createContext(sandbox);
+
+const BLOCKS = [
+  ['agents', () => grabBlock('const ORACLE_AGENTS = [', 'function oracleSystemPrompt')],
+  ['ads', () => grabBlock('const AD_UNITS = {', 'function adIsTest')],
+  ['transport', () => grabBlock('const _seenEnv = new Map();', 'function queuePublish')],
+  ['ranked', () => grabBlock('const RANKED_KEY = "pb_ranked_v1";', 'function renderOracleAsk')],
+  ['shields', () => grabBlock('const STREAK_SHIELD_KEY', 'function oracleTrust')],
+  ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')]
+];
+
+for (const [name, fn] of BLOCKS) {
+  try { vm.runInContext(fn(), sandbox); }
+  catch (e) { console.error('FAIL could not load block', name, '-', e.message); process.exit(1); }
+}
+
+vm.runInContext(`
+let fails = 0;
+const check = (name, cond) => { console.log((cond ? 'PASS' : 'FAIL'), name); if (!cond) fails++; };
+
+/* --- ranked rules --- */
+check('win: hit vs miss', rankedOutcome('hit', 'miss') === 'win');
+check('loss: miss vs hit', rankedOutcome('miss', 'hit') === 'loss');
+check('draws: both, draws: void', rankedOutcome('hit', 'hit') === 'draw' && rankedOutcome('miss', 'miss') === 'draw' && rankedOutcome('void', 'hit') === 'draw');
+const st = { streak: 0, best: 0 };
+rankedApply(st, 'win'); rankedApply(st, 'win'); rankedApply(st, 'draw');
+check('streak builds, draw keeps', st.streak === 2 && st.best === 2);
+rankedApply(st, 'loss');
+check('loss is sudden death', st.streak === 0 && st.best === 2);
+
+/* --- board ordering --- */
+const board = {};
+mergeRankedEntry(board, { device: 'a', name: 'A', streak: 5, best: 5, ts: 200 });
+mergeRankedEntry(board, { device: 'b', name: 'B', streak: 5, best: 7, ts: 300 });
+mergeRankedEntry(board, { device: 'c', name: 'C', streak: 5, best: 5, ts: 100 });
+check('board tie-breakers', rankedBoardTop(board).map(x => x.device).join(',') === 'b,c,a');
+check('stale board entry ignored', mergeRankedEntry(board, { device: 'a', streak: 0, ts: 50 }) === false);
+
+/* --- slate: upcoming games only, one prop per player --- */
+const soon = new Date(Date.now() + 86400000).toISOString();
+const past = new Date(Date.now() - 86400000).toISOString();
+const rows = [
+  { name: 'A', market: 'PTS', marketLabel: 'Points', vsOppAvg: 20, vsOppN: 2, nextGame: { opp: 'X', date: soon } },
+  { name: 'A', market: 'REB', marketLabel: 'Rebounds', vsOppAvg: 9, vsOppN: 9, nextGame: { opp: 'X', date: soon } },
+  { name: 'B', market: 'PTS', marketLabel: 'Points', vsOppAvg: 15, vsOppN: 5, nextGame: { opp: 'Y', date: soon } },
+  { name: 'C', market: 'PTS', marketLabel: 'Points', vsOppAvg: 30, vsOppN: 12 },
+  { name: 'D', market: 'PTS', marketLabel: 'Points', vsOppAvg: 30, vsOppN: 12, nextGame: { opp: 'Z', date: past } }
+];
+const slate = buildRankedSlate(rows, 4);
+check('slate: no player twice', new Set(slate.map(p => p.name)).size === slate.length);
+check('slate: only upcoming games', !slate.some(p => p.name === 'C' || p.name === 'D'));
+check('slate: one prop per player, best sample', slate[0].name === 'A' && slate[0].market === 'REB');
+check('slate: carries the stat mapping', slate.every(p => p.stat || p.parts));
+check('slate: stale when duplicated', rankedSlateStale([{ name: 'A', gameDate: soon }, { name: 'A', gameDate: soon }]) === true);
+check('slate: stale when past', rankedSlateStale([{ name: 'A', gameDate: past }]) === true);
+check('slate: fresh when unique + upcoming', rankedSlateStale([{ name: 'A', gameDate: soon }, { name: 'B', gameDate: soon }]) === false);
+
+/* --- shields --- */
+saveStreakShields([{ ts: Date.now() - 1000 }]);
+check('shield stored', loadStreakShields().length === 1);
+saveStreakShields([]);
+
+/* --- transport --- */
+const d0 = backoffDelay(0), d5 = backoffDelay(5), d20 = backoffDelay(20);
+check('backoff grows', d5 > d0);
+check('backoff capped', d20 <= 60000);
+check('envelope dedupe', envSeen({ id: 'e1' }) === false && envSeen({ id: 'e1' }) === true);
+check('priority: trades high, chat normal', priorityFor({ kind: 'trade' }) === 'high' && priorityFor({ kind: 'msg' }) === '');
+queuePublish('topic', { kind: 'msg', id: 'm1' });
+check('offline queue stores', loadPublishQueue().length === 1);
+savePublishQueue([]);
+
+/* --- ad placements --- */
+check('placements: real units by default', adConfig().banner.includes('ca-app-pub-') && adConfig().minGapMs === 180000);
+localStorage.setItem('pb_ad_config', JSON.stringify({ minGapMs: 300000 }));
+check('placements: field override', adConfig().minGapMs === 300000);
+localStorage.removeItem('pb_ad_config');
+
+/* --- pickem coach --- */
+const picks = pickemCandidates([
+  { name: 'A', market: 'PTS', vsOppAvg: 20, l5avg: 26 },
+  { name: 'B', market: 'PTS', vsOppAvg: 10, l5avg: 8 },
+  { name: 'C', market: 'AST', vsOppAvg: 5, l5avg: 7 }
+], 3);
+check('pickem: positive edges, best first', picks.map(p => p.name).join(',') === 'C,A');
+
+/* --- oracle agents --- */
+check('agents: no lens by default', oracleAgentId() === '');
+saveOracleAgent('statcheck');
+check('agents: lens changes the prompt', oracleSystemPrompt().includes('Stat-Check mode'));
+saveOracleAgent('nonsense');
+check('agents: unknown lens cleared', oracleAgentId() === '');
+
+console.log(fails ? 'FAILED ' + fails : 'ALL WEB CORE CHECKS PASSED');
+process.exit(fails ? 1 : 0);
+`, sandbox, { filename: 'web-core-assertions.js' });
