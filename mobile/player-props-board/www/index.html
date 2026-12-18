@@ -6687,26 +6687,9 @@ function renderOracleAsk(){
   if (!el) return;
   const typed = ((document.getElementById("oracleQ") || {}).value) || "";
   const calls = loadOracleCalls().slice(0, 8);
-  const reads = coachReads();
-  const top = reads[0] || null;
-  const coachHTML = top
-    ? `<div class="coach-card analyst-desk">
-        <div class="coach-kicker">🎙️ Analyst desk</div>
-        <div class="coach-head">${top.r.headshot ? `<img class="coach-face" src="${esc(top.r.headshot)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="coach-face coach-initials">${esc(String(top.r.name || "P").charAt(0))}</span>`}
-          <div style="flex:1;min-width:0"><div class="coach-name">${esc(top.r.name)}</div><div class="coach-team">${esc(top.r.team || "")}${top.r.marketLabel ? " · " + esc(top.r.marketLabel) : ""}</div></div>
-          <span class="coach-verdict ${top.verdict.cls}">${top.verdict.label}</span></div>
-        <div class="ad-list">${analystDeskHTML(top.r.name, top.r.team)}</div>
-        <div class="ad-congo"><b>CONGO read</b> ${esc(coachWhy(top.verdict, top.edge))}</div>
-        <div class="coach-notes">${coachRemarks(top.r).slice(0, 3).map(n => `<div class="coach-note">▸ ${esc(n)}</div>`).join("")}</div>
-        <div class="reading-acts"><button type="button" class="pickbtn" data-reading-open="${esc(top.r.name)}">Open player</button><button type="button" class="pickbtn" data-reading-sim="${esc(top.r.name)}">🎲 Sim</button></div>
-      </div>`
-    : `<div class="small" style="opacity:.75">Load a board and the analyst desk appears here.</div>`;
-  const edgeRows = reads.slice(1).map((x, i) => `<button type="button" class="coach-row" data-reading-open="${esc(x.r.name)}">
-      <span class="coach-row-rank">#${i + 2}</span>
-      <span class="coach-row-name">${esc(x.r.name)}</span>
-      <span class="coach-row-edge">${x.edge != null ? (x.edge >= 0 ? "+" : "") + fmtMed(x.edge) : ""}</span>
-      <span class="coach-verdict ${x.verdict.cls}">${x.verdict.label}</span>
-    </button>`).join("");
+  const injSports = injurySportsReport();
+  const injTotal = injSports.reduce((n, s) => n + s.list.length, 0);
+  if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
   const rev = loadReview();
   const revItems = (rev.pending && rev.pending.items) || [];
   const reviewHTML = (revItems.length ? `<div class="review-card">
@@ -6714,11 +6697,16 @@ function renderOracleAsk(){
       ${revItems.map(x => `<div class="review-item">▸ ${esc(x.label)}</div>`).join("")}
       <div class="review-acts"><button type="button" class="act" data-review-approve="1">Approve update</button><button type="button" class="pickbtn" data-review-later="1">Later</button></div>
     </div>` : "");
+  const learned = (() => {
+    const chips = [...new Set(oracleLearnedTop("queries", 3).concat(oracleLearnedTop("players", 3)))];
+    return `<div class="oracle-learned"><span class="oracle-learned-label">🧠 Learned</span>${chips.length ? chips.map(sx => `<button type="button" class="oracle-chip learned" data-oracle-suggest="${esc(sx)}">${esc(sx)}</button>`).join("") : `<span class="small" style="opacity:.6">ask about players and teams and they show up here</span>`}<button type="button" class="oracle-learn-clear" data-oracle-learn-clear="1" aria-label="Clear what the Oracle learned">✕</button></div>`;
+  })();
+  const saved = loadOracleSaved();
   el.innerHTML = `${reviewHTML}<div class="profile-sec-title" style="margin-top:14px">🗣️ Ask the Oracle</div>
     <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… a player, a market, or who wins tonight" maxlength="120" autocomplete="off"><button type="button" id="oracleMic" class="pickbtn oracle-mic" aria-label="Speak your question">🎤</button><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
-    <div class="oracle-suggest">${["who wins tonight","hot injuries","best rebounds","compare Morant and Haliburton","my cards"].map(s => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-    ${(() => { const lq = oracleLearnedTop("queries", 3), lp = oracleLearnedTop("players", 3); const chips = [...new Set(lq.concat(lp))]; return `<div class="oracle-learned"><span class="oracle-learned-label">🧠 Learned</span>${chips.length ? chips.map(s => `<button type="button" class="oracle-chip learned" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("") : `<span class="small" style="opacity:.6">ask about players and teams and they show up here</span>`}<button type="button" class="oracle-learn-clear" data-oracle-learn-clear="1" aria-label="Clear what the Oracle learned">✕</button></div>`; })()}
-    ${loadOracleSaved().length ? `<div class="oracle-saved"><span class="oracle-saved-label">📌 Saved</span>${loadOracleSaved().map((x, i) => `<span class="oracle-saved-chip"><button type="button" data-oracle-saved-show="${i}">${esc(x.q)}</button><button type="button" class="oracle-saved-x" data-oracle-saved-del="${i}" aria-label="Remove">✕</button></span>`).join("")}</div>` : ""}
+    <div class="oracle-suggest">${["who wins tonight","hot injuries","best rebounds","compare Morant and Haliburton","my cards"].map(sx => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(sx)}">${esc(sx)}</button>`).join("")}</div>
+    ${learned}
+    ${saved.length ? `<div class="oracle-saved"><span class="oracle-saved-label">📌 Saved</span>${saved.map((x, i) => `<span class="oracle-saved-chip"><button type="button" data-oracle-saved-show="${i}">${esc(x.q)}</button><button type="button" class="oracle-saved-x" data-oracle-saved-del="${i}" aria-label="Remove">✕</button></span>`).join("")}</div>` : ""}
     <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0">${esc(x.q)}</b><button type="button" class="oracle-save-btn" data-oracle-save="1">📌 Save</button></div>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
     <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>
@@ -6735,6 +6723,7 @@ function renderOracleAsk(){
   const q = document.getElementById("oracleQ");
   if (q){ if (typed) q.value = typed; try{ q.focus(); }catch(e){} }
 }
+
 async function oracleAskNow(){
   const inp = document.getElementById("oracleQ");
   const q = inp ? inp.value.trim() : "";
@@ -6974,6 +6963,20 @@ function renderOracleVault(){
     <div class="small" style="margin-top:4px;opacity:.75;line-height:1.45">Pinned cards appear on your profile and when others open your card in chat.</div>`;
 }
 
+const SEASON_WORLDS = {
+  winter: { label: "Frost", icon: "❄️", color: "#7dd3fc" },
+  christmas: { label: "Yuletide", icon: "🎄", color: "#f87171" },
+  newyear: { label: "Midnight", icon: "🎆", color: "#fbbf24" },
+  valentine: { label: "Sweetheart", icon: "💘", color: "#fb7185" },
+  stpatricks: { label: "Clover", icon: "☘️", color: "#4ade80" },
+  easter: { label: "Spring Egg", icon: "🐣", color: "#c4b5fd" },
+  spring: { label: "Bloom", icon: "🌸", color: "#86efac" },
+  summer: { label: "Sunburst", icon: "☀️", color: "#fcd34d" },
+  july4: { label: "Liberty", icon: "🎇", color: "#60a5fa" },
+  fall: { label: "Harvest", icon: "🍂", color: "#fb923c" },
+  halloween: { label: "Haunted", icon: "🎃", color: "#f97316" },
+  thanksgiving: { label: "Feast", icon: "🦃", color: "#f59e0b" }
+};
 function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
 function loadPacks(){
