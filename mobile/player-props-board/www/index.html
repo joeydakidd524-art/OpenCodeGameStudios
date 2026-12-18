@@ -1105,7 +1105,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #cardsSheet{position:fixed;inset:0;z-index:1650;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px)}
   #cardsSheet.hidden{display:none}
   .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
-  .cards-grid > *, .vault-card-wrap, .pack-flip{content-visibility:auto;contain-intrinsic-size:auto 230px}
+  .vault-card-wrap, .pack-flip{content-visibility:auto;contain-intrinsic-size:auto 230px}
   .mcard{contain:layout paint style}
   .mcard{position:relative;border-radius:14px;padding:10px;background:linear-gradient(160deg,#111a2e,#0a0f1c);border:1px solid var(--line2);overflow:hidden}
   .mcard.sty-gold,.mcard.sty-holo,.mcard.sty-fire,.mcard.sty-ice,.mcard.sty-diamond{
@@ -1269,6 +1269,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-chip:active{background:rgba(34,211,238,.18)}
   .oracle-mic{flex:0 0 auto;padding:0 12px}
+  .review-card{border-radius:16px;padding:12px;margin-top:12px;background:linear-gradient(165deg,rgba(251,191,36,.08),rgba(10,16,32,.85));border:1px solid rgba(251,191,36,.35)}
+  .review-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
+  .review-head span{margin-left:auto;font-size:10px;font-weight:800;color:#fde68a;opacity:.85}
+  .review-item{font-size:11.5px;line-height:1.5;margin-top:5px;color:#e8eefc}
+  .review-acts{display:flex;gap:7px;margin-top:10px}
+  .review-acts .act,.review-acts .pickbtn{flex:1;min-height:34px;font-size:11.5px;padding:0 10px}
   .oracle-learned{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
   .oracle-learned-label{font-size:10px;font-weight:900;opacity:.6;letter-spacing:.05em}
   .oracle-chip.learned{border-color:rgba(167,139,250,.45);background:rgba(167,139,250,.10);color:#ddd6fe}
@@ -6370,6 +6376,62 @@ function oracleLearnedTop(kind, n){
   const b = loadOracleLearn()[kind] || {};
   return Object.keys(b).sort((a, c) => (b[c].n - b[a].n) || (b[c].ts - b[a].ts)).slice(0, n || 5);
 }
+/* ---------- 5-day self review: accumulate, propose, wait for approval ---------- */
+const REVIEW_KEY = "pb_review_v1";
+const REVIEW_EVERY_MS = 5 * 86400000;
+function loadReview(){ try{ const d = JSON.parse(localStorage.getItem(REVIEW_KEY) || "null"); return (d && typeof d === "object") ? d : { lastTs: 0, pending: null }; }catch(e){ return { lastTs: 0, pending: null }; } }
+function saveReview(d){ try{ localStorage.setItem(REVIEW_KEY, JSON.stringify(d)); }catch(e){} }
+function reviewCandidates(){
+  const items = [];
+  try{
+    const oldCalls = loadOracleCalls().filter(c => Date.now() - (c.ts || 0) > 30 * 86400000).length;
+    if (oldCalls) items.push({ id: "prune-calls", label: "Archive " + oldCalls + " Oracle call" + (oldCalls > 1 ? "s" : "") + " older than 30 days" });
+    const learn = loadOracleLearn();
+    let extra = 0;
+    Object.keys(learn).forEach(k => { const b = learn[k] || {}; const ks = Object.keys(b); if (ks.length > 20) extra += ks.length - 20; });
+    if (extra) items.push({ id: "trim-learn", label: "Forget " + extra + " rarely used thing" + (extra > 1 ? "s" : "") + " the Oracle learned" });
+    const saved = loadOracleSaved();
+    if (saved.length > 3) items.push({ id: "trim-saved", label: "Keep the 3 newest saved searches (" + (saved.length - 3) + " old ones removed)" });
+    const bad = loadCards().filter(c => !cardSealOk(c)).length;
+    if (bad) items.push({ id: "rescan-cards", label: bad + " card" + (bad > 1 ? "s" : "") + " failed the integrity seal - re-seal after review" });
+    const dead = (loadPacks().pending || []).filter(p => pendingExpired(p)).length;
+    if (dead) items.push({ id: "prune-pending", label: "Remove " + dead + " expired pending mint" + (dead > 1 ? "s" : "") });
+  }catch(e){}
+  return items;
+}
+function applyReview(ids){
+  const set = new Set(ids || []);
+  try{
+    if (set.has("prune-calls")) saveOracleCalls(loadOracleCalls().filter(c => Date.now() - (c.ts || 0) < 30 * 86400000));
+    if (set.has("trim-learn")){ const d = loadOracleLearn(); Object.keys(d).forEach(k => { const b = d[k] || {}; const ks = Object.keys(b).sort((a, c) => b[c].n - b[a].n); ks.slice(20).forEach(x => delete b[x]); }); saveOracleLearn(d); }
+    if (set.has("trim-saved")) saveOracleSaved(loadOracleSaved().slice(0, 3));
+    if (set.has("rescan-cards")) saveCards(loadCards());
+    if (set.has("prune-pending")) savePending((loadPacks().pending || []).filter(p => !pendingExpired(p)));
+  }catch(e){}
+}
+function maybePlanReview(){
+  const st = loadReview();
+  if (st.pending) return st;
+  if (Date.now() - (st.lastTs || 0) < REVIEW_EVERY_MS) return st;
+  const items = reviewCandidates();
+  st.pending = { ts: Date.now(), items: items.map(x => ({ id: x.id, label: x.label })) };
+  saveReview(st);
+  return st;
+}
+function approveReview(){
+  const st = loadReview();
+  applyReview(((st.pending || {}).items || []).map(x => x.id));
+  st.pending = null; st.lastTs = Date.now();
+  saveReview(st);
+  showToast("✅ Review applied");
+  try{ renderOracleAsk(); }catch(e){}
+}
+function dismissReview(){
+  const st = loadReview();
+  st.pending = null; st.lastTs = Date.now();
+  saveReview(st);
+  try{ renderOracleAsk(); }catch(e){}
+}
 function loadOracleSaved(){ try{ const a = JSON.parse(localStorage.getItem("pb_oracle_saved_v1") || "[]"); return Array.isArray(a) ? a.filter(x => x && x.q).slice(0, 6) : []; }catch(e){ return []; } }
 function saveOracleSaved(a){ try{ lsSetWithEviction("pb_oracle_saved_v1", JSON.stringify((a || []).slice(0, 6))); }catch(e){} }
 function saveCurrentAnswer(){
@@ -6389,7 +6451,7 @@ function removeSavedAnswer(i){
   renderOracleAsk();
 }
 let _injuryOpen = false, _injurySportOpen = null;
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} renderOracle(); }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} renderOracle(); }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
@@ -6639,7 +6701,14 @@ function renderOracleAsk(){
       <span class="coach-row-edge">${x.edge != null ? (x.edge >= 0 ? "+" : "") + fmtMed(x.edge) : ""}</span>
       <span class="coach-verdict ${x.verdict.cls}">${x.verdict.label}</span>
     </button>`).join("");
-  el.innerHTML = `<div class="profile-sec-title" style="margin-top:14px">🗣️ Ask the Oracle</div>
+  const rev = loadReview();
+  const revItems = (rev.pending && rev.pending.items) || [];
+  const reviewHTML = (revItems.length ? `<div class="review-card">
+      <div class="review-head">🔁 5-day review <span>${revItems.length} update${revItems.length > 1 ? "s" : ""} ready</span></div>
+      ${revItems.map(x => `<div class="review-item">▸ ${esc(x.label)}</div>`).join("")}
+      <div class="review-acts"><button type="button" class="act" data-review-approve="1">Approve update</button><button type="button" class="pickbtn" data-review-later="1">Later</button></div>
+    </div>` : "");
+  el.innerHTML = `${reviewHTML}<div class="profile-sec-title" style="margin-top:14px">🗣️ Ask the Oracle</div>
     <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… a player, a market, or who wins tonight" maxlength="120" autocomplete="off"><button type="button" id="oracleMic" class="pickbtn oracle-mic" aria-label="Speak your question">🎤</button><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
     <div class="oracle-suggest">${["who wins tonight","hot injuries","best rebounds","compare Morant and Haliburton","my cards"].map(s => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("")}</div>
     ${(() => { const lq = oracleLearnedTop("queries", 3), lp = oracleLearnedTop("players", 3); const chips = [...new Set(lq.concat(lp))]; return `<div class="oracle-learned"><span class="oracle-learned-label">🧠 Learned</span>${chips.length ? chips.map(s => `<button type="button" class="oracle-chip learned" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("") : `<span class="small" style="opacity:.6">ask about players and teams and they show up here</span>`}<button type="button" class="oracle-learn-clear" data-oracle-learn-clear="1" aria-label="Clear what the Oracle learned">✕</button></div>`; })()}
@@ -7383,6 +7452,8 @@ try{
     if (t.closest("#oracleSend")){ oracleAskNow(); return; }
     if (t.closest("[data-oracle-save]")){ saveCurrentAnswer(); return; }
     if (t.closest("[data-oracle-learn-clear]")){ saveOracleLearn({}); renderOracleAsk(); showToast("🧠 Oracle memory cleared"); return; }
+    if (t.closest("[data-review-approve]")){ approveReview(); return; }
+    if (t.closest("[data-review-later]")){ dismissReview(); return; }
     const sd = t.closest("[data-oracle-saved-del]"); if (sd){ removeSavedAnswer(Number(sd.dataset.oracleSavedDel)); return; }
     const ss = t.closest("[data-oracle-saved-show]");
     if (ss){ const sv = loadOracleSaved()[Number(ss.dataset.oracleSavedShow)]; if (sv){ _oracleLog.length = 0; _oracleLog.push({ q: sv.q, a: sv.a || [] }); renderOracleAsk(); } return; }
