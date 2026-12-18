@@ -178,6 +178,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <meta name="theme-color" content="#04050d">
 <meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>CONGO — Vs Opponent Median Board</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#04050d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CONGO">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
     --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
@@ -1033,7 +1040,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .om-final{opacity:.7}
   .om-join{padding:0 14px;flex:0 0 auto}
   #gameTicker{max-height:44vh;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
-  .tk-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:2;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(8,14,26,.96));border:1px solid rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px;font-weight:800}
+  .tk-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:linear-gradient(160deg,#0e1a2e,#0a1120);border:1px solid rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35)}
   .tk-score-team b{color:#a5f3fc;font-size:13px}
   .tk-score-at{opacity:.6}
   .tk-score-state{font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:.03em}
@@ -3037,6 +3044,34 @@ async function loadOddsmaker(force){
 function tickerMarkets(cfg){
   return (cfg.markets || []).filter(m => !m.binary && m.get && !/[+]/.test(m.label || "")).slice(0, 4);
 }
+function boardMedianMap(cfg){
+  /* Fallback medians straight from the Stats board, matched by player name,
+     so live rooms can mint for any sport even without team ids or meetings. */
+  const map = {};
+  try{
+    for (const r of rowsCache){
+      if (!r || !r.market || !Array.isArray(r.values)) continue;
+      const vals = r.values.map(Number).filter(v => isFinite(v));
+      if (vals.length < 3) continue;
+      const k = normName(r.name);
+      const rec = map[k] = map[k] || { name: r.name, head: r.headshot || "", markets: {} };
+      if (!rec.head && r.headshot) rec.head = r.headshot;
+      rec.markets[r.market] = medianOf(vals);
+    }
+  }catch(e){}
+  return map;
+}
+function headshotForName(name){
+  try{
+    const k = normName(name || "");
+    if (!k) return "";
+    const r = rowsCache.find(x => normName(x.name) === k && x.headshot);
+    if (r) return r.headshot;
+    const ros = rosterBySport[cur] || {};
+    for (const pid in ros){ if (ros[pid] && normName(ros[pid].name) === k && ros[pid].headshot) return ros[pid].headshot; }
+  }catch(e){}
+  return "";
+}
 async function ensurePairHistory(sportKey, teamAId, teamBId){
   const cfg = SPORTS[sportKey];
   if (!cfg || !cfg.path) return null;
@@ -3338,9 +3373,10 @@ async function pollGameTicker(){
        independent of new-event detection, so a late join still completes them. */
     try{ checkPendingMints(g, players); }catch(e){}
     const hist = (g.hist && g.hist.byPlayer) || {};
+    const boardMap = boardMedianMap(cfg);
     const fresh = [];
     for (const pl of players){
-      const hr = hist[pl.id] || _tickerMedians[pl.id];
+      const hr = hist[pl.id] || _tickerMedians[pl.id] || boardMap[normName(pl.name)];
       if (!hr) continue;
       for (const mk of tickerMarkets(cfg)){
         const vals = hr.markets[mk.key];
@@ -3359,10 +3395,12 @@ async function pollGameTicker(){
         seen.name = pl.name; seen.mlabel = mk.label; seen.cur = cur; seen.med = med;
         const mx = Math.max(...vals);
         const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
-        const mintOf = kind => ({ pid: pl.id, name: pl.name, head: pl.headshot || "", market: mk.key, marketLabel: mk.label, med, cur, kind });
-        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; congoHaptic([12, 50, 12]); congoBeep(780, 0.12); fresh.push({ w: 1, mint: mintOf("cross"), html: `🔥 <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, mint: mintOf("double"), html: `💥 <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, mint: mintOf("high"), html: `🏆 <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
+        const faceUrl = pl.headshot || hr.head || headshotForName(pl.name);
+        const mintOf = kind => ({ pid: pl.id, name: pl.name, head: faceUrl, market: mk.key, marketLabel: mk.label, med, cur, kind });
+        const face = (fb) => faceUrl ? `<img class="tk-face" src="${esc(faceUrl)}" loading="lazy" onerror="this.remove()">` : fb;
+        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; congoHaptic([12, 50, 12]); congoBeep(780, 0.12); fresh.push({ w: 1, mint: mintOf("cross"), html: `${face("🔥")} <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, mint: mintOf("double"), html: `${face("💥")} <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
+        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, mint: mintOf("high"), html: `${face("🏆")} <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
         if (cur > seen.v) seen.v = cur;
       }
     }
@@ -4025,7 +4063,7 @@ function mintMomentCard(g, m){
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
   const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head, market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), witnesses: roomWitnesses(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head || headshotForName(m.name), market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), witnesses: roomWitnesses(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
   cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
@@ -4193,7 +4231,8 @@ function claimRowHTML(c){
   if (c.claimed) tail = `<span style="color:#34f5c5;font-weight:800">✅ Claimed</span>`;
   else if (c.expired) tail = `<span style="opacity:.5">⌛ Missed</span>`;
   else tail = `<button type="button" class="pickbtn claimbtn" data-claim="${c.uk}">Claim <span id="claimSec-${c.uk}">${Math.max(0, Math.ceil((c.expires - Date.now()) / 1000))}</span>s</button>`;
-  return `<div class="tk-line tk-claim">🎴 <b style="color:${R.color}">${R.icon} ${R.label}</b> · ${esc(c.label)} ${tail}</div>`;
+  const head = (c.data && c.data.head) || "";
+  return `<div class="tk-line tk-claim">${head ? `<img class="tk-face" src="${esc(head)}" loading="lazy" onerror="this.remove()">` : "🎴"} <b style="color:${R.color}">${R.icon} ${R.label}</b> · ${esc(c.label)} ${tail}</div>`;
 }
 function clearClaims(){
   _claims.length = 0;
@@ -10978,6 +11017,11 @@ try{ (function(){
 })(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ startInbox(); }catch(_e){ try{ console.warn("CONGO inbox:", _e && _e.message); }catch(_e2){} }
+try{
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
+    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+  }
+}catch(_e){}
 /* Startup kick-off: the rewrite swallowed these three standalone statements. */
 try{ buildTabs(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ fillMarkets(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
