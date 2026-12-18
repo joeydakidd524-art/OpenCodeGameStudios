@@ -1,0 +1,17 @@
+{
+  "name": "congo-relay",
+  "version": "0.1.0",
+  "private": true,
+  "description": "WebSocket message relay for CONGO: fan-out, offline queue, moderation, delivery receipts.",
+  "main": "server.js",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test core.test.js"
+  },
+  "dependencies": {
+    "ioredis": "^5.4.1",
+    "pg": "^8.13.1",
+    "ws": "^8.18.0"
+  }
+}

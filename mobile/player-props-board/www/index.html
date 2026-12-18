@@ -3776,9 +3776,54 @@ function tradeRoom(){ return chatKeyNow || (cur + "|ROOM"); }
 function inboxTopicFor(dev){
   return "congo-inbox-" + String(dev || "x").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-v1";
 }
-function publishToTopic(topic, payload){
-  try{ fetch(`${NTFY_BASE}/${topic}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
+const _seenEnv = new Map();
+function envSeen(env){
+  /* Transport-level idempotency: the relay can redeliver a message after a
+     reconnect or while a poll runs alongside the socket. */
+  const id = String((env && env.id) || "");
+  if (!id) return false;
+  if (_seenEnv.has(id)) return true;
+  _seenEnv.set(id, Date.now());
+  if (_seenEnv.size > 600){ [..._seenEnv.keys()].slice(0, 200).forEach(k => _seenEnv.delete(k)); }
+  return false;
 }
+function backoffDelay(attempt, base, cap){
+  /* Exponential backoff with jitter: 1s, 2s, 4s ... capped, +/- 25%. */
+  const b = base || 1000, c = cap || 60000;
+  const raw = Math.min(c, b * Math.pow(2, Math.max(0, attempt | 0)));
+  return Math.min(c, Math.round(raw * (0.75 + Math.random() * 0.5)));
+}
+const PUBLISH_QUEUE_KEY = "pb_publish_queue_v1";
+function priorityFor(payload){
+  const k = payload && payload.kind;
+  return (k === "trade" || k === "cardshare" || k === "ack") ? "high" : "";
+}
+function loadPublishQueue(){ try{ const a = JSON.parse(localStorage.getItem(PUBLISH_QUEUE_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => x && x.topic) : []; }catch(e){ return []; } }
+function savePublishQueue(a){ try{ localStorage.setItem(PUBLISH_QUEUE_KEY, JSON.stringify((a || []).slice(-50))); }catch(e){} }
+function queuePublish(topic, payload){
+  const q = loadPublishQueue();
+  q.push({ topic: String(topic), payload: payload, ts: Date.now() });
+  savePublishQueue(q);
+}
+function publishFetch(topic, payload){
+  const pri = priorityFor(payload);
+  return fetch(`${NTFY_BASE}/${topic}`, { method: "POST", body: JSON.stringify(payload), headers: pri ? { Priority: pri } : {} });
+}
+function publishToTopic(topic, payload){
+  try{ publishFetch(topic, payload).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); }).catch(() => queuePublish(topic, payload)); }
+  catch(e){ queuePublish(topic, payload); }
+}
+async function flushPublishQueue(){
+  const q = loadPublishQueue();
+  if (!q.length) return;
+  const keep = [];
+  for (const it of q){
+    try{ const r = await publishFetch(it.topic, it.payload); if (!r.ok) keep.push(it); }
+    catch(e){ keep.push(it); }
+  }
+  savePublishQueue(keep);
+}
+try{ window.addEventListener("online", () => { flushPublishQueue(); }); }catch(e){}
 function publishTrade(action, extra){
   const payload = Object.assign({ kind: "trade", action: action, fromDevice: deviceId(), fromName: myDisplayName(), ts: Date.now() }, extra || {});
   publishToTopic(payload.toDevice ? inboxTopicFor(payload.toDevice) : chatTopic(tradeRoom()), payload);
@@ -3787,7 +3832,7 @@ function publishCardShare(action, extra){
   const payload = Object.assign({ kind: "cardshare", action: action, fromDevice: deviceId(), fromName: myDisplayName(), ts: Date.now() }, extra || {});
   publishToTopic(payload.toDevice ? inboxTopicFor(payload.toDevice) : chatTopic(tradeRoom()), payload);
 }
-let _inboxWS = null, _inboxPollTimer = null, _inboxRetry = null;
+let _inboxWS = null, _inboxPollTimer = null, _inboxRetry = null, _inboxAttempt = 0;
 function applyInboxPayload(p){
   if (!p || typeof p !== "object") return;
   if (p.kind === "trade" && p.toDevice) applyTradeEvent(p);
@@ -3803,7 +3848,7 @@ function startInboxPoll(topic){
         const txt = await r.text();
         txt.split("\n").forEach(line => {
           if (!line.trim()) return;
-          try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyInboxPayload(JSON.parse(env.message)); }catch(e){}
+          try{ const env = JSON.parse(line); if (env.event === "message" && env.message && !envSeen(env)) applyInboxPayload(JSON.parse(env.message)); }catch(e){}
         });
       }
     }catch(e){}
@@ -3818,14 +3863,16 @@ function startInbox(){
   try{ ws = new WebSocket(`${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
   if (!ws){ startInboxPoll(topic); return; }
   _inboxWS = ws;
+  ws.addEventListener("open", () => { _inboxAttempt = 0; });
   ws.addEventListener("message", (ev) => {
-    try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyInboxPayload(JSON.parse(env.message)); }catch(e){}
+    try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message && !envSeen(env)) applyInboxPayload(JSON.parse(env.message)); }catch(e){}
   });
   ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
   ws.addEventListener("close", () => {
     if (_inboxWS === ws) _inboxWS = null;
     clearTimeout(_inboxRetry);
-    _inboxRetry = setTimeout(() => { try{ if (document.hidden) startInboxPoll(topic); else startInbox(); }catch(e){} }, 12000);
+    const wait = backoffDelay(_inboxAttempt++, 1000, 60000);
+    _inboxRetry = setTimeout(() => { try{ if (document.hidden) startInboxPoll(topic); else startInbox(); }catch(e){} }, wait);
   });
 }
 document.addEventListener("visibilitychange", () => { try{ if (!document.hidden && !_inboxWS && !_inboxPollTimer) startInbox(); }catch(e){} });
@@ -7739,9 +7786,9 @@ function isBlockedText(s){
 }
 function chatTopic(key){ return "congo-" + String(key || "room").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") + "-v1"; }
 async function publishChatMsg(key, payload){
-  try{ await fetch(`${NTFY_BASE}/${chatTopic(key)}`, { method: "POST", body: JSON.stringify(payload) }); }catch(e){}
+  publishToTopic(chatTopic(key), payload);
 }
-let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null;
+let _chatWS = null, _chatPollTimer = null, _chatRoomNow = null, _chatRetry = null, _chatAttempt = 0;
 let _chatRenderQueued = false;
 let _chatSaveTimer = null;
 function queueChatRender(){
@@ -8251,7 +8298,7 @@ function startChatPoll(key){
         for (let li = 0; li < maxLines; li++){
           const line = pollLines[li];
           if (!line.trim()) continue;
-          try{ const env = JSON.parse(line); if (env.event === "message" && env.message) applyRemoteChat(key, JSON.parse(env.message)); }catch(e){}
+          try{ const env = JSON.parse(line); if (env.event === "message" && env.message && !envSeen(env)) applyRemoteChat(key, JSON.parse(env.message)); }catch(e){}
         }
       }
     }catch(e){}
@@ -8266,14 +8313,22 @@ function subscribeChat(key){
   try{ ws = new WebSocket(`${NTFY_WS}/${chatTopic(key)}/ws`); }catch(e){ ws = null; }
   if (!ws){ startChatPoll(key); return; }
   _chatWS = ws;
+  ws.addEventListener("open", () => { _chatAttempt = 0; });
   ws.addEventListener("message", (ev) => {
     try{
       const env = JSON.parse(ev.data);
-      if (!env || env.event !== "message" || !env.message) return;
+      if (!env || env.event !== "message" || !env.message || envSeen(env)) return;
       applyRemoteChat(key, JSON.parse(env.message));
     }catch(e){}
   });
-  ws.addEventListener("close", () => { if (_chatRoomNow === key){ _chatWS = null; startChatPoll(key); } });
+  ws.addEventListener("close", () => {
+    if (_chatRoomNow !== key) return;
+    _chatWS = null;
+    startChatPoll(key);
+    /* Keep trying the socket while the poll keeps the room alive. */
+    clearTimeout(_chatRetry);
+    _chatRetry = setTimeout(() => { if (_chatRoomNow === key) subscribeChat(key); }, backoffDelay(_chatAttempt++, 1000, 60000));
+  });
   ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
 }
 function showBombBlock(){
