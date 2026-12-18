@@ -6856,16 +6856,20 @@ function loadRanked(){
 function saveRanked(s){ try{ localStorage.setItem(RANKED_KEY, JSON.stringify(s)); }catch(e){} }
 function rankedTicketLeft(s){ return rankedDayKey() !== String((s || loadRanked()).ticketDay || "") ? 1 : 0; }
 function buildRankedSlate(rows, n){
-  /* One entry per player-market with a real matchup median, biggest sample
-     first, so the same board always produces the same slate. */
+  /* Only props whose player has an upcoming game, at most one prop per player
+     (biggest matchup sample wins), so the same board always gives the same
+     slate and no player ever appears twice. */
   const seen = new Set(), out = [];
-  (rows || []).filter(r => r && r.name && r.market && r.vsOppAvg != null && r.vsOppAvg > 0)
+  (rows || []).filter(r => r && r.name && r.market && r.vsOppAvg != null && r.vsOppAvg > 0
+      && r.nextGame && r.nextGame.date && new Date(r.nextGame.date).getTime() > Date.now())
     .sort((a, b) => (b.vsOppN || 0) - (a.vsOppN || 0))
     .forEach(r => {
-      const k = r.name + "|" + r.market;
+      const k = normName(r.name);
       if (seen.has(k)) return;
       seen.add(k);
-      out.push({ key: k, name: r.name, market: r.market, marketLabel: r.marketLabel || r.market, sport: cur, line: Math.round(r.vsOppAvg * 2) / 2, med: r.vsOppAvg, n: r.vsOppN || 0 });
+      out.push({ key: r.name + "|" + r.market, name: r.name, market: r.market, marketLabel: r.marketLabel || r.market, sport: cur,
+        line: Math.round(r.vsOppAvg * 2) / 2, med: r.vsOppAvg, n: r.vsOppN || 0,
+        game: r.nextGame.opp || "", gameDate: r.nextGame.date || "" });
     });
   return out.slice(0, n || 4);
 }
@@ -7126,7 +7130,7 @@ function renderOracleAsk(){
   } else {
     body = `<div class="rk-card">
       <div class="small" style="opacity:.65;margin-bottom:6px">Daily slate · pick one prop and a side, blind. You cannot see the rival's pick until both are locked.</div>
-      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(p.marketLabel)} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
+      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(p.marketLabel)} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}${p.game ? " · vs " + esc(p.game) : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
     </div>`;
   }
 
