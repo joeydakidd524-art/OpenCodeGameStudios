@@ -3908,8 +3908,9 @@ function startInbox(){
   if (_inboxWS || _inboxPollTimer) return;
   const topic = inboxTopicFor(deviceId());
   const relayUrl = relayWsUrl([topic]);
+  const wsUrl = relayUrl ? relayUrl + "&device=" + encodeURIComponent(deviceId()) : `${NTFY_WS}/${topic}/ws`;
   let ws = null;
-  try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
+  try{ ws = new WebSocket(wsUrl); }catch(e){ ws = null; }
   if (!ws){ if (!relayUrl) startInboxPoll(topic); return; }
   _inboxWS = ws;
   ws.addEventListener("open", () => { _inboxAttempt = 0; });
@@ -6891,7 +6892,18 @@ function rankedPickStatus(pick, ts){
 }
 function rankedTryResolve(s){
   const m = s.match;
-  if (!m || !m.myPick || !m.oppPick || m.result) return false;
+  if (!m) return false;
+  if (m.server && !m.result){
+    /* The relay decides the match; this side only reports its graded pick. */
+    const mine0 = rankedPickStatus(m.myPick, m.lockedTs);
+    m.myStatus = mine0.status; m.myActual = mine0.actual;
+    if (mine0.status !== "pending" && !m.myReported){
+      m.myReported = true; saveRanked(s);
+      rankedSend({ type: "ranked_result", matchId: m.id, status: mine0.status });
+    }
+    return false;
+  }
+  if (!m.myPick || !m.oppPick || m.result) return false;
   const mine = rankedPickStatus(m.myPick, m.lockedTs);
   const theirs = rankedPickStatus(m.oppPick, m.lockedTs);
   m.myStatus = mine.status; m.oppStatus = theirs.status;
@@ -6956,6 +6968,7 @@ function startRankedBoard(){
   ws.addEventListener("message", (ev) => {
     try{
       const env = JSON.parse(ev.data);
+      if (env && typeof env.type === "string" && env.type.startsWith("ranked_")){ rankedOnFrame(env); return; }
       if (!env || env.event !== "message" || !env.message || envSeen(env)) return;
       const p = JSON.parse(env.message);
       if (!p || p.kind !== "ranked") return;
@@ -6971,6 +6984,74 @@ function startRankedBoard(){
   });
 }
 
+function rankedRelayReady(){ return !!(relayConfig().base && _rankedWS && _rankedWS.readyState === 1); }
+function rankedSend(obj){ try{ _rankedWS.send(JSON.stringify(obj)); }catch(e){} }
+function rankedQueuePick(s, idx, dir){
+  /* Enter the relay pool. The ticket is consumed now; the pick is held until
+     the server pairs us, then submitted blind. */
+  const m = s.match;
+  if (!m || m.myPick || m.result || !rankedRelayReady()) return false;
+  m.queuedPick = { idx: idx, dir: dir };
+  m.queuedTs = Date.now();
+  s.ticketDay = rankedDayKey();
+  saveRanked(s);
+  rankedSend({ type: "ranked_queue", streak: s.streak, name: myDisplayName(),
+    slate: (m.slate || []).map(p => ({ key: p.key, name: p.name, market: p.market, marketLabel: p.marketLabel, sport: p.sport, line: p.line, med: p.med, n: p.n })) });
+  return true;
+}
+function rankedOnFrame(f){
+  const s = loadRanked();
+  const m = s.match;
+  if (!m || !f) return;
+  if (f.type === "ranked_match"){
+    if (m.server && m.id && m.id !== f.matchId) return; /* not our match */
+    m.id = f.matchId;
+    m.server = true;
+    m.youAre = f.youAre === "b" ? "b" : "a";
+    m.oppName = (f.rival && f.rival.name) || "Rival";
+    m.oppStreak = (f.rival && f.rival.streak) || 0;
+    if (Array.isArray(f.slate) && f.slate.length){
+      m.slate = f.slate.map(p => Object.assign({ key: p.key || (p.name + "|" + p.market), marketLabel: p.marketLabel || p.market, sport: p.sport || cur }, p));
+    }
+    if (m.queuedPick){
+      const p = m.slate[m.queuedPick.idx];
+      if (p){
+        m.myPick = Object.assign({ idx: m.queuedPick.idx, dir: m.queuedPick.dir }, p);
+        m.lockedTs = Date.now();
+        rankedSend({ type: "ranked_pick", matchId: m.id, idx: m.queuedPick.idx, dir: m.queuedPick.dir });
+      }
+      m.queuedPick = null;
+      m.queuedTs = 0;
+    }
+    saveRanked(s);
+    try{ renderOracleAsk(); }catch(e){}
+    return;
+  }
+  if (!m.server) return;
+  if (f.type === "ranked_reveal"){
+    const picks = f.picks || {};
+    const theirs = m.youAre === "b" ? picks.a : picks.b;
+    if (theirs && m.slate[theirs.idx]) m.oppPick = Object.assign({ idx: theirs.idx, dir: theirs.dir }, m.slate[theirs.idx]);
+    saveRanked(s);
+    try{ renderOracleAsk(); }catch(e){}
+    return;
+  }
+  if (f.type === "ranked_over"){
+    const res = ((f.result || {})[m.youAre]) || "draw";
+    const statuses = f.statuses || {};
+    const otherSide = m.youAre === "b" ? "a" : "b";
+    m.result = res;
+    m.resolvedTs = Date.now();
+    m.oppStatus = statuses[otherSide] || m.oppStatus;
+    rankedApply(s, res);
+    s.history.unshift({ day: m.day, result: res, streak: s.streak,
+      my: { name: (m.myPick || {}).name || "", line: (m.myPick || {}).line || 0, dir: (m.myPick || {}).dir || "", status: statuses[m.youAre] || "", actual: m.myActual },
+      opp: { name: (m.oppPick || {}).name || "", line: (m.oppPick || {}).line || 0, dir: (m.oppPick || {}).dir || "", status: statuses[otherSide] || "", actual: null } });
+    s.history = s.history.slice(0, 30);
+    saveRanked(s);
+    try{ renderOracleAsk(); }catch(e){}
+  }
+}
 function renderOracleAsk(){
   const el = document.getElementById("oracleAsk");
   if (!el) return;
@@ -6984,7 +7065,13 @@ function renderOracleAsk(){
     const slate = buildRankedSlate(rowsCache, 4);
     if (slate.length){ s.match = { id: "rm" + rankedDayKey(), day: rankedDayKey(), slate: slate, myPick: null, oppPick: null, result: null }; saveRanked(s); }
   }
-  const m = s.match;
+  let m = s.match;
+  if (m && m.queuedTs && !m.myPick && !m.result && Date.now() - m.queuedTs > 20000){
+    const qp = m.queuedPick;
+    m.queuedTs = 0; m.queuedPick = null;
+    if (qp) rankedLockPick(s, qp.idx, qp.dir);
+    s = loadRanked(); m = s.match;
+  }
   const injSports = injurySportsReport();
   const injTotal = injSports.reduce((n, x) => n + x.list.length, 0);
   if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
@@ -6994,13 +7081,15 @@ function renderOracleAsk(){
 
   const stLabel = x => x === "hit" ? "✅ hit" : x === "miss" ? "❌ miss" : x === "void" ? "➖ void" : "⏳ waiting";
   let body = "";
-  if (m && m.myPick && !m.result){
+  if (m && m.queuedTs && !m.myPick && !m.result){
+    body = `<div class="rk-card"><div class="small" style="line-height:1.5">🔎 Searching for a rival in your 🔥 ${s.streak} bracket… keeps looking for 20s, then a house rival steps in so the ticket is never wasted.</div></div>`;
+  } else if (m && m.myPick && !m.result){
     body = `<div class="rk-card">
       <div class="small" style="opacity:.65;margin-bottom:6px">1v1 · matched in the 🔥 ${m.oppStreak || 0} bracket · blind picks locked</div>
       <div class="rk-duel">
         <div class="rk-side"><b>You</b><div>${esc(m.myPick.name)} ${esc(m.myPick.dir)} ${m.myPick.line}</div><div class="small">${stLabel(m.myStatus)}${m.myActual != null ? " · actual " + m.myActual : ""}</div></div>
         <div class="rk-vs">VS</div>
-        <div class="rk-side"><b>${esc(m.oppName || "Rival")}</b><div>${esc(m.oppPick.name)} ${esc(m.oppPick.dir)} ${m.oppPick.line}</div><div class="small">${stLabel(m.oppStatus)}${m.oppActual != null ? " · actual " + m.oppActual : ""}</div></div>
+        <div class="rk-side"><b>${esc(m.oppName || "Rival")}</b>${m.oppPick ? `<div>${esc(m.oppPick.name)} ${esc(m.oppPick.dir)} ${m.oppPick.line}</div><div class="small">${stLabel(m.oppStatus)}${m.oppActual != null ? " · actual " + m.oppActual : ""}</div>` : `<div>🔒 pick hidden until both lock</div>`}</div>
       </div>
       <div class="small" style="margin-top:8px;opacity:.6;line-height:1.45">Resolves when both games are final. Win 🔥+1 · lose resets · draw keeps both streaks.</div>
     </div>`;
@@ -7890,7 +7979,8 @@ try{
       const s = loadRanked();
       if (s.match && !s.match.myPick && !s.match.result){
         const parts = String(rp.dataset.rankedPick || "").split("|");
-        if (rankedLockPick(s, Number(parts[0]) || 0, parts[1] === "under" ? "under" : "over")) renderOracleAsk();
+        const idx = Number(parts[0]) || 0, dir = parts[1] === "under" ? "under" : "over";
+        if (rankedQueuePick(s, idx, dir) || rankedLockPick(s, idx, dir)) renderOracleAsk();
       }
       return;
     }

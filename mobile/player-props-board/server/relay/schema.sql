@@ -55,3 +55,14 @@ create index if not exists moderation_event_time_idx on moderation_event (create
 
 -- Retention: message bodies are pruned by a scheduled job; delivery rows
 -- cascade. Keep moderation events longer than messages (audit trail).
+
+-- Ranked matchmaking (see docs/RANKED_ENGINE.md for the full V2 schema)
+create table if not exists ranked_player (
+  user_id      text primary key,
+  streak       int not null default 0,
+  best_streak  int not null default 0,
+  reached_at   timestamptz,
+  difficulty   numeric not null default 0,
+  updated_at   timestamptz not null default now()
+);
+create index if not exists ranked_player_streak_idx on ranked_player (streak desc, best_streak desc, reached_at);

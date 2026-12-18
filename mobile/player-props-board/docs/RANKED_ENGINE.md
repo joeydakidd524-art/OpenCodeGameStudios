@@ -33,7 +33,15 @@ same streak, a pick from the same slate, revealed at lock. The board is
 shared over the relay topic `congo-ranked-board-v1`, so streaks from other
 devices appear on the global board.
 
-V2 (relay pool, when the backend is live):
+**Implemented in the relay now** (`server/relay/ranked.js`, wired in
+`server.js`): the queue, bracket expansion, pairing, frozen slate, blind
+locks, reveal, result computation and streak persistence. The app talks to it
+with `ranked_queue`, `ranked_pick` and `ranked_result` frames and shows
+`ranked_match`, `ranked_reveal` and `ranked_over`; when no relay is
+configured or no rival appears within 20s, the ghost rival steps in so the
+daily ticket is never wasted.
+
+The relay protocol (V2 detail):
 
 ```
 enqueue(ticket) -> Redis list per streak bracket: q:rk:<streak>

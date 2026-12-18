@@ -122,6 +122,18 @@ function parseFrame(raw) {
   }
   if (type === 'subscribe') return { type, topics: Array.isArray(f.topics) ? f.topics.map(t => String(t).slice(0, 120)).slice(0, 20) : [] };
   if (type === 'typing') return { type, topic: String(f.topic || '').slice(0, 120), ts: Date.now() };
+  if (type === 'ranked_queue') {
+    return { type, streak: Math.max(0, f.streak | 0), name: String(f.name || 'Fan').slice(0, 24),
+      slate: Array.isArray(f.slate) ? f.slate.slice(0, 5) : [] };
+  }
+  if (type === 'ranked_pick') {
+    return { type, matchId: String(f.matchId || '').slice(0, 40), idx: Math.max(0, Math.min(4, f.idx | 0)),
+      dir: f.dir === 'under' ? 'under' : 'over' };
+  }
+  if (type === 'ranked_result') {
+    return { type, matchId: String(f.matchId || '').slice(0, 40), status: ['hit', 'miss', 'void'].includes(f.status) ? f.status : '' };
+  }
+  if (type === 'ranked_board') return { type };
   return null;
 }
 

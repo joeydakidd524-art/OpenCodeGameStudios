@@ -26,6 +26,7 @@ const http = require('node:http');
 const crypto = require('node:crypto');
 const { WebSocketServer } = require('ws');
 const core = require('./core');
+const rk = require('./ranked');
 
 const PORT = Number(process.env.PORT || 8787);
 const RELAY_TOKEN = process.env.RELAY_TOKEN || '';
@@ -41,6 +42,9 @@ const MODE = db || redis ? 'full' : 'lite';
 
 const firstTime = core.createDeduper(20000);
 const sockets = new Map(); // topic -> Set<ws>
+const rkQueue = []; // {device, name, streak, joinedAt, ws, slate}
+const rkMatches = new Map(); // matchId -> match
+const rkPlayers = {}; // device -> {name, streak, best, reachedAt}
 const memQueues = new Map(); // topic -> [frame] (lite mode)
 const memMessages = []; // {id, payload} (lite mode history)
 let memSeq = 0;
@@ -175,6 +179,7 @@ server.on('upgrade', (req, sock, head) => {
   if (url.pathname !== '/ws') { sock.destroy(); return; }
   if (!authorized(req) && url.searchParams.get('token') !== RELAY_TOKEN) { sock.destroy(); return; }
   wss.handleUpgrade(req, sock, head, ws => {
+    ws.device = String(url.searchParams.get('device') || '').slice(0, 60);
     ws.topics = new Set((url.searchParams.get('topics') || '').split(',').filter(Boolean).slice(0, 20));
     for (const t of ws.topics) {
       if (!sockets.has(t)) sockets.set(t, new Set());
@@ -183,14 +188,97 @@ server.on('upgrade', (req, sock, head) => {
     }
     ws.on('message', raw => onFrame(ws, raw));
     ws.on('close', () => {
+      const qi = rkQueue.findIndex(x => x.ws === ws); if (qi >= 0) rkQueue.splice(qi, 1);
       for (const t of ws.topics || []) { const s = sockets.get(t); if (s) { s.delete(ws); if (!s.size) sockets.delete(t); } }
     });
   });
 });
 
+function rkSend(entry, obj) { if (entry && entry.ws) send(entry.ws, obj); }
+
+function rkPlayer(device, name) {
+  if (!rkPlayers[device]) rkPlayers[device] = { device, name: name || 'Fan', streak: 0, best: 0, reachedAt: Date.now() };
+  if (name) rkPlayers[device].name = name;
+  return rkPlayers[device];
+}
+
+async function rkPersist(device) {
+  if (!db) return;
+  const p = rkPlayers[device];
+  if (!p) return;
+  await db.query(`insert into ranked_player (user_id, streak, best_streak, reached_at, updated_at)
+                  values ($1,$2,$3,to_timestamp($4/1000.0),now())
+                  on conflict (user_id) do update set streak = $2, best_streak = $3, reached_at = to_timestamp($4/1000.0), updated_at = now()`,
+    [device, p.streak, p.best, p.reachedAt || Date.now()]);
+}
+
+function rkTryPair() {
+  const pair = rk.pairQueue(rkQueue, Date.now());
+  if (!pair) return;
+  const [a, b] = pair;
+  for (const e of pair) { const i = rkQueue.indexOf(e); if (i >= 0) rkQueue.splice(i, 1); }
+  /* The older entry's slate is frozen for both sides - neither can move a line. */
+  const slate = (a.joinedAt <= b.joinedAt ? a.slate : b.slate) || [];
+  const match = { id: 'rk' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), day: new Date().toISOString().slice(0, 10),
+    slate: slate, a: { device: a.device, name: a.name, streak: a.streak, pick: null, status: '' },
+    b: { device: b.device, name: b.name, streak: b.streak, pick: null, status: '' }, result: null };
+  rkMatches.set(match.id, match);
+  for (const [side, me, rival] of [['a', match.a, match.b], ['b', match.b, match.a]]) {
+    const entry = side === 'a' ? a : b;
+    rkSend(entry, { type: 'ranked_match', matchId: match.id, youAre: side, slate: match.slate, rival: { name: rival.name, streak: rival.streak } });
+  }
+}
+
+function rkHandle(ws, f) {
+  const device = ws.device || 'anon';
+  if (f.type === 'ranked_board') { send(ws, { type: 'ranked_board', board: rk.boardTop(rkPlayers) }); return; }
+  if (f.type === 'ranked_queue') {
+    if (!rk.validateSlate(f.slate)) { send(ws, { type: 'ranked_error', reason: 'bad_slate' }); return; }
+    const p = rkPlayer(device, f.name);
+    p.streak = f.streak;
+    const i = rkQueue.findIndex(x => x.device === device);
+    if (i >= 0) rkQueue.splice(i, 1);
+    rkQueue.push({ device, name: p.name, streak: f.streak, joinedAt: Date.now(), ws, slate: f.slate });
+    send(ws, { type: 'ranked_queued', streak: f.streak });
+    rkTryPair();
+    return;
+  }
+  const match = f.matchId ? rkMatches.get(f.matchId) : null;
+  if (!match) { send(ws, { type: 'ranked_error', reason: 'no_match' }); return; }
+  const side = match.a.device === device ? 'a' : match.b.device === device ? 'b' : null;
+  if (!side) { send(ws, { type: 'ranked_error', reason: 'not_in_match' }); return; }
+  if (f.type === 'ranked_pick') {
+    const me = match[side];
+    if (!me.pick) me.pick = { idx: f.idx, dir: f.dir, lockedAt: Date.now() };
+    if (match.a.pick && match.b.pick) {
+      const reveal = { type: 'ranked_reveal', matchId: match.id, picks: { a: match.a.pick, b: match.b.pick } };
+      send(match.a.ws, reveal); send(match.b.ws, reveal);
+    }
+    return;
+  }
+  if (f.type === 'ranked_result' && f.status) {
+    const me = match[side];
+    if (!me.status) me.status = f.status;
+    if (match.a.status && match.b.status && !match.result) {
+      match.result = { a: rk.resolveRanked(match.a.status, match.b.status), b: rk.resolveRanked(match.b.status, match.a.status) };
+      const now = Date.now();
+      for (const s2 of ['a', 'b']) {
+        const m = match[s2];
+        rk.applyStreak(rkPlayer(m.device, m.name), match.result[s2], now);
+        rkPersist(m.device).catch(() => {});
+      }
+      const over = { type: 'ranked_over', matchId: match.id, result: match.result,
+        statuses: { a: match.a.status, b: match.b.status }, board: rk.boardTop(rkPlayers) };
+      send(match.a.ws, over); send(match.b.ws, over);
+      rkMatches.delete(match.id);
+    }
+  }
+}
+
 async function onFrame(ws, raw) {
   const f = core.parseFrame(raw.toString());
   if (!f) return;
+  if (f.type.startsWith('ranked_')) { rkHandle(ws, f); return; }
   if (f.type === 'subscribe') {
     for (const t of f.topics) {
       ws.topics.add(t);
