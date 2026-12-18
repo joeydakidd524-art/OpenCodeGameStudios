@@ -7971,19 +7971,6 @@ try{
       return;
     }
     if (t.closest("#simRun")){ runSimBars(); return; }
-    if (t.closest("[data-openpack]")){ openPack(); return; }
-    if (t.closest("[data-pending-more]")){ window.__pendingShown = (Number(window.__pendingShown) || 10) + 10; renderOracleVault(); return; }
-    const vt = t.closest("[data-vault-tier]");
-    if (vt){ _vaultTier = (_vaultTier === vt.dataset.vaultTier) ? "" : vt.dataset.vaultTier; window.__vaultShown = 30; window.__pendingShown = 10; renderOracleVault(); return; }
-    if (t.closest("[data-vault-more]")){ window.__vaultShown = (Number(window.__vaultShown) || 30) + 30; renderOracleVault(); return; }
-    const pin = t.closest("[data-pin]"); if (pin){ toggleShowcase(pin.dataset.pin); return; }
-  });
-  document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
-    if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
-  });
-  document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
-    const t = e.target;
-    if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
     if (t.closest("[data-relay-toggle]")){ _relayOpen = !_relayOpen; renderOracleAsk(); return; }
     if (t.closest("[data-relay-save]")){
       const b = ((document.getElementById("relayBaseInp") || {}).value || "").trim();
@@ -8015,6 +8002,19 @@ try{
       return;
     }
     if (t.closest("[data-streak-insure]")){ offerStreakInsurance(); return; }
+    if (t.closest("[data-openpack]")){ openPack(); return; }
+    if (t.closest("[data-pending-more]")){ window.__pendingShown = (Number(window.__pendingShown) || 10) + 10; renderOracleVault(); return; }
+    const vt = t.closest("[data-vault-tier]");
+    if (vt){ _vaultTier = (_vaultTier === vt.dataset.vaultTier) ? "" : vt.dataset.vaultTier; window.__vaultShown = 30; window.__pendingShown = 10; renderOracleVault(); return; }
+    if (t.closest("[data-vault-more]")){ window.__vaultShown = (Number(window.__vaultShown) || 30) + 30; renderOracleVault(); return; }
+    const pin = t.closest("[data-pin]"); if (pin){ toggleShowcase(pin.dataset.pin); return; }
+  });
+  document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
+    if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
+  });
+  document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
+    const t = e.target;
+    if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
     const pk = t.closest("[data-pickem]");
     if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ _simPlayer = p.name; _simMarket = p.market; _simLine = Math.round(p.med * 10) / 10; renderOracleSim(); } return; }
     else if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
