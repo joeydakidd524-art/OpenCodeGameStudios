@@ -305,10 +305,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .news-item a{color:var(--txt);text-decoration:none}
   .news-item a:hover{color:#67e8f9}
   .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
-  #splash{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;
+  #splash{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
     transition:opacity .45s ease}
+  #splash::-webkit-scrollbar{display:none;width:0;height:0}
   #splash.hide{opacity:0;pointer-events:none}
   #splash{background-image:radial-gradient(700px 420px at 50% 38%, rgba(34,211,238,.10), transparent 60%),linear-gradient(#04050d,#04050d);background-size:cover;background-position:center 28%}
   /* The splash covers the screen already - never lock page overflow (a stuck lock froze scrolling). */
@@ -474,6 +475,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   html.splash-lock, body.splash-lock{overflow:hidden;height:100%;scrollbar-gutter:auto}
   html.splash-lock{scrollbar-width:none}
   html.splash-lock::-webkit-scrollbar, body.splash-lock::-webkit-scrollbar{display:none;width:0;height:0}
+  /* Belt and braces: tie the lock to the splash element itself where :has is supported. */
+  html:has(#splash), body:has(#splash){overflow:hidden;scrollbar-gutter:auto}
+  html:has(#splash){scrollbar-width:none}
+  html:has(#splash)::-webkit-scrollbar, body:has(#splash)::-webkit-scrollbar{display:none;width:0;height:0}
   .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
   .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
@@ -1910,7 +1915,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 290; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 291; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2369,7 +2374,14 @@ function showOffseason(k){
   setProg(100);
 }
 function setProg(p){ $("prog").style.width = p + "%"; if (window.setSplashProgress) window.setSplashProgress(p); }
-function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent=t; }
+function setStatus(t, err){ const el=$("status"); el.textContent=t; el.classList.toggle("err", !!err); const ss=document.getElementById("splashSub"); if (ss) ss.textContent = splashTextFor(t, err); }
+/* The splash shows the phase only - never counts of games/players loaded. */
+function splashTextFor(t, err){
+  if (err) return "Something went wrong - check your connection";
+  const s = String(t || "");
+  if (/\d+\s+(games?|players?|rows?|events?)/i.test(s)) return /loaded/i.test(s) ? "Finishing up" : "Loading the latest board";
+  return s;
+}
 
 /* ---------- ESPN fetching ---------- */
 const API = "https://site.api.espn.com/apis/site/v2/sports/";

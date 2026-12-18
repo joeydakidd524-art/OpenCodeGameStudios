@@ -1,8 +1,8 @@
 {
-  "build": 290,
-  "version": "2.16",
+  "build": 291,
+  "version": "2.17",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 290: traded players are re-enriched against their upcoming opponent so their cross-team career history shows on the board.",
-  "sha256": "d3d3fbee5f40d6489dd384b7134d1853209bccc05a39f862394a57bcd23d692a",
-  "sig": "Cc4R50vdMEzYoGvJR45L1SKzuOlZsnU2I2ZSTcDsoC7XslqDDWaI/C2fL7jlX5mHspuHre45W8VpzPyjz9F12w=="
+  "notes": "Build 291: the splash shows the loading phase only (no game/player counts) and never shows a scrollbar.",
+  "sha256": "ffe96a7bc8bedf8e457306d35f04fed38b7c955adabe020891f4330187866da9",
+  "sig": "I9pj4gkXcADjmihXPpOkoXdxclAM5ptm3t67IoN4uuslf+frKDrYNURyMFV0WfZeODm7noLZ+kNemK0TS2RAEg=="
 }
