@@ -1274,6 +1274,32 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .rk-head{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .rk-title{font-size:17px;font-weight:900;color:#e2f3ff}
+  .rk-streak{margin-left:auto;font-weight:900;font-size:15px;color:#fbbf24}
+  .rk-sub{font-size:11px;opacity:.6;margin:2px 0 10px}
+  .rk-card{background:linear-gradient(180deg,rgba(13,21,38,.9),rgba(7,11,22,.9));border:1px solid var(--line);border-radius:16px;padding:12px}
+  .rk-card.rk-result.win{border-color:rgba(74,222,128,.4)}
+  .rk-card.rk-result.loss{border-color:rgba(248,113,113,.4)}
+  .rk-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px solid rgba(148,163,184,.1)}
+  .rk-row:first-of-type{border-top:0}
+  .rk-prop{flex:1;min-width:0;display:flex;flex-direction:column}
+  .rk-prop b{font-size:12.5px}
+  .rk-prop span{font-size:10px;opacity:.6}
+  .rk-picks{display:flex;gap:6px}
+  .rk-pick{width:42px;height:36px;border-radius:11px;border:0;font:inherit;font-weight:900;font-size:13px;cursor:pointer}
+  .rk-pick.over{background:rgba(74,222,128,.15);color:#4ade80;border:1px solid rgba(74,222,128,.4)}
+  .rk-pick.under{background:rgba(251,146,60,.13);color:#fb923c;border:1px solid rgba(251,146,60,.4)}
+  .rk-duel{display:flex;gap:10px;align-items:stretch}
+  .rk-side{flex:1;min-width:0;background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.16);border-radius:12px;padding:8px;font-size:12px}
+  .rk-vs{align-self:center;font-weight:900;font-size:10px;opacity:.5}
+  .rk-board{display:flex;flex-direction:column;gap:4px}
+  .rk-board-row{display:flex;align-items:center;gap:8px;font-size:12px;background:rgba(148,163,184,.06);border-radius:10px;padding:7px 10px}
+  .rk-rank{width:26px;font-weight:900;color:#22d3ee}
+  .rk-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rk-score{font-weight:900;color:#fbbf24}
+  .rk-hist{display:flex;flex-direction:column;gap:4px}
+  .rk-hist-row{display:flex;align-items:center;gap:8px;font-size:11px;opacity:.9}
   .oracle-rec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#fbbf24;margin-top:6px}
   .oracle-shield-btn{margin-left:auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fde68a;font:inherit;font-size:10px;font-weight:800;padding:5px 10px;cursor:pointer}
   .pickem-row{display:flex;align-items:center;gap:8px;margin-top:6px}
@@ -1932,7 +1958,7 @@ try{
       <div class="oo-ring"></div>
       <div class="oo-ring2"></div>
       <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">✨ Foresight</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">🏆 Ranked</button>
       <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
       <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
       <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎲 Simulate</button>
@@ -6590,7 +6616,7 @@ function renderOracleHome(){
   const rd = oracleReadings();
   el.innerHTML = `<div class="oracle-home">
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
-    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Foresight to ask, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
+    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Ranked for the daily 1v1 prop match, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
     ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
   </div>`;
 }
@@ -6790,50 +6816,225 @@ function injuryRowHTML(x, cfg){
     <span class="pill ${x.cls === "out" ? "inj-out" : "inj-gtd"}">${x.cls === "out" ? "🚑 OUT" : "🟡 GTD"}</span>
   </div>`;
 }
+/* ---------- Ranked: 1v1 daily prop match ----------
+   One ticket per UTC day. Both sides pick one prop from the slate, blind.
+   Win = your pick hits while the rival's misses (+1 streak). Loss = the
+   reverse (streak resets to 0). Anything else is a draw: streak unchanged.
+   Until the relay has live matchmaking, the rival is a streak-matched ghost
+   and the leaderboard is shared over the relay topic. */
+const RANKED_KEY = "pb_ranked_v1";
+const RANKED_BOARD_KEY = "pb_ranked_board_v1";
+function rankedDayKey(d){ const t = d ? new Date(d) : new Date(); return t.toISOString().slice(0, 10); }
+function loadRanked(){
+  try{
+    const s = JSON.parse(localStorage.getItem(RANKED_KEY) || "{}") || {};
+    return { streak: Math.max(0, s.streak | 0), best: Math.max(0, s.best | 0), ticketDay: String(s.ticketDay || ""), match: s.match || null, history: Array.isArray(s.history) ? s.history.slice(0, 30) : [] };
+  }catch(e){ return { streak: 0, best: 0, ticketDay: "", match: null, history: [] }; }
+}
+function saveRanked(s){ try{ localStorage.setItem(RANKED_KEY, JSON.stringify(s)); }catch(e){} }
+function rankedTicketLeft(s){ return rankedDayKey() !== String((s || loadRanked()).ticketDay || "") ? 1 : 0; }
+function buildRankedSlate(rows, n){
+  /* One entry per player-market with a real matchup median, biggest sample
+     first, so the same board always produces the same slate. */
+  const seen = new Set(), out = [];
+  (rows || []).filter(r => r && r.name && r.market && r.vsOppAvg != null && r.vsOppAvg > 0)
+    .sort((a, b) => (b.vsOppN || 0) - (a.vsOppN || 0))
+    .forEach(r => {
+      const k = r.name + "|" + r.market;
+      if (seen.has(k)) return;
+      seen.add(k);
+      out.push({ key: k, name: r.name, market: r.market, marketLabel: r.marketLabel || r.market, sport: cur, line: Math.round(r.vsOppAvg * 2) / 2, med: r.vsOppAvg, n: r.vsOppN || 0 });
+    });
+  return out.slice(0, n || 4);
+}
+function rankedOutcome(mine, theirs){
+  if (mine === "void" || theirs === "void") return "draw";
+  if (mine === "hit" && theirs === "miss") return "win";
+  if (mine === "miss" && theirs === "hit") return "loss";
+  return "draw";
+}
+function rankedApply(s, outcome){
+  if (outcome === "win"){ s.streak = (s.streak | 0) + 1; s.best = Math.max(s.best | 0, s.streak); }
+  else if (outcome === "loss"){ s.streak = 0; }
+  return s;
+}
+function rankedActualFor(pick, ts){
+  /* Same rule as the Oracle call grading: the player's next stored game
+     after the lock, for the sport the pick came from. */
+  if (!pick || cur !== pick.sport) return null;
+  const cfg = SPORTS[pick.sport] || null;
+  const mk = cfg && (cfg.markets || []).find(m => m.key === pick.market);
+  let best = null;
+  try{
+    for (const g of (gamesCache || [])){
+      const t = new Date(g.date || 0).getTime();
+      if (!(t > ts) || t - ts > 10 * 86400000) continue;
+      const pl = (g.players || []).find(pp => normName(pp.name) === normName(pick.name));
+      if (!pl) continue;
+      const v = mk ? mk.get(pl.stats) : (pl.stats || {})[pick.market];
+      if (v == null) continue;
+      if (!best || t < best.t) best = { t: t, v: Number(v) };
+    }
+  }catch(e){}
+  return best;
+}
+function rankedPickStatus(pick, ts){
+  if (!pick) return { status: "pending", actual: null };
+  const best = rankedActualFor(pick, ts);
+  if (!best){
+    if (ts && Date.now() - ts > 7 * 86400000) return { status: "void", actual: null };
+    return { status: "pending", actual: null };
+  }
+  if (best.v === pick.line) return { status: "void", actual: best.v };
+  const hit = pick.dir === "over" ? best.v > pick.line : best.v < pick.line;
+  return { status: hit ? "hit" : "miss", actual: best.v };
+}
+function rankedTryResolve(s){
+  const m = s.match;
+  if (!m || !m.myPick || !m.oppPick || m.result) return false;
+  const mine = rankedPickStatus(m.myPick, m.lockedTs);
+  const theirs = rankedPickStatus(m.oppPick, m.lockedTs);
+  m.myStatus = mine.status; m.oppStatus = theirs.status;
+  m.myActual = mine.actual; m.oppActual = theirs.actual;
+  if (mine.status === "pending" || theirs.status === "pending"){ saveRanked(s); return false; }
+  const outcome = rankedOutcome(mine.status, theirs.status);
+  rankedApply(s, outcome);
+  m.result = outcome;
+  m.resolvedTs = Date.now();
+  s.history.unshift({ day: m.day, result: outcome, streak: s.streak, my: { name: m.myPick.name, line: m.myPick.line, dir: m.myPick.dir, status: mine.status, actual: mine.actual }, opp: { name: m.oppPick.name, line: m.oppPick.line, dir: m.oppPick.dir, status: theirs.status, actual: theirs.actual } });
+  s.history = s.history.slice(0, 30);
+  saveRanked(s);
+  publishRankedBoard();
+  return true;
+}
+function rankedLockPick(s, idx, dir){
+  const slate = (s.match && s.match.slate) || [];
+  const p = slate[idx];
+  if (!p || s.match.myPick) return false;
+  const rival = slate[(idx + 1) % Math.max(1, slate.length)];
+  s.match.myPick = Object.assign({ idx: idx, dir: dir }, p);
+  s.match.oppPick = Object.assign({ idx: (idx + 1) % Math.max(1, slate.length), dir: Math.random() < 0.5 ? "over" : "under" }, rival);
+  s.match.oppName = ["Rival", "Ghost", "Challenger"][Math.floor(Math.random() * 3)] + "-" + Math.max(1, s.streak + 1);
+  s.match.oppStreak = s.streak;
+  s.match.lockedTs = Date.now();
+  s.ticketDay = rankedDayKey();
+  saveRanked(s);
+  congoHaptic(12);
+  return true;
+}
+function rankedBoardTopic(){ return "congo-ranked-board-v1"; }
+function loadRankedBoard(){ try{ const b = JSON.parse(localStorage.getItem(RANKED_BOARD_KEY) || "{}"); return b && typeof b === "object" ? b : {}; }catch(e){ return {}; } }
+function saveRankedBoard(b){ try{ localStorage.setItem(RANKED_BOARD_KEY, JSON.stringify(b)); }catch(e){} }
+function mergeRankedEntry(b, e){
+  const d = String((e && e.device) || "").slice(0, 60);
+  if (!d || !e) return false;
+  const prev = b[d] || {};
+  if ((Number(e.ts) || 0) < (Number(prev.ts) || 0)) return false;
+  b[d] = { name: String(e.name || "Fan").slice(0, 24), streak: Math.max(0, e.streak | 0), best: Math.max(0, e.best | 0), ts: Number(e.ts) || Date.now() };
+  return true;
+}
+function rankedBoardTop(b, n){
+  /* Highest active streak first; ties go to the best streak, then the
+     earliest timestamp to reach it. */
+  return Object.keys(b || {}).map(device => Object.assign({ device: device }, b[device]))
+    .sort((a, c) => (c.streak - a.streak) || (c.best - a.best) || (a.ts - c.ts)).slice(0, n || 8);
+}
+function publishRankedBoard(){
+  const s = loadRanked();
+  publishToTopic(rankedBoardTopic(), { kind: "ranked", device: deviceId(), name: myDisplayName(), streak: s.streak, best: s.best, ts: Date.now() });
+}
+let _rankedWS = null, _rankedRetry = null, _rankedAttempt = 0;
+function startRankedBoard(){
+  if (_rankedWS) return;
+  const topic = rankedBoardTopic();
+  const relayUrl = relayWsUrl([topic]);
+  let ws = null;
+  try{ ws = new WebSocket(relayUrl || `${NTFY_WS}/${topic}/ws`); }catch(e){ ws = null; }
+  if (!ws) return;
+  _rankedWS = ws;
+  ws.addEventListener("open", () => { _rankedAttempt = 0; });
+  ws.addEventListener("message", (ev) => {
+    try{
+      const env = JSON.parse(ev.data);
+      if (!env || env.event !== "message" || !env.message || envSeen(env)) return;
+      const p = JSON.parse(env.message);
+      if (!p || p.kind !== "ranked") return;
+      const b = loadRankedBoard();
+      if (mergeRankedEntry(b, p)){ saveRankedBoard(b); if (_oracleSec === "ask"){ try{ renderOracleAsk(); }catch(e){} } }
+    }catch(e){}
+  });
+  ws.addEventListener("error", () => { try{ ws.close(); }catch(e){} });
+  ws.addEventListener("close", () => {
+    if (_rankedWS === ws) _rankedWS = null;
+    clearTimeout(_rankedRetry);
+    _rankedRetry = setTimeout(() => { try{ if (!document.hidden) startRankedBoard(); }catch(e){} }, backoffDelay(_rankedAttempt++, 1000, 60000));
+  });
+}
+
 function renderOracleAsk(){
   const el = document.getElementById("oracleAsk");
   if (!el) return;
-  const typed = ((document.getElementById("oracleQ") || {}).value) || "";
-  const calls = loadOracleCalls().slice(0, 8);
+  let s = loadRanked();
+  rankedTryResolve(s);
+  s = loadRanked();
+  startRankedBoard();
+  const ticket = rankedTicketLeft(s);
+  if (s.match && s.match.result && ticket){ s.match = null; saveRanked(s); }
+  if (!s.match && ticket && !s.match){
+    const slate = buildRankedSlate(rowsCache, 4);
+    if (slate.length){ s.match = { id: "rm" + rankedDayKey(), day: rankedDayKey(), slate: slate, myPick: null, oppPick: null, result: null }; saveRanked(s); }
+  }
+  const m = s.match;
   const injSports = injurySportsReport();
-  const injTotal = injSports.reduce((n, s) => n + s.list.length, 0);
+  const injTotal = injSports.reduce((n, x) => n + x.list.length, 0);
   if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
-  const rev = loadReview();
-  const revItems = (rev.pending && rev.pending.items) || [];
-  const reviewHTML = (revItems.length ? `<div class="review-card">
-      <div class="review-head">🔁 5-day review <span>${revItems.length} update${revItems.length > 1 ? "s" : ""} ready</span></div>
-      ${revItems.map(x => `<div class="review-item">▸ ${esc(x.label)}</div>`).join("")}
-      <div class="review-acts"><button type="button" class="act" data-review-approve="1">Approve update</button><button type="button" class="pickbtn" data-review-later="1">Later</button></div>
-    </div>` : "");
-  const learned = (() => {
-    const chips = [...new Set(oracleLearnedTop("queries", 3).concat(oracleLearnedTop("players", 3)))];
-    return `<div class="oracle-learned"><span class="oracle-learned-label">🧠 Learned</span>${chips.length ? chips.map(sx => `<button type="button" class="oracle-chip learned" data-oracle-suggest="${esc(sx)}">${esc(sx)}</button>`).join("") : `<span class="small" style="opacity:.6">ask about players and teams and they show up here</span>`}<button type="button" class="oracle-learn-clear" data-oracle-learn-clear="1" aria-label="Clear what the Oracle learned">✕</button></div>`;
-  })();
-  const saved = loadOracleSaved();
-  el.innerHTML = `${reviewHTML}<div class="profile-sec-title" style="margin-top:14px">🗣️ Ask the Oracle</div>
-    <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… a player, a market, or who wins tonight" maxlength="120" autocomplete="off"><button type="button" id="oracleMic" class="pickbtn oracle-mic" aria-label="Speak your question">🎤</button><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
-    <div class="oracle-suggest">${["who wins tonight","hot injuries","best rebounds","compare Morant and Haliburton","my cards"].map(sx => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(sx)}">${esc(sx)}</button>`).join("")}</div>
-    <div class="oracle-agents">${ORACLE_AGENTS.map(a => `<button type="button" class="oracle-chip agent${oracleAgentId() === a.id ? " on" : ""}" data-oracle-agent="${a.id}" title="${esc(a.hint)}">${a.label}</button>`).join("")}</div>
-    ${learned}
-    ${saved.length ? `<div class="oracle-saved"><span class="oracle-saved-label">📌 Saved</span>${saved.map((x, i) => `<span class="oracle-saved-chip"><button type="button" data-oracle-saved-show="${i}">${esc(x.q)}</button><button type="button" class="oracle-saved-x" data-oracle-saved-del="${i}" aria-label="Remove">✕</button></span>`).join("")}</div>` : ""}
-    <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0">${x.agent ? `<span class="oracle-agent-tag">${esc((ORACLE_AGENTS.find(a => a.id === x.agent) || {}).label || "")}</span>` : ""}${esc(x.q)}</b><button type="button" class="oracle-save-btn" data-oracle-save="1">📌 Save</button></div>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
-    <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
-    <div class="oracle-rec-head">🔥 ${oracleHitStreak()} call streak${loadStreakShields().length ? ` · 🛡️ ${loadStreakShields().length}` : ""}${adConfig().rewarded && adsBridge() ? ` <button type="button" class="oracle-shield-btn" data-streak-insure="1">Insure · watch ad</button>` : ""}</div>
-    <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>
-    <div class="oracle-card oracle-drop" style="margin-top:16px">
+
+  const head = `<div class="rk-head"><div class="rk-title">🏆 Ranked</div><span class="rk-streak">🔥 ${s.streak}</span></div>
+    <div class="rk-sub">best ${s.best} · ${ticket ? "1 ticket today" : "ticket used · next at UTC midnight"}</div>`;
+
+  const stLabel = x => x === "hit" ? "✅ hit" : x === "miss" ? "❌ miss" : x === "void" ? "➖ void" : "⏳ waiting";
+  let body = "";
+  if (m && m.myPick && !m.result){
+    body = `<div class="rk-card">
+      <div class="small" style="opacity:.65;margin-bottom:6px">1v1 · matched in the 🔥 ${m.oppStreak || 0} bracket · blind picks locked</div>
+      <div class="rk-duel">
+        <div class="rk-side"><b>You</b><div>${esc(m.myPick.name)} ${esc(m.myPick.dir)} ${m.myPick.line}</div><div class="small">${stLabel(m.myStatus)}${m.myActual != null ? " · actual " + m.myActual : ""}</div></div>
+        <div class="rk-vs">VS</div>
+        <div class="rk-side"><b>${esc(m.oppName || "Rival")}</b><div>${esc(m.oppPick.name)} ${esc(m.oppPick.dir)} ${m.oppPick.line}</div><div class="small">${stLabel(m.oppStatus)}${m.oppActual != null ? " · actual " + m.oppActual : ""}</div></div>
+      </div>
+      <div class="small" style="margin-top:8px;opacity:.6;line-height:1.45">Resolves when both games are final. Win 🔥+1 · lose resets · draw keeps both streaks.</div>
+    </div>`;
+  } else if (m && m.result){
+    const label = m.result === "win" ? "🏆 Match won" : m.result === "loss" ? "💀 Sudden death - streak reset" : "🤝 Draw - streak kept";
+    body = `<div class="rk-card rk-result ${m.result}"><b>${label}</b><div class="small" style="margin-top:4px;opacity:.7">streak now 🔥 ${s.streak} · best ${s.best}</div></div>`;
+  } else if (!ticket){
+    body = `<div class="rk-card"><div class="small" style="line-height:1.5">Today's ticket is done. The next ranked match unlocks at midnight UTC.</div></div>`;
+  } else if (!m || !m.slate || !m.slate.length){
+    body = `<div class="rk-card"><div class="small" style="line-height:1.5">Load a sports board first - Ranked needs player props with matchup medians. Open the Stats tab, pick a sport and reload live data.</div></div>`;
+  } else {
+    body = `<div class="rk-card">
+      <div class="small" style="opacity:.65;margin-bottom:6px">Daily slate · pick one prop and a side, blind. You cannot see the rival's pick until both are locked.</div>
+      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(p.marketLabel)} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
+    </div>`;
+  }
+
+  const board = rankedBoardTop(loadRankedBoard(), 8);
+  const boardHTML = `<div class="profile-sec-title" style="margin-top:16px">🌍 Global streak board</div>
+    <div class="rk-board">${board.length ? board.map((x, i) => `<div class="rk-board-row"><span class="rk-rank">#${i + 1}</span><span class="rk-name">${esc(x.name)}${x.device === deviceId() ? " (you)" : ""}</span><span class="rk-score">🔥 ${x.streak}</span></div>`).join("") : `<div class="small" style="opacity:.65;padding:4px 2px">No ranked players yet - play a match to post your streak.</div>`}</div>`;
+
+  const histHTML = s.history.length ? `<div class="profile-sec-title" style="margin-top:16px">📜 Your ranked history</div><div class="rk-hist">${s.history.slice(0, 5).map(h => `<div class="rk-hist-row"><span>${h.result === "win" ? "🏆" : h.result === "loss" ? "💀" : "🤝"}</span><span>${esc(h.day)}</span><span>🔥 ${h.streak}</span><span class="small" style="opacity:.6">${esc(h.my.name)} ${esc(h.my.dir)} ${h.my.line} · ${esc(h.my.status)}</span></div>`).join("")}</div>` : "";
+
+  el.innerHTML = head + body + boardHTML + histHTML + `<div class="oracle-card oracle-drop" style="margin-top:16px">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
-      ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(s => {
-        const on = !!_injurySportOpen[s.key];
+      ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(sp => {
+        const on = !!_injurySportOpen[sp.key];
         return `<div class="inj-sport${on ? " on" : ""}">
-          <button type="button" class="inj-sport-head" data-injury-sport="${esc(s.key)}"><span class="inj-sport-emoji">${s.emoji}</span><span class="inj-sport-name">${esc(s.label)}</span><span class="inj-sport-n">${s.list.length}</span><span class="inj-sport-arrow">▾</span></button>
-          ${on ? `<div class="inj-sport-body">${s.list.map(x => injuryRowHTML(x, s.cfg)).join("")}</div>` : ""}
+          <button type="button" class="inj-sport-head" data-injury-sport="${esc(sp.key)}"><span class="inj-sport-emoji">${sp.emoji}</span><span class="inj-sport-name">${esc(sp.label)}</span><span class="inj-sport-n">${sp.list.length}</span><span class="inj-sport-arrow">▾</span></button>
+          ${on ? `<div class="inj-sport-body">${sp.list.map(x => injuryRowHTML(x, sp.cfg)).join("")}</div>` : ""}
         </div>`;
       }).join("") || `<div class="small" style="padding:12px 14px">No injuries reported right now.</div>`}</div>` : ""}
     </div>`;
-  const q = document.getElementById("oracleQ");
-  if (q){ if (typed) q.value = typed; try{ q.focus(); }catch(e){} }
 }
-
 async function oracleAskNow(){
   const inp = document.getElementById("oracleQ");
   const q = inp ? inp.value.trim() : "";
@@ -7684,6 +7885,15 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
+    const rp = t.closest("[data-ranked-pick]");
+    if (rp){
+      const s = loadRanked();
+      if (s.match && !s.match.myPick && !s.match.result){
+        const parts = String(rp.dataset.rankedPick || "").split("|");
+        if (rankedLockPick(s, Number(parts[0]) || 0, parts[1] === "under" ? "under" : "over")) renderOracleAsk();
+      }
+      return;
+    }
     if (t.closest("[data-streak-insure]")){ offerStreakInsurance(); return; }
     const pk = t.closest("[data-pickem]");
     if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ _simPlayer = p.name; _simMarket = p.market; _simLine = Math.round(p.med * 10) / 10; renderOracleSim(); } return; }
