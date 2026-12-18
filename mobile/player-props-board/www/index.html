@@ -1108,7 +1108,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oo-ring{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(103,210,255,.20);animation:ooSpin 40s linear infinite}
   .oo-ring2{position:absolute;inset:25%;border-radius:50%;border:1px solid rgba(167,139,250,.16)}
   @keyframes ooSpin{to{transform:rotate(360deg)}}
-  .oo-orb{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite}
+  .oo-orb{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite;padding:0;cursor:pointer}
+  .oo-orb:active{transform:translate(-50%,-50%) scale(.94)}
   @keyframes ooPulse{0%,100%{box-shadow:0 0 26px rgba(34,211,238,.30),inset 0 0 18px rgba(167,139,250,.22)}50%{box-shadow:0 0 44px rgba(34,211,238,.5),inset 0 0 26px rgba(167,139,250,.35)}}
   .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:6px 10px;font-size:9.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
   .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
@@ -1783,13 +1784,16 @@ try{
     <div class="oracle-orbit" id="oracleSeg">
       <div class="oo-ring"></div>
       <div class="oo-ring2"></div>
-      <div class="oo-orb">🔮</div>
-      <button type="button" class="oracle-lens on" data-oracle-sec="ask" style="left:50%;top:3%">✨ Foresight</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:96%;top:50%">📡 Radar</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:50%;top:97%">🎲 Simulate</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:4%;top:50%">🃏 Vault</button>
+      <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">✨ Foresight</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:94%;top:27%">🔥 Trending</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:82%;top:85%">📡 Radar</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:18%;top:85%">🎲 Simulate</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:6%;top:27%">🃏 Vault</button>
     </div>
-    <div id="oracleAsk" class="oracle-panel"></div>
+    <div id="oracleHome" class="oracle-panel"></div>
+    <div id="oracleAsk" class="oracle-panel hidden"></div>
+    <div id="oracleTrend" class="oracle-panel hidden"></div>
     <div id="oracleRadar" class="oracle-panel hidden"></div>
     <div id="oracleSim" class="oracle-panel hidden"></div>
     <div id="oracleVault" class="oracle-panel hidden"></div>
@@ -6175,23 +6179,45 @@ function congoBeep(freq, dur, type){
     o.start(); o.stop(ac.currentTime + (dur || 0.12));
   }catch(e){}
 }
-let _oracleSec = "ask";
+let _oracleSec = "home";
 const _oracleLog = [];
 let _injuryOpen = false, _injurySportOpen = null;
 function openOracle(){ try{ settleOracleCalls(); }catch(e){} renderOracle(); }
 function oracleSetSec(sec){
   _oracleSec = sec || "ask";
   document.querySelectorAll(".oracle-lens,.oracle-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.oracleSec === _oracleSec));
-  [["ask","oracleAsk"],["radar","oracleRadar"],["sim","oracleSim"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
+  [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
   renderOracle();
 }
 function renderOracle(){
   try{
-    if (_oracleSec === "radar") renderOracleRadar();
+    if (_oracleSec === "home") renderOracleHome();
+    else if (_oracleSec === "trend") renderOracleTrend();
+    else if (_oracleSec === "radar") renderOracleRadar();
     else if (_oracleSec === "sim") renderOracleSim();
     else if (_oracleSec === "vault") renderOracleVault();
     else renderOracleAsk();
   }catch(e){}
+}
+function renderOracleHome(){
+  const el = document.getElementById("oracleHome");
+  if (!el) return;
+  const tr = oracleTrust();
+  const rd = oracleReadings();
+  el.innerHTML = `<div class="oracle-home">
+    <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
+    <div class="small" style="margin-top:10px;line-height:1.5;opacity:.8">Pick a lens around the orb - Foresight to ask, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
+    ${rd.length ? `<div class="small" style="margin-top:12px;font-weight:900;color:#67e8f9">🔥 Trending now</div><div class="small" style="margin-top:4px;line-height:1.5">${esc(rd[0].title)}</div>` : ""}
+  </div>`;
+}
+function renderOracleTrend(){
+  const el = document.getElementById("oracleTrend");
+  if (!el) return;
+  const readings = oracleReadings();
+  window.__oracleReadings = readings;
+  const tr = oracleTrust();
+  el.innerHTML = `<div class="profile-sec-title" style="margin-top:14px">🔥 Tonight's trending<span style="float:right;text-transform:none;letter-spacing:0;color:#a7f3d0;font-weight:800">${tr.n ? tr.pct + "% · " + tr.n + " graded" : "no calls yet"}</span></div>
+    <div class="reading-stack">${readings.map(readingCardHTML).join("") || `<div class="small" style="opacity:.75">Load a board to generate readings.</div>`}</div>`;
 }
 function fmtMed(v){ const n = Number(v); return isFinite(n) ? (n % 1 ? n.toFixed(1) : String(n)) : "–"; }
 
@@ -6301,17 +6327,12 @@ function renderOracleAsk(){
   const el = document.getElementById("oracleAsk");
   if (!el) return;
   const typed = ((document.getElementById("oracleQ") || {}).value) || "";
-  const readings = oracleReadings();
-  window.__oracleReadings = readings;
-  const tr = oracleTrust();
   const calls = loadOracleCalls().slice(0, 8);
   const insights = oracleInsights();
   const injSports = injurySportsReport();
   const injTotal = injSports.reduce((n, s) => n + s.list.length, 0);
   if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
-  el.innerHTML = `<div class="profile-sec-title" style="margin-top:14px">🔮 Tonight's reading<span style="float:right;text-transform:none;letter-spacing:0;color:#a7f3d0;font-weight:800">${tr.n ? tr.pct + "% · " + tr.n + " graded" : "no calls yet"}</span></div>
-    <div class="reading-stack">${readings.map(readingCardHTML).join("") || `<div class="small" style="opacity:.75">Load a board to generate readings.</div>`}</div>
-    <div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}
+  el.innerHTML = `<div class="oracle-cards">${insights.map(x => `<div class="oracle-card"><b>${x.icon} ${esc(x.title)}</b><div class="small" style="margin-top:3px;line-height:1.45">${esc(x.text)}</div></div>`).join("")}
     <div class="oracle-card oracle-drop">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
       ${_injuryOpen ? `<div class="oracle-drop-body">${injSports.map(s => {
@@ -6876,6 +6897,7 @@ try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
+    if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
     if (t.closest("[data-radar-close]")){ document.getElementById("radarCard")?.classList.add("hidden"); return; }
     const ro = t.closest("[data-radar-open]"); if (ro){ document.getElementById("radarCard")?.classList.add("hidden"); openPlayerDetail(ro.dataset.radarOpen); return; }
