@@ -6649,7 +6649,7 @@ function simDraw(vals, line, counts, lo, span, bins, times){
 }
 function runSimBars(){
   stopSimBars();
-  const row = rowsCache.find(r => r.name === _simPlayer && r.market === _simMarket);
+  const row = simSelectedRow();
   const vals = ((row && Array.isArray(row.values)) ? row.values : []).filter(v => v != null && v !== "" && isFinite(Number(v))).map(Number);
   const line = Number(_simLine);
   const stage = document.getElementById("simStage");
@@ -6688,27 +6688,66 @@ function runSimBars(){
     if (drawn >= TOTAL) stopSimBars();
   }, 90);
 }
+let _simSport = "";
+function simRowsForSport(key){
+  const k = key || cur;
+  if (k === cur) return rowsCache;
+  try{
+    const cfg = SPORTS[k];
+    if (!cfg) return [];
+    const mem = sportMem[k];
+    let games = (mem && mem.games) || null;
+    if (!games){ try{ const c = JSON.parse(localStorage.getItem("propsApp.v5." + k) || "null"); games = (c && c.games) || null; }catch(e){ games = null; } }
+    if (!Array.isArray(games) || !games.length) return [];
+    const byPlayer = new Map();
+    for (const g of games){
+      for (const pl of (g.players || [])){
+        if (!pl || !pl.id) continue;
+        const rec = byPlayer.get(String(pl.id)) || { id: String(pl.id), name: pl.name, team: pl.team, games: [] };
+        rec.games.push({ date: g.date, opp: pl.opp, stats: pl.stats });
+        byPlayer.set(String(pl.id), rec);
+      }
+    }
+    const out = [];
+    byPlayer.forEach(rec => {
+      for (const mk of (cfg.markets || [])){
+        const values = rec.games.map(gm => mk.get(gm.stats)).filter(v => v != null && isFinite(Number(v)));
+        if (!values.length) continue;
+        out.push({ id: rec.id, name: rec.name, team: rec.team, market: mk.key, marketLabel: mk.label, values: values });
+      }
+    });
+    return out;
+  }catch(e){ return []; }
+}
+function simSelectedRow(){
+  return simRowsForSport(_simSport || cur).find(r => r.name === _simPlayer && r.market === _simMarket) || null;
+}
 function renderOracleSim(){
   const el = document.getElementById("oracleSim");
   if (!el) return;
-  const cfg = SPORTS[cur] || {};
-  const names = [...new Set(rowsCache.map(r => r.name))].sort();
-  if (!names.includes(_simPlayer)) _simPlayer = names[0] || "";
+  stopSimBars();
+  if (!_simSport) _simSport = cur;
+  const cfg = SPORTS[_simSport] || SPORTS[cur] || {};
+  const rows = simRowsForSport(_simSport);
+  const names = [...new Set(rows.map(r => r.name))].sort();
+  if (!names.includes(_simPlayer)){ _simPlayer = names[0] || ""; _simMarket = ""; _simLine = null; }
   const mkts = [];
-  rowsCache.filter(r => r.name === _simPlayer).forEach(r => { if (!mkts.some(m => m.key === r.market)) mkts.push({ key: r.market, label: r.marketLabel || r.market }); });
-  if (!mkts.some(m => m.key === _simMarket)) _simMarket = (mkts[0] || {}).key || "";
-  const row = rowsCache.find(r => r.name === _simPlayer && r.market === _simMarket);
+  rows.filter(r => r.name === _simPlayer).forEach(r => { if (!mkts.some(m => m.key === r.market)) mkts.push({ key: r.market, label: r.marketLabel || r.market }); });
+  if (!mkts.some(m => m.key === _simMarket)){ _simMarket = (mkts[0] || {}).key || ""; _simLine = null; }
+  const row = rows.find(r => r.name === _simPlayer && r.market === _simMarket);
   const vals = row && Array.isArray(row.values) ? row.values : [];
   const med = vals.length ? medianOf(vals.map(Number)) : 0;
   if (_simLine == null || !isFinite(Number(_simLine))) _simLine = Math.round(med * 10) / 10;
   const line = Number(_simLine);
-  stopSimBars();
+  const sportOpts = ORDER.filter(k => SPORTS[k]).map(k => `<option value="${esc(k)}"${k === _simSport ? " selected" : ""}>${esc((SPORTS[k].emoji || "") + " " + SPORTS[k].label)}</option>`).join("");
   el.innerHTML = `<div class="sim-controls">
-      <select id="simPlayer" class="sel" style="max-width:100%;width:100%">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>
-      <div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
+      <select id="simSport" class="sel" style="max-width:100%;width:100%">${sportOpts}</select>
+      ${names.length ? `<select id="simPlayer" class="sel" style="max-width:100%;width:100%;margin-top:8px">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<div class="small" style="margin-top:10px;line-height:1.5">No cached data for ${esc(cfg.label || _simSport)} yet - open its board on the Stats tab once and come back.</div>`}
+      ${names.length ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
       <input id="simLine" class="fd-input" type="number" step="0.5" value="${esc(String(line))}" style="flex:0 0 96px" aria-label="Line"></div>
-      <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>
+      <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>` : ""}
     </div>
+    <div class="small" style="margin-top:8px;opacity:.7;line-height:1.45">${rows.length ? rows.length + " player-market lines · " + names.length + " players from the " + esc(cfg.label || _simSport) + " data" : ""}</div>
     <div id="simStage" class="sim-stage"><div class="small" style="margin-top:12px;line-height:1.5">Press run - the bars stream in and turn red below the line, yellow on it and green above it${med ? " (board median " + fmtMed(med) + ")" : ""}.</div></div>`;
 }
 
@@ -7284,7 +7323,8 @@ try{
   });
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
-    if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
+    if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
+    else if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simMarket"){ _simMarket = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simLine"){ _simLine = t.value; renderOracleSim(); }
   });
