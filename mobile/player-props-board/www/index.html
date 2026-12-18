@@ -10020,6 +10020,12 @@ document.getElementById("dmClose")?.addEventListener("click", () => { document.g
 document.getElementById("dmSend")?.addEventListener("click", sendDm);
 document.getElementById("dmInput")?.addEventListener("keydown", (e) => { if (e.key === "Enter") sendDm(); });
 try{ localStorage.removeItem("pb_slip_v1"); }catch(e){} /* bet slip removed */
+/* Retired feature cleanup: trade-up is gone, so its cards are purged for good. */
+try{
+  const _allC = loadCards();
+  const _keepC = _allC.filter(c => c && c.kind !== "tradeup");
+  if (_keepC.length !== _allC.length){ saveCards(_keepC); updateCardsCount(); }
+}catch(e){}
 try{ localStorage.removeItem("pb_social_v1"); }catch(e){} /* social handle removed — bio only */
 try{ localStorage.removeItem("pb_rewards"); }catch(e){} /* XP/levels removed — purchases only */
 try{ const _pm = JSON.parse(localStorage.getItem("pb_premium_v2") || "{}"); if (_pm.bolt || _pm.baller){ delete _pm.bolt; delete _pm.baller; localStorage.setItem("pb_premium_v2", JSON.stringify(_pm)); } }catch(e){} /* Homerun + Kobe's Revenge removed */
