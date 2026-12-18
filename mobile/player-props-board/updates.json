@@ -1,8 +1,8 @@
 {
-  "build": 288,
-  "version": "2.14",
+  "build": 289,
+  "version": "2.15",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 288: rebalanced pack odds toward higher tiers and removed the odds readout from the Vault.",
-  "sha256": "5538dc4d6a2bb9105da1e120e466868839977ac12ccae9ba935a2d5b1bafa419",
-  "sig": "hfBkLVQXvE1a6gMJbNndmx8KW6eb4x3px118XJgeiguB77o+iXjonfmQbO8B9mk8JRQuIchlOD48mZVBBg1FSg=="
+  "notes": "Build 289: every upcoming game preview shows the Players to watch structure, and injured players are excluded from it.",
+  "sha256": "e62751fcb53d4fa190cc730b537822fb9fbe90509b1c64256542d4f9033b223c",
+  "sig": "x1/eCJOxbsUuRJtV0TPUoCK71EBpVRFXQ9PDzFLAYRei1IiFDaAkwvyiHh4FlpV6mKMTlyoxMvwCvpvMvee90w=="
 }

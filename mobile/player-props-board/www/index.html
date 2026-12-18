@@ -1910,7 +1910,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 288; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 289; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -4093,6 +4093,22 @@ async function openGamePreview(g){
   const recSpan = r => r ? `<span class="gp-rec">${esc(r)}</span>` : "";
   const bannerHtml = `<div class="gp-banner"><div class="gp-side">${logo(g.awayAbbr, g.awayId)}<b>${esc(g.awayAbbr)}</b>${recSpan(recAway)}<span class="gp-score">${esc(g.awayScore || "")}</span></div><div class="gp-mid"><div>${esc(g.status || "")}</div><div style="margin-top:4px">${esc(fmtDate(g.date))}</div></div><div class="gp-side">${logo(g.homeAbbr, g.homeId)}<b>${esc(g.homeAbbr)}</b>${recSpan(recHome)}<span class="gp-score">${esc(g.homeScore || "")}</span></div></div>`;
   const isFinal = g.status === "Final" || (g.date && new Date(g.date).getTime() < Date.now() - 7200000 && g.homeScore !== "");
+  /* Players on the injury report never appear in Players to watch. */
+  const injuredCanon = new Set(), injuredIds = new Set();
+  try{
+    const inj = sm && sm.injuries;
+    if (Array.isArray(inj)) for (const t of inj) for (const x of ((t || {}).injuries || [])){
+      const ath = x.athlete || {};
+      const st = String(x.status || ((ath.status || {}).name) || "").toLowerCase();
+      const fs = String((((x.details || {}).fantasyStatus) || {}).description || "").toLowerCase();
+      if (!/out|injured reserve|ineligible|questionable|doubtful|day-to-day|day to day|gtd/.test(st + " " + fs)) continue;
+      const ck = canonPlayerName(ath.displayName || "");
+      if (ck) injuredCanon.add(ck);
+      if (ath.id) injuredIds.add(String(ath.id));
+    }
+    for (const x of injuryReportList(cur)){ const ck = canonPlayerName(x.name || ""); if (ck) injuredCanon.add(ck); }
+  }catch(e){}
+  const isPreviewInjured = (name, id) => injuredIds.has(String(id || "")) || injuredCanon.has(canonPlayerName(name || ""));
   let playersHtml = "";
   if (isFinal && g.id){
     try{
@@ -4101,7 +4117,7 @@ async function openGamePreview(g){
       const byTeam = {};
       players.forEach(pl => { (byTeam[pl.team] = byTeam[pl.team] || []).push(pl); });
       const teamBlock = (teamName) => {
-        const list = (byTeam[teamName] || []).slice().sort((a,b) => ((cfg.markets[0].get(b.stats) || 0) - (cfg.markets[0].get(a.stats) || 0))).slice(0, 5);
+        const list = (byTeam[teamName] || []).filter(pl => !isPreviewInjured(pl.name, pl.id)).slice().sort((a,b) => ((cfg.markets[0].get(b.stats) || 0) - (cfg.markets[0].get(a.stats) || 0))).slice(0, 5);
         if (!list.length) return "";
         return `<div class="gp-sec-title">${esc(teamName)}</div>` + list.map((pl, pi) => {
           const chips = cfg.markets.slice(0, 3).map(mm => { const v = mm.get(pl.stats); return v == null ? "" : `<span class="gp-chip">${esc(mm.label.split(" ")[0])} ${v}</span>`; }).join("");
@@ -4140,7 +4156,7 @@ async function openGamePreview(g){
     };
     const side = (teamName, teamId) => {
       const byPlayer = new Map();
-      rowsCache.filter(r => (teamId && String(r.teamId || "") === String(teamId)) || sameTeam(r.team, teamName)).forEach(r => { if (!byPlayer.has(r.id)) byPlayer.set(r.id, r); });
+      rowsCache.filter(r => ((teamId && String(r.teamId || "") === String(teamId)) || sameTeam(r.team, teamName)) && !isPreviewInjured(r.name, r.id)).forEach(r => { if (!byPlayer.has(r.id)) byPlayer.set(r.id, r); });
       const players = [...byPlayer.values()];
       const medsOf = (r) => r.vsMarketMedians && r.vsMarketMedians.length ? r.vsMarketMedians : (r.vsOppAvg != null ? [{ key: r.market, label: r.marketLabel, med: r.vsOppAvg }] : []);
       const isPrimary = (mm) => { const cm = cfg.markets.find(x => x.key === mm.key); return cm && !cm.binary && !(mm.label || "").includes("+") && !(mm.label || "").includes("(G+A)"); };
@@ -4170,7 +4186,7 @@ async function openGamePreview(g){
       const oppName = normName(teamName) === normName(g.awayName) ? g.homeName : g.awayName;
       const oppId = normName(teamName) === normName(g.awayName) ? g.homeId : g.awayId;
       if (!top.length){
-        const rost = rosterOfGame(teamName, teamId);
+        const rost = rosterOfGame(teamName, teamId).filter(x => !isPreviewInjured(x.name));
         if (!rost.length) return "";
         return `<div class="gp-sec-title">${esc(teamName)}</div>` + rost.slice(0, 6).map((x, xi) => `<button type="button" class="gp-player gp-player-btn" data-preview-player="${esc(x.name)}" data-preview-opp="${esc(oppName || "")}" data-preview-oppid="${esc(oppId || "")}"><span class="gp-rank">#${xi + 1}</span><span class="gp-pname">${esc(x.name)}</span><span class="gp-chips"><span class="gp-chip">${esc(x.pos || "Roster")}</span></span></button>`).join("");
       }
@@ -4178,6 +4194,7 @@ async function openGamePreview(g){
     };
     const inner2 = side(g.awayName, g.awayId) + side(g.homeName, g.homeId);
     if (inner2) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div>${inner2}</div>`;
+    else if (!isFinal) playersHtml = `<div class="profile-sec" style="margin-top:18px"><div class="profile-sec-title">⭐ Players to watch</div><div class="small" style="margin-top:6px">No active players available for this matchup yet.</div></div>`;
   }
 
   let oddsHtml = "";
