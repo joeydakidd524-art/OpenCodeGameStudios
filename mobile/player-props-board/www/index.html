@@ -1225,6 +1225,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-chip:active{background:rgba(34,211,238,.18)}
   .oracle-mic{flex:0 0 auto;padding:0 12px}
+  .oracle-saved{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+  .oracle-saved-label{font-size:10px;font-weight:900;opacity:.6;letter-spacing:.05em}
+  .oracle-saved-chip{display:inline-flex;align-items:center;border-radius:999px;border:1px solid rgba(251,191,36,.4);background:rgba(251,191,36,.08);overflow:hidden}
+  .oracle-saved-chip > button:first-child{border:0;background:none;color:#fde68a;font:inherit;font-size:10.5px;font-weight:800;padding:5px 4px 5px 10px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .oracle-saved-x{border:0;background:none;color:#fde68a;font-size:9px;padding:0 7px 0 2px;opacity:.7}
+  .oracle-save-btn{margin-left:auto;flex:0 0 auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);color:#fde68a;font-size:9.5px;font-weight:800;padding:3px 9px}
   .oracle-log{margin-top:10px}
   .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
   .oracle-msg b{color:#a5f3fc;font-size:12.5px}
@@ -6278,6 +6284,24 @@ function congoBeep(freq, dur, type){
 }
 let _oracleSec = "home";
 const _oracleLog = [];
+function loadOracleSaved(){ try{ const a = JSON.parse(localStorage.getItem("pb_oracle_saved_v1") || "[]"); return Array.isArray(a) ? a.filter(x => x && x.q).slice(0, 6) : []; }catch(e){ return []; } }
+function saveOracleSaved(a){ try{ lsSetWithEviction("pb_oracle_saved_v1", JSON.stringify((a || []).slice(0, 6))); }catch(e){} }
+function saveCurrentAnswer(){
+  const cur0 = _oracleLog[0];
+  if (!cur0) return;
+  const saved = loadOracleSaved();
+  if (saved.some(x => x.q === cur0.q)) return;
+  saved.unshift({ q: cur0.q, a: cur0.a, ts: Date.now() });
+  saveOracleSaved(saved);
+  showToast("📌 Saved");
+  renderOracleAsk();
+}
+function removeSavedAnswer(i){
+  const saved = loadOracleSaved();
+  saved.splice(i, 1);
+  saveOracleSaved(saved);
+  renderOracleAsk();
+}
 let _injuryOpen = false, _injurySportOpen = null;
 function openOracle(){ try{ settleOracleCalls(); }catch(e){} renderOracle(); }
 function oracleSetSec(sec){
@@ -6527,19 +6551,20 @@ function renderOracleAsk(){
     <div class="profile-sec-title" style="margin-top:16px">🗣️ Ask the Oracle</div>
     <div class="oracle-ask-row"><input id="oracleQ" type="text" placeholder="Ask… a player, a market, or who wins tonight" maxlength="120" autocomplete="off"><button type="button" id="oracleMic" class="pickbtn oracle-mic" aria-label="Speak your question">🎤</button><button type="button" id="oracleSend" class="act" style="flex:0 0 auto">Ask</button></div>
     <div class="oracle-suggest">${["who wins tonight","hot players","injuries","best rebounds","compare Morant and Haliburton"].map(s => `<button type="button" class="oracle-chip" data-oracle-suggest="${esc(s)}">${esc(s)}</button>`).join("")}</div>
-    <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><b>${esc(x.q)}</b>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
+    ${loadOracleSaved().length ? `<div class="oracle-saved"><span class="oracle-saved-label">📌 Saved</span>${loadOracleSaved().map((x, i) => `<span class="oracle-saved-chip"><button type="button" data-oracle-saved-show="${i}">${esc(x.q)}</button><button type="button" class="oracle-saved-x" data-oracle-saved-del="${i}" aria-label="Remove">✕</button></span>`).join("")}</div>` : ""}
+    <div id="oracleLog" class="oracle-log">${_oracleLog.map(x => `<div class="oracle-msg"><div style="display:flex;align-items:center;gap:8px"><b style="flex:1;min-width:0">${esc(x.q)}</b><button type="button" class="oracle-save-btn" data-oracle-save="1">📌 Save</button></div>${x.a.map(l => `<div class="small" style="margin-top:3px;line-height:1.45">${esc(l)}</div>`).join("")}</div>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:16px">📜 The Oracle's record</div>
     <div class="oracle-rec-strip">${calls.map(c => `<div class="oracle-call ${c.status === "hit" ? "hit" : c.status === "miss" ? "miss" : ""}">${c.status === "hit" ? "✅" : c.status === "miss" ? "❌" : c.status === "void" ? "➖" : "⏳"} ${esc(c.player || "Player")} ${esc(c.dir || "over")} ${esc(String(c.line))}<em>${c.status === "open" ? "waiting for the game" : (c.actual != null ? "actual " + esc(String(c.actual)) : c.status)}</em></div>`).join("") || `<div class="small" style="opacity:.7">Track a reading and the Oracle grades itself when the game is played.</div>`}</div>`;
   const q = document.getElementById("oracleQ");
-  if (q && typed) q.value = typed;
+  if (q){ if (typed) q.value = typed; try{ q.focus(); }catch(e){} }
 }
 async function oracleAskNow(){
   const inp = document.getElementById("oracleQ");
   const q = inp ? inp.value.trim() : "";
   if (!q) return;
   if (oracleLLMReady()){
-    _oracleLog.unshift({ q: q, a: ["… thinking"] });
-    if (_oracleLog.length > 6) _oracleLog.length = 6;
+    _oracleLog.length = 0;
+    _oracleLog.push({ q: q, a: ["… thinking"] });
     renderOracleAsk();
     try{
       const a = await oracleAskLLM(q);
@@ -6548,8 +6573,8 @@ async function oracleAskNow(){
       _oracleLog[0] = { q: q, a: oracleAnswer(q).concat(["(" + ((e && e.message) || "AI error") + " - answered locally)"]) };
     }
   } else {
-    _oracleLog.unshift({ q: q, a: oracleAnswer(q) });
-    if (_oracleLog.length > 6) _oracleLog.length = 6;
+    _oracleLog.length = 0;
+    _oracleLog.push({ q: q, a: oracleAnswer(q) });
   }
   renderOracleAsk();
 }
@@ -7215,6 +7240,10 @@ try{
       return;
     }
     if (t.closest("#oracleSend")){ oracleAskNow(); return; }
+    if (t.closest("[data-oracle-save]")){ saveCurrentAnswer(); return; }
+    const sd = t.closest("[data-oracle-saved-del]"); if (sd){ removeSavedAnswer(Number(sd.dataset.oracleSavedDel)); return; }
+    const ss = t.closest("[data-oracle-saved-show]");
+    if (ss){ const sv = loadOracleSaved()[Number(ss.dataset.oracleSavedShow)]; if (sv){ _oracleLog.length = 0; _oracleLog.push({ q: sv.q, a: sv.a || [] }); renderOracleAsk(); } return; }
     const sug = t.closest("[data-oracle-suggest]");
     if (sug){ const inp = document.getElementById("oracleQ"); if (inp) inp.value = sug.dataset.oracleSuggest; oracleAskNow(); return; }
     if (t.closest("#oracleMic")){
