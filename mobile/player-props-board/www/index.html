@@ -315,9 +315,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .news-item a{color:var(--txt);text-decoration:none}
   .news-item a:hover{color:#67e8f9}
   .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
-  #splash{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  #splash{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
+    padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
     transition:opacity .45s ease}
   #splash::-webkit-scrollbar{display:none;width:0;height:0}
   #splash.hide{opacity:0;pointer-events:none}
@@ -329,7 +330,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* Last resort: even if every script fails, the splash can't block the app forever. */
   @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
   #splash{animation:splashAutoHide .3s 20s forwards}
-  .splash-box{text-align:center;padding:24px;position:relative;z-index:1}
+  .splash-box{text-align:center;padding:24px 18px;position:relative;z-index:1;max-width:100%;max-height:100%;overflow:hidden}
+  .splash-box .splash-slogan, .splash-box .splash-slogan *{max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .splash-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
   .splash-star{position:absolute;top:-4vh;border-radius:50%;background:#cfeeff;opacity:0;animation:splashFall linear infinite}
   @keyframes splashFall{0%{transform:translate3d(0,-4vh,0);opacity:0}14%{opacity:.7}82%{opacity:.45}100%{transform:translate3d(var(--sway,10px),106vh,0);opacity:0}}
@@ -1073,6 +1075,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #cardsSheet{position:fixed;inset:0;z-index:1650;overflow-y:auto;background:#0a0e1a;padding:max(env(safe-area-inset-top),18px) 16px calc(env(safe-area-inset-bottom, 0px) + 24px)}
   #cardsSheet.hidden{display:none}
   .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:12px}
+  .cards-grid > *, .vault-card-wrap, .pack-flip{content-visibility:auto;contain-intrinsic-size:auto 230px}
+  .mcard{contain:layout paint style}
   .mcard{position:relative;border-radius:14px;padding:10px;background:linear-gradient(160deg,#111a2e,#0a0f1c);border:1px solid var(--line2);overflow:hidden}
   .mcard.sty-gold,.mcard.sty-holo,.mcard.sty-fire,.mcard.sty-ice,.mcard.sty-diamond{
     background:linear-gradient(160deg,#141d33,#0a0f1c)}
@@ -1125,6 +1129,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-verdict.fade{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#fecdd3}
   .coach-verdict.watch{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fde68a}
   .coach-verdict.out{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#cbd5e1}
+  .coach-why{margin-top:10px;font-size:11.5px;line-height:1.45;font-weight:700;color:#fde68a;border-left:2px solid rgba(251,191,36,.6);padding-left:8px}
   .coach-notes{margin-top:10px;display:flex;flex-direction:column;gap:5px}
   .coach-note{font-size:11.5px;line-height:1.45;color:#d7e4f7}
   .coach-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
@@ -4256,11 +4261,14 @@ function renderCards(){
     cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
     ce.innerHTML = Object.keys(CARD_RARITY).map(k => `<span style="color:${CARD_RARITY[k].color};font-weight:800">${CARD_RARITY[k].icon} ${counts[k] || 0} ${CARD_RARITY[k].label}</span>`).join(" · ") + ` · <span style="color:#facc15;font-weight:800">✨ ${cards.filter(c => c.sty).length} chase</span>`;
   }
-  if (grid) grid.innerHTML = cards.length ? cards.map(momentCardHTML).join("") : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
+  const shown = Math.max(60, Number(window.__cardsShown) || 60);
+  if (grid) grid.innerHTML = cards.length
+    ? cards.slice(0, shown).map(momentCardHTML).join("") + (cards.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1;margin-top:6px" data-cards-more="1">Show ${Math.min(60, cards.length - shown)} more · ${cards.length - shown} left</button>` : "")
+    : `<div class="small" style="margin-top:14px;line-height:1.5">No cards yet - join a live table and collect moments as they happen: 🔥 crossing your median, 💥 doubling it, 🏆 setting a vs-opponent high, or a 🎬 highlight clip.</div>`;
   renderChaseWall();
   updateCardsCount();
 }
-function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); renderCards(); fetchEditions(false).then(() => { if (s && !s.classList.contains("hidden")) renderCards(); }); openRegistryFeed(); }
+function openCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.remove("hidden"); window.__cardsShown = 60; renderCards(); fetchEditions(false).then(() => { if (s && !s.classList.contains("hidden")) renderCards(); }); openRegistryFeed(); }
 function closeCards(){ const s = document.getElementById("cardsSheet"); if (s) s.classList.add("hidden"); closeRegistryFeed(); }
 function openClip(url, title){
   if (!url) return;
@@ -4283,6 +4291,9 @@ function closeHighlight(){
 }
 document.getElementById("omCardsBtn")?.addEventListener("click", openCards);
 document.getElementById("cardsClose")?.addEventListener("click", closeCards);
+document.getElementById("cardsGrid")?.addEventListener("click", (e) => {
+  if (e.target.closest && e.target.closest("[data-cards-more]")){ window.__cardsShown = (Number(window.__cardsShown) || 60) + 60; renderCards(); }
+});
 document.getElementById("hlClose")?.addEventListener("click", closeHighlight);
 document.getElementById("gameTicker")?.addEventListener("click", (e) => {
   const wb = e.target.closest && e.target.closest("[data-ticker-watch]");
@@ -6346,6 +6357,7 @@ function renderOracleAsk(){
         <div class="coach-head">${top.r.headshot ? `<img class="coach-face" src="${esc(top.r.headshot)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="coach-face coach-initials">${esc(String(top.r.name || "P").charAt(0))}</span>`}
           <div style="flex:1;min-width:0"><div class="coach-name">${esc(top.r.name)}</div><div class="coach-team">${esc(top.r.team || "")}${top.r.marketLabel ? " · " + esc(top.r.marketLabel) : ""}</div></div>
           <span class="coach-verdict ${top.verdict.cls}">${top.verdict.label}</span></div>
+        <div class="coach-why">💡 ${esc(coachWhy(top.verdict, top.edge))}</div>
         <div class="coach-notes">${coachRemarks(top.r).map(n => `<div class="coach-note">▸ ${esc(n)}</div>`).join("")}</div>
         <div class="reading-acts"><button type="button" class="pickbtn" data-reading-open="${esc(top.r.name)}">Open player</button><button type="button" class="pickbtn" data-reading-sim="${esc(top.r.name)}">🎲 Sim</button></div>
       </div>`
@@ -6930,16 +6942,31 @@ function coachEdge(r){
 function coachRemarks(r){
   const out = [];
   const opp = r.nextGame ? String(r.nextGame.opp || "").split(" ").slice(-1)[0] : "";
-  if (r.vsOppAvg != null && r.vsOppN) out.push(`vs ${opp}: median ${fmtMed(r.vsOppAvg)} across ${r.vsOppN} meetings`);
-  if (r.l5avg != null) out.push(`last 5 avg ${fmtMed(r.l5avg)}${r.vsOppAvg != null ? ` (${r.l5avg >= r.vsOppAvg ? "+" : ""}${fmtMed(r.l5avg - r.vsOppAvg)} vs median)` : ""}`);
+  const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : ((r.medianLine != null && r.medianLine > 0) ? r.medianLine : null);
+  if (med != null) out.push(`median ${fmtMed(med)}${r.vsOppN ? " across " + r.vsOppN + " meetings" : ""}${opp ? " vs " + opp : ""}`);
+  if (r.l5avg != null) out.push(`last 5 avg ${fmtMed(r.l5avg)}${med != null ? ` (${r.l5avg >= med ? "+" : ""}${fmtMed(r.l5avg - med)} vs median)` : ""}`);
+  const vals = Array.isArray(r.values) ? r.values.map(Number).filter(isFinite) : [];
+  if (vals.length >= 3 && med != null){
+    const overN = vals.filter(v => v > med).length;
+    out.push(`cleared that median in ${overN} of ${vals.length} recent games`);
+  }
   const line = (r.bestBook && r.bestBook.line != null) ? r.bestBook.line : r.bookNextLine;
-  if (line != null && r.vsOppAvg != null) out.push(`book line ${line} is ${line < r.vsOppAvg ? "below" : line > r.vsOppAvg ? "above" : "at"} his median ${fmtMed(r.vsOppAvg)}${(r.bestBook && r.bestBook.label) ? " (" + r.bestBook.label + ")" : ""}`);
+  if (line != null && med != null) out.push(`book line ${line} is ${line < med ? "below" : line > med ? "above" : "at"} his median (${(r.bestBook && r.bestBook.label) || "books"})`);
   const st = String(r.careerStreak || "").trim().split(/\s+/).filter(Boolean);
   let run = 0;
   for (let i = st.length - 1; i >= 0 && st[i] === "W"; i--) run++;
   if (run >= 2) out.push(`${run} straight games over his median`);
+  if ((r.careerFights || 0) >= 3) out.push(`${r.careerWinPct}% win rate across ${r.careerFights} games`);
   if (r.injury && r.injury.cls) out.push(r.injury.playedAfter ? "on the injury report, but has played since" : (r.injury.cls === "out" ? "listed OUT - fade him" : "game-time decision - confirm the lineup"));
+  if (!r.nextGame) out.push("no game on the board - watch for his next start");
   return out.slice(0, 5);
+}
+function coachWhy(v, edge){
+  if (!v) return "";
+  if (v.key === "out") return "Not tonight - he's listed out.";
+  if (v.key === "play") return (edge != null && edge >= 1) ? "The book line sits under his median and his form is up." : "Recent form is well above his median.";
+  if (v.key === "fade") return "Careful - recent form is well under his median.";
+  return "Steady contributor - no strong edge yet.";
 }
 function coachVerdict(r, edge){
   if (r.injury && r.injury.cls === "out" && !r.injury.playedAfter) return { key: "out", label: "🚑 OUT", cls: "out" };
@@ -6959,7 +6986,8 @@ function coachReads(){
     const v = coachVerdict(r, edge);
     out.push({ r: r, edge: edge, score: score, verdict: v });
   });
-  return out.sort((a, b) => b.score - a.score).slice(0, 6);
+  const rank = (x) => x.score - (x.verdict && x.verdict.key === "out" ? 100 : 0);
+  return out.sort((a, b) => rank(b) - rank(a)).slice(0, 6);
 }
 
 function readingCardHTML(x, i){
