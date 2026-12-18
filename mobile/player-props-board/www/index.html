@@ -2897,21 +2897,29 @@ function omTeam(c){
 async function fetchTodayGames(force){
   if (!force && omCache.games.length && Date.now() - omCache.ts < 5*60000) return omCache.games;
   const out = [];
+  const seen = new Set();
   const keys = ORDER.filter(k => SPORTS[k] && SPORTS[k].path && !isOffseasonSport(k));
-  await pool(keys, 4, async k => {
+  /* On an explicit refresh also load tomorrow, so ended games are replaced by upcoming ones. */
+  const days = force ? [ymdLocal(), ymdLocal(new Date(Date.now() + 86400000))] : [ymdLocal()];
+  await pool(keys.flatMap(k => days.map(d => ({ k, d }))), 4, async ({ k, d: day }) => {
     const cfg = SPORTS[k];
     try{
-      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${ymdLocal()}`, 20000);
+      const d = await fetchJSON(`${API}${cfg.path}/scoreboard?dates=${day}`, 20000);
       for (const ev of (d.events || [])){
         const comp = (ev.competitions || [])[0] || {};
         const st = (comp.status && comp.status.type) || (ev.status && ev.status.type) || {};
         const comps = comp.competitors || [];
         if (comps.length < 2) continue;
+        const state = st.state || (st.completed ? "post" : "pre");
+        if (state === "post" || st.completed) continue; /* ended games leave the list */
+        const gid = String(ev.id);
+        if (seen.has(gid)) continue;
+        seen.add(gid);
         const home = comps.find(c => c.homeAway === "home") || comps[0];
         const away = comps.find(c => c.homeAway === "away") || comps[1];
         out.push({
-          id: String(ev.id), sport: k, date: ev.date || comp.date || "",
-          state: st.state || (st.completed ? "post" : "pre"), completed: !!st.completed,
+          id: gid, sport: k, date: ev.date || comp.date || "",
+          state: state, completed: false,
           statusText: (comp.status && ((comp.status.type || {}).shortDetail || (comp.status.type || {}).detail)) || st.shortDetail || st.description || "",
           home: omTeam(home), away: omTeam(away),
           broadcast: (((ev.broadcasts || [])[0] || {}).names || [])[0] || ""
@@ -2920,8 +2928,8 @@ async function fetchTodayGames(force){
     }catch(e){}
   });
   out.sort((a,b) => {
-    const rank = g => g.state === "in" ? 0 : (g.state === "pre" ? 1 : 2);
-    return rank(a) - rank(b) || new Date(b.date) - new Date(a.date);
+    const rank = g => g.state === "in" ? 0 : 1;
+    return rank(a) - rank(b) || new Date(a.date) - new Date(b.date);
   });
   omCache.games = out; omCache.ts = Date.now();
   return out;
@@ -3396,7 +3404,11 @@ function joinGameTable(eventId){
   openChat("game-" + eventId, `${g.away.abbr} @ ${g.home.abbr}`);
   startGameTicker(g);
 }
-document.getElementById("omRefresh")?.addEventListener("click", () => loadOddsmaker(true));
+document.getElementById("omRefresh")?.addEventListener("click", (e) => {
+  const b = e.currentTarget;
+  if (b){ b.disabled = true; b.textContent = "…"; setTimeout(() => { b.disabled = false; b.textContent = "↻"; }, 2500); }
+  loadOddsmaker(true);
+});
 document.getElementById("gamesSheet")?.addEventListener("click", (e) => {
   const b = e.target.closest && e.target.closest("[data-om-join]");
   if (b) joinGameTable(b.dataset.omJoin);
@@ -4300,6 +4312,8 @@ async function openPlayerDetail(name, oppCtx){
     const recs = (ng.oppId ? vsObj["id:" + ng.oppId] : null) || vsObj[normName(ng.opp)] || [];
     vsList = recs.slice(0, 10);
   }
+  const _ov = window.__pdVsOverride;
+  if (_ov && String(_ov.pid) === String(pid) && ng && String(_ov.oppId) === String(ng.oppId)) vsList = _ov.list;
   const vsSection = vsList.length ? cfg.markets.map(mm => {
     const vals = vsList.map(gm => gm.vals ? gm.vals[mm.key] : mm.get(gm.stats)).filter(v => v != null);
     if (!vals.length) return "";
@@ -4330,6 +4344,33 @@ async function openPlayerDetail(name, oppCtx){
     return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
+  /* Correct a short stored window with the player's full career log - just the
+     numbers, no extra section. Re-renders only when the meeting count grows. */
+  const _ovFresh = _ov && (Date.now() - (_ov.ts || 0) < 30 * 60000);
+  if (ng && ng.oppId && pid && cfg.path && cfg.custom !== "ufc" && !_ovFresh){
+    const token = { pid: pid, oppId: String(ng.oppId) };
+    window.__pdVsToken = token;
+    (async () => {
+      const all = new Map();
+      vsList.forEach(gm => { if (gm && gm.date) all.set(String(gm.date).slice(0, 10), gm); });
+      const startLabel = gamelogStartLabel(cur);
+      let dry = 0;
+      for (let s = 0; s < 20 && dry < 4; s++){
+        if (window.__pdVsToken !== token || sheet.classList.contains("hidden")) return;
+        let gl = null;
+        try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pid}/gamelog?season=${startLabel - s}`, 30000); }catch(e){ break; }
+        if (window.__pdVsToken !== token || sheet.classList.contains("hidden")) return;
+        const got = parseGamelogVs(gl, token.oppId) || [];
+        got.forEach(gm => { if (gm && gm.date) all.set(String(gm.date).slice(0, 10), gm); });
+        if (got.length) dry = 0; else dry++;
+      }
+      const list = [...all.values()].sort((a, b) => new Date(b.date) - new Date(a.date));
+      if (list.length > vsList.length && window.__pdVsToken === token && !sheet.classList.contains("hidden")){
+        window.__pdVsOverride = { pid: pid, oppId: String(ng.oppId), list: list, ts: Date.now() };
+        openPlayerDetail(name, oppCtx);
+      }
+    })().catch(() => {});
+  }
   if (ng && vsList.length < 10 && !window.__pdRefreshing){
     /* Career vs the opponent, across every team the player has been on - even
        after a trade. One attempt per player+opponent per session; re-render
@@ -6110,10 +6151,6 @@ function oracleInsights(){
   if (!rows.length){ out.push({ icon:"⏳", title:"Loading the board", text:"Insights appear as soon as " + (cfg.label || "the sport") + " data loads." }); return out; }
   const byId = new Map();
   rows.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
-  rows.filter(r => r.vsOppAvg != null && r.l5avg != null && (r.vsOppN || 0) >= 3)
-    .map(r => ({ r, d: r.vsOppAvg - r.l5avg }))
-    .sort((a,b) => b.d - a.d).slice(0, 3)
-    .forEach(e => out.push({ icon:"🎯", title: e.r.name + " · " + (e.r.marketLabel || ""), text: "vs-opponent median " + fmtMed(e.r.vsOppAvg) + " over " + e.r.vsOppN + " meetings · last-5 avg " + fmtMed(e.r.l5avg) + " (" + (e.d >= 0 ? "+" : "") + fmtMed(e.d) + ")" }));
   if (cfg.custom === "ufc"){
     const best = [...byId.values()].filter(r => (r.careerFights || 0) >= 10).sort((a,b) => (b.careerWinPct||0)-(a.careerWinPct||0))[0];
     if (best) out.push({ icon:"🔥", title: best.name, text: best.careerWinPct + "% win rate · " + best.careerW + "W–" + best.careerL + "L · last 10: " + (best.careerStreak || "–") });
