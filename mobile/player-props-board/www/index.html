@@ -1104,15 +1104,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
   /* === Oracle tab === */
   .oracle-seg{display:flex;gap:6px;margin-top:10px;overflow-x:auto;padding-bottom:2px}
-  .oracle-orbit{position:relative;width:min(72vw,270px);aspect-ratio:1;margin:14px auto 2px}
+  .oracle-orbit{position:relative;width:min(92vw,400px);aspect-ratio:1;margin:18px auto 6px}
   .oo-ring{position:absolute;inset:6%;border-radius:50%;border:1px dashed rgba(103,210,255,.20);animation:ooSpin 40s linear infinite}
   .oo-ring2{position:absolute;inset:25%;border-radius:50%;border:1px solid rgba(167,139,250,.16)}
   @keyframes ooSpin{to{transform:rotate(360deg)}}
-  .oo-orb{position:absolute;left:50%;top:50%;width:70px;height:70px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:32px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite;padding:0;cursor:pointer}
+  .oo-orb{position:absolute;left:50%;top:50%;width:116px;height:116px;transform:translate(-50%,-50%);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:54px;background:radial-gradient(circle at 35% 30%,rgba(103,232,249,.35),rgba(10,16,32,.9) 65%);border:1px solid rgba(103,210,255,.5);box-shadow:0 0 30px rgba(34,211,238,.35),inset 0 0 20px rgba(167,139,250,.25);animation:ooPulse 3.2s ease-in-out infinite;padding:0;cursor:pointer}
   .oo-orb:active{transform:translate(-50%,-50%) scale(.94)}
   @keyframes ooPulse{0%,100%{box-shadow:0 0 26px rgba(34,211,238,.30),inset 0 0 18px rgba(167,139,250,.22)}50%{box-shadow:0 0 44px rgba(34,211,238,.5),inset 0 0 26px rgba(167,139,250,.35)}}
-  .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:6px 10px;font-size:9.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
+  .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:9px 14px;font-size:11px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
   .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .oracle-home{text-align:center;padding-top:6px}
+  .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+  .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
+  .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
+  .oracle-home-peek:active{transform:scale(.995);border-color:rgba(34,211,238,.5)}
   .reading-stack{display:flex;flex-direction:column;gap:8px}
   .reading-card{border-radius:16px;padding:12px;background:linear-gradient(170deg,rgba(13,21,38,.9),rgba(5,8,16,.9));border:1px solid rgba(103,210,255,.2)}
   .reading-head{display:flex;align-items:flex-start;gap:10px}
@@ -6206,8 +6211,8 @@ function renderOracleHome(){
   const rd = oracleReadings();
   el.innerHTML = `<div class="oracle-home">
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
-    <div class="small" style="margin-top:10px;line-height:1.5;opacity:.8">Pick a lens around the orb - Foresight to ask, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
-    ${rd.length ? `<div class="small" style="margin-top:12px;font-weight:900;color:#67e8f9">🔥 Trending now</div><div class="small" style="margin-top:4px;line-height:1.5">${esc(rd[0].title)}</div>` : ""}
+    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Foresight to ask, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Vault for your cards. Tap the orb anytime to come back here.</div>
+    ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
   </div>`;
 }
 function renderOracleTrend(){
