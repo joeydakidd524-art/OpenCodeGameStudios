@@ -1188,7 +1188,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
   .oracle-msg b{color:#a5f3fc;font-size:12.5px}
   .radar-wrap{display:flex;justify-content:center;margin-top:14px}
-  .radar{position:relative;width:min(90vw,380px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(34,211,238,.12)}
+  .radar{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(34,211,238,.12)}
   .radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(103,210,255,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
   .radar-ring.r1{width:33%;height:33%} .radar-ring.r2{width:66%;height:66%} .radar-ring.r3{width:92%;height:92%}
   .radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(34,211,238,.25) 360deg);animation:radarSpin 4s linear infinite}
@@ -1780,7 +1780,6 @@ try{
     <div id="oracleRadar" class="oracle-panel hidden"></div>
     <div id="oracleSim" class="oracle-panel hidden"></div>
     <div id="oracleVault" class="oracle-panel hidden"></div>
-    <div class="small" style="margin-top:14px;opacity:.6;line-height:1.5">Ambient presence (home-screen widgets and Live Updates) is planned as a native release - it can't run inside the web app.</div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -6563,18 +6562,7 @@ function renderOracleRadar(){
     const topP = 50 + Math.sin(ang) * rad * 0.46;
     return `<button type="button" class="radar-blip${x.hot ? " hot" : ""}" style="left:${left.toFixed(1)}%;top:${topP.toFixed(1)}%" data-radar-name="${esc(x.name)}" title="${esc(x.name)}${x.label ? " · " + esc(x.label) : ""}"><i></i><b>${esc(clipName(x.name))}</b><em>${esc(x.a)}/${esc(x.b)}${x.tag ? " · " + esc(x.tag) : ""}</em></button>`;
   }).join("");
-  const legend = items.length ? `<div class="radar-legend">${items.map((x, i) => `<button type="button" class="radar-legend-row" data-radar-name="${esc(x.name)}"><span class="radar-legend-rank">#${i + 1}</span><span class="radar-legend-name">${esc(x.name)}</span><span class="radar-legend-line">${esc(x.a)} of ${esc(x.b)}${x.label ? " " + esc(x.label) : ""}</span><span class="radar-legend-edge">${esc(x.tag || "")}</span></button>`).join("")}</div>` : "";
-  const modeNote = useLive
-    ? `Live table tracking - closer to the edge = closer to a card drop. <b>~min</b> comes from the live pace.`
-    : proj.length
-      ? `Projected to <b>beat their median</b>: recent form above the vs-opponent median. Tap a name for the full player profile.`
-      : `No projections yet - load a sport board on the Stats tab first.`;
-  el.innerHTML = `<div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for data…</div>`}<div id="radarCard" class="radar-card hidden"></div></div></div>
-    ${legend}
-    <div class="small" style="margin-top:10px;line-height:1.5">${modeNote}</div>
-    <div style="display:flex;gap:8px;margin-top:10px">${useLive
-      ? `<button type="button" class="act" style="flex:1" data-oracle-go="chat">Open room</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="watch">📺 Watch game</button>`
-      : `<button type="button" class="act" style="flex:1" data-oracle-go="home">Stats board</button><button type="button" class="pickbtn" style="flex:1" data-oracle-go="games">Open Live Cards</button>`}</div>`;
+  el.innerHTML = `<div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for data…</div>`}<div id="radarCard" class="radar-card hidden"></div></div></div>`;
   if (items.some(x => x.hot)) congoHaptic(18);
 }
 
