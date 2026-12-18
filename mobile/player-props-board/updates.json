@@ -1,8 +1,8 @@
 {
-  "build": 293,
-  "version": "2.19",
+  "build": 294,
+  "version": "2.20",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 293: share button on every claimed card, and voice notes (Opus recording, in-chat playback) next to the camera button in every chat.",
-  "sha256": "f40543975cf67c6f0300c3f9164f872e91ae4cce0f9eb172360cb974be30b992",
-  "sig": "4ct1AZyviwm1PpOEFtHFPKmvkIJU9gx4FyZKo2BWn7eZqfajpr5nmPWA+rGR4a+UQ/mxLQzkBDPOEjI0L9qiLA=="
+  "notes": "Build 294: block/steal cards credit the player who made the play, the live ticker runs in every sport with board/career median fallbacks, and radio listening opens inside CONGO.",
+  "sha256": "74749b1f8a572184891f26d2b7bac92c43ded12417f79b040e371c3df668d82d",
+  "sig": "3SimUqBrweeWzdO08//eg297zdjmO3zNZpc2Ij7hSydQmPIlqq9ByJNbsvULAhPEZaze8WSD6D5WDNEEEJVcaQ=="
 }

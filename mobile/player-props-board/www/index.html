@@ -1942,7 +1942,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 293; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 294; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2908,7 +2908,7 @@ function openStreamPopup(url, title, services, mainLabel, hostLabel){
   const go = document.getElementById("streamPopupGo"); if (go) go.textContent = mainLabel || "▶ Watch in CONGO";
   const sv = document.getElementById("streamPopupServices");
   if (sv) sv.innerHTML = (Array.isArray(services) ? services : []).map(s =>
-    `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.key)}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.label)}">${s.icon || "📺"} ${esc(s.label)}</button>`
+    `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.key)}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.label)}" data-pop-inapp="${s.inapp ? "1" : ""}">${s.icon || "📺"} ${esc(s.label)}</button>`
   ).join("");
   pop.classList.remove("hidden");
   return true;
@@ -2922,11 +2922,12 @@ function watchInCongo(){
   closeStreamPopup();
   if (u) openInAppBrowser(u);
 }
-function openWatchService(app, url){
+function openWatchService(app, url, inapp){
   const s = WATCH_SERVICES.find(x => x.key === app);
   const target = (s && s.url) || url;
   closeStreamPopup();
   if (!target) return;
+  if (inapp){ openInAppBrowser(target); return; }
   if (window.CongoNative && window.CongoNative.openExternal){ try{ window.CongoNative.openExternal(target); return; }catch(e){} }
   window.open(target, "_blank");
 }
@@ -2942,7 +2943,7 @@ try{
   document.getElementById("streamPopupClose")?.addEventListener("click", closeStreamPopup);
   document.getElementById("streamPopup")?.addEventListener("click", (e) => {
     const sv = e.target.closest && e.target.closest("[data-pop-service]");
-    if (sv){ openWatchService(sv.dataset.popApp || "", sv.dataset.popService, sv.dataset.popServiceTitle || "Stream"); }
+    if (sv){ openWatchService(sv.dataset.popApp || "", sv.dataset.popService, sv.dataset.popInapp === "1"); }
   });
   document.getElementById("streamPopup")?.addEventListener("click", (e) => { if (e.target && e.target.id === "streamPopup") closeStreamPopup(); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeStreamPopup(); });
@@ -3119,9 +3120,9 @@ function openRadioChooser(){
   const label = (((g.away || {}).abbr) || "") + " @ " + (((g.home || {}).abbr) || "");
   const q = encodeURIComponent(label + " radio");
   const services = [
-    { key: "tunein", label: "TuneIn radio", icon: "📻", url: "https://tunein.com/search/?query=" + q },
-    { key: "iheart", label: "iHeartRadio", icon: "📡", url: "https://www.iheart.com/search/?q=" + q },
-    { key: "espnradio", label: "ESPN Radio", icon: "🎙️", url: "https://www.espn.com/espnradio/" }
+    { key: "tunein", label: "TuneIn radio", icon: "📻", url: "https://tunein.com/search/?query=" + q, inapp: true },
+    { key: "iheart", label: "iHeartRadio", icon: "📡", url: "https://www.iheart.com/search/?q=" + q, inapp: true },
+    { key: "espnradio", label: "ESPN Radio", icon: "🎙️", url: "https://www.espn.com/espnradio/", inapp: true }
   ];
   openStreamPopup("https://tunein.com/search/?query=" + q, "Listen · " + label, services, "▶ Open radio", "Choose where to listen");
 }
@@ -3134,6 +3135,43 @@ function renderGameTicker(){
   const body = claims + events;
   el.innerHTML = tickerScoreHTML() + tickerBoothHTML() + tickerNextDropsHTML() + (body || `<div class="small">Waiting for live model events…</div>`);
 }
+/* When the two teams have no stored meetings (or the pair lookup fails), build
+   a median baseline from the board rows and each player's career vs-opponent
+   history, so live median lines still work in every sport. */
+function fallbackPairHistory(sportKey, teamAId, teamBId){
+  const cfg = SPORTS[sportKey] || {};
+  const markets = tickerMarkets(cfg);
+  const byPlayer = {};
+  const add = (pid, name, marketKey, val) => {
+    if (!pid || val == null || !isFinite(Number(val))) return;
+    const rec = byPlayer[pid] = byPlayer[pid] || { name: name || "Player", markets: {} };
+    (rec.markets[marketKey] = rec.markets[marketKey] || []).push(Number(val));
+  };
+  try{
+    if (sportKey === cur){
+      for (const r of (rowsCache || [])){
+        if (!(String(r.teamId || "") === String(teamAId) || String(r.teamId || "") === String(teamBId))) continue;
+        if (r.medianLine != null) add(String(r.id), r.name, r.market, r.medianLine);
+      }
+    }
+  }catch(e){}
+  try{
+    const vs = vsHistBySport[sportKey] || {};
+    const oppIds = [String(teamAId), String(teamBId)];
+    for (const pid in vs){
+      const rec0 = vs[pid]; if (!rec0 || !rec0.vs) continue;
+      for (const oid of oppIds){
+        for (const gm of (rec0.vs["id:" + oid] || [])){
+          for (const mk of markets){
+            const v = gm.vals ? gm.vals[mk.key] : (gm.stats ? mk.get(gm.stats) : null);
+            if (v != null) add(pid, rec0.name, mk.key, v);
+          }
+        }
+      }
+    }
+  }catch(e){}
+  return Object.keys(byPlayer).length ? { byPlayer } : null;
+}
 async function startGameTicker(g){
   stopGameTicker();
   _gameRoom = g;
@@ -3142,10 +3180,10 @@ async function startGameTicker(g){
   let hist = null;
   try{ hist = await ensurePairHistory(g.sport, g.home.id, g.away.id); }catch(e){ hist = null; }
   if (!_gameRoom || _gameRoom.id !== g.id) return;
+  if (!hist || !Object.keys(hist.byPlayer || {}).length){ try{ hist = fallbackPairHistory(g.sport, g.home.id, g.away.id); }catch(e){} }
   g.hist = hist;
-  if (!hist || !Object.keys(hist.byPlayer).length){
-    if (el) el.innerHTML = `<div class="small">No vs-opponent history for this matchup yet - enjoy the chat.</div>`;
-    return;
+  if (!hist || !Object.keys(hist.byPlayer || {}).length){
+    if (el) el.innerHTML = `<div class="small">No vs-opponent medians for this matchup yet - still tracking plays, highlights and card drops.</div>`;
   }
   _tickerTimer = setInterval(pollGameTicker, 30000);
   await pollGameTicker();
@@ -3283,9 +3321,9 @@ async function pollGameTicker(){
       if (seedPoll) continue;
       const cls = classifyPlay(pp);
       if (!cls) continue;
-      const ath = (((pp.participants || [])[0] || {}).athlete) || {};
-      const pidA = String(ath.id || "");
-      const plA = players.find(x => String(x.id) === pidA) || {};
+      const actor = playActor(pp, players);
+      const pidA = String(actor.id || "");
+      const plA = players.find(x => String(x.id) === pidA) || actor;
       const item = { id: plid, text: String(pp.text || ""), label: cls.label, rar: cls.rar, athleteId: pidA, playerName: plA.name || "", head: plA.headshot || "", clock: ((pp.clock || {}).displayValue) || "", period: ((pp.period || {}).displayValue) || "", awayScore: pp.awayScore, homeScore: pp.homeScore };
       freshPlays.push(item);
       offerCardClaim(g, "play", item);
@@ -3920,6 +3958,24 @@ function classifyHighlight(headline){
   if (/and-1|and one|three-point play/.test(s)) return { rar: "rare", label: "And-1" };
   if (/3-pointer|trey|three|halfcourt|logo|deep/.test(s)) return { rar: "rare", label: "Three" };
   return null;
+}
+/* The athlete who actually made the play: ESPN text names him first
+   ("Cooper Flagg blocks VJ Edgecombe's layup") while participants[0] is often
+   the victim - so prefer the first player name mentioned in the text. */
+function playActor(pp, players){
+  const text = String((pp && pp.text) || "").toLowerCase();
+  const fbAth = (((pp && pp.participants) || [])[0] || {}).athlete || {};
+  const fallback = { id: String(fbAth.id || ""), name: fbAth.displayName || "", headshot: ((fbAth.headshot || {}).href) || "" };
+  let best = null, bestIdx = Infinity;
+  for (const p of (players || [])){
+    if (!p || !p.name) continue;
+    const full = String(p.name).toLowerCase();
+    const last = full.split(" ").slice(-1)[0];
+    let idx = text.indexOf(full);
+    if (idx < 0 && last.length > 3) idx = text.indexOf(last);
+    if (idx >= 0 && idx < bestIdx){ bestIdx = idx; best = p; }
+  }
+  return best ? { id: String(best.id || ""), name: best.name, headshot: best.headshot || "" } : fallback;
 }
 function classifyPlay(p){
   if (!p) return null;
