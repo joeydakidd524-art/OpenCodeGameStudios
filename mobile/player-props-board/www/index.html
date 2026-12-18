@@ -1289,6 +1289,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .sim-hist i.over{background:linear-gradient(180deg,#34f5c5,#0e7490)}
   .sim-hist i.under{background:linear-gradient(180deg,#fb7185,#7f1d1d)}
   .sim-hist i.push{background:#fbbf24}
+  .vault-folders{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px;margin-top:10px}
+  .vault-folder{display:flex;flex-direction:column;align-items:center;gap:3px;padding:11px 6px;border-radius:16px;border:1px solid rgba(103,210,255,.18);background:linear-gradient(160deg,rgba(34,211,238,.06),rgba(10,16,32,.75));color:var(--txt);font:inherit}
+  .vault-folder.on{border-color:rgba(34,211,238,.6);background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10));box-shadow:0 0 12px rgba(34,211,238,.25)}
+  .vf-icon{font-size:20px}
+  .vf-label{font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+  .vf-n{font-size:13px;font-weight:900;color:#a5f3fc}
+  .vf-v{font-size:8.5px;font-weight:800;color:#a7f3d0}
   .vault-tiers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .vault-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(17,26,46,.6);border:1px solid rgba(255,255,255,.07);font-size:13px}
   .vault-card{transition:transform .15s ease}
@@ -6717,6 +6724,7 @@ function renderOracleSim(){
 }
 
 /* --- Vault --- */
+let _vaultTier = "";
 function renderOracleVault(){
   const el = document.getElementById("oracleVault");
   if (!el) return;
@@ -6732,33 +6740,46 @@ function renderOracleVault(){
     return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0} <span style="opacity:.6;font-weight:700">· ◆ ${tierVal}</span></div>
       <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
   }).join("");
-  migrateTicketsToPending();
   const pk = loadPacks();
+  const pend = pk.pending || [];
   const world = seasonSkinOf(currentSeasonTag());
   const seasonOn = !!currentSeasonTag();
   const sets = cardSets();
   const showcase = loadShowcase();
   const badSeals = cards.filter(c => !cardSealOk(c)).length;
+  const tierVal = t => cards.filter(c => cardRar(c) === t).reduce((n, c) => n + cardValue(c), 0);
+  const folders = [{ key: "pending", icon: "⏳", label: "Pending", n: pend.length, v: 0 }].concat(["common","rare","epic","legendary"].map(t => ({ key: t, icon: CARD_RARITY[t].icon, label: CARD_RARITY[t].label, n: cards.filter(c => cardRar(c) === t).length, v: tierVal(t), color: CARD_RARITY[t].color })));
+  const folderHTML = `<div class="vault-folders">${folders.map(f => `<button type="button" class="vault-folder${_vaultTier === f.key ? " on" : ""}" data-vault-tier="${f.key}"><span class="vf-icon">${f.icon}</span><span class="vf-label">${esc(f.label)}</span><span class="vf-n">${f.n}</span>${f.v ? `<span class="vf-v">◆ ${f.v}</span>` : ""}</button>`).join("")}</div>`;
+  let gridHTML = "";
+  if (_vaultTier === "pending"){
+    const shown = Math.max(10, Number(window.__pendingShown) || 10);
+    gridHTML = `<div class="cards-grid" style="margin-top:10px">${pend.slice(0, shown).map(p => `<div class="vault-card-wrap"><div class="vault-card">${pendingCardHTML(p)}</div></div>`).join("") + (pend.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1" data-pending-more="1">Show ${Math.min(10, pend.length - shown)} more · ${pend.length - shown} left</button>` : "") || `<div class="small" style="opacity:.75;line-height:1.45">No pending cards - open a pack, then watch a live game: each card mints when its player clears the median.</div>`}</div>`;
+  } else if (_vaultTier){
+    const list = cards.filter(c => cardRar(c) === _vaultTier);
+    const shown = Math.max(30, Number(window.__vaultShown) || 30);
+    gridHTML = `<div class="cards-grid" style="margin-top:10px">${list.slice(0, shown).map(c => `<div class="vault-card-wrap"><div class="vault-card">${momentCardHTML(c)}</div><button type="button" class="vault-pin${showcase.includes(c.id) ? " on" : ""}" data-pin="${esc(c.id)}" aria-label="Pin to showcase">📌</button></div>`).join("") + (list.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1" data-vault-more="1">Show ${Math.min(30, list.length - shown)} more · ${list.length - shown} left</button>` : "") || `<div class="small" style="opacity:.75">No cards in this tier yet.</div>`}</div>`;
+  }
   el.innerHTML = `<div class="vault-world" style="--wc:${world.color}"><span>${world.icon} ${esc(world.label)} world</span><em>${seasonOn ? "cards minted now join the " + esc(world.label) + " set" : "no seasonal world active - set a holiday date to see one"}</em></div>
     <div class="small" style="margin-top:8px">🛡️ Integrity: ${cards.length - badSeals}/${cards.length} cards sealed${badSeals ? ` · <b style="color:#fb7185">${badSeals} modified</b>` : " · trade receipts on received cards"}</div>
     <div class="vault-pack">
       <div style="display:flex;align-items:center;gap:10px">
         <div class="pack-emoji">🎁</div>
-        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div><div class="small" style="opacity:.8;line-height:1.4">⏳ Pending mints: ${(pk.pending || []).length} · each mints when its player clears the median live</div>${Object.keys(pk.tickets || {}).some(k => Math.max(0, Math.floor(Number(pk.tickets[k]) || 0)) > 0) ? `<div class="small" style="opacity:.6;line-height:1.4">🎟️ Legacy tickets convert to pending cards once the board loads.</div>` : ""}</div>
+        <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div></div>
         <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
       </div>
       ${packRevealHTML()}
     </div>
-    <div class="profile-sec-title" style="margin-top:18px">⏳ Pending mints (${(pk.pending || []).length})</div>
-    <div class="cards-grid" style="margin-top:12px">${(() => { const all = pk.pending || []; const shown = Math.max(10, Number(window.__pendingShown) || 10); return all.slice(0, shown).map(p => `<div class="vault-card-wrap"><div class="vault-card">${pendingCardHTML(p)}</div></div>`).join("") + (all.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1" data-pending-more="1">Show ${Math.min(10, all.length - shown)} more · ${all.length - shown} left</button>` : "") || `<div class="small" style="opacity:.75;line-height:1.45">No pending cards - open a pack, then watch a live game: each card mints when its player clears the median.</div>`; })()}</div>
+    <div class="profile-sec-title" style="margin-top:18px">🗂️ Cards by tier</div>
+    ${folderHTML}
+    ${gridHTML}
     <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
     ${sets.length ? sets.map(s => `<div class="vault-set"><div class="vault-set-name">${esc(s.label)}</div><div class="vault-set-bar"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div class="vault-set-n">${s.have}/${s.need}</div></div>`).join("") : `<div class="small" style="margin-top:6px;opacity:.75">Collect more cards to form sets.</div>`}
     <div class="profile-sec-title" style="margin-top:18px">⇪ Trade-up</div>
     <div class="vault-tiers">${tiers}</div>
     <div class="profile-sec-title" style="margin-top:18px">📌 Showcase (${showcase.length}/3)</div>
-    <div class="small" style="margin-top:4px;opacity:.75;line-height:1.45">Pinned cards appear on your profile and when others open your card in chat.</div>
-    <div class="cards-grid" style="margin-top:12px">${cards.slice(0, 30).map(c => `<div class="vault-card-wrap"><div class="vault-card">${momentCardHTML(c)}</div><button type="button" class="vault-pin${showcase.includes(c.id) ? " on" : ""}" data-pin="${esc(c.id)}" aria-label="Pin to showcase">📌</button></div>`).join("") || `<div class="small">No cards yet - join a live table to collect moments.</div>`}</div>`;
+    <div class="small" style="margin-top:4px;opacity:.75;line-height:1.45">Pinned cards appear on your profile and when others open your card in chat.</div>`;
 }
+
 function doTradeUp(rar){
   const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
   const nextRar = nextOf[rar];
@@ -7282,6 +7303,9 @@ try{
     const tu = t.closest("[data-tradeup]"); if (tu){ doTradeUp(tu.dataset.tradeup); return; }
     if (t.closest("[data-openpack]")){ openPack(); return; }
     if (t.closest("[data-pending-more]")){ window.__pendingShown = (Number(window.__pendingShown) || 10) + 10; renderOracleVault(); return; }
+    const vt = t.closest("[data-vault-tier]");
+    if (vt){ _vaultTier = (_vaultTier === vt.dataset.vaultTier) ? "" : vt.dataset.vaultTier; window.__vaultShown = 30; window.__pendingShown = 10; renderOracleVault(); return; }
+    if (t.closest("[data-vault-more]")){ window.__vaultShown = (Number(window.__vaultShown) || 30) + 30; renderOracleVault(); return; }
     const pin = t.closest("[data-pin]"); if (pin){ toggleShowcase(pin.dataset.pin); return; }
   });
   document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
