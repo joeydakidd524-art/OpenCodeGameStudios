@@ -1,8 +1,8 @@
 {
-  "build": 287,
-  "version": "2.13",
+  "build": 288,
+  "version": "2.14",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 287: game previews always show players to watch - board rows are matched by team id/name and fall back to the game or team roster with photos.",
-  "sha256": "969a39ad65dd4684a60240ec0f76f649ac592e6d80b4f3440a22f8a12bf2dee4",
-  "sig": "hhcthHs4fRJj4nDHMvnTcLN/QdRDWqZMeDa4HYHb160K4XJb1hfc3seXQBEqdYQ7DwPdJcwOaMbapvC75Xh8dg=="
+  "notes": "Build 288: rebalanced pack odds toward higher tiers and removed the odds readout from the Vault.",
+  "sha256": "5538dc4d6a2bb9105da1e120e466868839977ac12ccae9ba935a2d5b1bafa419",
+  "sig": "hfBkLVQXvE1a6gMJbNndmx8KW6eb4x3px118XJgeiguB77o+iXjonfmQbO8B9mk8JRQuIchlOD48mZVBBg1FSg=="
 }

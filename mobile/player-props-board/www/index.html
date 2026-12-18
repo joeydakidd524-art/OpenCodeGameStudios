@@ -1910,7 +1910,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 287; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 288; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -6055,7 +6055,6 @@ function renderOracleVault(){
   }).join("");
   migrateTicketsToPending();
   const pk = loadPacks();
-  const eng = packEngine();
   const world = seasonSkinOf(currentSeasonTag());
   const seasonOn = !!currentSeasonTag();
   const sets = cardSets();
@@ -6067,7 +6066,6 @@ function renderOracleVault(){
         <div style="flex:1;min-width:0"><div style="font-weight:900;font-size:14px">Pack tokens · ${pk.tokens}</div><div class="small" style="opacity:.75;line-height:1.4">Earn 1 token every 20 minutes in a live room · ${pk.opened} pack${pk.opened === 1 ? "" : "s"} opened</div><div class="small" style="opacity:.8;line-height:1.4">⏳ Pending mints: ${(pk.pending || []).length} · each mints when its player clears the median live</div>${Object.keys(pk.tickets || {}).some(k => Math.max(0, Math.floor(Number(pk.tickets[k]) || 0)) > 0) ? `<div class="small" style="opacity:.6;line-height:1.4">🎟️ Legacy tickets convert to pending cards once the board loads.</div>` : ""}</div>
         <button type="button" class="act" data-openpack="1"${pk.tokens < 1 ? ' disabled style="opacity:.45"' : ""}>Open pack</button>
       </div>
-      <div class="small" style="margin-top:8px;opacity:.7;line-height:1.5">🎲 Progressive odds · luck ${eng.luck}/${PACK_LUCK_MAX} · legendary guarantee in ${Math.max(0, PACK_PITY.legendary - eng.pityLegend)} cards</div>
       ${packRevealHTML()}
     </div>
     <div class="profile-sec-title" style="margin-top:18px">⏳ Pending mints (${(pk.pending || []).length})</div>
@@ -6138,8 +6136,8 @@ function grantPackToken(why){
    The last card of a pack is the prime slot with boosted weights, and the
    rarity feeds editionSizeFor(), where 1/1 only exists at the top of legendary. */
 const PACK_RAR_ORDER = ["common", "rare", "epic", "legendary"];
-const PACK_BASE_WEIGHTS = { common: 1000, rare: 90, epic: 12, legendary: 1 };
-const PACK_PITY = { rare: 4, epic: 25, legendary: 120 };
+const PACK_BASE_WEIGHTS = { common: 1000, rare: 125, epic: 24, legendary: 2.6 };
+const PACK_PITY = { rare: 4, epic: 18, legendary: 80 };
 const PACK_LUCK_MAX = 100;
 function packEngine(){
   const e = loadPacks().engine || {};
@@ -6161,7 +6159,7 @@ function packWeights(e, slot){
     epic: PACK_BASE_WEIGHTS.epic * (1 + depth * 1.5 + e.luck * 0.06),
     legendary: PACK_BASE_WEIGHTS.legendary * (1 + depth * 3 + e.luck * 0.15)
   };
-  if (slot === PACK_SIZE - 1){ w.rare *= 2.2; w.epic *= 2.5; w.legendary *= 2; }
+  if (slot === PACK_SIZE - 1){ w.rare *= 2.5; w.epic *= 3; w.legendary *= 3; }
   return w;
 }
 function packPickWeighted(w){
