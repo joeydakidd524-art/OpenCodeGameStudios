@@ -1,8 +1,8 @@
 {
-  "build": 292,
-  "version": "2.18",
+  "build": 293,
+  "version": "2.19",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 292: Live Audio Booth (TTS commentary, ambience, radio links), Moment Replay, Game Timeline, Watch Party invites and a Witness Network on cards.",
-  "sha256": "43b056c299b15013594f8112a77c2075cea44f457e3ca1722d13cab545b90876",
-  "sig": "BVeyCWpm9R4qDw8foNUCPpcPG1FSC3miRGyDnObEcg0vagbLxBJhrDq8z3wDljICqflAZv58dGl5eDvZUTpELw=="
+  "notes": "Build 293: share button on every claimed card, and voice notes (Opus recording, in-chat playback) next to the camera button in every chat.",
+  "sha256": "f40543975cf67c6f0300c3f9164f872e91ae4cce0f9eb172360cb974be30b992",
+  "sig": "4ct1AZyviwm1PpOEFtHFPKmvkIJU9gx4FyZKo2BWn7eZqfajpr5nmPWA+rGR4a+UQ/mxLQzkBDPOEjI0L9qiLA=="
 }
