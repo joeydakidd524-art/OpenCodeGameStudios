@@ -1254,6 +1254,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-pin.on{background:linear-gradient(135deg,#22d3ee,#a78bfa);border-color:transparent;box-shadow:0 0 10px rgba(34,211,238,.6)}
   .showcase-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .showcase-slot{flex:1 1 30%;min-width:90px}
+  /* Tap any card to enlarge it */
+  #cardZoom{position:fixed;inset:0;z-index:2400;background:rgba(2,4,10,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
+  #cardZoom.hidden{display:none}
+  .card-zoom-body{width:min(92vw,380px);max-height:86vh;overflow-y:auto;border-radius:18px;animation:cardZoomIn .25s ease-out}
+  .card-zoom-body .mcard{font-size:1.1em}
+  @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .card-zoom-x{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
   .mcard-tamper{font-size:8.5px;font-weight:900;color:#fb7185;margin-top:3px;letter-spacing:.03em}
   .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
   @media (prefers-reduced-motion: reduce){ .radar-sweep,.radar-blip i{animation:none !important} }
@@ -1964,6 +1971,10 @@ try{
     <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">🌐 Open in browser instead</button>
     <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">✕ Cancel</button>
   </div>
+</div>
+<div id="cardZoom" class="hidden" role="dialog" aria-label="Card">
+  <button type="button" id="cardZoomClose" class="card-zoom-x" aria-label="Close">✕</button>
+  <div id="cardZoomBody" class="card-zoom-body"></div>
 </div>
 <div id="chatImgLightbox" class="hidden"><img id="chatImgFull" alt="Shared photo"><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
 <div id="namePicker" class="hidden">
@@ -4253,6 +4264,22 @@ document.getElementById("gameTicker")?.addEventListener("click", (e) => {
 });
 /* Moment Replay clips + Watch Party joins. */
 document.addEventListener("click", (e) => {
+  const zoom = document.getElementById("cardZoom");
+  if (zoom && !zoom.classList.contains("hidden")){
+    if ((e.target && e.target.id === "cardZoom") || (e.target.closest && e.target.closest("#cardZoomClose"))){ zoom.classList.add("hidden"); return; }
+  }
+  const mc = e.target.closest && e.target.closest(".mcard");
+  if (mc && !(e.target.closest && e.target.closest("button"))){
+    const body = document.getElementById("cardZoomBody");
+    if (body && zoom){
+      const clone = mc.cloneNode(true);
+      clone.querySelectorAll("button").forEach(b => b.remove());
+      body.innerHTML = "";
+      body.appendChild(clone);
+      zoom.classList.remove("hidden");
+      return;
+    }
+  }
   const cs = e.target.closest && e.target.closest("[data-cardshare]");
   if (cs){ e.preventDefault(); const card = loadCards().find(x => x.id === cs.dataset.cardshare); if (card) shareCard(card); return; }
   const c = e.target.closest && e.target.closest("[data-clip]");
@@ -4583,31 +4610,52 @@ function shareButtonsHTML(a){
     + btn("telegram", "✈ Telegram", "#229ED9");
 }
 /* Share a claimed/minted card to any app via the native share sheet. */
+function b64urlEncode(str){
+  try{ return btoa(unescape(encodeURIComponent(String(str)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }catch(e){ return ""; }
+}
+function b64urlDecode(str){
+  let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function cardShareURL(c){
+  try{ return APP_ORIGIN + "?card=" + b64urlEncode(JSON.stringify(cmpCard(c))); }catch(e){ return APP_ORIGIN; }
+}
+function cardFromShareParam(raw){
+  try{
+    const cc = JSON.parse(b64urlDecode(raw));
+    if (!cc || typeof cc !== "object" || !cc.i) return null;
+    const R = String(cc.r || "common");
+    return { id: String(cc.i).slice(0, 80), ts: Number(cc.t) || Date.now(), sport: "", eventId: "", playerId: "",
+      playerName: String(cc.n || "Card").slice(0, 40), head: String(cc.h || ""), thumb: "", market: "",
+      marketLabel: String(cc.m || "").slice(0, 60), value: (cc.v == null ? null : cc.v), median: (cc.med == null ? null : cc.med),
+      game: cc.g || {}, witness: "shared card", kind: String(cc.k || "shared").slice(0, 16),
+      rar: R.slice(0, 12), edition: Number(cc.e) || 0, sty: String(cc.s || "").slice(0, 12),
+      headline: String(cc.hl || "") };
+  }catch(e){ return null; }
+}
 function shareCard(c){
   if (!c) return;
-  const R = CARD_RARITY[cardRar(c)] || CARD_RARITY.common;
-  const ST = c.sty ? CARD_STYLES[c.sty] : null;
-  const gm = c.game || {};
-  const lines = [
-    "🎴 CONGO · " + (c.playerName || "Card"),
-    [c.marketLabel || "", c.value != null ? String(c.value) : ""].filter(Boolean).join(" ") + (c.median != null ? " (median " + c.median + ")" : ""),
-    R.icon + " " + R.label + (ST ? " · " + ST.icon + " " + ST.label : ""),
-    [gm.away, gm.home].filter(Boolean).join(" @ ") + (gm.date ? " · " + fmtDate(gm.date) : ""),
-    "witnessed by " + (c.witness || "Fan") + ((c.witnesses && c.witnesses.length) ? " with " + c.witnesses.length + " in the room" : ""),
-    c.edition ? "edition of " + c.edition : ""
-  ].filter(Boolean);
-  const text = lines.join("\n") + "\n\n" + APP_ORIGIN;
-  const title = "CONGO card · " + (c.playerName || "Moment");
+  const url = cardShareURL(c);
   const fallback = () => {
-    if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text, title); return; }catch(e){} }
-    try{
-      navigator.clipboard.writeText(text).then(() => showToast("Card text copied - paste it anywhere"), () => showToast("Could not share this card"));
-    }catch(e){ showToast("Could not share this card"); }
+    if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(url, ""); return; }catch(e){} }
+    try{ navigator.clipboard.writeText(url).then(() => showToast("Card link copied"), () => showToast("Could not share this card")); }catch(e){ showToast("Could not share this card"); }
   };
-  try{
-    if (navigator.share){ navigator.share({ title, text }).catch(fallback); return; }
-  }catch(e){}
+  try{ if (navigator.share){ navigator.share({ url: url }).catch(fallback); return; } }catch(e){}
   fallback();
+}
+function showSharedCardFromURL(){
+  try{
+    const raw = new URLSearchParams(location.search || "").get("card");
+    if (!raw) return false;
+    const card = cardFromShareParam(raw);
+    if (!card) return false;
+    const ov = document.getElementById("cardZoom"), body = document.getElementById("cardZoomBody");
+    if (!ov || !body) return false;
+    body.innerHTML = momentCardHTML(card);
+    ov.classList.remove("hidden");
+    return true;
+  }catch(e){ return false; }
 }
 document.getElementById("newsList")?.addEventListener("click", (e) => {
   const netBtn = e.target.closest && e.target.closest("[data-share-net]");
@@ -11015,6 +11063,7 @@ try{ (function(){
 })(); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ startInbox(); }catch(_e){ try{ console.warn("CONGO inbox:", _e && _e.message); }catch(_e2){} }
+try{ showSharedCardFromURL(); }catch(_e){}
 try{
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
     window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
