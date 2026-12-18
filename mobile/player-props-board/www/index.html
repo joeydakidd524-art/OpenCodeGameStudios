@@ -6773,15 +6773,6 @@ function renderOracleVault(){
   const cards = loadCards();
   const counts = {};
   cards.forEach(c => { const r = cardRar(c); counts[r] = (counts[r] || 0) + 1; });
-  const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
-  const tiers = ["common","rare","epic","legendary"].map(r => {
-    const R = CARD_RARITY[r] || CARD_RARITY.common;
-    const next = nextOf[r];
-    const can = (counts[r] || 0) >= 5 && !!next;
-    const tierVal = cards.filter(c => cardRar(c) === r).reduce((n, c) => n + cardValue(c), 0);
-    return `<div class="vault-tier"><div style="font-weight:900;color:${R.color}">${R.icon} ${R.label} · ${counts[r] || 0} <span style="opacity:.6;font-weight:700">· ◆ ${tierVal}</span></div>
-      <button type="button" class="pickbtn" style="padding:0 10px;min-height:30px${can ? "" : ";opacity:.4"}" data-tradeup="${r}"${can ? "" : " disabled"}>⇪ 5 → 1 ${next ? (CARD_RARITY[next] || {}).icon : ""}</button></div>`;
-  }).join("");
   const pk = loadPacks();
   const pend = pk.pending || [];
   const world = seasonSkinOf(currentSeasonTag());
@@ -6816,46 +6807,10 @@ function renderOracleVault(){
     ${gridHTML}
     <div class="profile-sec-title" style="margin-top:18px">📚 Sets</div>
     ${sets.length ? sets.map(s => `<div class="vault-set"><div class="vault-set-name">${esc(s.label)}</div><div class="vault-set-bar"><i style="width:${Math.round(s.pct * 100)}%"></i></div><div class="vault-set-n">${s.have}/${s.need}</div></div>`).join("") : `<div class="small" style="margin-top:6px;opacity:.75">Collect more cards to form sets.</div>`}
-    <div class="profile-sec-title" style="margin-top:18px">⇪ Trade-up</div>
-    <div class="vault-tiers">${tiers}</div>
     <div class="profile-sec-title" style="margin-top:18px">📌 Showcase (${showcase.length}/3)</div>
     <div class="small" style="margin-top:4px;opacity:.75;line-height:1.45">Pinned cards appear on your profile and when others open your card in chat.</div>`;
 }
 
-function doTradeUp(rar){
-  const nextOf = { common: "rare", rare: "epic", epic: "legendary", legendary: null };
-  const nextRar = nextOf[rar];
-  if (!nextRar) return;
-  const cards = loadCards();
-  const idx = [];
-  cards.forEach((c, i) => { if (idx.length < 5 && cardRar(c) === rar) idx.push(i); });
-  if (idx.length < 5) return;
-  idx.slice().reverse().forEach(i => cards.splice(i, 1));
-  const id = "tradeup|" + Date.now() + "|" + Math.random().toString(36).slice(2, 7);
-  const sty = rollCardStyle();
-  cards.unshift({ id: id, ts: Date.now(), sport: cur, eventId: "", playerId: "", playerName: "Trade-up", head: "", market: "", marketLabel: (CARD_RARITY[rar] || {}).label + " trade-up", value: null, median: null, game: {}, witness: witnessName(), kind: "tradeup", rar: nextRar, edition: editionSizeFor(id, nextRar), sty: sty });
-  saveCards(capCards(cards));
-  updateCardsCount(); renderOracleVault();
-  congoHaptic(30); congoBeep(880, 0.15, "triangle");
-  showToast("⇪ Trade-up: " + ((CARD_RARITY[nextRar] || {}).label) + " card" + (sty ? " · " + ((CARD_STYLES[sty] || {}).label) : ""));
-}
-
-/* --- Card economy: packs, sets, showcase, seasonal worlds --- */
-const PACK_SIZE = 3, PACK_CAP = 9, PACK_EARN_MS = 20 * 60000;
-const SEASON_WORLDS = {
-  winter: { label: "Frost", icon: "❄️", color: "#7dd3fc" },
-  christmas: { label: "Yuletide", icon: "🎄", color: "#f87171" },
-  newyear: { label: "Midnight", icon: "🎆", color: "#fbbf24" },
-  valentine: { label: "Sweetheart", icon: "💘", color: "#fb7185" },
-  stpatricks: { label: "Clover", icon: "☘️", color: "#4ade80" },
-  easter: { label: "Spring Egg", icon: "🐣", color: "#c4b5fd" },
-  spring: { label: "Bloom", icon: "🌸", color: "#86efac" },
-  summer: { label: "Sunburst", icon: "☀️", color: "#fcd34d" },
-  july4: { label: "Liberty", icon: "🎇", color: "#60a5fa" },
-  fall: { label: "Harvest", icon: "🍂", color: "#fb923c" },
-  halloween: { label: "Haunted", icon: "🎃", color: "#f97316" },
-  thanksgiving: { label: "Feast", icon: "🦃", color: "#f59e0b" }
-};
 function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 function currentSeasonTag(){ try{ return (window.__seasonTheme && window.__seasonTheme.key) || ""; }catch(e){ return ""; } }
 function loadPacks(){
@@ -7342,7 +7297,6 @@ try{
       return;
     }
     if (t.closest("#simRun")){ runSimBars(); return; }
-    const tu = t.closest("[data-tradeup]"); if (tu){ doTradeUp(tu.dataset.tradeup); return; }
     if (t.closest("[data-openpack]")){ openPack(); return; }
     if (t.closest("[data-pending-more]")){ window.__pendingShown = (Number(window.__pendingShown) || 10) + 10; renderOracleVault(); return; }
     const vt = t.closest("[data-vault-tier]");
