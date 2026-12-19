@@ -6980,11 +6980,22 @@ function sealProphecy(){
   const marketLabel = String(document.getElementById("prophMarket")?.value || "").trim();
   const dir = String(document.getElementById("prophDir")?.value || "over");
   const line = Number(document.getElementById("prophLine")?.value);
-  if (!player || !gameId || !marketLabel || !Number.isFinite(line)) { showToast("Fill player, game, market and line"); return; }
+  if (!player || !marketLabel || !Number.isFinite(line)) { showToast("Fill player, market and line"); return; }
   const g = (window.__omGames || {})[gameId] || null;
+  let gameLabel = g ? `${g.away.abbr} @ ${g.home.abbr}` : gameId;
+  let gameDate = g ? g.date : null;
+  let sport = g ? g.sport : (document.getElementById("omSport")?.value || "nba");
+  /* No game picked (or none loaded): seal against the player's next game on the board. */
+  if (!gameDate && player){
+    const np = normName(player);
+    const row = rowsCache.find(r => r.nextGame && r.nextGame.date && normName(r.name) === np)
+      || rowsCache.find(r => r.nextGame && r.nextGame.date && normName(r.name).includes(np));
+    if (row && row.nextGame){ gameDate = row.nextGame.date; gameLabel = "vs " + (row.nextGame.opp || "TBD"); sport = cur; }
+  }
+  if (!gameDate){ showToast("Open a sports board first so I know which game to seal against"); return; }
   const list = prophecyList();
   const id = "pr" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
-  list.unshift({ id, ts: Date.now(), player, playerId:"", market: marketLabel.toLowerCase().replace(/[^a-z0-9]+/g,"_"), marketLabel, line, dir, gameId, gameLabel: g ? `${g.away.abbr} @ ${g.home.abbr}` : gameId, sport: g ? g.sport : (document.getElementById("omSport")?.value || "nba"), gameDate: g ? g.date : null, startTs: g ? (Date.parse(g.date)||0) : 0, state:"sealed", sealedByName: witnessName(), head: headshotForName(player) });
+  list.unshift({ id, ts: Date.now(), player, playerId:"", market: marketLabel.toLowerCase().replace(/[^a-z0-9]+/g,"_"), marketLabel, line, dir, gameId: gameId || "", gameLabel, sport, gameDate, startTs: Date.parse(gameDate) || 0, state:"sealed", sealedByName: witnessName(), head: headshotForName(player) });
   saveProphecies(list);
   showToast("📜 Prophecy sealed - it resolves when the real game does");
   try{ congoHaptic([12,40,20]); congoBeep(660,0.12,"triangle"); }catch(e){}
