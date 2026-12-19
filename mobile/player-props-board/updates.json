@@ -1,8 +1,8 @@
 {
-  "build": 299,
-  "version": "2.25",
+  "build": 300,
+  "version": "2.26",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 299: the favorite-player picker lists every player in every sport - removed the 30-item render cap, the 4-row scroll box and the 300-player fetch limit, with a progressive Show more list.",
-  "sha256": "cb3eb9f1cb26b9a9f90d82a3e2db71054a517fac0ae4353c608832c02c3542c3",
-  "sig": "S/X89WzJGShwC2yWsPq/yiwr3A9jP/jS39DzsVyy5Ypz/hzwPKVyNzHjZO3z6TM5rXeh60Aa47gRe2/ryireTA=="
+  "notes": "Build 300: removed the Santa hat from the Oracle orb - the Christmas glow, themed lenses, trust gradient and seasonal card editions stay.",
+  "sha256": "760583c19ff5f80e060bc59159deb6d5c77c57746a2096baec26352e1a7515e9",
+  "sig": "Dm5+208/lnoUM5FeOwoD9+3BVCna4kRwPpKQJu5zZVqz7zqOXIhF2PrviVXbLKO5rkzMncOWGtTtvNpK7AoYxw=="
 }

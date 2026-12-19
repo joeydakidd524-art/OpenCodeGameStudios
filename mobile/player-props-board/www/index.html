@@ -1666,25 +1666,13 @@ html[data-season="thanksgiving"] body{background:
   linear-gradient(180deg,#160e06,#171006 45%,#04050d) !important;}
 html[data-season="thanksgiving"]{--acc:#f59e0b;--vio:#d97706;--line2:rgba(245,158,11,.28);--season-glow:rgba(245,158,11,.75)}
 
-/* === Oracle in Christmas: festive glow, lenses and a Santa hat on the orb === */
+/* === Oracle in Christmas: festive glow and lenses (no hat on the orb) === */
 html[data-season="christmas"] .oo-ring{border-color:rgba(248,113,113,.30)}
 html[data-season="christmas"] .oo-ring2{border-color:rgba(74,222,128,.22)}
 html[data-season="christmas"] .oo-orb{
   background:radial-gradient(circle at 35% 30%,rgba(248,113,113,.42),rgba(20,8,12,.92) 65%);
   border-color:rgba(248,113,113,.60);
   animation:ooPulseXmas 3.2s ease-in-out infinite}
-/* Santa hat: red cone with a white brim, pom-pom at the tip */
-html[data-season="christmas"] .oo-orb::before{
-  content:"";position:absolute;z-index:2;top:-25px;left:50%;margin-left:-15px;width:42px;height:34px;
-  background:linear-gradient(165deg,#fca5a5,#ef4444 38%,#b91c1c);
-  border-radius:56% 44% 18% 18% / 88% 88% 12% 12%;
-  border-bottom:6px solid #f8fafc;
-  transform:rotate(16deg);
-  box-shadow:0 4px 10px rgba(0,0,0,.35),inset -3px -4px 8px rgba(0,0,0,.25)}
-html[data-season="christmas"] .oo-orb::after{
-  content:"";position:absolute;z-index:3;top:-33px;left:50%;margin-left:14px;width:14px;height:14px;border-radius:50%;
-  background:radial-gradient(circle at 35% 30%,#fff,#e2e8f0 70%,#cbd5e1);
-  box-shadow:0 2px 5px rgba(0,0,0,.35)}
 @keyframes ooPulseXmas{
   0%,100%{box-shadow:0 0 26px rgba(248,113,113,.32),inset 0 0 18px rgba(74,222,128,.20)}
   50%{box-shadow:0 0 46px rgba(248,113,113,.55),inset 0 0 26px rgba(74,222,128,.34)}}
@@ -2249,7 +2237,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 299; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 300; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
