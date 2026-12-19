@@ -2237,7 +2237,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 301; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 302; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -7176,8 +7176,8 @@ function renderOracleAsk(){
     s = loadRanked(); m = s.match;
   }
 
-  const head = `<div class="rk-head"><div class="rk-title">🏆 Ranked</div><span class="rk-streak">🔥 ${s.streak}</span></div>
-    <div class="rk-sub">best ${s.best} · ${ticket ? "1 ticket today" : "ticket used · next at UTC midnight"}</div>`;
+  const head = `<div class="rk-head"><div class="rk-title">🌍 Global ranking</div><span class="rk-streak">🔥 ${s.streak}</span></div>
+    <div class="rk-sub">your best ${s.best} · ${ticket ? "1 ticket today" : "ticket used · next at UTC midnight"}</div>`;
 
   const stLabel = x => x === "hit" ? "✅ hit" : x === "miss" ? "❌ miss" : x === "void" ? "➖ void" : "⏳ waiting";
   let body = "";

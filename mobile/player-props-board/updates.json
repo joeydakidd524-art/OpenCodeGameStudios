@@ -1,8 +1,8 @@
 {
-  "build": 301,
-  "version": "2.27",
+  "build": 302,
+  "version": "2.28",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 301: Live Cards only drop while you are watching a live game room - late medians and new players are baselined so already-cleared lines never replay as claimable cards, one play mints at most one card (highest tier), and returning from the background re-baselines instead of flooding claims.",
-  "sha256": "7df4c90dbbb04a111e8f021ef858ebab30d08b69fd4e7901839d8024be350fda",
-  "sig": "EGVwaoplhXFD9mSf5TwKxDA0JEtmcyOl/Ugd+Y5RcdhsgbDQL32esvudMO5qw/9yWo0YzjRW9pKzosfLJEGDug=="
+  "notes": "Build 302: the Ranked header is now GLOBAL RANKING - the 1v1 match card and the global streak board stay right below it.",
+  "sha256": "e18f7cc77b21302ab7041da9c98edddb10a4b2d028a091579c1c88c710880569",
+  "sig": "2XYBZ4MQIqZGDbkHmHENNm3ipszkbyS2DI4402YgBeCS54lGR7AgQYT6MpP5CRpbXgMyqVMhrsWE+04OMKvE4A=="
 }
