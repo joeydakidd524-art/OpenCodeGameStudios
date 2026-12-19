@@ -1420,6 +1420,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stream-title{font-weight:900;font-size:17px;letter-spacing:.4px;margin-top:2px}
   .stream-note{font-size:11px;line-height:1.45;opacity:.6;margin-top:8px;letter-spacing:.2px}
   .stream-svc{letter-spacing:1.4px;text-transform:uppercase;font-size:10px;font-weight:800}
+  .book-home{text-align:left;margin-top:12px}
+  .book-title{font-weight:900;font-size:19px;margin-top:3px}
+  .book-note{font-size:11.5px;line-height:1.5;opacity:.65;margin-top:6px}
+  .book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:10px;margin-top:14px}
+  .book-tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.14);border-radius:14px;padding:10px 6px;color:inherit;font:inherit;cursor:pointer}
+  .book-tile:active{background:rgba(34,211,238,.1)}
+  .book-tile img{width:100%;max-width:64px;height:40px;object-fit:contain;border-radius:8px}
+  .book-tile span{font-size:9.5px;font-weight:800;text-transform:uppercase;letter-spacing:.6px;opacity:.85}
   .rk-head{display:flex;align-items:center;gap:10px;margin-top:14px}
   .rk-title{font-size:17px;font-weight:900;color:#e2f3ff}
   .rk-streak{margin-left:auto;font-weight:900;font-size:15px;color:#fbbf24}
@@ -2151,12 +2159,12 @@ try{
       <div class="oo-ring"></div>
       <div class="oo-ring2"></div>
       <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">🏆 Ranked</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎯 Pick'em Coach</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:6%">🏆 Ranked</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:86%;top:28%">🔥 Trending</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:86%;top:72%">📡 Radar</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:50%;top:94%">🎯 Pick'em Coach</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:14%;top:72%">🚑 Injuries</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:14%;top:28%">🃏 Vault</button>
     </div>
     <div id="oracleHome" class="oracle-panel"></div>
     <div id="oracleAsk" class="oracle-panel hidden"></div>
@@ -7425,7 +7433,7 @@ document.addEventListener("click", (e) => {
   if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
 }, { passive: true });
 
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ resolveBubbleClaims(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} if (_oracleSec === "home") _oracleSec = "radar"; renderOracle(); }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ resolveBubbleClaims(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} _oracleSec = "home"; renderOracle(); }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
@@ -7445,7 +7453,7 @@ function oracleSetSec(sec){
 function renderOracle(){
   const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault", season:"oracleSeason", prophecy:"oracleProphecy", canon:"oracleCanon" }[_oracleSec] || "oracleAsk";
   try{
-    if (_oracleSec === "home" || _oracleSec === "radar") renderOracleRadar();
+    if (_oracleSec === "home") renderOracleBookHome();
     else if (_oracleSec === "trend") renderOracleTrend();
     else if (_oracleSec === "radar") renderOracleRadar();
     else if (_oracleSec === "sim") renderOracleSim();
@@ -7626,6 +7634,43 @@ function resolveBubbleClaims(){
     changed = true;
   });
   if (changed){ saveBubbleClaims(claims); try{ renderOracleHome(); }catch(e){} }
+}
+const ORACLE_BOOKS = [
+  ["fanduel", "FanDuel", "https://sportsbook.fanduel.com/"],
+  ["draftkings", "DraftKings", "https://sportsbook.draftkings.com/"],
+  ["betmgm", "BetMGM", "https://sports.betmgm.com/"],
+  ["caesars", "Caesars", "https://www.caesars.com/sportsbook-and-casino"],
+  ["betrivers", "BetRivers", "https://www.betrivers.com/"],
+  ["fanatics", "Fanatics", "https://sportsbook.fanatics.com/"],
+  ["bet365", "bet365", "https://www.bet365.com/"],
+  ["hardrock", "Hard Rock", "https://sportsbook.hardrock.bet/"],
+  ["ballybet", "Bally Bet", "https://www.ballybet.com/"],
+  ["betparx", "BetParx", "https://www.betparx.com/"],
+  ["circa", "Circa", "https://www.circasports.com/"],
+  ["superbook", "SuperBook", "https://www.superbook.com/"],
+  ["thescore", "theScore", "https://www.thescore.bet/"],
+  ["prophetx", "ProphetX", "https://www.prophetx.co/"],
+  ["novig", "Novig", "https://www.novigcom.com/"],
+  ["kalshi", "Kalshi", "https://kalshi.com/"],
+  ["polymarket", "Polymarket", "https://polymarket.com/"],
+  ["prizepicks", "PrizePicks", "https://www.prizepicks.com/"],
+  ["underdog", "Underdog", "https://www.underdogfantasy.com/"],
+  ["dabble", "Dabble", "https://dabble.com/"],
+  ["og", "OG", "https://www.google.com/search?q=OG+sportsbook"],
+  ["onyx", "Onyx", "https://www.google.com/search?q=Onyx+sportsbook"]
+];
+function renderOracleBookHome(){
+  const el = document.getElementById("oracleHome");
+  if (!el) return;
+  const gated = !ageOk();
+  el.innerHTML = `<div class="book-home">
+    <div class="stream-kicker">ORACLE · SPORTSBOOK HUB</div>
+    <div class="book-title">Your books, one place</div>
+    <div class="book-note">Tap a book to open it inside CONGO and sign in there. CONGO never sees your password or account details.</div>
+    ${gated ? `<button type="button" class="act" style="width:100%;margin-top:12px" data-book-agegate="1">Confirm you are 18+ to open sportsbooks</button>` : ""}
+    <div class="book-grid">${ORACLE_BOOKS.map(([key, label, url]) => `<button type="button" class="book-tile" data-book-open="${esc(url)}" data-book-name="${esc(label)}"><img src="book-${esc(key)}.png" alt="" loading="lazy" onerror="this.remove()"><span>${esc(label)}</span></button>`).join("")}</div>
+    <div class="small" style="margin-top:12px;opacity:.55;line-height:1.45">Sportsbook links are informational. If gambling is a problem: 1-800-GAMBLER.</div>
+  </div>`;
 }
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
@@ -8259,7 +8304,7 @@ function showRadarCard(name){
   card.classList.remove("hidden");
 }
 function renderOracleRadar(){
-  const el = document.getElementById(_oracleSec === "home" ? "oracleHome" : "oracleRadar");
+  const el = document.getElementById("oracleRadar");
   if (!el) return;
   const live = _gameRoom ? Object.keys(_tickerSeen).map(k => Object.assign({ key: k }, _tickerSeen[k])).filter(x => x.med > 0 && x.cur != null && x.name) : [];
   const useLive = live.length > 0;
@@ -8988,9 +9033,17 @@ try{
       setTimeout(() => { try{ openBubbleClaim(bi); }catch(e){} }, 200);
       return;
     }
+    if (t.closest("[data-book-agegate]")){ showAgeGate(); return; }
+    const bo = t.closest("[data-book-open]");
+    if (bo){
+      if (!ageOk()){ showAgeGate(); return; }
+      const bu = bo.dataset.bookOpen;
+      if (bu){ try{ openInAppBrowser(bu); }catch(e){ try{ window.open(bu, "_blank"); }catch(e2){} } }
+      return;
+    }
     if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
-    if (t.closest("#ooOrb")){ oracleSetSec("radar"); return; }
+    if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
     if (t.closest("[data-radar-close]")){ document.getElementById("radarCard")?.classList.add("hidden"); return; }
     const ro = t.closest("[data-radar-open]"); if (ro){ document.getElementById("radarCard")?.classList.add("hidden"); openPlayerDetail(ro.dataset.radarOpen); return; }
