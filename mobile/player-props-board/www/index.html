@@ -1191,6 +1191,27 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-row-name{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .coach-row-edge{flex:0 0 auto;font-weight:900;color:#34f5c5;font-size:11px}
   .oracle-home{text-align:center;padding-top:6px}
+  .oracle-mast{text-align:left;margin-top:12px;padding:13px 14px;border:1px solid rgba(251,191,36,.24);border-radius:16px;background:linear-gradient(180deg,rgba(251,191,36,.08),rgba(34,211,238,.04) 65%,transparent)}
+  .oracle-mast-title{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:2.6px;font-size:15.5px;color:#fde68a}
+  .oracle-mast-date{margin-top:3px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#a5f3fc;opacity:.8}
+  .oracle-mast-lead{margin-top:8px;font-size:12px;line-height:1.55;color:#dbeafe;opacity:.92}
+  .oracle-index{margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
+  .oracle-index-row{display:flex;align-items:center;gap:10px;width:100%;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.13);border-radius:12px;padding:9px 11px;color:inherit;font:inherit;cursor:pointer}
+  .oracle-index-row:active{background:rgba(34,211,238,.10)}
+  .oracle-index-icon{font-size:16px;width:20px;text-align:center}
+  .oracle-index-main{flex:1;min-width:0;display:flex;flex-direction:column}
+  .oracle-index-main b{font-size:12px}
+  .oracle-index-main span{font-size:10px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .oracle-index-chev{opacity:.35;font-weight:900;font-size:15px}
+  #oracleCover{position:fixed;inset:0;z-index:1600;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 50% 20%,#0c1426 0%,#04050d 72%);opacity:0;pointer-events:none;transition:opacity .3s}
+  #oracleCover.show{opacity:1;pointer-events:auto}
+  .oracle-cover-frame{width:min(78vw,300px);border:1px solid rgba(251,191,36,.38);border-radius:10px;padding:28px 20px;text-align:center;background:linear-gradient(160deg,rgba(251,191,36,.09),rgba(34,211,238,.05) 55%,rgba(167,139,250,.09));box-shadow:0 18px 60px rgba(0,0,0,.65),inset 0 0 40px rgba(251,191,36,.06)}
+  .oracle-cover-title{font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:3.5px;color:#fde68a;font-weight:700;line-height:1.35}
+  .oracle-cover-rule{height:1px;margin:14px auto;width:70%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.6),transparent)}
+  .oracle-cover-vol{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a5f3fc;opacity:.85}
+  .oracle-cover-motto{font-family:Georgia,serif;font-size:10.5px;letter-spacing:2.4px;color:#cbd5e1;opacity:.55;margin-top:16px}
+  @keyframes pageTurn{from{transform:perspective(900px) rotateX(7deg) translateY(6px);opacity:.25;filter:blur(1.2px)}to{transform:none;opacity:1;filter:none}}
+  .page-in{animation:pageTurn .38s cubic-bezier(.2,.8,.2,1)}
   .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
@@ -2052,6 +2073,7 @@ try{
   </div>
 </div>
 <div id="oracleSheet" class="hidden">
+  <div id="oracleCover" aria-hidden="true"></div>
   <div class="games-page">
     <div class="profile-sec-title" id="oracleTitle" style="font-size:19px">🔮 ORACLE</div>
     <div class="oracle-orbit" id="oracleSeg">
@@ -7280,7 +7302,7 @@ document.addEventListener("click", (e) => {
   if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
 }, { passive: true });
 
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} renderOracle(); }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
@@ -7290,6 +7312,11 @@ function oracleSetSec(sec){
   if (_oracleSec === "prophecy"){ try{ resolveProphecies(); }catch(e){} }
   if (_oracleSec === "season"){ try{ resolveSeasonQuest(); }catch(e){} }
   renderOracle();
+  try{
+    const shownId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault", season:"oracleSeason", prophecy:"oracleProphecy", canon:"oracleCanon" }[_oracleSec];
+    const panel = shownId && document.getElementById(shownId);
+    if (panel){ panel.classList.remove("page-in"); void panel.offsetWidth; panel.classList.add("page-in"); }
+  }catch(e){}
 }
 function renderOracle(){
   const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault", season:"oracleSeason", prophecy:"oracleProphecy", canon:"oracleCanon" }[_oracleSec] || "oracleAsk";
@@ -7313,6 +7340,34 @@ function renderOracle(){
     }catch(e3){}
   }
 }
+let _oracleCoverShown = false;
+function showOracleCover(){
+  /* The almanac cover, once per app session - a beat, not a gate. */
+  if (_oracleCoverShown) return;
+  _oracleCoverShown = true;
+  const el = document.getElementById("oracleCover");
+  if (!el) return;
+  const vol = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const n = (gamesCache || []).length;
+  el.innerHTML = `<div class="oracle-cover-frame">
+      <div class="oracle-cover-title">THE CONGO<br>ALMANAC</div>
+      <div class="oracle-cover-rule"></div>
+      <div class="oracle-cover-vol">Volume · ${esc(vol)}${n ? " · " + n + " games" : ""}</div>
+      <div class="oracle-cover-motto">WHERE THE PLAYERS LIVE</div>
+    </div>`;
+  el.classList.add("show");
+  setTimeout(() => { try{ el.classList.remove("show"); }catch(e){} }, 800);
+}
+function oracleIndexEntries(){
+  /* The table of contents: each chapter with what is inside it right now. */
+  const out = [];
+  try{ const r = loadRanked(); out.push({ sec: "ask", icon: "🏆", label: "Ranked", preview: (rankedTicketLeft(r) ? "ticket ready" : "ticket used") + " · 🔥 " + r.streak + " streak · best " + r.best }); }catch(e){}
+  try{ const rd = oracleReadings(); if (rd.length) out.push({ sec: "trend", icon: "🔥", label: "Trending", preview: rd.length + " readings · " + rd[0].title + " " + rd[0].conf + "%" }); }catch(e){}
+  try{ const rp = radarProjectionEntries(); if (rp.length) out.push({ sec: "radar", icon: "📡", label: "Radar", preview: rp.length + " over median · top " + rp[0].name }); }catch(e){}
+  try{ const inj = injurySportsReport(); const n = inj.reduce((s, x) => s + x.list.length, 0); if (n) out.push({ sec: "injuries", icon: "🩹", label: "Injuries", preview: n + " listed across " + inj.length + " sports" }); }catch(e){}
+  try{ const cs = visibleCards(); if (cs.length) out.push({ sec: "vault", icon: "🃏", label: "Vault", preview: cs.length + " cards · ◆ " + cs.reduce((s, c) => s + cardValue(c), 0) + " value" }); }catch(e){}
+  return out;
+}
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
   if (!el) return;
@@ -7320,11 +7375,22 @@ function renderOracleHome(){
   const rd = oracleReadings();
   const seasonKey = currentSeasonTag();
   const seasonSkin = seasonKey ? seasonSkinOf(seasonKey) : null;
+  const dateStr = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const gamesN = (gamesCache || []).length, playersN = rowsCache.length;
+  const lead = gamesN
+    ? `Tonight: ${gamesN} games in the world${playersN ? " · " + playersN + " players tracked" : ""}${rd.length ? " · hot: " + rd[0].title : ""}.`
+    : "Open a board to fill today's page - the almanac updates as the world does.";
+  const index = oracleIndexEntries();
   el.innerHTML = `<div class="oracle-home">
+    <div class="oracle-mast">
+      <div class="oracle-mast-title">THE CONGO ALMANAC</div>
+      <div class="oracle-mast-date">${esc(dateStr)}${seasonSkin ? " · " + seasonSkin.icon + " " + esc(seasonSkin.label) + " edition" : ""}</div>
+      <div class="oracle-mast-lead">${esc(lead)}</div>
+    </div>
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
-    ${seasonSkin ? `<div class="oracle-home-season" style="color:${seasonSkin.color}">${seasonSkin.icon} ${esc(seasonSkin.label)} edition live · drops mint themed cards</div>` : ""}
-    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.8">Pick a lens around the orb - Ranked for the daily 1v1 prop match, Trending for tonight's readings, Radar for live drops, Simulate for probabilities, Injuries for who's out, Vault for your cards. Tap the orb anytime to come back here.</div>
+    ${index.length ? `<div class="oracle-index">${index.map(x => `<button type="button" class="oracle-index-row" data-oracle-sec="${x.sec}"><span class="oracle-index-icon">${x.icon}</span><span class="oracle-index-main"><b>${esc(x.label)}</b><span>${esc(x.preview)}</span></span><span class="oracle-index-chev">›</span></button>`).join("")}</div>` : ""}
     ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
+    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.7">Pick a chapter above or a lens around the orb. Tap the orb anytime to come back here.</div>
   </div>`;
 }
 function renderOracleTrend(){
