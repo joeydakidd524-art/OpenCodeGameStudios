@@ -776,7 +776,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatMsgs .msg.mine .bubble{border-top-right-radius:5px}
   #chatMsgs .bubble .meta{font-size:11px;margin-bottom:2px}
   #chatMsgs .bubble-text{font-size:14.5px;line-height:1.35}
-  .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+  .msg-acts{display:flex;gap:8px;align-items:center;margin-top:4px}
   .reactbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;min-height:28px;line-height:1}
   .reactbtn.on{background:rgba(34,211,238,.18);border-color:#22d3ee;color:#a5f3fc}
 
@@ -10987,16 +10988,16 @@ function renderMsgs(){
     const _audioHtml = (!m.blocked && m.audio && CHAT_IMG_URL_RE.test(String(m.audio.url || ""))) ? `<div class="voice-player"><button type="button" class="vp-btn" data-vp-play="1" aria-label="Play voice note">▶</button><span class="vp-bar"><i></i></span><span class="vp-time">0:00</span><audio class="chat-audio" preload="metadata" src="${esc(m.audio.url)}" style="display:none"></audio></div><div class="chat-audio-meta">🎤 voice note${m.audio.dur ? " · " + Math.round(m.audio.dur) + "s" : ""}</div>` : "";
     const body = m.blocked ? '<div class="bubble-text" dir="auto">💣 <i>message removed</i></div>' : (m.text ? `<div class="bubble-text" dir="auto">${richText(m.text)}</div>` : "") + _imgHtml + _audioHtml;
         const heartSet = new Set([...(m.likes || []), ...(((m.reactions || {})["❤️"]) || [])]);
-        const reactRow = REACTIONS.map(e => {
+        const reactRow = `<div class="react-row">` + REACTIONS.map(e => {
           const rset = e === "❤️" ? heartSet : new Set(((m.reactions || {})[e]) || []);
           return `<button type="button" class="reactbtn${rset.has(did) ? " on" : ""}" data-react="${e}" data-mid="${esc(m.id)}">${e}${rset.size ? " " + rset.size : ""}</button>`;
-        }).join("");
+        }).join("") + `</div>`;
     if (m.out){
       const outAnim = (m.outAt && Date.now() - m.outAt < 1600) ? " out-anim" : "";
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<div class="msg-acts"><button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
   /* A chat re-render must not stop a voice note that is playing. */
