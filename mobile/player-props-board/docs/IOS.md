@@ -52,6 +52,18 @@ Still missing for a store-ready iOS build (Android-specific today):
 - App Store screenshots, privacy answers (Data safety is Play-only; Apple has
   its own privacy form) and a review pass.
 
+## Prepared for the Xcode project
+
+- `store-assets/ios/AppIcon.appiconset/` - the 1024 app icon (opaque, generated
+  from the Android icon) with its `Contents.json`.
+- `store-assets/ios/LaunchImage.imageset/` - the 2732 launch image on the app
+  background, with `Contents.json`.
+- `docs/templates/AdsPlugin.swift` - the iOS twin of the Android ads bridge
+  (`adsSetBannerVisible`, `adsLoadInterstitial`, `adsShowInterstitial`,
+  `adsShowRewarded`). It registers as `CongoNative`, so the web app does not
+  change; drop it into `ios/App/App/` on the Mac, add the Google Mobile Ads
+  package, and set the iOS ad unit ids (the Android ids do not work on iOS).
+
 ## What not to do
 
 Don't try to install the Android APK on an iPhone - it cannot run, and the
