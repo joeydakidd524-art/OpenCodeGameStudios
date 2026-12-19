@@ -4734,7 +4734,7 @@ function momentCardHTML(c, i){
       <div style="min-width:0"><div class="mcard-name">${esc(c.playerName || "Player")}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}${ST ? ` · ${ST.icon} ${ST.label}` : ""}</div></div></div>
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     ${c.kind === "pack" ? `<div class="mcard-sub" style="color:#fbbf24;font-weight:800">📈 Matchup projection · not a played result</div>` : ""}
-    <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
+    <div class="mcard-sub">${esc(tMarket(c.marketLabel || ""))}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
     ${stampHTML}
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
@@ -7068,7 +7068,7 @@ function renderOracleProphecy(){
       <div style="font-weight:900;font-size:14px">Seal a prophecy</div>
       <label>Player</label><input id="prophPlayer" type="text" placeholder="e.g. Coby White" maxlength="60">
       <label>Game</label><select id="prophGame"><option value="">Select a game…</option>${gameOpts}</select>
-      <div class="prophecy-row"><div><label>Market</label><select id="prophMarket"><option value="Points">Points</option><option value="Rebounds">Rebounds</option><option value="Assists">Assists</option><option value="3-Pointers">3-Pointers</option><option value="Steals">Steals</option><option value="Blocks">Blocks</option></select></div><div><label>Line</label><input id="prophLine" type="number" step="0.5" placeholder="18.5"></div></div>
+      <div class="prophecy-row"><div><label>Market</label><select id="prophMarket"><option value="Points">${esc(tMarket("Points"))}</option><option value="Rebounds">${esc(tMarket("Rebounds"))}</option><option value="Assists">${esc(tMarket("Assists"))}</option><option value="3-Pointers">3-Pointers</option><option value="Steals">${esc(tMarket("Steals"))}</option><option value="Blocks">${esc(tMarket("Blocks"))}</option></select></div><div><label>Line</label><input id="prophLine" type="number" step="0.5" placeholder="18.5"></div></div>
       <label>Call</label><select id="prophDir"><option value="over">OVER - he clears the line</option><option value="under">UNDER - he stays below it</option></select>
       <button type="button" class="act" id="sealProphecyBtn" style="width:100%;margin-top:14px;min-height:48px;background:linear-gradient(90deg,#b45309,#d97706);border:none;color:#fff;font-weight:900">🔒 Seal the prophecy</button>
       ${quick ? `<div style="margin-top:12px"><div class="small" style="opacity:.75;margin-bottom:4px">Quick picks from the Oracle:</div>${quick}</div>` : ""}
@@ -7291,7 +7291,7 @@ function renderOracleCanon(){
   if (!el) return;
   const entries = canonEntries();
   const cards = visibleCards().slice().sort((a,b)=> (Number(b.stamps)||0)-(Number(a.stamps)||0) || cardValue(b)-cardValue(a));
-  const nominateOpts = cards.slice(0,60).map(c => `<option value="${esc(c.id)}">${esc((c.playerName||"Player")+" · "+(c.marketLabel||c.kind||"moment")+" · "+fmtDate((c.game||{}).date||c.ts))}</option>`).join("");
+  const nominateOpts = cards.slice(0,60).map(c => `<option value="${esc(c.id)}">${esc((c.playerName||"Player")+" · "+tMarket(c.marketLabel||c.kind||"moment")+" · "+fmtDate((c.game||{}).date||c.ts))}</option>`).join("");
   const seasonName = (seasonSkinOf(currentSeasonTag()).label) || "This Season";
   el.innerHTML = `<div class="canon-hero">
       <div class="canon-kicker">The Definitive Archive</div>
@@ -7633,7 +7633,7 @@ function oraclePlayerReport(name, mk, lower){
   }
   const list = mk ? rs.filter(r => r.market === mk.key) : rs;
   if (mk && !list.length) lines.push("No " + mk.label + " line for him here.");
-  list.slice(0, 5).forEach(r => lines.push("• " + (r.marketLabel || r.market) + ": median " + fmtMed(r.vsOppAvg) + (r.l5avg != null ? " · last 5 " + fmtMed(r.l5avg) : "") + (r.vsOppN ? " · " + r.vsOppN + " meetings" : "")));
+  list.slice(0, 5).forEach(r => lines.push("• " + tMarket(r.marketLabel || r.market) + ": median " + fmtMed(r.vsOppAvg) + (r.l5avg != null ? " · last 5 " + fmtMed(r.l5avg) : "") + (r.vsOppN ? " · " + r.vsOppN + " meetings" : "")));
   if (r0.careerFights) lines.push("• Record " + r0.careerW + "W–" + r0.careerL + "L (" + r0.careerWinPct + "%) · last 10 " + (r0.careerStreak || "–"));
   if (r0.injury && r0.injury.cls) lines.push("🩹 " + (r0.injury.cls === "out" ? "OUT" : "GTD") + (r0.injury.detail ? " · " + r0.injury.detail : ""));
   if (r0.nextGame) lines.push("🕒 Next: vs " + r0.nextGame.opp + " · " + fmtDate(r0.nextGame.date));
@@ -8088,7 +8088,7 @@ function renderOracleAsk(){
   } else {
     body = `<div class="rk-card">
       <div class="small" style="opacity:.65;margin-bottom:6px">Daily slate · pick one prop and a side, blind. You cannot see the rival's pick until both are locked.</div>
-      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(p.marketLabel)} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}${p.game ? " · vs " + esc(p.game) : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
+      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(tMarket(p.marketLabel))} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}${p.game ? " · vs " + esc(p.game) : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
     </div>`;
   }
 
@@ -8328,7 +8328,7 @@ function renderOracleSim(){
   el.innerHTML = `<div class="sim-controls">
       <select id="simSport" class="sel" style="max-width:100%;width:100%">${sportOpts}</select>
       ${names.length ? `<select id="simPlayer" class="sel" style="max-width:100%;width:100%;margin-top:8px">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<div class="small" style="margin-top:10px;line-height:1.5">No cached data for ${esc(cfg.label || _simSport)} yet - open its board on the Stats tab once and come back.</div>`}
-      ${names.length ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(m.label)}</option>`).join("")}</select>
+      ${names.length ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(tMarket(m.label))}</option>`).join("")}</select>
       <input id="simLine" class="fd-input" type="number" step="0.5" value="${esc(String(line))}" style="flex:0 0 96px" aria-label="Line"></div>
       <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>` : ""}
     </div>
@@ -8555,7 +8555,7 @@ function pendingCardHTML(p){
     <span class="mcard-ed" style="color:${R.color}">⏳ PENDING</span>
     <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
       <div style="min-width:0"><div class="mcard-name">${esc(p.playerName)}</div><div class="mcard-rar" style="color:${R.color}">${R.icon} ${R.label}</div></div></div>
-    <div class="mcard-sub">${esc(p.marketLabel)} · must clear ${esc(String(p.median))}</div>
+    <div class="mcard-sub">${esc(tMarket(p.marketLabel))} · must clear ${esc(String(p.median))}</div>
     <div class="mcard-game">${esc((p.game || {}).away || "")} @ ${esc((p.game || {}).home || "")} · ${esc(fmtDate(((p.game || {}).date) || p.ts))}</div>
     ${sea ? `<div class="mcard-season" style="color:${sea.color}">${sea.icon} ${esc(sea.label)} edition</div>` : ""}
     <div class="mcard-wit">mints when ${esc(last || "he")} clears ${esc(String(p.median))} in a live game</div>
@@ -12254,7 +12254,7 @@ function render(){
     }).join(" · ");
     tr.innerHTML = `
       <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : ""))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="small">"🥋 "${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} "fights"${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} "rounds"` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
-      <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
+      <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(tMarket(r.marketLabel))}</td>
       <td data-label="Next game line"><div class="nextline-row"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b></div><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>

@@ -63,6 +63,8 @@ const sandbox = {
   navigator: {},
   WebSocket: class { addEventListener() {} close() {} },
   cur: 'nba',
+  _lang: 'zh',
+  LANGS: { en: { strings: {} }, zh: { strings: {} } },
   rowsCache: [],
   gamesCache: [],
   SPORTS: { nba: { label: 'NBA', path: 'basketball/nba', markets: [
@@ -94,7 +96,9 @@ const BLOCKS = [
   ['shields', () => grabBlock('const STREAK_SHIELD_KEY', 'function oracleTrust')],
   ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')],
   ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')],
-  ['bubbles', () => grabBlock('function bubbleProgress(', 'function bubbleProgress')]
+  ['bubbles', () => grabBlock('function bubbleProgress(', 'function bubbleProgress')],
+  ['marketI18n', () => grabBlock('function t(key){', 'function tMarket')],
+  ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')]
 ];
 
 for (const [name, fn] of BLOCKS) {
@@ -180,6 +184,16 @@ check('read streak: empty is zero', oracleReadStreak([], '2026-12-19') === 0);
 
 /* --- live bubble field --- */
 check('bubble progress clamps', bubbleProgress(10, 20) === 0.5 && bubbleProgress(30, 20) === 1 && bubbleProgress(null, 20) === 0 && bubbleProgress(5, 0) === 0);
+
+/* --- display-only market i18n --- */
+check('market display: zh translation', tMarket('Points') === '\u5f97\u5206' && tMarket(' Rebounds ') === '\u7bee\u677f');
+check('market display: unknown passes through', tMarket('Triple Crown') === 'Triple Crown');
+check('market display: never used for matching', (() => {
+  /* the matching helper still resolves English labels */
+  const k1 = _marketStatKeys('Points');
+  const k2 = _marketStatKeys('Rebounds+Assists');
+  return Array.isArray(k1) && k1.length > 0 && Array.isArray(k2) && k2.length > 0;
+})());
 
 /* --- oracle agents --- */
 check('agents: no lens by default', oracleAgentId() === '');
