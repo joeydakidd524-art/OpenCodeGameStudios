@@ -92,7 +92,8 @@ const BLOCKS = [
   ['transport', () => grabBlock('const _seenEnv = new Map();', 'function queuePublish')],
   ['ranked', () => grabBlock('const RANKED_KEY = "pb_ranked_v1";', 'function renderOracleAsk')],
   ['shields', () => grabBlock('const STREAK_SHIELD_KEY', 'function oracleTrust')],
-  ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')]
+  ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')],
+  ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')]
 ];
 
 for (const [name, fn] of BLOCKS) {
@@ -169,6 +170,12 @@ const picks = pickemCandidates([
   { name: 'C', market: 'AST', vsOppAvg: 5, l5avg: 7 }
 ], 3);
 check('pickem: positive edges, best first', picks.map(p => p.name).join(',') === 'C,A');
+
+/* --- almanac read streak --- */
+check('read streak: consecutive days ending today', oracleReadStreak(['2026-12-17', '2026-12-18', '2026-12-19'], '2026-12-19') === 3);
+check('read streak: counts up to yesterday when today is unread', oracleReadStreak(['2026-12-17', '2026-12-18'], '2026-12-19') === 2);
+check('read streak: a gap breaks it', oracleReadStreak(['2026-12-10', '2026-12-18', '2026-12-19'], '2026-12-19') === 2);
+check('read streak: empty is zero', oracleReadStreak([], '2026-12-19') === 0);
 
 /* --- oracle agents --- */
 check('agents: no lens by default', oracleAgentId() === '');

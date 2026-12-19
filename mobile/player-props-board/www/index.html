@@ -1212,6 +1212,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-cover-motto{font-family:Georgia,serif;font-size:10.5px;letter-spacing:2.4px;color:#cbd5e1;opacity:.55;margin-top:16px}
   @keyframes pageTurn{from{transform:perspective(900px) rotateX(7deg) translateY(6px);opacity:.25;filter:blur(1.2px)}to{transform:none;opacity:1;filter:none}}
   .page-in{animation:pageTurn .38s cubic-bezier(.2,.8,.2,1)}
+  #oracleSheet .profile-sec-title{font-family:Georgia,'Times New Roman',serif;letter-spacing:1.1px}
+  .oracle-mast-day{float:right;font-size:10px;letter-spacing:1px;color:#fbbf24;opacity:.85;text-transform:none}
+  .oracle-ribbon{display:flex;align-items:center;gap:8px;width:100%;margin-top:10px;background:linear-gradient(90deg,rgba(251,191,36,.12),rgba(251,191,36,.03));border:1px solid rgba(251,191,36,.3);border-radius:12px;padding:8px 11px;color:#fde68a;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer}
+  .oracle-ribbon em{margin-left:auto;font-style:normal;opacity:.6}
+  .oracle-search{display:flex;gap:6px;margin-top:12px}
+  .oracle-search input{flex:1;min-width:0}
+  .oracle-search button{flex:0 0 auto}
   .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
@@ -7302,10 +7309,11 @@ document.addEventListener("click", (e) => {
   if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
 }, { passive: true });
 
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
+  try{ setOracleBookmark(_oracleSec); }catch(e){}
   document.querySelectorAll(".oracle-lens,.oracle-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.oracleSec === _oracleSec));
   [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["injuries","oracleInjuries"],["vault","oracleVault"],["season","oracleSeason"],["prophecy","oracleProphecy"],["canon","oracleCanon"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
   if (_oracleSec === "injuries"){ try{ prefetchInjurySports(); }catch(e){} }
@@ -7341,6 +7349,30 @@ function renderOracle(){
   }
 }
 let _oracleCoverShown = false;
+const ORACLE_BOOKMARK_KEY = "pb_oracle_bookmark";
+const ORACLE_DAYS_KEY = "pb_oracle_days_v1";
+function oracleBookmark(){ try{ return localStorage.getItem(ORACLE_BOOKMARK_KEY) || ""; }catch(e){ return ""; } }
+function setOracleBookmark(sec){ try{ if (sec && sec !== "home") localStorage.setItem(ORACLE_BOOKMARK_KEY, sec); }catch(e){} }
+function oracleDayKeys(){ try{ const a = JSON.parse(localStorage.getItem(ORACLE_DAYS_KEY) || "[]"); return Array.isArray(a) ? a.filter(x => typeof x === "string").slice(-400) : []; }catch(e){ return []; } }
+function oracleReadStreak(days, today){
+  /* Consecutive UTC days ending today (or yesterday when today is not read
+     yet) - the almanac's "read N days in a row" stamp. */
+  const set = new Set(days || []);
+  const t = today || new Date().toISOString().slice(0, 10);
+  const d = new Date(t + "T00:00:00Z");
+  if (!set.has(t)) d.setUTCDate(d.getUTCDate() - 1);
+  let n = 0;
+  while (set.has(d.toISOString().slice(0, 10))){ n++; d.setUTCDate(d.getUTCDate() - 1); }
+  return n;
+}
+function stampOracleDay(){
+  const t = new Date().toISOString().slice(0, 10);
+  const days = oracleDayKeys();
+  if (!days.includes(t)){
+    days.push(t);
+    try{ localStorage.setItem(ORACLE_DAYS_KEY, JSON.stringify(days.slice(-400))); }catch(e){}
+  }
+}
 function showOracleCover(){
   /* The almanac cover, once per app session - a beat, not a gate. */
   if (_oracleCoverShown) return;
@@ -7368,6 +7400,16 @@ function oracleIndexEntries(){
   try{ const cs = visibleCards(); if (cs.length) out.push({ sec: "vault", icon: "🃏", label: "Vault", preview: cs.length + " cards · ◆ " + cs.reduce((s, c) => s + cardValue(c), 0) + " value" }); }catch(e){}
   return out;
 }
+function oracleSearchJump(q){
+  const query = String(q || "").trim();
+  if (!query) return;
+  const nq = normName(query);
+  const name = [...new Set(rowsCache.map(r => r.name).filter(Boolean))].find(n => normName(n).includes(nq));
+  if (name){ try{ openPlayerDetail(name); return; }catch(e){} }
+  const team = [...new Set(rowsCache.map(r => r.team).filter(Boolean))].find(t => String(t).toLowerCase().includes(query.toLowerCase()));
+  if (team){ showToast("Team " + team + " - filters are on the Stats board"); return; }
+  showToast("Nothing in the almanac for " + query + " yet - open a board first");
+}
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
   if (!el) return;
@@ -7376,17 +7418,24 @@ function renderOracleHome(){
   const seasonKey = currentSeasonTag();
   const seasonSkin = seasonKey ? seasonSkinOf(seasonKey) : null;
   const dateStr = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
+  const hour = new Date().getHours();
+  const phase = hour < 11 ? "Morning brief" : hour < 17 ? "Afternoon page" : "Tonight";
   const gamesN = (gamesCache || []).length, playersN = rowsCache.length;
   const lead = gamesN
-    ? `Tonight: ${gamesN} games in the world${playersN ? " · " + playersN + " players tracked" : ""}${rd.length ? " · hot: " + rd[0].title : ""}.`
+    ? `${phase}: ${gamesN} games in the world${playersN ? " · " + playersN + " players tracked" : ""}${rd.length ? " · hot: " + rd[0].title : ""}.`
     : "Open a board to fill today's page - the almanac updates as the world does.";
+  const readDays = oracleReadStreak(oracleDayKeys());
+  const bm = oracleBookmark();
+  const bmLabel = { ask: "Ranked", trend: "Trending", radar: "Radar", sim: "Simulate", injuries: "Injuries", vault: "Vault", season: "The Long Season", prophecy: "Prophecy", canon: "The Canon" }[bm] || "";
   const index = oracleIndexEntries();
   el.innerHTML = `<div class="oracle-home">
     <div class="oracle-mast">
       <div class="oracle-mast-title">THE CONGO ALMANAC</div>
-      <div class="oracle-mast-date">${esc(dateStr)}${seasonSkin ? " · " + seasonSkin.icon + " " + esc(seasonSkin.label) + " edition" : ""}</div>
+      <div class="oracle-mast-date">${esc(dateStr)}${seasonSkin ? " · " + seasonSkin.icon + " " + esc(seasonSkin.label) + " edition" : ""}${readDays > 1 ? `<span class="oracle-mast-day">📖 ${readDays} days</span>` : ""}</div>
       <div class="oracle-mast-lead">${esc(lead)}</div>
     </div>
+    ${bmLabel ? `<button type="button" class="oracle-ribbon" data-oracle-sec="${esc(bm)}">📑 Continue reading <em>${esc(bmLabel)} ›</em></button>` : ""}
+    <div class="oracle-search"><input id="oracleSearchInp" class="fd-input" type="text" placeholder="Search the almanac - a player, a team" autocomplete="off"><button type="button" class="pickbtn" data-oracle-search="1" aria-label="Search">🔎</button></div>
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
     ${index.length ? `<div class="oracle-index">${index.map(x => `<button type="button" class="oracle-index-row" data-oracle-sec="${x.sec}"><span class="oracle-index-icon">${x.icon}</span><span class="oracle-index-main"><b>${esc(x.label)}</b><span>${esc(x.preview)}</span></span><span class="oracle-index-chev">›</span></button>`).join("")}</div>` : ""}
     ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
@@ -8721,6 +8770,7 @@ function readingCardHTML(x, i){
 try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
+    if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
     if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
@@ -8807,6 +8857,7 @@ try{
   });
   document.getElementById("oracleSheet")?.addEventListener("keydown", (e) => {
     if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
+    if (e.target && e.target.id === "oracleSearchInp" && e.key === "Enter"){ e.preventDefault(); oracleSearchJump(e.target.value); }
   });
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
