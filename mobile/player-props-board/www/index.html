@@ -2129,6 +2129,13 @@ try{
       <div class="lc-slogan"><span class="lc-slogan-rule"></span><span class="lc-slogan-txt">Own a player's new high live as it happens</span><span class="lc-gem">◆</span></div>
     </div>
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
+    <div id="espnPromoBanner" style="margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(215,0,10,.28);background:linear-gradient(135deg,rgba(215,0,10,.14),rgba(255,255,255,.03));display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <div style="min-width:0">
+        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#ffb4b8;font-weight:800">Powered by ESPN</div>
+        <div style="font-size:12px;color:#e7eaef;margin-top:3px;line-height:1.35">Scores, schedules &amp; game stats on ESPN</div>
+      </div>
+      <button type="button" class="pickbtn" id="espnPromoBtn" data-gp-url="https://www.espn.com" style="padding:0 12px;white-space:nowrap;flex:0 0 auto">Open ESPN</button>
+    </div>
     <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
     <div id="predictionCard" class="hidden" style="margin-top:12px;border-top:1px solid rgba(103,210,255,.16);padding-top:12px">
       <div style="font-size:12px;color:#888;margin-bottom:6px">This week's predictions</div>
@@ -2412,7 +2419,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 306; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 307; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -13315,6 +13322,8 @@ try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
   if (g) openGamePreview(g);
 }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
+
+try{ document.getElementById("espnPromoBtn")?.addEventListener("click", () => openInAppBrowser("https://www.espn.com")); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); }); }catch(_e){ try{ console.warn("CONGO restore:", _e && _e.message); }catch(_e2){} }
 try{ document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");

@@ -1,8 +1,8 @@
 {
-  "build": 306,
-  "version": "2.32",
+  "build": 307,
+  "version": "2.33",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 306: ads disabled for now (web AdSense loader off, native ad placements disabled by default). Ad config preserved for easy re-enable when ready.",
-  "sha256": "71a1a3df7a2188892c33a7ee70695d87d272d77c6c72ae90b3e8a61b742daba8",
-  "sig": "cjYWTPWo1VN6QGsjOghhQUenejpBo+zmNL6cgOLujEEej1fDOJQXD0Sek6B9cFPcVu2gPskkDCJDpp6N9tfYlA=="
+  "notes": "Build 307: replaced ad slot with a Powered by ESPN / Open ESPN promo banner on the games tab (ads remain disabled).",
+  "sha256": "30b686c5803eb2eb62389a7aeaa77ae320e8a90ca02f311f5f263d4b291b66d9",
+  "sig": "jS3/pSVtoznOTKj3KUdE3CAqilcku8Ws7vMxCLcXl+P5Smzcwk+rGqezvXHCfctycTecK5mBV2yzivvha7+7gw=="
 }
