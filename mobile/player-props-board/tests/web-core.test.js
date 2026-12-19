@@ -93,7 +93,8 @@ const BLOCKS = [
   ['ranked', () => grabBlock('const RANKED_KEY = "pb_ranked_v1";', 'function renderOracleAsk')],
   ['shields', () => grabBlock('const STREAK_SHIELD_KEY', 'function oracleTrust')],
   ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')],
-  ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')]
+  ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')],
+  ['bubbles', () => grabBlock('function bubbleProgress(', 'function bubbleProgress')]
 ];
 
 for (const [name, fn] of BLOCKS) {
@@ -176,6 +177,9 @@ check('read streak: consecutive days ending today', oracleReadStreak(['2026-12-1
 check('read streak: counts up to yesterday when today is unread', oracleReadStreak(['2026-12-17', '2026-12-18'], '2026-12-19') === 2);
 check('read streak: a gap breaks it', oracleReadStreak(['2026-12-10', '2026-12-18', '2026-12-19'], '2026-12-19') === 2);
 check('read streak: empty is zero', oracleReadStreak([], '2026-12-19') === 0);
+
+/* --- live bubble field --- */
+check('bubble progress clamps', bubbleProgress(10, 20) === 0.5 && bubbleProgress(30, 20) === 1 && bubbleProgress(null, 20) === 0 && bubbleProgress(5, 0) === 0);
 
 /* --- oracle agents --- */
 check('agents: no lens by default', oracleAgentId() === '');

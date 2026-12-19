@@ -1219,6 +1219,27 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-search{display:flex;gap:6px;margin-top:12px}
   .oracle-search input{flex:1;min-width:0}
   .oracle-search button{flex:0 0 auto}
+  .bubble-field{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:12px 10px;margin-top:14px}
+  .bubble{position:relative;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:inherit;font:inherit}
+  .bubble-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#22d3ee var(--bp,0deg),rgba(148,163,184,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+  .bubble.live .bubble-ring{background:conic-gradient(#4ade80 var(--bp,0deg),rgba(148,163,184,.16) 0)}
+  .bubble-face{width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:top center;border-radius:50%;background:#141a29}
+  .bubble-initials{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#a5f3fc}
+  .bubble-tgt{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#e2f3ff;background:rgba(6,10,24,.92);border:1px solid rgba(34,211,238,.3);border-radius:999px;padding:0 5px}
+  .bubble-nm{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:800;color:#8ea6c8;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
+  #bubbleSheet{position:fixed;left:0;right:0;bottom:0;z-index:1500;background:rgba(7,11,22,.985);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 14px calc(16px + var(--safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
+  .bubble-sheet-head{display:flex;align-items:center;gap:10px}
+  .bubble-sheet-head img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:top center;background:#141a29}
+  .bubble-sheet-head b{font-size:14px}
+  .bubble-x{margin-left:auto;background:rgba(148,163,184,.12);border:0;color:#cbd5e1;border-radius:999px;width:28px;height:28px;cursor:pointer}
+  .bubble-risk-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+  .bubble-risk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:12px;padding:9px 11px;color:#e2f3ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+  .bubble-risk em{font-style:normal;font-size:10px;opacity:.6;font-weight:600}
+  .bubble-claim{display:flex;align-items:center;gap:8px;font-size:11px;padding:6px 2px;opacity:.85}
+  .bubble-claim .st{margin-left:auto;font-weight:900}
+  .bubble-claim .st.pending{color:#fbbf24}
+  .bubble-claim .st.won{color:#4ade80}
+  .bubble-claim .st.lost{color:#f87171}
   .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
@@ -2081,6 +2102,7 @@ try{
 </div>
 <div id="oracleSheet" class="hidden">
   <div id="oracleCover" aria-hidden="true"></div>
+  <div id="bubbleSheet" class="hidden"></div>
   <div class="games-page">
     <div class="profile-sec-title" id="oracleTitle" style="font-size:19px">🔮 ORACLE</div>
     <div class="oracle-orbit" id="oracleSeg">
@@ -7320,7 +7342,7 @@ document.addEventListener("click", (e) => {
   if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
 }, { passive: true });
 
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ resolveBubbleClaims(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
@@ -7421,36 +7443,131 @@ function oracleSearchJump(q){
   if (team){ showToast("Team " + team + " - filters are on the Stats board"); return; }
   showToast("Nothing in the almanac for " + query + " yet - open a board first");
 }
+const BUBBLE_CLAIM_KEY = "pb_bubble_claims_v1";
+function loadBubbleClaims(){ try{ const a = JSON.parse(localStorage.getItem(BUBBLE_CLAIM_KEY) || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){ return []; } }
+function saveBubbleClaims(a){ try{ localStorage.setItem(BUBBLE_CLAIM_KEY, JSON.stringify((a || []).slice(0, 60))); }catch(e){} }
+function bubbleProgress(cur, target){
+  /* How close the player is to the target as a 0..1 fraction. */
+  if (!(Number(target) > 0) || cur == null || !isFinite(Number(cur))) return 0;
+  return Math.max(0, Math.min(1, Number(cur) / Number(target)));
+}
+function bubblePlayers(){
+  /* One bubble per live player with a matchup median, closest to the target first. */
+  const by = new Map();
+  (rowsCache || []).forEach(r => {
+    if (!r || !r.name) return;
+    const k = normName(r.name);
+    if (by.has(k)) return;
+    const target = (r.vsOppAvg != null && r.vsOppAvg > 0) ? Math.round(r.vsOppAvg * 2) / 2 : null;
+    if (target == null) return;
+    let live = null;
+    try{ live = _tickerSeen[String(r.id)] || null; }catch(e){ live = null; }
+    const curV = (live && live.cur != null) ? Number(live.cur) : (r.l5avg != null ? Number(r.l5avg) : null);
+    by.set(k, { name: r.name, head: headshotForName(r.name, r.headshot), team: r.team || "", market: r.market,
+      marketLabel: r.marketLabel || r.market, target, cur: curV, live: !!(live && live.cur != null) });
+  });
+  return [...by.values()].sort((a, b) => bubbleProgress(b.cur, b.target) - bubbleProgress(a.cur, a.target)).slice(0, 18);
+}
+function renderBubbleClaimSheet(){
+  const el = document.getElementById("bubbleSheet");
+  if (!el) return;
+  const p = window.__bubbleOpen;
+  if (!p){ el.classList.add("hidden"); el.innerHTML = ""; return; }
+  const cards = visibleCards().slice(0, 8);
+  el.innerHTML = `<div class="bubble-sheet-head">${p.head ? `<img src="${esc(p.head)}" alt="" onerror="this.remove()">` : ""}
+      <div><b>${esc(p.name)}</b><div class="small" style="opacity:.65">${esc(p.marketLabel)} · target ${p.target}${p.cur != null ? " · now " + p.cur : ""}${p.live ? " · LIVE" : ""}</div></div>
+      <button type="button" class="bubble-x" data-bubble-close="1" aria-label="Close">✕</button></div>
+    <div class="small" style="margin-top:9px;line-height:1.5;opacity:.8">Risk one of your cards. If ${esc(p.name)} reaches ${p.target} in the game, you keep a live card of him. If not, the card you risk is gone.</div>
+    <div class="bubble-risk-list">${cards.length ? cards.map(c => `<button type="button" class="bubble-risk" data-bubble-risk="${esc(c.id)}"><span>${esc(c.playerName || "Card")} · ${esc(c.marketLabel || "")}</span><em>${esc(cardRar(c))} · ◆ ${cardValue(c)}</em></button>`).join("") : `<div class="small" style="padding:10px;opacity:.7">No cards to risk yet - collect one first.</div>`}</div>`;
+  el.classList.remove("hidden");
+}
+function openBubbleClaim(i){
+  const p = (window.__bubblePlayers || [])[i];
+  if (!p) return;
+  window.__bubbleOpen = p;
+  renderBubbleClaimSheet();
+}
+function createBubbleClaim(cardId){
+  const p = window.__bubbleOpen;
+  const cards = loadCards();
+  const c = cards.find(x => x && x.id === cardId);
+  if (!p || !c) return false;
+  const claims = loadBubbleClaims();
+  claims.unshift({ id: "bc" + Date.now().toString(36), ts: Date.now(), player: p.name, market: p.market,
+    marketLabel: p.marketLabel, target: p.target, sport: cur, status: "pending",
+    cardId: c.id, cardSnapshot: { playerName: c.playerName || "", rar: cardRar(c), value: cardValue(c) } });
+  saveBubbleClaims(claims);
+  saveCards(cards.filter(x => !x || x.id !== cardId)); /* the risk goes into escrow */
+  window.__bubbleOpen = null;
+  renderBubbleClaimSheet();
+  renderOracleHome();
+  updateCardsCount();
+  showToast("🫧 Claim open - " + p.name + " must reach " + p.target);
+  return true;
+}
+function resolveBubbleClaims(){
+  /* Grade pending claims against the player's next stored game. */
+  const claims = loadBubbleClaims();
+  let changed = false;
+  claims.forEach(cl => {
+    if (!cl || cl.status !== "pending") return;
+    let best = null;
+    try{
+      for (const g of (gamesCache || [])){
+        const t = new Date(g.date || 0).getTime();
+        if (!(t > cl.ts) || t - cl.ts > 10 * 86400000) continue;
+        const pl = (g.players || []).find(pp => normName(pp.name) === normName(cl.player));
+        if (!pl) continue;
+        const mks = (SPORTS[cl.sport] || {}).markets || [];
+        const m = mks.find(x => x.key === cl.market);
+        const v = m ? m.get(pl.stats) : (pl.stats || {})[cl.market];
+        if (v == null) continue;
+        if (!best || t < best.t) best = { t, v: Number(v) };
+      }
+    }catch(e){}
+    if (!best) return;
+    cl.actual = best.v;
+    cl.resolvedTs = Date.now();
+    if (best.v >= cl.target){
+      cl.status = "won";
+      const cards = loadCards();
+      cards.push({ id: "bub|" + cl.id, ts: Date.now(), playerName: cl.player, marketLabel: cl.marketLabel,
+        median: cl.target, value: best.v, witness: witnessName(), rar: (cl.cardSnapshot || {}).rar || "common",
+        head: headshotForName(cl.player), kind: "bubble", game: {} });
+      saveCards(cards);
+      showToast("🏆 " + cl.player + " hit " + best.v + " - live card claimed");
+    } else {
+      cl.status = "lost";
+      showToast("💨 " + cl.player + " finished at " + best.v + " - card lost");
+    }
+    changed = true;
+  });
+  if (changed){ saveBubbleClaims(claims); try{ renderOracleHome(); }catch(e){} }
+}
 function renderOracleHome(){
   const el = document.getElementById("oracleHome");
   if (!el) return;
   const tr = oracleTrust();
-  const rd = oracleReadings();
-  const seasonKey = currentSeasonTag();
-  const seasonSkin = seasonKey ? seasonSkinOf(seasonKey) : null;
-  const dateStr = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric", year: "numeric" });
-  const hour = new Date().getHours();
-  const phase = hour < 11 ? "Morning brief" : hour < 17 ? "Afternoon page" : "Tonight";
-  const gamesN = (gamesCache || []).length, playersN = rowsCache.length;
-  const lead = gamesN
-    ? `${phase}: ${gamesN} games in the world${playersN ? " · " + playersN + " players tracked" : ""}${rd.length ? " · hot: " + rd[0].title : ""}.`
-    : "Open a board to fill today's page - the almanac updates as the world does.";
-  const readDays = oracleReadStreak(oracleDayKeys());
-  const bm = oracleBookmark();
-  const bmLabel = { ask: "Ranked", trend: "Trending", radar: "Radar", sim: "Simulate", injuries: "Injuries", vault: "Vault", season: "The Long Season", prophecy: "Prophecy", canon: "The Canon" }[bm] || "";
-  const index = oracleIndexEntries();
+  const players = bubblePlayers();
+  window.__bubblePlayers = players;
+  const claims = loadBubbleClaims().slice(0, 4);
+  const dateStr = new Date().toLocaleDateString(undefined, { month: "long", day: "numeric" });
   el.innerHTML = `<div class="oracle-home">
     <div class="oracle-mast">
       <div class="oracle-mast-title">THE CONGO ALMANAC</div>
-      <div class="oracle-mast-date">${esc(dateStr)}${seasonSkin ? " · " + seasonSkin.icon + " " + esc(seasonSkin.label) + " edition" : ""}${readDays > 1 ? `<span class="oracle-mast-day">📖 ${readDays} days</span>` : ""}</div>
-      <div class="oracle-mast-lead">${esc(lead)}</div>
+      <div class="oracle-mast-date">${esc(dateStr)} · LIVE BUBBLE FIELD</div>
     </div>
-    ${bmLabel ? `<button type="button" class="oracle-ribbon" data-oracle-sec="${esc(bm)}">📑 Continue reading <em>${esc(bmLabel)} ›</em></button>` : ""}
-    <div class="oracle-search"><input id="oracleSearchInp" class="fd-input" type="text" placeholder="Search the almanac - a player, a team" autocomplete="off"><button type="button" class="pickbtn" data-oracle-search="1" aria-label="Search">🔎</button></div>
+    <div class="bubble-field">${players.map((p, i) => {
+      const prog = bubbleProgress(p.cur, p.target);
+      return `<button type="button" class="bubble${p.live ? " live" : ""}" data-bubble="${i}" style="--bp:${Math.round(prog * 360)}deg" aria-label="${esc(p.name)} target ${p.target}">
+        <span class="bubble-nm">${esc(String(p.name).split(" ").slice(-1)[0])}</span>
+        <span class="bubble-ring"></span>
+        ${p.head ? `<img class="bubble-face" src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="bubble-face bubble-initials">${esc(String(p.name).trim().charAt(0))}</span>`}
+        <span class="bubble-tgt">${p.target}</span>
+      </button>`;
+    }).join("") || `<div class="small" style="grid-column:1/-1;line-height:1.5;opacity:.7">Open a board on the Stats tab and the live bubbles appear here.</div>`}</div>
+    ${claims.length ? `<div class="profile-sec-title" style="margin-top:16px">🫧 Your claims</div>${claims.map(cl => `<div class="bubble-claim"><span>${esc(cl.player)} · need ${esc(String(cl.target))}${cl.actual != null ? " · got " + esc(String(cl.actual)) : ""}</span><span class="st ${esc(cl.status)}">${cl.status === "pending" ? "waiting" : cl.status === "won" ? "won" : "lost"}</span></div>`).join("")}` : ""}
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
-    ${index.length ? `<div class="oracle-index">${index.map(x => `<button type="button" class="oracle-index-row" data-oracle-sec="${x.sec}"><span class="oracle-index-icon">${x.icon}</span><span class="oracle-index-main"><b>${esc(x.label)}</b><span>${esc(x.preview)}</span></span><span class="oracle-index-chev">›</span></button>`).join("")}</div>` : ""}
-    ${rd.length ? `<button type="button" class="oracle-home-peek" data-oracle-sec="trend"><span style="font-weight:900;color:#67e8f9">🔥 Trending now</span><span class="small" style="margin-top:3px;line-height:1.45">${esc(rd[0].title)} · <b style="color:#a5f3fc">${rd[0].conf}%</b></span></button>` : ""}
-    <div class="small" style="margin-top:10px;line-height:1.55;opacity:.7">Pick a chapter above or a lens around the orb. Tap the orb anytime to come back here.</div>
   </div>`;
 }
 function renderOracleTrend(){
@@ -8781,6 +8898,9 @@ function readingCardHTML(x, i){
 try{
   document.getElementById("oracleSheet")?.addEventListener("click", (e) => {
     const t = e.target; if (!t || !t.closest) return;
+    if (t.closest("[data-bubble-close]")){ window.__bubbleOpen = null; renderBubbleClaimSheet(); return; }
+    const br = t.closest("[data-bubble-risk]"); if (br){ createBubbleClaim(br.dataset.bubbleRisk); return; }
+    const bub = t.closest("[data-bubble]"); if (bub){ openBubbleClaim(Number(bub.dataset.bubble)); return; }
     if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
     if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
