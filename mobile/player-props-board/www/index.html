@@ -11011,7 +11011,21 @@ function renderMsgs(){
       if (btn) btn.textContent = a.paused ? "▶" : "❚❚";
     };
     ["timeupdate","loadedmetadata","play","pause","ended"].forEach(ev => a.addEventListener(ev, upd));
-    a.addEventListener("error", () => { if (tt) tt.textContent = "couldn't load"; if (btn) btn.disabled = true; });
+    a.addEventListener("error", async () => {
+      try{
+        const cached = await audioCacheGet(a.src);
+        if (cached){
+          const objUrl = URL.createObjectURL(cached);
+          a.src = objUrl; a.load();
+          if (tt) tt.textContent = "local copy";
+          return;
+        }
+        let label = "couldn't load";
+        try{ const r = await fetch(a.src, { method: "HEAD" }); label = audioErrorLabel(r.status, r.ok); }catch(e){ label = audioErrorLabel(0, false); }
+        if (tt) tt.textContent = label;
+        if (btn) btn.disabled = true;
+      }catch(e){}
+    });
     upd();
   });
   if (_audioResume){
@@ -11361,6 +11375,37 @@ async function finishVoiceNote(v){
   try{ await sendVoiceNote(blob, dur); }
   catch(e){ showToast((e && e.message) || "Voice note failed to send"); }
 }
+let _audioDbP = null;
+function audioDb(){
+  if (_audioDbP) return _audioDbP;
+  _audioDbP = new Promise((res, rej) => {
+    try{
+      const req = indexedDB.open("congo-audio", 1);
+      req.onupgradeneeded = () => { try{ req.result.createObjectStore("notes"); }catch(e){} };
+      req.onsuccess = () => res(req.result);
+      req.onerror = () => rej(req.error);
+    }catch(e){ rej(e); }
+  });
+  return _audioDbP;
+}
+async function audioCachePut(url, blob){
+  try{
+    const db = await audioDb();
+    await new Promise((res, rej) => { const tx = db.transaction("notes", "readwrite"); tx.objectStore("notes").put(blob, url); tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+  }catch(e){}
+}
+async function audioCacheGet(url){
+  try{
+    const db = await audioDb();
+    return await new Promise((res, rej) => { const tx = db.transaction("notes", "readonly"); const rq = tx.objectStore("notes").get(url); rq.onsuccess = () => res(rq.result || null); rq.onerror = () => rej(rq.error); });
+  }catch(e){ return null; }
+}
+function audioErrorLabel(httpStatus, ok){
+  if (ok) return "can't play this format";
+  if (httpStatus === 404) return "file expired";
+  if (httpStatus) return "couldn't load (" + httpStatus + ")";
+  return "offline - couldn't load";
+}
 async function sendVoiceNote(blob, dur){
   if (!chatKeyNow) throw new Error("Open a chat first.");
   const ext = /mp4|m4a/.test(blob.type) ? "m4a" : "webm";
@@ -11369,6 +11414,7 @@ async function sendVoiceNote(blob, dur){
   const j = await r.json();
   const at = j && j.attachment;
   if (!at || !CHAT_IMG_URL_RE.test(String(at.url || ""))) throw new Error("Upload failed - no audio link returned.");
+  audioCachePut(String(at.url), blob); /* the relay's file expires; this copy does not */
   pushChatAudioMsg(at, dur);
 }
 function pushChatAudioMsg(att, dur){

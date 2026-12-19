@@ -97,6 +97,7 @@ const BLOCKS = [
   ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')],
   ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')],
   ['bubbles', () => grabBlock('function bubbleProgress(', 'function bubbleProgress')],
+  ['audio', () => grabBlock('function audioErrorLabel(', 'function audioErrorLabel')],
   ['marketI18n', () => grabBlock('function t(key){', 'function tMarket')],
   ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')]
 ];
@@ -207,6 +208,12 @@ check('market display: never used for matching', (() => {
   const k2 = _marketStatKeys('Rebounds+Assists');
   return Array.isArray(k1) && k1.length > 0 && Array.isArray(k2) && k2.length > 0;
 })());
+
+/* --- voice note failure labels --- */
+check('audio errors: expired file is named', audioErrorLabel(404, false) === 'file expired');
+check('audio errors: other http codes shown', audioErrorLabel(500, false) === "couldn't load (500)");
+check('audio errors: playable http but bad codec', audioErrorLabel(200, true) === "can't play this format");
+check('audio errors: offline is distinguished', audioErrorLabel(0, false) === "offline - couldn't load");
 
 /* --- oracle agents --- */
 check('agents: no lens by default', oracleAgentId() === '');
