@@ -64,7 +64,7 @@ const sandbox = {
   WebSocket: class { addEventListener() {} close() {} },
   cur: 'nba',
   _lang: 'zh',
-  LANGS: { en: { strings: {} }, zh: { strings: {} } },
+  LANGS: { en: { strings: {} }, es: { strings: {} }, zh: { strings: {} }, fr: { strings: {} }, pt: { strings: {} }, de: { strings: {} }, it: { strings: {} }, ja: { strings: {} }, ko: { strings: {} }, ar: { strings: {} }, hi: { strings: {} } },
   rowsCache: [],
   gamesCache: [],
   SPORTS: { nba: { label: 'NBA', path: 'basketball/nba', markets: [
@@ -188,6 +188,19 @@ check('bubble progress clamps', bubbleProgress(10, 20) === 0.5 && bubbleProgress
 /* --- display-only market i18n --- */
 check('market display: zh translation', tMarket('Points') === '\u5f97\u5206' && tMarket(' Rebounds ') === '\u7bee\u677f');
 check('market display: unknown passes through', tMarket('Triple Crown') === 'Triple Crown');
+check('market display: priority languages', (() => {
+  const zh = tMarket('Points');
+  _lang = 'es'; const es = tMarket('Points');
+  _lang = 'zh'; const yes = tMarket('Points') === zh;
+  return zh === '\u5f97\u5206' && es === 'Puntos' && yes;
+})());
+check('market display: every language table resolves', (() => {
+  const langs = ['en', 'es', 'zh', 'fr', 'pt', 'de', 'it', 'ja', 'ko', 'ar', 'hi'];
+  const saved = _lang;
+  const ok = langs.every(code => { _lang = code; return tMarket('Points') && tMarket('Pass Yards') && tMarket('Points') !== 'mPoints'; });
+  _lang = saved;
+  return ok;
+})());
 check('market display: never used for matching', (() => {
   /* the matching helper still resolves English labels */
   const k1 = _marketStatKeys('Points');
