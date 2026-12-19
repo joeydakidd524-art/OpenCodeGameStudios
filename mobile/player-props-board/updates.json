@@ -1,8 +1,8 @@
 {
-  "build": 297,
-  "version": "2.23",
+  "build": 298,
+  "version": "2.24",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 297: the Injury report moved out of Ranked into its own Injuries lens on the Oracle, so Ranked stays focused on the daily 1v1 match.",
-  "sha256": "b60e2f6d252dc05767be50975661786a94faf8f20359cab56cc77dcd7ddc6251",
-  "sig": "s7OXrETVtrOkUwGt9wc/zH5dwz96ceV9zFTbDhnGCKvVNWLMfUmHtjVQOXSg71I1beku5zQF/kyXhtHtsiVRDA=="
+  "notes": "Build 298: removed the splash-screen page scroll lock that could freeze scrolling on every page, and cleaned up the splash markup.",
+  "sha256": "a7624aa88fccf6f95ed9a3e3432dc3b54896e0c168df33dad0437de42dfc3d0e",
+  "sig": "uf5zNMBG8T+jN5+0dyv3HbqH+TPKoNI8nJQ1K0TMnSgYR0asWlbe1n9AM7z6CB7nNxF1gfDERG980hgSLwzbQw=="
 }

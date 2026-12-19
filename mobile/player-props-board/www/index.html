@@ -520,12 +520,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Safe-area: keep sheet headers below the phone status bar === */
   #chatSheet,#termsSheet,#profileSheet{padding-top:max(var(--safe-area-inset-top),30px)}
   body.nav-locked .bottomnav{display:none}
-  /* While the splash is up the page behind it must not scroll (no scrollbar flash). */
-  html.splash-lock, body.splash-lock{overflow:hidden;height:100%;scrollbar-gutter:auto}
+  /* While the splash is up only its scrollbar is hidden - page overflow is NEVER
+     locked. A stuck lock here froze scrolling on every page, so the lock rules
+     are gone for good; hiding the scrollbar cannot block a swipe. */
+  html.splash-lock, body.splash-lock{scrollbar-gutter:auto}
   html.splash-lock{scrollbar-width:none}
   html.splash-lock::-webkit-scrollbar, body.splash-lock::-webkit-scrollbar{display:none;width:0;height:0}
-  /* Belt and braces: tie the lock to the splash element itself where :has is supported. */
-  html:has(#splash), body:has(#splash){overflow:hidden;scrollbar-gutter:auto}
+  /* Belt and braces: tie the scrollbar hiding to the splash element itself where :has is supported. */
+  html:has(#splash), body:has(#splash){scrollbar-gutter:auto}
   html:has(#splash){scrollbar-width:none}
   html:has(#splash)::-webkit-scrollbar, body:has(#splash)::-webkit-scrollbar{display:none;width:0;height:0}
   .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
@@ -1680,7 +1682,7 @@ html[data-season="thanksgiving"]{--acc:#f59e0b;--vio:#d97706;--line2:rgba(245,15
 <body>
 <div id="splash" aria-hidden="true">
   <div class="splash-box">
-    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span><svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><defs><linearGradient id="gemSweepGrad" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/><polygon class="gem-sweep" points="10,4 18,4 12,32 4,32" fill="url(#gemSweepGrad)"/></svg></span></div>
+    <div class="splash-word" aria-label="CONGO"><span class="splash-letter" style="--lc:#67e8f9">C</span><span class="splash-letter" style="--lc:#22d3ee">O</span><span class="splash-letter" style="--lc:#818cf8">N</span><span class="splash-letter" style="--lc:#a78bfa">G</span><span class="splash-letter" style="--lc:#e879f9">O</span><svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><defs><linearGradient id="gemSweepGrad" x1="0" x2="1"><stop offset="0" stop-color="#ffffff" stop-opacity="0"/><stop offset=".5" stop-color="#ffffff" stop-opacity=".85"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/></linearGradient></defs><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/><polygon class="gem-sweep" points="10,4 18,4 12,32 4,32" fill="url(#gemSweepGrad)"/></svg></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
     <div class="splash-slogan">Where the players live.</div>
@@ -1708,7 +1710,6 @@ try{
 }catch(e){}
 </script>
 
-</div>
 <header>
   <h1><span class="congo-brand">Congo<svg class="congo-diamond" viewBox="0 0 32 36" aria-hidden="true"><path d="M8 3 H24 L30 13 L16 33 L2 13 Z" fill="#e11d2e"/><path d="M2 13 H8 L16 33 Z" fill="#991b1b"/><path d="M8 13 H24 L16 33 Z" fill="#dc2626"/><path d="M12 13 H20 L16 33 Z" fill="#ef4444"/><path d="M2 13 L8 3 H11 L8 13 Z" fill="#f43f5e"/><path d="M24 3 L30 13 H24 L21 3 Z" fill="#b91c1c"/><path d="M11 3 H21 L24 13 H8 Z" fill="#f87171"/><path d="M8 13 L16 33 M24 13 L16 33 M8 3 L8 13 M24 3 L24 13" stroke="#fecaca" stroke-width="0.7" fill="none" opacity="0.75"/><path d="M12 5.5 L14 5.5 L13.2 8.5 Z" fill="#fff1f2" opacity="0.9"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
 </header>
@@ -2217,7 +2218,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 297; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 298; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
