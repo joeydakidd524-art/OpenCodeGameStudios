@@ -1,8 +1,8 @@
 {
-  "build": 303,
-  "version": "2.29",
+  "build": 304,
+  "version": "2.30",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 303: The Long Season (RPG Session One - choose an archetype, get an Oracle quest from tonight's slate, resolve it from the real box score, earn your first artifact), Prophecy Cards (seal a call, watch it count down, unseal on the real result and mint a prophecy artifact with your record), The Canon (premium season archive of verifiable moment records, free/no paywall), and Living Cards (cards gain stamps when your player hits new marks while you watch; 10 stamps silver frame, 25 gold + style roll, season re-mint).",
-  "sha256": "86b9c42454b48a2b0fea8fccf789c2cc3b508501b8c0dd707f053ff21d5df948",
-  "sig": "38+LEv6uq78oBBSGoe7asujM/reR7OKxkGVaBU12Vb9emCsxPNcBONhaYzv1UzEAMOy87DF5Lv6YJSGkePj2sg=="
+  "notes": "Build 304: performance pass - pause background polls/ticks when the app is hidden (chat/inbox/pay/market/PSA/presence/prophecy countdown/claim tick) with safe catch-up on return, prophecy countdown no longer re-parses storage per node, and player-profile Open is hardened against missing sport config so it no longer hangs on Loading.",
+  "sha256": "dc642a4dae105441e6874e581d7c3f82167912608ba97667f98be58f488f691d",
+  "sig": "QaUT2HoT7aheK4ATIb22RMwTIAr+FZdG/ZV5voFuv00yNgscCrmUpEJvjGxwg78xtkiV/FwvIWJ1VcxlkldXDw=="
 }

@@ -2381,7 +2381,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 303; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 304; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3549,7 +3549,10 @@ function stopGameTicker(){
 }
 /* Coming back from the background re-baselines the room: plays that happened
    while away are absorbed silently instead of minting a burst of cards. */
-document.addEventListener("visibilitychange", () => { if (!document.hidden && _gameRoom) _tickerSeeded = false; });
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && _gameRoom) _tickerSeeded = false;
+  if (!document.hidden){ try{ claimTick(); }catch(e){} try{ tickProphecyCountdowns(); }catch(e){} }
+});
 /* --- Live Audio Booth: on-device TTS commentary, ambience and radio links --- */
 function loadBooth(){
   try{ const d = JSON.parse(localStorage.getItem("pb_booth_v1") || "null") || {}; return { tts: d.tts !== false, ambient: !!d.ambient, rate: Math.max(.7, Math.min(1.4, Number(d.rate) || 1)) }; }catch(e){ return { tts: true, ambient: false, rate: 1 }; }
@@ -4104,7 +4107,7 @@ function startInboxPoll(topic){
     }catch(e){}
   };
   poll();
-  _inboxPollTimer = setInterval(poll, 25000);
+  _inboxPollTimer = setInterval(() => { if (!document.hidden) poll(); }, 25000);
 }
 function startInbox(){
   if (_inboxWS || _inboxPollTimer) return;
@@ -4668,6 +4671,7 @@ function ensureClaimTimer(){
   _claimTimer = setInterval(claimTick, 1000);
 }
 function claimTick(){
+  if (document.hidden) return;
   const now = Date.now();
   let changed = false;
   for (const c of _claims){
@@ -4853,8 +4857,8 @@ async function openPlayerDetail(name, oppCtx){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
   if (!sheet || !body || !name) return;
-  const cfg = SPORTS[cur];
-  const rows = rowsCache.filter(r => normName(r.name) === normName(name));
+  const cfg = SPORTS[cur] || { markets: [], path: "", web: "", custom: "" };
+  const rows = (typeof rowsCache !== "undefined" && Array.isArray(rowsCache) ? rowsCache : []).filter(r => normName(r.name) === normName(name));
   const base = rows[0] || null;
   let headshot = "", teamName = base ? base.team : "", pid = base ? String(base.id) : "";
   let pgames = [];
@@ -7043,10 +7047,12 @@ function formatProphecyCountdown(p){
   return p.lastStatus ? `Live · ${p.lastStatus}` : "Live now - resolving…";
 }
 function tickProphecyCountdowns(){
+  if (document.hidden) return;
   const el = document.getElementById("oracleProphecy");
   if (!el || el.classList.contains("hidden")) return;
+  const list = prophecyList();
   el.querySelectorAll("[data-proph-count]").forEach(node => {
-    const p = prophecyList().find(x => x.id === node.dataset.prophCount);
+    const p = list.find(x => x.id === node.dataset.prophCount);
     if (p) node.textContent = formatProphecyCountdown(p);
   });
 }
@@ -9094,7 +9100,7 @@ function startPresence(){
   sendPresence(false);
   const beat = () => { if (!document.hidden) sendPresence(false); _presenceTimer = setTimeout(beat, 15000 + Math.random() * 10000); };
   _presenceTimer = setTimeout(beat, 15000 + Math.random() * 10000);
-  _presenceUiTimer = setInterval(() => { updateChatViewers(); }, 5000);
+  _presenceUiTimer = setInterval(() => { if (!document.hidden) updateChatViewers(); }, 5000);
 }
 function stopPresence(){
   if (_presenceTimer){ clearInterval(_presenceTimer); clearTimeout(_presenceTimer); _presenceTimer = null; }
@@ -9648,7 +9654,7 @@ function startChatPoll(key){
     }catch(e){}
   };
   poll();
-  _chatPollTimer = setInterval(poll, 25000);
+  _chatPollTimer = setInterval(() => { if (!document.hidden) poll(); }, 25000);
 }
 function subscribeChat(key){
   closeChatSocket();
@@ -10047,7 +10053,7 @@ function startPaySync(){
   _paySyncStarted = true;
   pollPayTopic(chatTopic("bans"), ["payban"]);
   pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]);
-  _payPollTimer = setInterval(() => { pollPayTopic(chatTopic("bans"), ["payban"]); pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]); }, 30000);
+  _payPollTimer = setInterval(() => { if (document.hidden) return; pollPayTopic(chatTopic("bans"), ["payban"]); pollPayTopic(chatTopic("payclaims"), ["paysend", "paysendAccept"]); }, 30000);
   try{
     const ws = new WebSocket(NTFY_WS + "/" + chatTopic("payclaims") + "/ws");
     ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message){ const m = JSON.parse(env.message); if (m && m.kind === "paysend") handleInboundPaySend(m); else if (m && m.kind === "paysendAccept") handleInboundPayAccept(m); } }catch(e){} });
@@ -10543,7 +10549,7 @@ function startPsa10Sync(){
   if (_psaSyncStarted) return;
   _psaSyncStarted = true;
   pollPsa10Claims();
-  _psaPollTimer = setInterval(pollPsa10Claims, 30000);
+  _psaPollTimer = setInterval(() => { if (!document.hidden) pollPsa10Claims(); }, 30000);
   try{
     const ws = new WebSocket(NTFY_WS + "/" + PSA10_CLAIMS_TOPIC + "/ws");
     ws.addEventListener("message", (ev) => { try{ const env = JSON.parse(ev.data); if (env && env.event === "message" && env.message) applyPsa10ClaimMsg(JSON.parse(env.message)); }catch(e){} });
@@ -10691,7 +10697,7 @@ function startMarketSync(){
     }catch(e){}
   };
   poll();
-  _marketPollTimer = setInterval(poll, 30000);
+  _marketPollTimer = setInterval(() => { if (!document.hidden) poll(); }, 30000);
   try{
     const ws = new WebSocket(NTFY_WS + "/" + MARKET_TOPIC + "/ws");
     _marketWS = ws;
