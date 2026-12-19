@@ -1416,6 +1416,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
   .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+  .stream-kicker{font-size:9px;letter-spacing:3px;color:#22d3ee;font-weight:800;opacity:.8}
+  .stream-title{font-weight:900;font-size:17px;letter-spacing:.4px;margin-top:2px}
+  .stream-note{font-size:11px;line-height:1.45;opacity:.6;margin-top:8px;letter-spacing:.2px}
+  .stream-svc{letter-spacing:1.4px;text-transform:uppercase;font-size:10px;font-weight:800}
   .rk-head{display:flex;align-items:center;gap:10px;margin-top:14px}
   .rk-title{font-size:17px;font-weight:900;color:#e2f3ff}
   .rk-streak{margin-left:auto;font-weight:900;font-size:15px;color:#fbbf24}
@@ -1728,16 +1732,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-weight:700;font-size:13px;box-shadow:none}
   /* === Chat v3: extra-slender pass === */
   #chatMsgs{font-size:13px}
-  #chatMsgs .msg{gap:6px;margin:0 0 7px}
+  #chatMsgs .msg{gap:6px;margin:0 0 5px}
   #chatMsgs .avatar{width:22px;height:22px;font-size:10px}
-  #chatMsgs .bubble{padding:5px 9px 6px;border-radius:11px;max-width:76%}
+  #chatMsgs .bubble{padding:4px 8px 5px;border-radius:11px;max-width:60%}
   #chatMsgs .msg:not(.mine) .bubble{border-top-left-radius:4px}
   #chatMsgs .msg.mine .bubble{border-top-right-radius:4px}
-  #chatMsgs .bubble .meta{font-size:9.5px;margin-bottom:1px}
-  #chatMsgs .bubble .meta b{font-size:10.5px}
-  #chatMsgs .bubble-text{font-size:13.5px;line-height:1.35}
-  #chatMsgs .bubble .reactbtn{height:18px;min-height:18px;font-size:9.5px;padding:0 4px}
-  #chatMsgs .bubble .replybtn{height:18px;font-size:9px;padding:0 5px}
+  #chatMsgs .bubble .meta{font-size:9px;margin-bottom:0}
+  #chatMsgs .bubble .meta b{font-size:10px}
+  #chatMsgs .bubble-text{font-size:12.5px;line-height:1.3}
+  #chatMsgs .bubble .reactbtn{height:15px;min-height:15px;font-size:8.5px;padding:0 3px}
+  #chatMsgs .bubble .replybtn{height:15px;font-size:8.5px;padding:0 4px}
+  .msg-acts{display:flex;gap:5px;align-items:center;margin-top:2px}
   .chat-head{padding:8px 12px}
   .chat-head .pickbtn{min-height:28px;padding:0 11px;font-size:11px}
   .chat-viewers{font-size:9.5px;padding:2px 7px}
@@ -2129,12 +2134,6 @@ try{
       <div class="lc-slogan"><span class="lc-slogan-rule"></span><span class="lc-slogan-txt">Own a player's new high live as it happens</span><span class="lc-gem">◆</span></div>
     </div>
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
-    <div id="espnPromoBanner" style="margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(215,0,10,.28);background:linear-gradient(135deg,rgba(215,0,10,.14),rgba(255,255,255,.03));display:flex;align-items:center;justify-content:space-between;gap:10px">
-      <div style="min-width:0">
-        <div style="font-size:12px;color:#e7eaef;margin-top:3px;line-height:1.35">Scores, schedules &amp; game stats on ESPN</div>
-      </div>
-      <button type="button" class="pickbtn" id="espnPromoBtn" data-gp-url="https://www.espn.com" style="padding:0 12px;white-space:nowrap;flex:0 0 auto">Open ESPN</button>
-    </div>
     <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
     <div id="predictionCard" class="hidden" style="margin-top:12px;border-top:1px solid rgba(103,210,255,.16);padding-top:12px">
       <div style="font-size:12px;color:#888;margin-bottom:6px">This week's predictions</div>
@@ -2154,6 +2153,7 @@ try{
       <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
       <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">🏆 Ranked</button>
       <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
       <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎯 Pick'em Coach</button>
       <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
       <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
@@ -2334,15 +2334,14 @@ try{
 </div>
 <div id="streamPopup" class="hidden" role="dialog" aria-label="Stream options">
   <div class="store-card">
-    <div class="profile-sec-title" style="margin:0 0 8px">📺 Watch stream</div>
-    <div id="streamPopupTitle">Stream</div>
-    <div id="streamPopupHost" class="small" style="margin-top:4px"></div>
-    <div class="small" style="margin-top:8px;line-height:1.45">Watch stays inside CONGO in the mini player. You can shrink, drag or close it while you keep browsing.</div>
-    <div class="small" style="margin-top:10px;line-height:1.45;opacity:.8">Have a streaming account? If the official app is installed, tap it below - you're already signed in there. Otherwise it opens in CONGO's player where you sign in on the service's own page. CONGO never sees your password.</div>
+    <div class="stream-kicker">WATCH</div>
+    <div id="streamPopupTitle" class="stream-title">Stream</div>
+    <div id="streamPopupHost" class="small" style="margin-top:4px;opacity:.6"></div>
+    <div class="stream-note">Choose a service. The player stays in CONGO - shrink, drag or close it while you browse.</div>
     <div id="streamPopupServices" class="stream-svcs" style="margin-top:8px"></div>
-    <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">▶ Watch in CONGO</button>
-    <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">🌐 Open in browser instead</button>
-    <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">✕ Cancel</button>
+    <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">Watch in CONGO</button>
+    <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">Open in browser</button>
+    <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">Cancel</button>
   </div>
 </div>
 <div id="cardZoom" class="hidden" role="dialog" aria-label="Card">
@@ -3215,7 +3214,17 @@ const WATCH_SERVICES = [
   { key: "telemundo", re: /telemundo|universo|univision/i, label: "Telemundo / Universo", icon: "🇲🇽", url: "https://www.telemundo.com/" },
   { key: "tunein", re: /tune ?in|radio/i, label: "TuneIn Radio", icon: "📻", url: "https://tunein.com/" },
   { key: "siriusxm", re: /sirius ?xm/i, label: "SiriusXM", icon: "🛰️", url: "https://www.siriusxm.com/streaming" },
-  { key: "stadium", re: /stadium/i, label: "Stadium", icon: "🏟️", url: "https://watchstadium.com/" }
+  { key: "stadium", re: /stadium/i, label: "Stadium", icon: "🏟️", url: "https://watchstadium.com/" },
+  { key: "max", re: /max\b|hbo/i, label: "Max", icon: "🎬", url: "https://www.max.com/", popular: true },
+  { key: "cbssports", re: /cbs ?sports/i, label: "CBS Sports HQ", icon: "🔵", url: "https://www.cbssports.com/" },
+  { key: "nbcsports", re: /nbc ?sports/i, label: "NBC Sports", icon: "🟡", url: "https://www.nbcsports.com/live" },
+  { key: "abc", re: /\babc\b/i, label: "ABC / ESPN on ABC", icon: "🔴", url: "https://abc.com/watch-live" },
+  { key: "philo", re: /philo/i, label: "Philo", icon: "🟣", url: "https://www.philo.com/" },
+  { key: "vidgo", re: /vidgo/i, label: "Vidgo", icon: "🟢", url: "https://www.vidgo.com/" },
+  { key: "victoryplus", re: /victory\+/i, label: "Victory+", icon: "➕", url: "https://www.victoryplus.com/" },
+  { key: "fanatiz", re: /fanatiz/i, label: "Fanatiz", icon: "🌎", url: "https://www.fanatiz.com/" },
+  { key: "antenna", re: /antenna|over the air|\bota\b/i, label: "Free antenna (OTA)", icon: "📡", url: "https://www.fcc.gov/media/engineering/dtvmaps" },
+  { key: "lpintl", re: /league ?pass.*(int|global)|international/i, label: "League Pass International", icon: "🌍", url: "https://www.nba.com/watch" }
 ];
 function watchServicesFor(broadcast){
   /* Broadcast matches first, then the majors - a fan can always choose. */
@@ -3238,7 +3247,7 @@ function openStreamPopup(url, title, services, mainLabel, hostLabel){
   const go = document.getElementById("streamPopupGo"); if (go) go.textContent = mainLabel || "▶ Watch in CONGO";
   const sv = document.getElementById("streamPopupServices");
   if (sv) sv.innerHTML = (Array.isArray(services) ? services : []).map(s =>
-    `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.key)}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.label)}" data-pop-inapp="${s.inapp ? "1" : ""}">${s.icon || "📺"} ${esc(s.label)}</button>`
+    `<button type="button" class="pickbtn stream-svc" data-pop-app="${esc(s.key)}" data-pop-service="${esc(s.url)}" data-pop-service-title="${esc(s.label)}" data-pop-inapp="${s.inapp ? "1" : ""}">${esc(s.label)}</button>`
   ).join("");
   pop.classList.remove("hidden");
   return true;
@@ -8434,7 +8443,7 @@ function renderOracleVault(){
     const shown = Math.max(30, Number(window.__vaultShown) || 30);
     gridHTML = `<div class="cards-grid" style="margin-top:10px">${list.slice(0, shown).map(c => `<div class="vault-card-wrap"><div class="vault-card">${momentCardHTML(c)}</div><button type="button" class="vault-pin${showcase.includes(c.id) ? " on" : ""}" data-pin="${esc(c.id)}" aria-label="Pin to showcase">📌</button></div>`).join("") + (list.length > shown ? `<button type="button" class="pickbtn" style="grid-column:1/-1" data-vault-more="1">Show ${Math.min(30, list.length - shown)} more · ${list.length - shown} left</button>` : "") || `<div class="small" style="opacity:.75">No cards in this tier yet.</div>`}</div>`;
   }
-  el.innerHTML = `<div class="vault-world" style="--wc:${world.color}"><span>${world.icon} ${esc(world.label)} world</span><em>${seasonOn ? "cards minted now join the " + esc(world.label) + " set" : "no seasonal world active - set a holiday date to see one"}</em></div>
+  el.innerHTML = `
     <div class="small" style="margin-top:8px">🛡️ Integrity: ${cards.length - badSeals}/${cards.length} cards sealed${badSeals ? ` · <b style="color:#fb7185">${badSeals} modified</b>` : " · trade receipts on received cards"}</div>
     <div class="vault-pack">
       <div style="display:flex;align-items:center;gap:10px">
