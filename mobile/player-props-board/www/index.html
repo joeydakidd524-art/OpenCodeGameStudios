@@ -2237,7 +2237,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 300; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 301; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3403,6 +3403,9 @@ function stopGameTicker(){
   const el = document.getElementById("gameTicker");
   if (el){ el.classList.add("hidden"); el.innerHTML = ""; }
 }
+/* Coming back from the background re-baselines the room: plays that happened
+   while away are absorbed silently instead of minting a burst of cards. */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && _gameRoom) _tickerSeeded = false; });
 /* --- Live Audio Booth: on-device TTS commentary, ambience and radio links --- */
 function loadBooth(){
   try{ const d = JSON.parse(localStorage.getItem("pb_booth_v1") || "null") || {}; return { tts: d.tts !== false, ambient: !!d.ambient, rate: Math.max(.7, Math.min(1.4, Number(d.rate) || 1)) }; }catch(e){ return { tts: true, ambient: false, rate: 1 }; }
@@ -3454,6 +3457,8 @@ function tlItemHTML(e){
 async function pollGameTicker(){
   const g = _gameRoom;
   if (!g || _tickerBusy) return;
+  /* Card drops only exist while the live room is actually on screen. */
+  if (document.hidden || !document.body.classList.contains("game-room")) return;
   const cfg = SPORTS[g.sport];
   if (!cfg || !cfg.path) return;
   _tickerBusy = true;
@@ -3481,7 +3486,14 @@ async function pollGameTicker(){
         const cur = mk.get(pl.stats);
         if (cur == null) continue;
         const kk = pl.id + "|" + mk.key;
-        const seen = _tickerSeen[kk] || (_tickerSeen[kk] = { v: 0, crossed: false, doubled: false, high: false });
+        let seen = _tickerSeen[kk];
+        const mx = Math.max(...vals);
+        if (!seen){
+          /* First sight of this player/market (a late median, a halftime sub, a
+             reopened room): baseline what he already has. A mark he cleared
+             before we started watching is never replayed as a fresh drop. */
+          seen = _tickerSeen[kk] = { v: cur, crossed: med > 0 && cur >= med, doubled: med > 0 && cur >= med * 2, high: cur >= mx };
+        }
         if (seen.prevCur != null && seen.prevTs && cur > seen.prevCur){
           const mins = (Date.now() - seen.prevTs) / 60000;
           if (mins > 0.2){ seen.rate = (cur - seen.prevCur) / mins; seen.rateTs = Date.now(); }
@@ -3489,14 +3501,17 @@ async function pollGameTicker(){
         }
         seen.prevCur = cur; seen.prevTs = Date.now();
         seen.name = pl.name; seen.mlabel = mk.label; seen.cur = cur; seen.med = med;
-        const mx = Math.max(...vals);
         const oppShort = String(pl.opp || "").split(" ").slice(-1)[0];
         const faceUrl = pl.headshot || hr.head || headshotForName(pl.name);
         const mintOf = kind => ({ pid: pl.id, name: pl.name, head: faceUrl, market: mk.key, marketLabel: mk.label, med, cur, kind });
         const face = (fb) => faceUrl ? `<img class="tk-face" src="${esc(faceUrl)}" loading="lazy" onerror="this.remove()">` : fb;
-        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; congoHaptic([12, 50, 12]); congoBeep(780, 0.12); fresh.push({ w: 1, mint: mintOf("cross"), html: `${face("🔥")} <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; fresh.push({ w: 3, mint: mintOf("double"), html: `${face("💥")} <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }); }
-        if (cur > mx && !seen.high){ seen.high = true; fresh.push({ w: 2, mint: mintOf("high"), html: `${face("🏆")} <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }); }
+        /* One play mints at most one card: keep only the highest mark reached in
+           this poll. Lower marks stay latched so they can never replay later. */
+        let best = null;
+        if (med > 0 && seen.v < med && cur >= med && !seen.crossed){ seen.crossed = true; congoHaptic([12, 50, 12]); congoBeep(780, 0.12); best = { w: 1, mint: mintOf("cross"), html: `${face("🔥")} <b>${esc(pl.name)}</b> crossed his ${med} ${esc(mk.label)} median · now ${cur}` }; }
+        if (med > 0 && seen.v < med*2 && cur >= med*2 && !seen.doubled){ seen.doubled = true; if (!best || best.w < 3) best = { w: 3, mint: mintOf("double"), html: `${face("💥")} <b>${esc(pl.name)}</b> doubled his ${med} ${esc(mk.label)} median · now ${cur}` }; }
+        if (cur > mx && !seen.high){ seen.high = true; if (!best || best.w < 2) best = { w: 2, mint: mintOf("high"), html: `${face("🏆")} <b>${esc(pl.name)}</b> new vs-${esc(oppShort)} high: ${cur} ${esc(mk.label)}` }; }
+        if (best) fresh.push(best);
         if (cur > seen.v) seen.v = cur;
       }
     }
@@ -4412,6 +4427,9 @@ function saveClaimSeen(d){
 let _claimSeen = loadClaimSeen();
 function offerCardClaim(g, type, data){
   if (!g || !data) return;
+  /* A drop only exists while its live room is on screen - never off-screen. */
+  if (document.hidden || !document.body.classList.contains("game-room")) return;
+  if (_gameRoom && g.id && _gameRoom.id !== g.id) return;
   const cid = type === "stat" ? g.id + "|" + data.pid + "|" + data.market + "|" + data.kind
     : type === "hl" ? g.id + "|hl|" + data.id
     : g.id + "|play|" + data.id;

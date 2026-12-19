@@ -1,8 +1,8 @@
 {
-  "build": 300,
-  "version": "2.26",
+  "build": 301,
+  "version": "2.27",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 300: removed the Santa hat from the Oracle orb - the Christmas glow, themed lenses, trust gradient and seasonal card editions stay.",
-  "sha256": "760583c19ff5f80e060bc59159deb6d5c77c57746a2096baec26352e1a7515e9",
-  "sig": "Dm5+208/lnoUM5FeOwoD9+3BVCna4kRwPpKQJu5zZVqz7zqOXIhF2PrviVXbLKO5rkzMncOWGtTtvNpK7AoYxw=="
+  "notes": "Build 301: Live Cards only drop while you are watching a live game room - late medians and new players are baselined so already-cleared lines never replay as claimable cards, one play mints at most one card (highest tier), and returning from the background re-baselines instead of flooding claims.",
+  "sha256": "7df4c90dbbb04a111e8f021ef858ebab30d08b69fd4e7901839d8024be350fda",
+  "sig": "EGVwaoplhXFD9mSf5TwKxDA0JEtmcyOl/Ugd+Y5RcdhsgbDQL32esvudMO5qw/9yWo0YzjRW9pKzosfLJEGDug=="
 }
