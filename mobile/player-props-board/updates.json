@@ -1,8 +1,8 @@
 {
-  "build": 302,
-  "version": "2.28",
+  "build": 303,
+  "version": "2.29",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 302: the Ranked header is now GLOBAL RANKING - the 1v1 match card and the global streak board stay right below it.",
-  "sha256": "e18f7cc77b21302ab7041da9c98edddb10a4b2d028a091579c1c88c710880569",
-  "sig": "2XYBZ4MQIqZGDbkHmHENNm3ipszkbyS2DI4402YgBeCS54lGR7AgQYT6MpP5CRpbXgMyqVMhrsWE+04OMKvE4A=="
+  "notes": "Build 303: The Long Season (RPG Session One - choose an archetype, get an Oracle quest from tonight's slate, resolve it from the real box score, earn your first artifact), Prophecy Cards (seal a call, watch it count down, unseal on the real result and mint a prophecy artifact with your record), The Canon (premium season archive of verifiable moment records, free/no paywall), and Living Cards (cards gain stamps when your player hits new marks while you watch; 10 stamps silver frame, 25 gold + style roll, season re-mint).",
+  "sha256": "86b9c42454b48a2b0fea8fccf789c2cc3b508501b8c0dd707f053ff21d5df948",
+  "sig": "38+LEv6uq78oBBSGoe7asujM/reR7OKxkGVaBU12Vb9emCsxPNcBONhaYzv1UzEAMOy87DF5Lv6YJSGkePj2sg=="
 }

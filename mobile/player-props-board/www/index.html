@@ -1195,6 +1195,78 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
   .oracle-home-peek:active{transform:scale(.995);border-color:rgba(34,211,238,.5)}
+  .oracle-new-lenses{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px auto 10px;padding:0 4px}
+  .oracle-lens-pill{position:static !important;transform:none !important;padding:10px 14px;font-size:10.5px;letter-spacing:.06em}
+  .oracle-lens-pill.on{box-shadow:0 0 18px rgba(34,211,238,.35)}
+  /* === The Long Season (RPG) === */
+  .season-hero{padding:18px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(167,139,250,.16),rgba(15,23,42,.92) 55%,rgba(34,211,238,.10));border:1px solid rgba(167,139,250,.35);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
+  .season-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#c4b5fd}
+  .season-title{font-size:28px;font-weight:900;letter-spacing:.04em;margin-top:4px;background:linear-gradient(90deg,#f5f3ff,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .season-sub{font-size:12px;color:#9fb3cc;line-height:1.6;margin-top:6px}
+  .season-arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .season-arch{padding:14px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);text-align:left;color:var(--txt);font:inherit;cursor:pointer}
+  .season-arch:active{transform:scale(.99)}
+  .season-arch.on{border-color:rgba(167,139,250,.7);background:linear-gradient(160deg,rgba(167,139,250,.18),rgba(10,16,32,.7));box-shadow:0 0 16px rgba(167,139,250,.25)}
+  .season-arch-icon{font-size:22px;display:block;margin-bottom:6px}
+  .season-arch-name{font-size:13px;font-weight:900;display:block}
+  .season-arch-desc{font-size:10.5px;color:#9fb3cc;line-height:1.45;margin-top:4px;display:block}
+  .season-char{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);margin-top:12px}
+  .season-char-badge{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(160deg,rgba(167,139,250,.25),rgba(34,211,238,.12));border:1px solid rgba(167,139,250,.35);flex:0 0 auto}
+  .season-char-name{font-size:16px;font-weight:900}
+  .season-char-meta{font-size:11px;color:#9fb3cc;margin-top:3px;line-height:1.45}
+  .season-quest{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(34,211,238,.08),rgba(10,16,32,.75));border:1px solid rgba(34,211,238,.28)}
+  .season-quest-k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
+  .season-quest-q{font-size:16px;font-weight:800;line-height:1.5;margin-top:8px;color:#f1f5f9}
+  .season-quest-meta{font-size:11px;color:#9fb3cc;margin-top:8px;line-height:1.55}
+  .season-quest-state{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
+  .season-quest-state.live{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.35)}
+  .season-quest-state.won{background:rgba(74,222,128,.12);color:#86efac;border:1px solid rgba(74,222,128,.35)}
+  .season-quest-state.lost{background:rgba(251,113,133,.10);color:#fda4af;border:1px solid rgba(251,113,133,.30)}
+  .season-quest-state.sealed{background:rgba(251,191,36,.10);color:#fcd34d;border:1px solid rgba(251,191,36,.30)}
+  .season-chronicle{margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.08)}
+  .season-chronicle-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px}
+  .season-chronicle-row:last-child{border-bottom:none}
+  /* === Prophecy Cards === */
+  .prophecy-hero{padding:18px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(251,191,36,.14),rgba(15,23,42,.94) 55%,rgba(167,139,250,.10));border:1px solid rgba(251,191,36,.30);box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .prophecy-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#fcd34d}
+  .prophecy-title{font-size:28px;font-weight:900;letter-spacing:.03em;margin-top:4px;background:linear-gradient(90deg,#fef3c7,#fbbf24,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .prophecy-card{margin-top:12px;padding:14px;border-radius:18px;border:1px solid rgba(255,255,255,.10);background:linear-gradient(180deg,rgba(30,41,59,.9),rgba(10,16,32,.95));position:relative;overflow:hidden}
+  .prophecy-card.sealed{border-color:rgba(251,191,36,.45);box-shadow:0 0 0 1px rgba(251,191,36,.15),0 10px 24px rgba(0,0,0,.35)}
+  .prophecy-card.won{border-color:rgba(74,222,128,.50);box-shadow:0 0 22px rgba(74,222,128,.12)}
+  .prophecy-card.lost{border-color:rgba(251,113,133,.35);opacity:.88}
+  .prophecy-seal{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase}
+  .prophecy-seal.sealed{background:rgba(251,191,36,.12);color:#fcd34d;border:1px solid rgba(251,191,36,.35)}
+  .prophecy-seal.won{background:rgba(74,222,128,.12);color:#86efac;border:1px solid rgba(74,222,128,.35)}
+  .prophecy-seal.lost{background:rgba(251,113,133,.10);color:#fda4af;border:1px solid rgba(251,113,133,.30)}
+  .prophecy-pick{font-size:17px;font-weight:900;margin-top:10px;line-height:1.35;color:#f8fafc}
+  .prophecy-meta{font-size:11px;color:#9fb3cc;margin-top:6px;line-height:1.55}
+  .prophecy-count{font-size:22px;font-weight:900;color:#fcd34d;margin-top:8px;font-variant-numeric:tabular-nums}
+  .prophecy-form{margin-top:14px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10)}
+  .prophecy-form label{display:block;font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9fb3cc;margin:10px 0 6px}
+  .prophecy-form label:first-child{margin-top:0}
+  .prophecy-form select,.prophecy-form input{width:100%;min-height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(2,6,23,.7);color:#f8fafc;padding:0 12px;font:inherit;font-size:14px}
+  .prophecy-row{display:flex;gap:8px}.prophecy-row>*{flex:1}
+  /* === The Canon (premium) === */
+  .canon-hero{padding:22px 18px;border-radius:22px;background:radial-gradient(ellipse at top,rgba(251,191,36,.16),transparent 55%),linear-gradient(180deg,#14110a,#0a0a0a 60%,#120f0a);border:1px solid rgba(212,175,55,.35);box-shadow:0 16px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,236,179,.12);position:relative;overflow:hidden}
+  .canon-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(212,175,55,.025) 0,rgba(212,175,55,.025) 1px,transparent 1px,transparent 10px);pointer-events:none}
+  .canon-kicker{font-size:10px;font-weight:900;letter-spacing:.28em;text-transform:uppercase;color:#d4af37}
+  .canon-title{font-size:34px;font-weight:900;letter-spacing:.08em;margin-top:6px;color:#f5ecd7;font-family:Georgia,"Times New Roman",serif;text-shadow:0 2px 18px rgba(212,175,55,.18)}
+  .canon-sub{font-size:12px;color:#c9bda3;line-height:1.7;margin-top:8px;max-width:32em}
+  .canon-badge{display:inline-flex;align-items:center;gap:8px;margin-top:14px;padding:8px 12px;border-radius:999px;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.35);color:#f3d57a;font-size:10px;font-weight:900;letter-spacing:.1em;text-transform:uppercase}
+  .canon-entry{margin-top:12px;padding:14px;border-radius:16px;background:linear-gradient(180deg,rgba(30,26,18,.95),rgba(10,10,8,.98));border:1px solid rgba(212,175,55,.22);box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  .canon-entry-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+  .canon-entry-name{font-size:15px;font-weight:900;color:#f5ecd7}
+  .canon-entry-mark{font-size:10px;font-weight:900;color:#d4af37;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+  .canon-entry-receipt{margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(212,175,55,.05);border:1px solid rgba(212,175,55,.14);font-size:11px;color:#d8ccb0;line-height:1.7}
+  .canon-entry-receipt b{color:#f3e7c3}
+  .canon-seal{font-family:ui-monospace,SFMono-Regular,monospace;font-size:10px;color:#a8996f;word-break:break-all;margin-top:8px}
+  .canon-btn{min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(212,175,55,.45);background:rgba(212,175,55,.10);color:#f3d57a;font-weight:800;font-size:12px;cursor:pointer}
+  .canon-btn:active{transform:scale(.99)}
+  /* living card stamps */
+  .mcard-stamps{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .mcard-stamp{width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:9px;background:rgba(251,191,36,.14);border:1px solid rgba(251,191,36,.45);color:#fcd34d;font-weight:900}
+  .mcard-stamp.lvl{width:auto;padding:0 7px;border-radius:999px;font-size:8.5px;letter-spacing:.03em}
+  .mcard-living{font-size:8.5px;font-weight:900;color:#86efac;margin-top:4px;letter-spacing:.04em}
   .reading-stack{display:flex;flex-direction:column;gap:8px}
   .reading-card{border-radius:16px;padding:12px;background:linear-gradient(170deg,rgba(13,21,38,.9),rgba(5,8,16,.9));border:1px solid rgba(103,210,255,.2)}
   .reading-head{display:flex;align-items:flex-start;gap:10px}
@@ -1986,6 +2058,11 @@ try{
       <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
       <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
     </div>
+    <div class="oracle-new-lenses" id="oracleNewLenses">
+      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="season">🏟️ The Long Season</button>
+      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="prophecy">📜 Prophecy</button>
+      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="canon">🏛️ The Canon</button>
+    </div>
     <div id="oracleHome" class="oracle-panel"></div>
     <div id="oracleAsk" class="oracle-panel hidden"></div>
     <div id="oracleTrend" class="oracle-panel hidden"></div>
@@ -1993,6 +2070,9 @@ try{
     <div id="oracleSim" class="oracle-panel hidden"></div>
     <div id="oracleInjuries" class="oracle-panel hidden"></div>
     <div id="oracleVault" class="oracle-panel hidden"></div>
+    <div id="oracleSeason" class="oracle-panel hidden"></div>
+    <div id="oracleProphecy" class="oracle-panel hidden"></div>
+    <div id="oracleCanon" class="oracle-panel hidden"></div>
   </div>
 </div>
 <div id="gamePreview" class="hidden">
@@ -2237,7 +2317,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 302; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 303; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -4313,26 +4393,66 @@ function capCards(cards){
   return cards;
 }
 function witnessName(){ try{ return (localStorage.getItem("pb_name") || "").trim() || "Fan"; }catch(e){ return "Fan"; } }
+/* === Living Cards: cards evolve as the real player keeps hitting marks === */
+function livingLevel(stamps){ stamps = Math.max(0, Number(stamps) || 0); return stamps >= 25 ? 3 : stamps >= 10 ? 2 : stamps >= 1 ? 1 : 0; }
+function livingFrameFor(stamps){ const lvl = livingLevel(stamps); return lvl >= 2 ? "living-gold" : lvl >= 1 ? "living-silver" : ""; }
+function applyLivingMilestones(card){
+  if (!card) return card;
+  const stamps = Math.max(0, Number(card.stamps) || 0);
+  card.level = livingLevel(stamps);
+  if (stamps >= 10 && !card.livingFrame) card.livingFrame = "silver";
+  if (stamps >= 25){
+    card.livingFrame = "gold";
+    /* 25 stamps earns a style roll (once) */
+    if (!card.livingStyleRolled){ card.sty = card.sty || rollCardStyle(); card.livingStyleRolled = true; }
+  }
+  return card;
+}
+function stampLivingCard(cards, g, m, mintedId){
+  /* Stamp the player's living card (prefer same player+market, else any card of that player).
+     A stamp records a real mark you watched them hit. Same mintedId never stamps twice. */
+  const pid = String(m.pid || "");
+  if (!pid) return null;
+  let target = cards.find(c => c && c.playerId === pid && c.market === m.market && c.id !== mintedId)
+    || cards.find(c => c && c.playerId === pid && c.id !== mintedId);
+  if (!target){
+    /* the card just minted is the living card */
+    target = cards.find(c => c && c.id === mintedId);
+  }
+  if (!target) return null;
+  const log = Array.isArray(target.stampLog) ? target.stampLog : (target.stampLog = []);
+  const sig = String(mintedId || (g.id + "|" + pid + "|" + m.market + "|" + m.kind));
+  if (log.some(s => s && s.sig === sig)) return target;
+  log.push({ sig, ts: Date.now(), eventId: g.id, kind: m.kind, market: m.market, marketLabel: m.marketLabel, value: m.cur, game: { home: (g.home||{}).abbr, away: (g.away||{}).abbr, date: g.date } });
+  if (log.length > 60) target.stampLog = log.slice(-60);
+  target.stamps = log.length;
+  target.lastStampTs = Date.now();
+  target.living = true;
+  applyLivingMilestones(target);
+  return target;
+}
 function mintMomentCard(g, m){
   if (!g || !m || !m.pid) return;
   const cards = loadCards();
   const id = g.id + "|" + m.pid + "|" + m.market + "|" + m.kind;
   if (cards.some(c => c.id === id)) return;
   const rar = m.rar || _RAR_MIGRATE[m.kind] || "common";
-  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head || headshotForName(m.name), market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), witnesses: roomWitnesses(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined };
-  cards.unshift(Object.assign({}, base, { id, kind: m.kind }));
+  const base = { ts: Date.now(), sport: g.sport, eventId: g.id, playerId: m.pid, playerName: m.name, head: m.head || headshotForName(m.name), market: m.market, marketLabel: m.marketLabel, value: m.cur, median: m.med, game: { home: g.home.abbr, away: g.away.abbr, date: g.date }, witness: witnessName(), witnesses: roomWitnesses(), rar, edition: editionSizeFor(id, rar), sty: rollCardStyle(), season: currentSeasonTag() || undefined, stamps: 0, stampLog: [], living: true };
+  const newCard = Object.assign({}, base, { id, kind: m.kind });
+  cards.unshift(newCard);
+  /* stamp the player's living card (this new mark counts) */
+  const stamped = stampLivingCard(cards, g, m, id);
   const kinds = new Set(cards.filter(c => c.eventId === g.id && c.playerId === m.pid).map(c => c.kind));
   if (["cross", "double", "high"].every(k => kinds.has(k))){
     const lid = g.id + "|" + m.pid + "|LEGENDARY";
-    if (!cards.some(c => c.id === lid)) cards.unshift(Object.assign({}, base, { id: lid, kind: "legendary", rar: "legendary", edition: 1, marketLabel: "Triple Crown", value: null, median: null }));
+    if (!cards.some(c => c.id === lid)) cards.unshift(Object.assign({}, base, { id: lid, kind: "legendary", rar: "legendary", edition: 1, marketLabel: "Triple Crown", value: null, median: null, stamps: 0, stampLog: [], living: true }));
   }
   saveCards(capCards(cards));
   updateCardsCount();
-
   congoHaptic([10, 40, 10]); congoBeep(880, 0.14, "triangle");
-  showToast("NEW CARD EARNED");
-  congoHaptic([10, 40, 10]); congoBeep(880, 0.14, "triangle");
-  showToast("NEW CARD EARNED");}
+  const lvl = stamped ? livingLevel(stamped.stamps || 0) : 0;
+  showToast(lvl >= 2 ? "LIVING CARD LEVELED UP" : (stamped && (stamped.stamps||0) > 1 ? "LIVING CARD STAMPED +" + (stamped.stamps||0) : "NEW CARD EARNED"));
+}
 function classifyHighlight(headline){
   const s = String(headline || "").toLowerCase();
   if (/buzzer|game[- ]winner|game[- ]winning|walk[- ]off|at the horn/.test(s)) return { rar: "legendary", label: "Clutch" };
@@ -4509,7 +4629,11 @@ function momentCardHTML(c){
   const edStamp = !ed ? "" : (c.edition === 1
     ? `<span class="mcard-ed mcard-ed-11" title="One of one">1/1</span>`
     : `<span class="mcard-ed" style="color:${R.color}">${ed}</span>`);
-  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}${sea ? " has-season" : ""}" style="border-color:${R.color}55${sea ? `;--sc:${sea.color}` : ""}">
+  const stamps = Math.max(0, Number(c.stamps) || 0);
+  const lvl = livingLevel(stamps);
+  const livingFrame = lvl >= 2 ? " box-shadow:0 0 0 1px rgba(251,191,36,.55),0 0 24px rgba(251,191,36,.18);" : (lvl >= 1 ? " box-shadow:0 0 0 1px rgba(203,213,225,.45),0 0 18px rgba(203,213,225,.10);" : "");
+  const stampHTML = stamps > 0 ? `<div class="mcard-living">🌱 LIVING · ${stamps} stamp${stamps===1?"":"s"}${lvl>=2?" · gold frame":(lvl>=1?" · silver frame":"")}</div><div class="mcard-stamps">${Array.from({length: Math.min(stamps, 12)}).map((_,i)=>`<span class="mcard-stamp">${i+1}</span>`).join("")}${stamps>12?`<span class="mcard-stamp lvl">+${stamps-12}</span>`:""}</div>` : "";
+  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}${sea ? " has-season" : ""}${lvl>=2?" living-gold":(lvl>=1?" living-silver":"")}" style="border-color:${R.color}55${sea ? `;--sc:${sea.color}` : ""}${livingFrame}">
     ${edStamp}
     ${c.thumb ? `<img class="mcard-thumb" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
     <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
@@ -4517,6 +4641,7 @@ function momentCardHTML(c){
     ${c.value != null ? `<div class="mcard-big">${esc(String(c.value))}</div>` : ""}
     ${c.kind === "pack" ? `<div class="mcard-sub" style="color:#fbbf24;font-weight:800">📈 Matchup projection · not a played result</div>` : ""}
     <div class="mcard-sub">${esc(c.marketLabel || "")}${c.median != null ? ` · median ${esc(String(c.median))}` : ""}</div>
+    ${stampHTML}
     ${c.snap && c.snap.text ? `<div class="mcard-snap">“${esc(c.snap.text)}”<div class="mcard-snapmeta">${esc(c.snap.period || "")}${c.snap.clock ? " · " + esc(c.snap.clock) : ""}${(c.game && c.game.awayScore != null) ? " · " + esc(String(c.game.awayScore)) + "-" + esc(String(c.game.homeScore)) : ""}</div></div>` : ""}
     <div class="mcard-game">${esc((c.game || {}).away || "")} @ ${esc((c.game || {}).home || "")} · ${esc(fmtDate(gd))}</div>
     <div class="mcard-wit">witnessed by ${esc(c.witness || "Fan")}${c.tradeReceipt ? " · 🔏" : ""}</div>
@@ -6648,17 +6773,488 @@ function oracleSystemPrompt(){
   const ag = oracleAgent();
   return ag ? base + " " + ag.sys : base;
 }
+/* ==========================================================
+   THE LONG SEASON / PROPHECY CARDS / THE CANON (build 302+)
+   ========================================================== */
+const SEASON_ARCHETYPES = [
+  { id:"prophet", icon:"🔮", name:"Prophet", desc:"Call outcomes before they happen. Your quests ask you to read the night." },
+  { id:"scout", icon:"🧭", name:"Scout", desc:"Find hidden players and quiet games. Your quests reward seeing what others miss." },
+  { id:"rival", icon:"⚔️", name:"Rival", desc:"Answer the board and beat the mark. Your quests turn the slate into duels." },
+  { id:"historian", icon:"🏛️", name:"Historian", desc:"Archive moments and build the record. Your quests preserve what mattered." }
+];
+function seasonChar(){ try{ const d = JSON.parse(localStorage.getItem("pb_season_char_v1") || "null"); if (d && d.id && d.arch) return d; }catch(e){} return null; }
+function saveSeasonChar(d){ try{ lsSetWithEviction("pb_season_char_v1", JSON.stringify(d)); }catch(e){} }
+function seasonLog(){ try{ const a = JSON.parse(localStorage.getItem("pb_season_log_v1") || "[]"); return Array.isArray(a) ? a : []; }catch(e){} return []; }
+function saveSeasonLog(a){ try{ lsSetWithEviction("pb_season_log_v1", JSON.stringify((a||[]).slice(0,120))); }catch(e){} }
+function seasonQuest(){ try{ const d = JSON.parse(localStorage.getItem("pb_season_quest_v1") || "null"); if (d && d.id) return d; }catch(e){} return null; }
+function saveSeasonQuest(d){ try{ lsSetWithEviction("pb_season_quest_v1", JSON.stringify(d)); }catch(e){} }
+
+function prophecyList(){ try{ const a = JSON.parse(localStorage.getItem("pb_prophecies_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){} return []; }
+function saveProphecies(a){ try{ lsSetWithEviction("pb_prophecies_v1", JSON.stringify((a||[]).slice(0,80))); }catch(e){} }
+function canonList(){ try{ const a = JSON.parse(localStorage.getItem("pb_canon_v1") || "[]"); return Array.isArray(a) ? a.filter(Boolean) : []; }catch(e){} return []; }
+function saveCanon(a){ try{ lsSetWithEviction("pb_canon_v1", JSON.stringify((a||[]).slice(0,120))); }catch(e){} }
+
+function _norm(s){ return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim(); }
+function _statNum(v){ if (v == null) return null; const n = Number(String(v).replace(/[^0-9.\-]/g,"")); return Number.isFinite(n) ? n : null; }
+function _marketStatKeys(marketLabel){
+  const m = String(marketLabel||"").toLowerCase();
+  if (m.includes("point")) return ["points","PTS","pts"];
+  if (m.includes("rebound")) return ["rebounds","REB","reb","totalRebounds"];
+  if (m.includes("assist")) return ["assists","AST","ast"];
+  if (m.includes("3") || m.includes("three")) return ["threePointFieldGoalsMade","3PT","3PM","threePointersMade"];
+  if (m.includes("steal")) return ["steals","STL","stl"];
+  if (m.includes("block")) return ["blocks","BLK","blk"];
+  if (m.includes("hit")) return ["hits","H","hits"];
+  if (m.includes("strikeout") || m.includes("so")) return ["strikeouts","SO","K"];
+  if (m.includes("yard")) return ["passingYards","rushingYards","receivingYards","yards","YDS"];
+  if (m.includes("goal")) return ["goals","G"];
+  if (m.includes("save")) return ["saves","SV"];
+  return [marketLabel, m];
+}
+function _findAthleteStat(summary, playerName, playerId, marketLabel){
+  try{
+    const box = summary && summary.boxscore;
+    const teams = (box && box.players) || [];
+    const wantId = String(playerId||"");
+    const wantName = _norm(playerName);
+    const keys = _marketStatKeys(marketLabel);
+    for (const team of teams){
+      for (const block of (team.statistics || [])){
+        const labels = (block.labels || block.names || []).map(x => String(x).toLowerCase());
+        for (const ath of (block.athletes || [])){
+          const a = ath.athlete || {};
+          const id = String(a.id || "");
+          const name = _norm(a.displayName || a.shortName || "");
+          const nameOk = wantId ? (id === wantId) : (name && (name === wantName || name.includes(wantName) || wantName.includes(name)));
+          if (!nameOk) continue;
+          const stats = ath.stats || [];
+          // try by label index
+          for (const k of keys){
+            const lk = String(k).toLowerCase();
+            const idx = labels.findIndex(l => l === lk || l.includes(lk) || lk.includes(l));
+            if (idx >= 0 && stats[idx] != null){ const n = _statNum(stats[idx]); if (n != null) return { value:n, name:a.displayName||playerName, final: !!((summary.header?.competitions?.[0]?.status?.type?.completed)) }; }
+          }
+          // common explicit keys on athlete
+          for (const k of keys){ if (ath[k] != null){ const n=_statNum(ath[k]); if (n!=null) return { value:n, name:a.displayName||playerName, final: !!((summary.header?.competitions?.[0]?.status?.type?.completed)) }; } }
+          // fallback: if only one numeric stat and market is points-like, use best-effort (skip)
+        }
+      }
+    }
+  }catch(e){}
+  return null;
+}
+function _summaryFinal(summary){ try{ return !!(summary.header?.competitions?.[0]?.status?.type?.completed); }catch(e){ return false; } }
+function _summaryStatusText(summary){ try{ return String(summary.header?.competitions?.[0]?.status?.type?.shortDetail || summary.header?.competitions?.[0]?.status?.type?.description || ""); }catch(e){ return ""; } }
+
+async function resolveProphecies(){
+  const list = prophecyList();
+  const pending = list.filter(p => p && p.state === "sealed");
+  if (!pending.length) { renderProphecyList(); return; }
+  let changed = false;
+  for (const p of pending.slice(0, 8)){
+    try{
+      const cfg = SPORTS[p.sport] || null;
+      if (!cfg || !p.gameId) continue;
+      const summary = await fetchJSON(`${API}${cfg.path}/summary?event=${encodeURIComponent(p.gameId)}`, 15000);
+      const stat = _findAthleteStat(summary, p.player, p.playerId, p.marketLabel || p.market);
+      const fin = _summaryFinal(summary);
+      if (stat){
+        p.lastValue = stat.value;
+        p.lastStatus = _summaryStatusText(summary);
+        if (p.dir === "over"){
+          if (stat.value > Number(p.line)) { p.state = "won"; p.resolvedTs = Date.now(); p.resultValue = stat.value; changed = true; }
+          else if (fin && stat.value <= Number(p.line)) { p.state = "lost"; p.resolvedTs = Date.now(); p.resultValue = stat.value; changed = true; }
+        } else {
+          if (stat.value > Number(p.line)) { p.state = "lost"; p.resolvedTs = Date.now(); p.resultValue = stat.value; changed = true; }
+          else if (fin && stat.value < Number(p.line)) { p.state = "won"; p.resolvedTs = Date.now(); p.resultValue = stat.value; changed = true; }
+          else if (fin && stat.value === Number(p.line)) { p.state = "lost"; p.resolvedTs = Date.now(); p.resultValue = stat.value; changed = true; }
+        }
+      } else if (fin){
+        p.lastStatus = _summaryStatusText(summary) || "Final";
+        // can't find stat at final -> void rather than wrong grade
+        p.state = "void"; p.resolvedTs = Date.now(); changed = true;
+      }
+      if (changed && (p.state === "won" || p.state === "lost")){
+        // award prophet record / maybe mint prophecy artifact
+        if (p.state === "won") mintProphecyArtifact(p);
+      }
+    }catch(e){}
+  }
+  if (changed) saveProphecies(list);
+  renderProphecyList();
+  try{ renderOracleHome(); }catch(e){}
+}
+
+function prophecyRecord(){
+  const list = prophecyList().filter(p => p && (p.state==="won"||p.state==="lost"));
+  const wins = list.filter(p=>p.state==="won").length;
+  const losses = list.filter(p=>p.state==="lost").length;
+  // season streak (most recent first by resolvedTs)
+  const ordered = list.slice().sort((a,b)=>(b.resolvedTs||b.ts||0)-(a.resolvedTs||a.ts||0));
+  let streak = 0; for (const p of ordered){ if (p.state==="won") streak++; else break; }
+  return { wins, losses, streak, total:wins+losses };
+}
+
+function mintProphecyArtifact(p){
+  try{
+    const cards = loadCards();
+    const id = "prophecy|" + (p.id || (p.gameId+"|"+_norm(p.player)+"|"+_norm(p.marketLabel)+"|"+p.line+"|"+p.dir));
+    if (cards.some(c => c.id === id)) return;
+    const rec = prophecyRecord();
+    cards.unshift({ id, ts: Date.now(), sport: p.sport || "nba", eventId: p.gameId || "", playerId: p.playerId || "", playerName: p.player || "Prophecy", head: p.head || headshotForName(p.player||""), market: p.market || "", marketLabel: "Prophecy · " + (p.marketLabel||p.market||"Call"), value: p.resultValue != null ? p.resultValue : p.line, median: p.line, game: { home: (p.gameLabel||"").split(" @ ")[1] || "", away: (p.gameLabel||"").split(" @ ")[0] || "", date: p.gameDate || new Date().toISOString() }, witness: witnessName(), witnesses: roomWitnesses(), kind: "prophecy", rar: rec.streak >= 5 ? "legendary" : rec.streak >= 3 ? "epic" : "rare", edition: rec.streak >= 5 ? 1 : editionSizeFor(id, rec.streak >= 3 ? "epic" : "rare"), sty: rollCardStyle(), season: currentSeasonTag() || undefined, prophecy: { dir:p.dir, line:p.line, result:p.resultValue, record: rec.wins+"-"+rec.losses, streak: rec.streak }, note: `Sealed call: ${p.player} ${p.dir} ${p.line} ${p.marketLabel||""}. Result: ${p.resultValue}.` });
+    saveCards(capCards(cards)); updateCardsCount();
+    showToast(rec.streak >= 3 ? "🔮 PROPHET CARD MINTED · streak " + rec.streak : "🔮 Prophecy unsealed - card minted");
+  }catch(e){}
+}
+
+function sealProphecy(){
+  const player = String(document.getElementById("prophPlayer")?.value || "").trim();
+  const gameId = String(document.getElementById("prophGame")?.value || "").trim();
+  const marketLabel = String(document.getElementById("prophMarket")?.value || "").trim();
+  const dir = String(document.getElementById("prophDir")?.value || "over");
+  const line = Number(document.getElementById("prophLine")?.value);
+  if (!player || !gameId || !marketLabel || !Number.isFinite(line)) { showToast("Fill player, game, market and line"); return; }
+  const g = (window.__omGames || {})[gameId] || null;
+  const list = prophecyList();
+  const id = "pr" + Date.now().toString(36) + Math.random().toString(36).slice(2,7);
+  list.unshift({ id, ts: Date.now(), player, playerId:"", market: marketLabel.toLowerCase().replace(/[^a-z0-9]+/g,"_"), marketLabel, line, dir, gameId, gameLabel: g ? `${g.away.abbr} @ ${g.home.abbr}` : gameId, sport: g ? g.sport : (document.getElementById("omSport")?.value || "nba"), gameDate: g ? g.date : null, startTs: g ? (Date.parse(g.date)||0) : 0, state:"sealed", sealedByName: witnessName(), head: headshotForName(player) });
+  saveProphecies(list);
+  showToast("📜 Prophecy sealed - it resolves when the real game does");
+  try{ congoHaptic([12,40,20]); congoBeep(660,0.12,"triangle"); }catch(e){}
+  renderOracleProphecy();
+  resolveProphecies();
+}
+
+function formatProphecyCountdown(p){
+  const now = Date.now();
+  const t = Number(p.startTs||0);
+  if (!t) return "Waiting for game…";
+  const diff = t - now;
+  if (diff > 0){
+    const h = Math.floor(diff/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+    return `Locks in ${h}h ${String(m).padStart(2,"0")}m ${String(s).padStart(2,"0")}s`;
+  }
+  return p.lastStatus ? `Live · ${p.lastStatus}` : "Live now - resolving…";
+}
+function tickProphecyCountdowns(){
+  const el = document.getElementById("oracleProphecy");
+  if (!el || el.classList.contains("hidden")) return;
+  el.querySelectorAll("[data-proph-count]").forEach(node => {
+    const p = prophecyList().find(x => x.id === node.dataset.prophCount);
+    if (p) node.textContent = formatProphecyCountdown(p);
+  });
+}
+setInterval(tickProphecyCountdowns, 1000);
+
+function renderOracleProphecy(){
+  const el = document.getElementById("oracleProphecy");
+  if (!el) return;
+  const games = Object.values(window.__omGames || {}).slice(0, 40);
+  const gameOpts = games.map(g => `<option value="${esc(g.id)}">${esc(g.away.abbr)} @ ${esc(g.home.abbr)} · ${esc(fmtDate(g.date))}</option>`).join("");
+  const readings = (typeof oracleReadings === "function" ? oracleReadings() : []).slice(0,5);
+  const quick = readings.map(r => `<button type="button" class="pickbtn" data-proph-quick="${esc(r.id||r.title||"")}" style="margin:4px 6px 0 0">${esc((r.title||"Pick").slice(0,42))}</button>`).join("");
+  el.innerHTML = `<div class="prophecy-hero">
+      <div class="prophecy-kicker">Nothing wagered · everything earned</div>
+      <div class="prophecy-title">Prophecy Cards</div>
+      <div class="season-sub" style="color:#d8ccb0">Seal a call before the real game settles it. Your card stays locked, counting down in public, until the box score tells the truth. Correct prophecies unseal into a minted artifact - your record stamped on it forever.</div>
+      <div class="canon-badge" style="margin-top:12px;border-color:rgba(251,191,36,.35);color:#fcd34d;background:rgba(251,191,36,.08)">📜 Sealed until the real world resolves it</div>
+    </div>
+    <div class="prophecy-form">
+      <div style="font-weight:900;font-size:14px">Seal a prophecy</div>
+      <label>Player</label><input id="prophPlayer" type="text" placeholder="e.g. Coby White" maxlength="60">
+      <label>Game</label><select id="prophGame"><option value="">Select a game…</option>${gameOpts}</select>
+      <div class="prophecy-row"><div><label>Market</label><select id="prophMarket"><option value="Points">Points</option><option value="Rebounds">Rebounds</option><option value="Assists">Assists</option><option value="3-Pointers">3-Pointers</option><option value="Steals">Steals</option><option value="Blocks">Blocks</option></select></div><div><label>Line</label><input id="prophLine" type="number" step="0.5" placeholder="18.5"></div></div>
+      <label>Call</label><select id="prophDir"><option value="over">OVER - he clears the line</option><option value="under">UNDER - he stays below it</option></select>
+      <button type="button" class="act" id="sealProphecyBtn" style="width:100%;margin-top:14px;min-height:48px;background:linear-gradient(90deg,#b45309,#d97706);border:none;color:#fff;font-weight:900">🔒 Seal the prophecy</button>
+      ${quick ? `<div style="margin-top:12px"><div class="small" style="opacity:.75;margin-bottom:4px">Quick picks from the Oracle:</div>${quick}</div>` : ""}
+    </div>
+    <div class="profile-sec-title" style="margin-top:18px">Your sealed prophecies</div>
+    <div id="prophecyList"></div>`;
+  renderProphecyList();
+}
+function renderProphecyList(){
+  const el = document.getElementById("prophecyList");
+  if (!el) return;
+  const list = prophecyList();
+  const rec = prophecyRecord();
+  if (!list.length){ el.innerHTML = `<div class="small" style="margin-top:12px;opacity:.75;line-height:1.6">No prophecies sealed yet. Make a call, seal it, and let the real game decide.</div>`; return; }
+  el.innerHTML = `<div class="small" style="margin-top:12px;color:#fcd34d;font-weight:800">Record ${rec.wins}-${rec.losses}${rec.streak?` · 🔥 ${rec.streak} win streak`:""} · ${list.filter(p=>p.state==="sealed").length} sealed</div>` + list.slice(0,20).map(p => {
+    const state = p.state || "sealed";
+    const cls = state === "won" ? "won" : state === "lost" ? "lost" : "sealed";
+    const icon = state === "won" ? "✅ Unsealed" : state === "lost" ? "✖ Missed" : state === "void" ? "○ Void" : "🔒 Sealed";
+    const count = state === "sealed" ? `<div class="prophecy-count" data-proph-count="${esc(p.id)}">${formatProphecyCountdown(p)}</div>` : (p.resultValue != null ? `<div class="small" style="margin-top:8px;color:${state==="won"?"#86efac":"#fda4af"}">Final: ${esc(String(p.resultValue))} ${esc(p.marketLabel||"")}</div>` : "");
+    return `<div class="prophecy-card ${cls}"><span class="prophecy-seal ${cls}">${icon}</span><div class="prophecy-pick">${esc(p.player)} <span style="color:#fcd34d">${esc(String(p.dir||"over").toUpperCase())} ${esc(String(p.line))}</span> ${esc(p.marketLabel||"")}</div><div class="prophecy-meta">${esc(p.gameLabel||"Game")} · ${p.gameDate?esc(fmtDate(p.gameDate)):""}${p.lastStatus?` · ${esc(p.lastStatus)}`:""}${p.lastValue!=null && state==="sealed"?` · now ${esc(String(p.lastValue))}`:""}</div>${count}<div class="prophecy-meta" style="opacity:.7">Sealed by ${esc(p.sealedByName||"Fan")} · ${esc(new Date(p.ts||Date.now()).toLocaleString())}</div></div>`;
+  }).join("");
+}
+
+/* === THE LONG SEASON - Session One === */
+function seasonArchetype(id){ return SEASON_ARCHETYPES.find(a=>a.id===id) || SEASON_ARCHETYPES[0]; }
+function chooseSeasonArchetype(id){
+  const arch = seasonArchetype(id);
+  const existing = seasonChar();
+  const ch = existing && existing.arch ? existing : { id:"ch_"+Date.now().toString(36), createdTs: Date.now(), name: witnessName(), season: "Season 1", level: 1, xp: 0, wins:0, losses:0 };
+  ch.arch = arch.id; ch.archName = arch.name; ch.archIcon = arch.icon; ch.name = witnessName() || ch.name || "You";
+  saveSeasonChar(ch);
+  if (!seasonQuest()) generateSeasonQuest(true);
+  showToast(`${arch.icon} ${arch.name} chosen - your season begins`);
+  renderOracleSeason();
+}
+function seasonQuestPool(){
+  const readings = (typeof oracleReadings === "function" ? oracleReadings() : []).slice(0,12);
+  return readings.filter(r => r && r.player && (r.marketLabel||r.market) && r.line != null);
+}
+function generateSeasonQuest(force){
+  const ch = seasonChar();
+  if (!ch || !ch.arch){ return; }
+  const cur = seasonQuest();
+  if (cur && cur.state === "sealed" && !force) { return; }
+  const pool = seasonQuestPool();
+  const pick = pool[Math.floor(Math.random()*pool.length)] || null;
+  let gameId = "", gameLabel = "", sport = (document.getElementById("omSport")?.value || "nba"), gameDate = null, startTs = 0;
+  const g0 = (Object.values(window.__omGames||{})[0]) || null;
+  if (g0){ gameId=g0.id; gameLabel=`${g0.away.abbr} @ ${g0.home.abbr}`; sport=g0.sport; gameDate=g0.date; startTs=Date.parse(g0.date)||0; }
+  const arch = seasonArchetype(ch.arch);
+  const line = pick ? Number(pick.line) : 15.5;
+  const dir = pick ? (pick.dir || "over") : "over";
+  const player = pick ? pick.player : "Tonight's star";
+  const marketLabel = pick ? (pick.marketLabel || pick.market || "Points") : "Points";
+  const qText = arch.id === "scout"
+    ? `Scout the slate: ${player} goes ${dir} ${line} ${marketLabel} tonight. Find the edge before the crowd does.`
+    : arch.id === "rival"
+    ? `Answer the mark: ${player} must go ${dir} ${line} ${marketLabel}. Beat the line and claim the duel.`
+    : arch.id === "historian"
+    ? `Record the night: ${player} goes ${dir} ${line} ${marketLabel}. Witness it, then keep the receipt.`
+    : `Call it now: ${player} goes ${dir} ${line} ${marketLabel}. Speak it before the box score does.`;
+  const q = { id:"sq_"+Date.now().toString(36), ts: Date.now(), arch: ch.arch, state:"sealed", player, playerId: pick?.playerId||"", marketLabel, line, dir, gameId, gameLabel, sport, gameDate, startTs, text:qText, reward:"Season artifact + legend progress" };
+  saveSeasonQuest(q);
+  if (force) renderOracleSeason();
+}
+
+async function resolveSeasonQuest(manual){
+  const q = seasonQuest();
+  const ch = seasonChar();
+  if (!q || !ch || q.state !== "sealed") { if (manual) showToast("No active quest to resolve"); renderOracleSeason(); return; }
+  if (!q.gameId){ if (manual) showToast("Quest has no game tied to it yet"); return; }
+  try{
+    const cfg = SPORTS[q.sport] || SPORTS.nba;
+    const summary = await fetchJSON(`${API}${cfg.path}/summary?event=${encodeURIComponent(q.gameId)}`, 15000);
+    const stat = _findAthleteStat(summary, q.player, q.playerId, q.marketLabel);
+    const fin = _summaryFinal(summary);
+    q.lastStatus = _summaryStatusText(summary);
+    if (stat){
+      q.lastValue = stat.value;
+      const over = q.dir === "over";
+      if (over ? (stat.value > Number(q.line)) : (stat.value < Number(q.line))) { q.state = "won"; q.resolvedTs = Date.now(); q.resultValue = stat.value; }
+      else if (fin) { q.state = "lost"; q.resolvedTs = Date.now(); q.resultValue = stat.value; }
+    } else if (fin){ q.state = "void"; q.resolvedTs = Date.now(); }
+    if (q.state === "won" || q.state === "lost" || q.state === "void"){
+      saveSeasonQuest(q);
+      const log = seasonLog();
+      log.unshift({ ts: Date.now(), type:"quest", state:q.state, text:q.text, player:q.player, line:q.line, dir:q.dir, marketLabel:q.marketLabel, resultValue:q.resultValue, gameLabel:q.gameLabel });
+      saveSeasonLog(log);
+      if (q.state === "won"){
+        ch.wins = (Number(ch.wins)||0)+1; ch.xp = (Number(ch.xp)||0)+50; ch.level = 1 + Math.floor((Number(ch.xp)||0)/150);
+        saveSeasonChar(ch);
+        mintSeasonArtifact(q, ch);
+        showToast("🏟️ Quest complete - artifact minted");
+      } else if (q.state === "lost"){
+        ch.losses = (Number(ch.losses)||0)+1; saveSeasonChar(ch);
+        showToast("The season moves on - quest missed");
+      } else {
+        showToast("Quest voided (no stat found at final)");
+      }
+    } else {
+      saveSeasonQuest(q);
+      if (manual) showToast(stat ? `Live: ${q.player} is at ${stat.value} ${q.marketLabel}` : "No stat line yet - still live");
+    }
+  }catch(e){ if (manual) showToast("Could not resolve yet"); }
+  renderOracleSeason();
+}
+
+function mintSeasonArtifact(q, ch){
+  try{
+    const cards = loadCards();
+    const id = "season|" + (q.id || Date.now());
+    if (cards.some(c=>c.id===id)) return;
+    const arch = seasonArchetype(ch.arch);
+    cards.unshift({ id, ts: Date.now(), sport: q.sport||"nba", eventId: q.gameId||"", playerId:q.playerId||"", playerName:q.player||"Season Artifact", head: headshotForName(q.player||""), market:q.marketLabel||"", marketLabel:`Season Artifact · ${arch.name}`, value:q.resultValue!=null?q.resultValue:q.line, median:q.line, game:{home:(q.gameLabel||"").split(" @ ")[1]||"",away:(q.gameLabel||"").split(" @ ")[0]||"",date:q.gameDate||new Date().toISOString()}, witness:witnessName(), witnesses:roomWitnesses(), kind:"season_artifact", rar:"epic", edition:editionSizeFor(id,"epic"), sty:rollCardStyle(), season: currentSeasonTag()||undefined, note:`${arch.icon} ${arch.name} ${ch.name} completed: ${q.text} Result: ${q.resultValue}.`, provenance:{ type:"season", character: ch.name, archetype: arch.name, quest:q.text, resolvedTs:q.resolvedTs } });
+    saveCards(capCards(cards)); updateCardsCount();
+  }catch(e){}
+}
+
+function seasonRemintTopLiving(){
+  const cards = loadCards();
+  const living = cards.filter(c => (Number(c.stamps)||0) >= 10).sort((a,b)=>(Number(b.stamps)||0)-(Number(a.stamps)||0)).slice(0,3);
+  if (!living.length){ showToast("No living cards with 10+ stamps yet"); return; }
+  let minted = 0;
+  for (const c of living){
+    const id = "remint|" + c.id + "|" + (currentSeasonTag()||"season");
+    if (cards.some(x=>x.id===id)) continue;
+    const stamps = Number(c.stamps)||0;
+    const rar = stamps >= 25 ? "legendary" : "epic";
+    cards.unshift({ ...c, id, ts: Date.now(), kind:"living_remint", rar, edition: editionSizeFor(id, rar), marketLabel: `Living Remint · ${c.marketLabel||"Moment"}`, note:`Season-end re-mint: ${stamps} stamps earned by watching ${c.playerName}.`, provenance:{ type:"living_remint", stamps, sourceId:c.id } });
+    minted++;
+  }
+  if (minted){ saveCards(capCards(cards)); updateCardsCount(); showToast(`✨ ${minted} living card${minted===1?"":"s"} re-minted`); }
+  else showToast("Top living cards already re-minted this season");
+  renderOracleVault(); renderOracleSeason();
+}
+
+function renderOracleSeason(){
+  const el = document.getElementById("oracleSeason");
+  if (!el) return;
+  const ch = seasonChar();
+  let q = seasonQuest();
+  const log = seasonLog();
+  const arch = ch ? seasonArchetype(ch.arch) : null;
+  const rec = prophecyRecord();
+  if (!ch || !ch.arch){
+    el.innerHTML = `<div class="season-hero">
+        <div class="season-kicker">A persistent RPG · the real season is the campaign</div>
+        <div class="season-title">The Long Season</div>
+        <div class="season-sub">The Oracle is your game master. Real games settle every quest. Nothing is wagered - the only thing at stake is your legend. Pick an archetype to begin Session One.</div>
+      </div>
+      <div class="profile-sec-title" style="margin-top:18px">Choose your archetype</div>
+      <div class="season-arch-grid">${SEASON_ARCHETYPES.map(a => `<button type="button" class="season-arch" data-season-arch="${a.id}"><span class="season-arch-icon">${a.icon}</span><span class="season-arch-name">${a.name}</span><span class="season-arch-desc">${a.desc}</span></button>`).join("")}</div>
+      <div class="small" style="margin-top:14px;opacity:.75;line-height:1.6">Session One: one quest, one real game, one artifact. Your legend starts tonight.</div>`;
+    return;
+  }
+  if (!q){ generateSeasonQuest(false); q = seasonQuest(); }
+  const qq = q;
+  const status = qq ? (qq.state||"sealed") : "sealed";
+  const statusLabel = status==="won"?"Completed":status==="lost"?"Missed":status==="void"?"Void":"Sealed · live";
+  const statusCls = status==="won"?"won":status==="lost"?"lost":status==="void"?"lost":"sealed";
+  el.innerHTML = `<div class="season-hero">
+      <div class="season-kicker">Session One · the real season is the campaign</div>
+      <div class="season-title">The Long Season</div>
+      <div class="season-sub">The Oracle reads the slate and gives you a quest. The real box score settles it. Your cards are artifacts. Your record is your legend.</div>
+    </div>
+    <div class="season-char">
+      <div class="season-char-badge">${esc(arch.icon)}</div>
+      <div style="min-width:0;flex:1">
+        <div class="season-char-name">${esc(ch.name||"You")} · ${esc(arch.name)}</div>
+        <div class="season-char-meta">Level ${Number(ch.level)||1} · ${Number(ch.xp)||0} XP · ${Number(ch.wins)||0} wins · ${Number(ch.losses)||0} losses · Prophecy record ${rec.wins}-${rec.losses}</div>
+      </div>
+    </div>
+    ${qq ? `<div class="season-quest">
+      <div class="season-quest-k">Oracle Quest · ${esc(arch.name)}</div>
+      <div class="season-quest-q">${esc(qq.text)}</div>
+      <div class="season-quest-meta">${esc(qq.gameLabel||"Tonight's slate")}${qq.gameDate?` · ${esc(fmtDate(qq.gameDate))}`:""}${qq.lastStatus?` · ${esc(qq.lastStatus)}`:""}${qq.lastValue!=null?` · now ${esc(String(qq.lastValue))}`:""}</div>
+      <span class="season-quest-state ${statusCls}">${status==="sealed"?"🔒":"•"} ${statusLabel}</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+        <button type="button" class="act" data-season-resolve="1" style="flex:1;min-height:44px">Resolve from live game</button>
+        <button type="button" class="pickbtn" data-season-newquest="1" style="padding:0 14px">New quest</button>
+      </div>
+      <div class="small" style="margin-top:10px;opacity:.72;line-height:1.55">Reward: ${esc(qq.reward||"Season artifact")} · Nothing wagered. The real world decides.</div>
+    </div>` : ""}
+    <div class="profile-sec-title" style="margin-top:18px">Chronicle</div>
+    <div class="season-chronicle">
+      ${log.length ? log.slice(0,8).map(e => `<div class="season-chronicle-row"><span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.state==="won"?"🏆":"📜"} ${esc(e.player||"Quest")} ${esc(e.dir||"")} ${esc(String(e.line||""))} ${esc(e.marketLabel||"")}</span><span style="color:${e.state==="won"?"#86efac":"#fda4af"};font-weight:800;flex:0 0 auto">${e.state==="won"?"Won":"Missed"}</span></div>`).join("") : `<div class="small" style="opacity:.75;line-height:1.6">Your chronicle is empty. Resolve your first quest to write the opening line.</div>`}
+    </div>
+    <div class="profile-sec-title" style="margin-top:18px">Living cards</div>
+    <div class="small" style="margin-top:6px;opacity:.8;line-height:1.6">Cards you own gain a stamp every time that player hits a new mark in a game you watch. 10 stamps = silver frame. 25 stamps = gold frame + a style roll. Re-mint your top living cards into a higher edition.</div>
+    <button type="button" class="pickbtn" data-season-remint="1" style="margin-top:10px">✨ Re-mint top living cards</button>`;
+}
+
+/* === THE CANON - premium archive, included free === */
+function canonKey(cardId){ return "canon|" + String(cardId||""); }
+function nominateToCanon(cardId){
+  const card = loadCards().find(c => c && c.id === cardId);
+  if (!card){ showToast("Card not found"); return; }
+  const list = canonList();
+  if (list.some(x => x.cardId === cardId)){ showToast("Already in The Canon"); return; }
+  list.unshift({ cardId: card.id, ts: Date.now(), by: witnessName(), note: "Enshrined in The Canon" });
+  saveCanon(list);
+  showToast("🏛️ Enshrined in The Canon");
+  try{ congoHaptic([10,30,10]); }catch(e){}
+  renderOracleCanon();
+}
+function removeFromCanon(cardId){
+  saveCanon(canonList().filter(x => x.cardId !== cardId));
+  renderOracleCanon();
+}
+function canonEntries(){
+  const cards = loadCards();
+  const list = canonList();
+  return list.map(entry => {
+    const card = cards.find(c => c && c.id === entry.cardId);
+    return { entry, card };
+  }).filter(x => x.card);
+}
+function renderOracleCanon(){
+  const el = document.getElementById("oracleCanon");
+  if (!el) return;
+  const entries = canonEntries();
+  const cards = visibleCards().slice().sort((a,b)=> (Number(b.stamps)||0)-(Number(a.stamps)||0) || cardValue(b)-cardValue(a));
+  const nominateOpts = cards.slice(0,60).map(c => `<option value="${esc(c.id)}">${esc((c.playerName||"Player")+" · "+(c.marketLabel||c.kind||"moment")+" · "+fmtDate((c.game||{}).date||c.ts))}</option>`).join("");
+  const seasonName = (seasonSkinOf(currentSeasonTag()).label) || "This Season";
+  el.innerHTML = `<div class="canon-hero">
+      <div class="canon-kicker">The Definitive Archive</div>
+      <div class="canon-title">THE CANON</div>
+      <div class="canon-sub">Every card is a verifiable record of a real moment - the play, the clock, the score, the witnesses. The Canon is where the season's defining moments are kept. Curated by the people who were there.</div>
+      <div class="canon-badge">✦ Included with CONGO · no paywall, ever</div>
+    </div>
+    <div class="prophecy-form" style="margin-top:14px;background:linear-gradient(180deg,rgba(30,26,18,.8),rgba(10,10,8,.9));border-color:rgba(212,175,55,.22)">
+      <div style="font-weight:900;font-size:14px;color:#f5ecd7;font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em">Enshrine a moment</div>
+      <div class="small" style="margin-top:6px;color:#c9bda3;line-height:1.6">Choose a card from your vault. Its receipt - moment, clock, score, witnesses, seal - becomes part of ${esc(seasonName)}'s Canon.</div>
+      <label style="color:#d4af37">From your vault</label>
+      <select id="canonPick" style="background:rgba(20,16,10,.9);border-color:rgba(212,175,55,.25);color:#f5ecd7"><option value="">Select a card…</option>${nominateOpts}</select>
+      <button type="button" class="canon-btn" id="canonNominateBtn" style="width:100%;margin-top:12px;min-height:46px">🏛️ Enshrine in The Canon</button>
+    </div>
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:20px">
+      <div class="profile-sec-title" style="margin:0;color:#f5ecd7;font-family:Georgia,'Times New Roman',serif;letter-spacing:.04em">The Archive</div>
+      <div class="small" style="color:#a8996f">${entries.length} enshrined</div>
+    </div>
+    ${entries.length ? entries.map(({entry, card}) => {
+      const sea = card.season ? seasonSkinOf(card.season) : null;
+      const seal = (typeof cardSeal==="function" ? cardSeal(card) : "") || "";
+      const snap = card.snap || {};
+      const gm = card.game || {};
+      const score = (gm.awayScore!=null && gm.homeScore!=null) ? `${gm.awayScore}-${gm.homeScore}` : "";
+      const who = (card.witnesses && card.witnesses.length) ? card.witnesses.map(w=>w.name).filter(Boolean).join(", ") : (card.witness||"Fan");
+      return `<div class="canon-entry">
+        <div class="canon-entry-top">
+          <div style="min-width:0">
+            <div class="canon-entry-name">${esc(card.playerName||"Player")}</div>
+            <div class="small" style="color:#c9bda3;margin-top:3px;line-height:1.5">${esc(card.marketLabel||card.kind||"Moment")}${card.value!=null?` · ${esc(String(card.value))}`:""}${card.median!=null?` (median ${esc(String(card.median))})`:""}</div>
+          </div>
+          <div class="canon-entry-mark">${sea ? sea.icon+" "+esc(sea.label) : "VERIFIED"}</div>
+        </div>
+        <div class="canon-entry-receipt">
+          <div><b>Moment:</b> ${esc(snap.text || card.headline || (card.marketLabel||"Recorded moment"))}</div>
+          <div><b>Game:</b> ${esc((gm.away||"")+" @ "+(gm.home||""))} · ${esc(fmtDate(gm.date||card.ts))}${score?` · ${esc(score)}`:""}${snap.period?` · ${esc(snap.period)}`:""}${snap.clock?` ${esc(snap.clock)}`:""}</div>
+          <div><b>Witnesses:</b> ${esc(who)}</div>
+          <div><b>Record:</b> ${esc((CARD_RARITY[cardRar(card)]||CARD_RARITY.common).label)} · ${card.edition?`edition ${esc(String(card.edition))}`:"open edition"} · ${Number(card.stamps)||0} living stamp${(Number(card.stamps)||0)===1?"":"s"}</div>
+          <div class="canon-seal"><b style="color:#d4af37;font-family:inherit">SEAL</b> ${esc(seal.slice(0,24))}${seal.length>24?"…":""} · verified record</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="canon-btn" data-cardshare="${esc(card.id)}">↗ Share record</button>
+          <button type="button" class="pickbtn" data-canon-remove="${esc(card.id)}" style="padding:0 12px">Remove</button>
+        </div>
+      </div>`;
+    }).join("") : `<div class="canon-entry" style="margin-top:12px"><div class="small" style="color:#c9bda3;line-height:1.7">The Canon is empty. The first moment you enshrine becomes the season's first receipt.</div></div>`}
+    <div class="small" style="margin-top:14px;color:#8a7f63;line-height:1.7">The Canon is a local, verifiable archive of moments you witnessed. Every entry keeps its seal, score, clock and witness chain. No purchase. No paywall.</div>`;
+}
+
+/* hook canon nominate button (delegated also works via id) */
+document.addEventListener("click", (e) => {
+  const t = e.target;
+  if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
+}, { passive: true });
+
 function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ maybePlanReview(); }catch(e){} renderOracle(); }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
   document.querySelectorAll(".oracle-lens,.oracle-seg-btn").forEach(b => b.classList.toggle("on", b.dataset.oracleSec === _oracleSec));
-  [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["injuries","oracleInjuries"],["vault","oracleVault"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
+  [["home","oracleHome"],["ask","oracleAsk"],["trend","oracleTrend"],["radar","oracleRadar"],["sim","oracleSim"],["injuries","oracleInjuries"],["vault","oracleVault"],["season","oracleSeason"],["prophecy","oracleProphecy"],["canon","oracleCanon"]].forEach(([s,id]) => { const el = document.getElementById(id); if (el) el.classList.toggle("hidden", s !== _oracleSec); });
   if (_oracleSec === "injuries"){ try{ prefetchInjurySports(); }catch(e){} }
+  if (_oracleSec === "prophecy"){ try{ resolveProphecies(); }catch(e){} }
+  if (_oracleSec === "season"){ try{ resolveSeasonQuest(); }catch(e){} }
   renderOracle();
 }
 function renderOracle(){
-  const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault" }[_oracleSec] || "oracleAsk";
+  const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault", season:"oracleSeason", prophecy:"oracleProphecy", canon:"oracleCanon" }[_oracleSec] || "oracleAsk";
   try{
     if (_oracleSec === "home") renderOracleHome();
     else if (_oracleSec === "trend") renderOracleTrend();
@@ -6666,6 +7262,9 @@ function renderOracle(){
     else if (_oracleSec === "sim") renderOracleSim();
     else if (_oracleSec === "injuries") renderOracleInjuries();
     else if (_oracleSec === "vault") renderOracleVault();
+    else if (_oracleSec === "season") renderOracleSeason();
+    else if (_oracleSec === "prophecy") renderOracleProphecy();
+    else if (_oracleSec === "canon") renderOracleCanon();
     else renderOracleAsk();
   }catch(e){
     try{ console.warn("Oracle render failed:", (e && e.message) || e); }catch(e2){}
@@ -8023,6 +8622,14 @@ try{
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
     if (t.closest("[data-radar-close]")){ document.getElementById("radarCard")?.classList.add("hidden"); return; }
     const ro = t.closest("[data-radar-open]"); if (ro){ document.getElementById("radarCard")?.classList.add("hidden"); openPlayerDetail(ro.dataset.radarOpen); return; }
+    if (t.closest("#sealProphecyBtn") || t.id === "sealProphecyBtn"){ sealProphecy(); return; }
+    const pq = t.closest("[data-proph-quick]"); if (pq){ const inp = document.getElementById("prophPlayer"); const r = (typeof oracleReadings==="function"?oracleReadings():[]).find(x => (x.id||x.title||"") === pq.dataset.prophQuick); if (r){ if (inp) inp.value = r.player || ""; const lm=document.getElementById("prophMarket"); if (lm){ for (const o of lm.options){ if ((r.market||"").toLowerCase().includes(o.value.toLowerCase().slice(0,4))) { lm.value=o.value; break; } } } const ll=document.getElementById("prophLine"); if (ll && r.line!=null) ll.value = r.line; const ld=document.getElementById("prophDir"); if (ld && r.dir) ld.value = r.dir; } showToast("Loaded Oracle reading into the seal"); return; }
+    const cn = t.closest("[data-canon-nominate]"); if (cn){ nominateToCanon(cn.dataset.canonNominate); return; }
+    const cr = t.closest("[data-canon-remove]"); if (cr){ removeFromCanon(cr.dataset.canonRemove); return; }
+    const sa = t.closest("[data-season-arch]"); if (sa){ chooseSeasonArchetype(sa.dataset.seasonArch); return; }
+    if (t.closest("[data-season-newquest]")){ generateSeasonQuest(true); return; }
+    if (t.closest("[data-season-resolve]")){ resolveSeasonQuest(true); return; }
+    if (t.closest("[data-season-remint]")){ seasonRemintTopLiving(); return; }
     if (t.closest("[data-injury-toggle]")){ _injuryOpen = !_injuryOpen; if (_injuryOpen) prefetchInjurySports(); renderOracleInjuries(); return; }
     const isp = t.closest("[data-injury-sport]");
     if (isp){ _injurySportOpen = _injurySportOpen || {}; const k = isp.dataset.injurySport; _injurySportOpen[k] = !_injurySportOpen[k]; renderOracleInjuries(); return; }
