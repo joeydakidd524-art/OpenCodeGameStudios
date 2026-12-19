@@ -97,6 +97,7 @@ const BLOCKS = [
   ['pickem', () => grabBlock('function pickemCandidates(', 'function pickemReason')],
   ['almanac', () => grabBlock('function oracleReadStreak(', 'function stampOracleDay')],
   ['bubbles', () => grabBlock('function bubbleProgress(', 'function bubbleProgress')],
+  ['books', () => { const i = src.indexOf('const ORACLE_BOOKS'); const j = src.indexOf('];', i) + 2; return src.slice(i, j); }],
   ['audio', () => grabBlock('function audioErrorLabel(', 'function audioErrorLabel')],
   ['marketI18n', () => grabBlock('function t(key){', 'function tMarket')],
   ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')]
@@ -185,6 +186,10 @@ check('read streak: empty is zero', oracleReadStreak([], '2026-12-19') === 0);
 
 /* --- live bubble field --- */
 check('bubble progress clamps', bubbleProgress(10, 20) === 0.5 && bubbleProgress(30, 20) === 1 && bubbleProgress(null, 20) === 0 && bubbleProgress(5, 0) === 0);
+
+/* --- sportsbook hub --- */
+check('books: all entries are complete', ORACLE_BOOKS.length >= 20 && ORACLE_BOOKS.every(([k, l, u]) => k && l && /^https:/.test(u)));
+check('books: no duplicate keys', new Set(ORACLE_BOOKS.map(b => b[0])).size === ORACLE_BOOKS.length);
 
 /* --- display-only market i18n --- */
 check('market display: zh translation', tMarket('Points') === '\u5f97\u5206' && tMarket(' Rebounds ') === '\u7bee\u677f');
