@@ -1,0 +1,5 @@
+{
+  "dependencies": {
+    "@capacitor/ios": "^7.6.11"
+  }
+}
