@@ -1527,22 +1527,29 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   @keyframes legFloat{0%,100%{translate:0 0}50%{translate:0 -3.5px}}
   @keyframes rarShine{0%,100%{filter:brightness(1)}50%{filter:brightness(1.45) saturate(1.2)}}
   @keyframes pendingPulse{0%,100%{box-shadow:0 0 0 rgba(34,211,238,0)}50%{box-shadow:0 0 18px rgba(34,211,238,.28)}}
-  .mcard{animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both}
-  .mcard:active{transform:scale(.985)}
-  .mcard::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;background-size:220% 100%;animation:mcardSweep 9s linear infinite;
-    background-image:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 47%,rgba(255,255,255,.09) 50%,rgba(255,255,255,.05) 53%,transparent 60%)}
-  .mcard.rar-rare{--tier-glow:rgba(167,139,250,.30);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 4.2s ease-in-out infinite}
-  .mcard.rar-epic{--tier-glow:rgba(245,158,11,.32);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 3.2s ease-in-out infinite,epicFloat 5s ease-in-out infinite}
-  .mcard.rar-legendary{--tier-glow:rgba(251,113,133,.36);animation:mcardIn .5s cubic-bezier(.2,.8,.2,1) both,tierGlow 2.6s ease-in-out infinite,legFloat 4s ease-in-out infinite}
-  .mcard.rar-rare::after{animation-duration:6.5s;background-image:linear-gradient(115deg,transparent 38%,rgba(167,139,250,.14) 47%,rgba(255,255,255,.16) 50%,rgba(167,139,250,.14) 53%,transparent 62%)}
-  .mcard.rar-epic::after{animation-duration:4.6s;background-image:linear-gradient(115deg,transparent 36%,rgba(245,158,11,.16) 47%,rgba(255,255,255,.22) 50%,rgba(245,158,11,.16) 53%,transparent 64%)}
-  .mcard.rar-legendary::after{animation-duration:3.2s;background-image:linear-gradient(115deg,transparent 34%,rgba(251,113,133,.18) 46%,rgba(255,255,255,.30) 50%,rgba(251,191,36,.20) 54%,transparent 66%)}
+  /* Cards animate once on entry (staggered) and then rest. The premium feel
+     comes from a touch-driven holo tilt + glare, not looping animation - a
+     grid of 60 cards used to run 3-6 infinite animations each. */
+  .mcard{animation:mcardIn .45s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(min(var(--i,0),12) * 28ms);transition:transform .18s ease-out}
+  .mcard.tilting{transition:none;transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+  .mcard:active:not(.tilting){transform:scale(.985)}
+  .mcard::after{content:"";position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:0;transition:opacity .18s;
+    background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(255,255,255,.12),transparent 62%)}
+  .mcard.tilting::after{opacity:1}
+  .mcard.rar-rare{--tier-glow:rgba(167,139,250,.30);box-shadow:inset 0 0 0 1px rgba(167,139,250,.20),0 0 14px rgba(167,139,250,.10)}
+  .mcard.rar-epic{--tier-glow:rgba(245,158,11,.32);box-shadow:inset 0 0 0 1px rgba(245,158,11,.24),0 0 16px rgba(245,158,11,.12)}
+  .mcard.rar-legendary{--tier-glow:rgba(251,113,133,.36);box-shadow:inset 0 0 0 1px rgba(251,113,133,.28),0 0 18px rgba(251,113,133,.14)}
+  .mcard.rar-rare::after{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(167,139,250,.18),transparent 62%)}
+  .mcard.rar-epic::after{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(245,158,11,.20),transparent 62%)}
+  .mcard.rar-legendary::after{background-image:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),rgba(251,113,133,.22),transparent 62%)}
   .mcard.rar-legendary::before{content:"";position:absolute;inset:0;border-radius:14px;padding:1.4px;pointer-events:none;
     -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
-    background:conic-gradient(from var(--mcard-ang,0deg),#fb7185,#fbbf24,#fff1f2,#fb7185,#7c2d12,#fb7185);animation:mcardBorderSpin 5s linear infinite}
-  .mcard.rar-epic .mcard-rar,.mcard.rar-legendary .mcard-rar{animation:rarShine 3s ease-in-out infinite}
-  .mcard.is-pending{border-style:dashed;animation:mcardIn .5s both,pendingPulse 2.4s ease-in-out infinite}
-  .mcard.is-pending .mcard-ed{animation:rarShine 2.4s ease-in-out infinite}
+    background:conic-gradient(from 210deg,#fb7185,#fbbf24,#fff1f2,#fb7185,#7c2d12,#fb7185)}
+  .mcard.is-pending{border-style:dashed}
+  @media (prefers-reduced-motion: reduce){
+    .mcard{animation:none}
+    .mcard.tilting{transform:none}
+  }
   /* === Chase finish upgrade: rotating foil border, breathing glow, faster sweep === */
   @property --mcard-ang{syntax:'<angle>';inherits:false;initial-value:0deg}
   @keyframes mcardBorderSpin{to{--mcard-ang:360deg}}
@@ -4065,6 +4072,37 @@ function startInbox(){
   });
 }
 document.addEventListener("visibilitychange", () => { try{ if (!document.hidden && !_inboxWS && !_inboxPollTimer) startInbox(); }catch(e){} });
+/* Holo tilt on cards: follows the finger, transform-only, stops on release. */
+(() => {
+  let tiltCard = null;
+  const move = (e, c) => {
+    try{
+      const r = c.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      const x = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+      const y = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+      c.style.setProperty("--mx", (x * 100).toFixed(1) + "%");
+      c.style.setProperty("--my", (y * 100).toFixed(1) + "%");
+      c.style.setProperty("--ry", ((x - 0.5) * 10).toFixed(2) + "deg");
+      c.style.setProperty("--rx", ((0.5 - y) * 10).toFixed(2) + "deg");
+    }catch(err){}
+  };
+  document.addEventListener("pointerdown", e => {
+    const c = e.target && e.target.closest && e.target.closest(".mcard");
+    if (!c) return;
+    tiltCard = c;
+    c.classList.add("tilting");
+    move(e, c);
+  }, { passive: true });
+  document.addEventListener("pointermove", e => { if (tiltCard) move(e, tiltCard); }, { passive: true });
+  const stop = () => {
+    if (!tiltCard) return;
+    try{ tiltCard.classList.remove("tilting"); tiltCard.style.removeProperty("--rx"); tiltCard.style.removeProperty("--ry"); }catch(err){}
+    tiltCard = null;
+  };
+  document.addEventListener("pointerup", stop, { passive: true });
+  document.addEventListener("pointercancel", stop, { passive: true });
+})();
 function addTradeHistory(rec){
   const h = loadTradesHist();
   h[rec.id] = { id: rec.id, withName: String(rec.name || "Fan").slice(0,24), give: rec.give || [], want: rec.want || [], status: rec.status || "done", ts: Date.now() };
@@ -4618,7 +4656,7 @@ function clearClaims(){
   _claims.length = 0;
   if (_claimTimer){ clearInterval(_claimTimer); _claimTimer = null; }
 }
-function momentCardHTML(c){
+function momentCardHTML(c, i){
   const rk = cardRar(c);
   const R = CARD_RARITY[rk] || CARD_RARITY.common;
   const ST = (c.sty && CARD_STYLES[c.sty]) || null;
@@ -4633,7 +4671,7 @@ function momentCardHTML(c){
   const lvl = livingLevel(stamps);
   const livingFrame = lvl >= 2 ? " box-shadow:0 0 0 1px rgba(251,191,36,.55),0 0 24px rgba(251,191,36,.18);" : (lvl >= 1 ? " box-shadow:0 0 0 1px rgba(203,213,225,.45),0 0 18px rgba(203,213,225,.10);" : "");
   const stampHTML = stamps > 0 ? `<div class="mcard-living">🌱 LIVING · ${stamps} stamp${stamps===1?"":"s"}${lvl>=2?" · gold frame":(lvl>=1?" · silver frame":"")}</div><div class="mcard-stamps">${Array.from({length: Math.min(stamps, 12)}).map((_,i)=>`<span class="mcard-stamp">${i+1}</span>`).join("")}${stamps>12?`<span class="mcard-stamp lvl">+${stamps-12}</span>`:""}</div>` : "";
-  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}${sea ? " has-season" : ""}${lvl>=2?" living-gold":(lvl>=1?" living-silver":"")}" style="border-color:${R.color}55${sea ? `;--sc:${sea.color}` : ""}${livingFrame}">
+  return `<div class="mcard rar-${rk}${ST ? " " + ST.cls : ""}${sea ? " has-season" : ""}${lvl>=2?" living-gold":(lvl>=1?" living-silver":"")}" style="border-color:${R.color}55${sea ? `;--sc:${sea.color}` : ""}${livingFrame}${i != null ? `;--i:${Number(i) || 0}` : ""}">
     ${edStamp}
     ${c.thumb ? `<img class="mcard-thumb" src="${esc(c.thumb)}" alt="" loading="lazy" onerror="this.remove()">` : ""}
     <div class="mcard-top">${head ? `<img class="mcard-face" src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="mcard-face" style="display:flex;align-items:center;justify-content:center;font-size:17px">${R.icon}</span>`}
