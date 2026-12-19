@@ -1,8 +1,8 @@
 {
-  "build": 304,
-  "version": "2.30",
+  "build": 305,
+  "version": "2.31",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 304: performance pass - pause background polls/ticks when the app is hidden (chat/inbox/pay/market/PSA/presence/prophecy countdown/claim tick) with safe catch-up on return, prophecy countdown no longer re-parses storage per node, and player-profile Open is hardened against missing sport config so it no longer hangs on Loading.",
-  "sha256": "dc642a4dae105441e6874e581d7c3f82167912608ba97667f98be58f488f691d",
-  "sig": "QaUT2HoT7aheK4ATIb22RMwTIAr+FZdG/ZV5voFuv00yNgscCrmUpEJvjGxwg78xtkiV/FwvIWJ1VcxlkldXDw=="
+  "notes": "Build 305: web-ready AdSense loader (web only, skipped inside native app) plus performance/open-profile fixes from 304.",
+  "sha256": "e77a83f628e8f6eeb453ab90269ba504c2f5e67d06f068fd21acce3cdbc4123c",
+  "sig": "s6pRbBqATMESp7pD10dbwNMVkfiNarks483ZvA67tk0vcj+b/1oOQFxCfDX5WWQOY6/9I4Lt8mE2RSlNvEDrpA=="
 }

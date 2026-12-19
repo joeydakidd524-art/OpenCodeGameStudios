@@ -185,6 +185,18 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>CONGO — Vs Opponent Median Board</title>
 <link rel="manifest" href="manifest.webmanifest">
+<!-- AdSense (web only - skipped inside native app). Remove if not using web ads. -->
+<script>
+(function(){
+  var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || !!window.CongoNative;
+  if (isNative) return;
+  var s = document.createElement('script');
+  s.async = true;
+  s.crossOrigin = 'anonymous';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6561268823734922';
+  document.head.appendChild(s);
+})();
+</script>
 <meta name="description" content="CONGO - live player medians vs their next opponent, collectible prop cards, the Oracle and chat. Stats only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CONGO">
@@ -2399,7 +2411,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 304; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 305; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
