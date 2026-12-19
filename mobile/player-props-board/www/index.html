@@ -1220,7 +1220,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-search input{flex:1;min-width:0}
   .oracle-search button{flex:0 0 auto}
   .bubble-field{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:12px 10px;margin-top:14px}
-  .bubble{position:relative;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:inherit;font:inherit}
+  .bubble{position:relative;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;color:inherit;font:inherit;
+    animation:bubbleDrift calc(5.5s + var(--i,0) * .45s) ease-in-out infinite alternate;animation-delay:calc(var(--i,0) * -.7s)}
+  @keyframes bubbleDrift{from{transform:translateY(0)}to{transform:translateY(-5px)}}
+  .bubble.popped{animation:bubblePop .38s ease-out forwards}
+  @keyframes bubblePop{0%{transform:scale(1);opacity:1}55%{transform:scale(1.28);opacity:1}100%{transform:scale(.35);opacity:0}}
+  @media (prefers-reduced-motion: reduce){.bubble{animation:none}.bubble.popped{animation:none}}
   .bubble-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#22d3ee var(--bp,0deg),rgba(148,163,184,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
   .bubble.live .bubble-ring{background:conic-gradient(#4ade80 var(--bp,0deg),rgba(148,163,184,.16) 0)}
   .bubble-face{width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:top center;border-radius:50%;background:#141a29}
@@ -7475,7 +7480,7 @@ function renderBubbleClaimSheet(){
   if (!p){ el.classList.add("hidden"); el.innerHTML = ""; return; }
   const cards = visibleCards().slice(0, 8);
   el.innerHTML = `<div class="bubble-sheet-head">${p.head ? `<img src="${esc(p.head)}" alt="" onerror="this.remove()">` : ""}
-      <div><b>${esc(p.name)}</b><div class="small" style="opacity:.65">${esc(p.marketLabel)} · target ${p.target}${p.cur != null ? " · now " + p.cur : ""}${p.live ? " · LIVE" : ""}</div></div>
+      <div><b>${esc(p.name)}</b><div class="small" style="opacity:.65">${esc(tMarket(p.marketLabel))} · target ${p.target}${p.cur != null ? " · now " + p.cur : ""}${p.live ? " · LIVE" : ""}</div></div>
       <button type="button" class="bubble-x" data-bubble-close="1" aria-label="Close">✕</button></div>
     <div class="small" style="margin-top:9px;line-height:1.5;opacity:.8">Risk one of your cards. If ${esc(p.name)} reaches ${p.target} in the game, you keep a live card of him. If not, the card you risk is gone.</div>
     <div class="bubble-risk-list">${cards.length ? cards.map(c => `<button type="button" class="bubble-risk" data-bubble-risk="${esc(c.id)}"><span>${esc(c.playerName || "Card")} · ${esc(c.marketLabel || "")}</span><em>${esc(cardRar(c))} · ◆ ${cardValue(c)}</em></button>`).join("") : `<div class="small" style="padding:10px;opacity:.7">No cards to risk yet - collect one first.</div>`}</div>`;
@@ -7559,7 +7564,7 @@ function renderOracleHome(){
     </div>
     <div class="bubble-field">${players.map((p, i) => {
       const prog = bubbleProgress(p.cur, p.target);
-      return `<button type="button" class="bubble${p.live ? " live" : ""}" data-bubble="${i}" style="--bp:${Math.round(prog * 360)}deg" aria-label="${esc(p.name)} target ${p.target}">
+      return `<button type="button" class="bubble${p.live ? " live" : ""}" data-bubble="${i}" style="--i:${i};--bp:${Math.round(prog * 360)}deg" aria-label="${esc(p.name)} target ${p.target}">
         <span class="bubble-nm">${esc(String(p.name).split(" ").slice(-1)[0])}</span>
         <span class="bubble-ring"></span>
         ${p.head ? `<img class="bubble-face" src="${esc(p.head)}" alt="" loading="lazy" onerror="this.remove()">` : `<span class="bubble-face bubble-initials">${esc(String(p.name).trim().charAt(0))}</span>`}
@@ -8900,7 +8905,13 @@ try{
     const t = e.target; if (!t || !t.closest) return;
     if (t.closest("[data-bubble-close]")){ window.__bubbleOpen = null; renderBubbleClaimSheet(); return; }
     const br = t.closest("[data-bubble-risk]"); if (br){ createBubbleClaim(br.dataset.bubbleRisk); return; }
-    const bub = t.closest("[data-bubble]"); if (bub){ openBubbleClaim(Number(bub.dataset.bubble)); return; }
+    const bub = t.closest("[data-bubble]");
+    if (bub){
+      const bi = Number(bub.dataset.bubble);
+      bub.classList.add("popped");
+      setTimeout(() => { try{ openBubbleClaim(bi); }catch(e){} }, 200);
+      return;
+    }
     if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
     if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
@@ -11891,6 +11902,30 @@ async function initAuth(){
 function t(key){
   const L = LANGS[_lang] || LANGS.en;
   return (L.strings && L.strings[key]) || LANGS.en.strings[key] || key;
+}
+/* Display-only market names. Matching/keys stay English on purpose: the
+   Oracle matches markets by their English label and _marketStatKeys splits
+   them ("Rebounds+Assists"). Only translate where a label is shown. */
+(function(){
+  const extra = {
+    en: { mPoints: "Points", mRebounds: "Rebounds", mAssists: "Assists", mSteals: "Steals", mBlocks: "Blocks",
+      mPassYds: "Pass Yards", mRushYds: "Rush Yards", mRecYds: "Receiving Yards", mRec: "Receptions",
+      mGoals: "Goals", mShots: "Shots on Goal", mPtsRebAst: "Pts+Reb+Ast", mBlocksSteals: "Blocks+Steals",
+      mRushRecTD: "Rush+Rec TDs", mPointsGA: "Points (G+A)" },
+    zh: { mPoints: "得分", mRebounds: "篮板", mAssists: "助攻", mSteals: "抢断", mBlocks: "盖帽",
+      mPassYds: "传球码数", mRushYds: "冲球码数", mRecYds: "接球码数", mRec: "接球次数",
+      mGoals: "进球", mShots: "射正", mPtsRebAst: "分+板+助", mBlocksSteals: "盖帽+抢断",
+      mRushRecTD: "冲球+接球达阵", mPointsGA: "得分(进球+助攻)" }
+  };
+  Object.keys(extra).forEach(code => { if (LANGS[code] && LANGS[code].strings) Object.assign(LANGS[code].strings, extra[code]); });
+})();
+const MARKET_I18N_KEYS = { "points": "mPoints", "rebounds": "mRebounds", "assists": "mAssists", "steals": "mSteals", "blocks": "mBlocks",
+  "pass yards": "mPassYds", "rush yards": "mRushYds", "receiving yards": "mRecYds", "receptions": "mRec",
+  "goals": "mGoals", "shots on goal": "mShots", "pts+reb+ast": "mPtsRebAst", "blocks+steals": "mBlocksSteals",
+  "rush+rec tds": "mRushRecTD", "points (g+a)": "mPointsGA" };
+function tMarket(label){
+  const key = MARKET_I18N_KEYS[String(label || "").trim().toLowerCase()];
+  return key ? t(key) : label;
 }
 function applyAuthModeStrings(mode){
   const title = document.getElementById("authTitle"), sub = document.getElementById("authSub"), go = document.getElementById("authGo"), pwLabel = document.getElementById("authPwLabel"), recLabel = document.getElementById("authRecoveryLabel");
