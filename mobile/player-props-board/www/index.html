@@ -474,7 +474,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #bookSettings summary{cursor:pointer;color:var(--mut);font-size:13px;padding:8px 0}
   /* === Full-screen chat + compact wire === */
   #chatSheet{top:0;bottom:0;height:auto;max-height:100dvh;border-radius:0;border-top:none;overflow:hidden}
-  #chatMsgs .msg{font-size:16px;line-height:1.5}
+  #chatMsgs .msg{font-size:14.5px;line-height:1.42}
   .news-item{padding:5px 0;font-size:15px}
   /* === Name picker, terms sheet, rewards, fixed zoom === */
   html,body{max-width:100%;overflow-x:hidden}
@@ -567,12 +567,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
 .follow-badge{display:inline-block;color:#fff;font-size:10px;font-weight:900;letter-spacing:.05em;border:1px solid rgba(103,210,255,.3);background:#111827;border-radius:999px;padding:2px 6px;margin-left:4px;vertical-align:middle;min-width:18px;text-align:center}
   @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
-  #chatMsgs .msg{display:flex;gap:9px;margin:0 0 12px;align-items:flex-start}
+  #chatMsgs .msg{display:flex;gap:7px;margin:0 0 8px;align-items:flex-start}
   #chatMsgs .msg.mine{flex-direction:row-reverse}
   #chatMsgs .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;flex:0 0 auto;font-size:15px}
-  #chatMsgs .bubble{background:#1b2133;border:1px solid rgba(255,255,255,.10);border-radius:16px;padding:9px 13px;max-width:78%}
+  #chatMsgs .bubble{background:rgba(27,33,51,.72);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:6px 10px;max-width:68%;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   #chatMsgs .msg.mine .bubble{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
-  #chatMsgs .bubble .meta{font-size:12px;color:#9aa3b8;margin-bottom:3px}
+  #chatMsgs .bubble .meta{font-size:10.5px;color:#9aa3b8;margin-bottom:2px}
   #chatMsgs .msg.mine .bubble .meta{color:rgba(255,255,255,.75)}
   #chatMsgs .bubble-text{font-size:15.5px;line-height:1.45;word-break:break-word}
   .msg-bomb{text-align:center;padding:16px 10px}
@@ -2131,7 +2131,6 @@ try{
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
     <div id="espnPromoBanner" style="margin:10px 0 4px;padding:10px 12px;border-radius:14px;border:1px solid rgba(215,0,10,.28);background:linear-gradient(135deg,rgba(215,0,10,.14),rgba(255,255,255,.03));display:flex;align-items:center;justify-content:space-between;gap:10px">
       <div style="min-width:0">
-        <div style="font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#ffb4b8;font-weight:800">Powered by ESPN</div>
         <div style="font-size:12px;color:#e7eaef;margin-top:3px;line-height:1.35">Scores, schedules &amp; game stats on ESPN</div>
       </div>
       <button type="button" class="pickbtn" id="espnPromoBtn" data-gp-url="https://www.espn.com" style="padding:0 12px;white-space:nowrap;flex:0 0 auto">Open ESPN</button>
@@ -2155,15 +2154,9 @@ try{
       <button type="button" class="oo-orb" id="ooOrb" aria-label="Oracle home">🔮</button>
       <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">🏆 Ranked</button>
       <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
       <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎯 Pick'em Coach</button>
       <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
       <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
-    </div>
-    <div class="oracle-new-lenses" id="oracleNewLenses">
-      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="season">🏟️ The Long Season</button>
-      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="prophecy">📜 Prophecy</button>
-      <button type="button" class="oracle-lens oracle-lens-pill" data-oracle-sec="canon">🏛️ The Canon</button>
     </div>
     <div id="oracleHome" class="oracle-panel"></div>
     <div id="oracleAsk" class="oracle-panel hidden"></div>
@@ -3201,12 +3194,39 @@ const WATCH_SERVICES = [
   { key: "fox", re: /fox|fs1|fs2/i, label: "FOX Sports", icon: "🦊", url: "https://www.foxsports.com/live" },
   { key: "fdn", re: /fan ?duel|bally|diamond/i, label: "FanDuel Sports Network", icon: "🎙️", url: "https://www.fanduelsportsnetwork.com/" },
   { key: "apple", re: /apple ?tv|mls ?season/i, label: "Apple TV", icon: "🍎", url: "https://tv.apple.com/" },
-  { key: "youtube", re: /youtube|sunday ?ticket/i, label: "YouTube TV", icon: "▶️", url: "https://tv.youtube.com/" }
+  { key: "youtube", re: /youtube|sunday ?ticket/i, label: "YouTube TV", icon: "▶️", url: "https://tv.youtube.com/", popular: true },
+  { key: "hulu", re: /hulu/i, label: "Hulu + Live TV", icon: "🟩", url: "https://www.hulu.com/live-tv", popular: true },
+  { key: "sling", re: /sling/i, label: "Sling TV", icon: "📶", url: "https://www.sling.com/", popular: true },
+  { key: "fubo", re: /fubo/i, label: "Fubo", icon: "⚽", url: "https://www.fubo.tv/", popular: true },
+  { key: "directv", re: /direct ?tv|att ?tv/i, label: "DirecTV Stream", icon: "🛰️", url: "https://streamtv.directv.com/" },
+  { key: "spectrum", re: /spectrum|charter/i, label: "Spectrum", icon: "📺", url: "https://watch.spectrum.net/" },
+  { key: "xfinity", re: /xfinity|comcast/i, label: "Xfinity", icon: "📡", url: "https://www.xfinity.com/stream" },
+  { key: "prime", re: /prime ?video|amazon|thursday ?night/i, label: "Prime Video", icon: "🎥", url: "https://www.amazon.com/gp/video/storefront", popular: true },
+  { key: "espnplus", re: /espn\+|espn plus/i, label: "ESPN+", icon: "➕", url: "https://plus.espn.com/", popular: true },
+  { key: "leaguepass", re: /league ?pass/i, label: "NBA League Pass", icon: "🏀", url: "https://www.nba.com/watch/league-pass-stream" },
+  { key: "nflplus", re: /nfl\+|nfl plus/i, label: "NFL+", icon: "🏈", url: "https://www.nfl.com/plus/" },
+  { key: "mlbtv", re: /mlb\.tv|mlb ?tv/i, label: "MLB.TV", icon: "⚾", url: "https://www.mlb.com/tv" },
+  { key: "nhltv", re: /nhl\.tv|nhl ?tv/i, label: "NHL Center Ice", icon: "🏒", url: "https://www.nhl.com/" },
+  { key: "dazn", re: /dazn/i, label: "DAZN", icon: "🌍", url: "https://www.dazn.com/" },
+  { key: "flo", re: /flo ?sports|flo ?tv/i, label: "FloSports", icon: "🎯", url: "https://www.flosports.tv/" },
+  { key: "msg", re: /msg/i, label: "MSG Network", icon: "🗽", url: "https://www.msgnetworks.com/" },
+  { key: "yes", re: /yes ?network/i, label: "YES Network", icon: "🎗️", url: "https://www.yesnetwork.com/" },
+  { key: "marquee", re: /marquee|chsnsn/i, label: "Marquee Sports", icon: "🌜", url: "https://www.marquee.network/" },
+  { key: "telemundo", re: /telemundo|universo|univision/i, label: "Telemundo / Universo", icon: "🇲🇽", url: "https://www.telemundo.com/" },
+  { key: "tunein", re: /tune ?in|radio/i, label: "TuneIn Radio", icon: "📻", url: "https://tunein.com/" },
+  { key: "siriusxm", re: /sirius ?xm/i, label: "SiriusXM", icon: "🛰️", url: "https://www.siriusxm.com/streaming" },
+  { key: "stadium", re: /stadium/i, label: "Stadium", icon: "🏟️", url: "https://watchstadium.com/" }
 ];
 function watchServicesFor(broadcast){
+  /* Broadcast matches first, then the majors - a fan can always choose. */
   const b = String(broadcast || "");
-  if (!b) return [];
-  return WATCH_SERVICES.filter(s => s.re.test(b)).slice(0, 4);
+  const hits = b ? WATCH_SERVICES.filter(s => s.re.test(b)) : [];
+  const out = hits.slice(0, 6);
+  for (const s of WATCH_SERVICES){
+    if (out.length >= 8) break;
+    if (s.popular && !out.includes(s)) out.push(s);
+  }
+  return out.slice(0, 8);
 }
 function openStreamPopup(url, title, services, mainLabel, hostLabel){
   const pop = document.getElementById("streamPopup");
@@ -6679,7 +6699,7 @@ const needBase = 0;
       });
       for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
       const _bookLineVals = last5.map(x => (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null));
-      const _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
+      let _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
       let _ng = (nextBySport[cur] && (isIndividualCfg(cfg) ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       if (_ng && !(new Date(_ng.date).getTime() > Date.now())) _ng = null;
       const _histRec = _ng && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
@@ -6691,6 +6711,10 @@ const needBase = 0;
       const _vsOppAvg = _vsVals.length ? medianOf(_vsVals) : null;
       const _vsOppLine = _vsOppAvg != null ? (m.rawLine ? Math.round(_vsOppAvg * 100) : Math.round(_vsOppAvg * 2) / 2) : null;
       const _vsMeetings = _vsVals;
+      /* "Last 5" means the last 5 against the actual upcoming opponent when
+         we have them - never five arbitrary teams. Overall form is only the
+         fallback when there are no meetings. */
+      if (_vsVals.length){ const _l5vs = _vsVals.slice(-5); _l5avg = _l5vs.reduce((tt, x) => tt + x, 0) / _l5vs.length; }
       const _dispMeetings = _meetList.slice(0, 5).reverse();
       const _histReady = isIndividualCfg(cfg) || !!vsHistBySport[cur];
       if (_vsVals.length && !m.binary){
@@ -7392,7 +7416,7 @@ document.addEventListener("click", (e) => {
   if (t && t.id === "canonNominateBtn"){ const sel = document.getElementById("canonPick"); if (sel && sel.value) nominateToCanon(sel.value); else showToast("Pick a card to enshrine"); }
 }, { passive: true });
 
-function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ resolveBubbleClaims(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} renderOracle(); try{ showOracleCover(); }catch(e){} }
+function openOracle(){ try{ settleOracleCalls(); }catch(e){} try{ resolveBubbleClaims(); }catch(e){} try{ maybePlanReview(); }catch(e){} try{ stampOracleDay(); }catch(e){} if (_oracleSec === "home") _oracleSec = "radar"; renderOracle(); }
 function oracleSetSec(sec){
   try{ if (typeof stopSimBars === "function") stopSimBars(); }catch(e){}
   _oracleSec = sec || "ask";
@@ -7412,7 +7436,7 @@ function oracleSetSec(sec){
 function renderOracle(){
   const panelId = { home:"oracleHome", ask:"oracleAsk", trend:"oracleTrend", radar:"oracleRadar", sim:"oracleSim", injuries:"oracleInjuries", vault:"oracleVault", season:"oracleSeason", prophecy:"oracleProphecy", canon:"oracleCanon" }[_oracleSec] || "oracleAsk";
   try{
-    if (_oracleSec === "home") renderOracleHome();
+    if (_oracleSec === "home" || _oracleSec === "radar") renderOracleRadar();
     else if (_oracleSec === "trend") renderOracleTrend();
     else if (_oracleSec === "radar") renderOracleRadar();
     else if (_oracleSec === "sim") renderOracleSim();
@@ -8161,6 +8185,7 @@ function renderOracleInjuries(){
   const injTotal = injSports.reduce((n, x) => n + x.list.length, 0);
   if (!_injurySportOpen) _injurySportOpen = { [cur]: true };
   el.innerHTML = `<div class="profile-sec-title">🚑 Injury report</div>
+    <input id="injSearch" class="fd-input" type="text" placeholder="Search a player or team…" autocomplete="off" style="width:100%;margin-top:10px">
     <div class="small" style="margin-top:4px;line-height:1.5;opacity:.75">Live OUT / GTD statuses grouped by sport${injTotal ? " · " + injTotal + " player" + (injTotal === 1 ? "" : "s") + " on the report" : ""}.</div>
     <div class="oracle-card oracle-drop" style="margin-top:12px">
       <button type="button" class="oracle-drop-head" data-injury-toggle="1" aria-expanded="${_injuryOpen ? "true" : "false"}"><span class="hud-dot"></span><b>Injury report · ${injTotal}</b><span>${_injuryOpen ? "tap to close ▴" : "tap to open ▾"}</span></button>
@@ -8225,7 +8250,7 @@ function showRadarCard(name){
   card.classList.remove("hidden");
 }
 function renderOracleRadar(){
-  const el = document.getElementById("oracleRadar");
+  const el = document.getElementById(_oracleSec === "home" ? "oracleHome" : "oracleRadar");
   if (!el) return;
   const live = _gameRoom ? Object.keys(_tickerSeen).map(k => Object.assign({ key: k }, _tickerSeen[k])).filter(x => x.med > 0 && x.cur != null && x.name) : [];
   const useLive = live.length > 0;
@@ -8245,7 +8270,8 @@ function renderOracleRadar(){
     const topP = 50 + Math.sin(ang) * rad * 0.46;
     return `<button type="button" class="radar-blip${x.hot ? " hot" : ""}" style="left:${left.toFixed(1)}%;top:${topP.toFixed(1)}%" data-radar-name="${esc(x.name)}" title="${esc(x.name)}${x.label ? " · " + esc(x.label) : ""}"><i></i><b>${esc(clipName(x.name))}</b><em>${esc(x.a)}/${esc(x.b)}${x.tag ? " · " + esc(x.tag) : ""}</em></button>`;
   }).join("");
-  el.innerHTML = `<div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for data…</div>`}<div id="radarCard" class="radar-card hidden"></div></div></div>`;
+  el.innerHTML = `<div class="radar-head"><span class="profile-sec-title" style="margin:0">📡 Radar</span><button type="button" class="pickbtn" data-oracle-sec="home" aria-label="Oracle home" style="padding:4px 10px">🌐</button></div>
+    <div class="radar-wrap"><div class="radar"><div class="radar-ring r1"></div><div class="radar-ring r2"></div><div class="radar-ring r3"></div><div class="radar-sweep"></div>${blips || `<div class="radar-empty small">Waiting for data…</div>`}<div id="radarCard" class="radar-card hidden"></div></div></div>`;
   if (items.some(x => x.hot)) congoHaptic(18);
 }
 
@@ -8359,42 +8385,26 @@ function pickemReason(p){
   const pct = Math.round((p.ratio - 1) * 100);
   return "last 5 avg " + fmtMed(p.proj) + " vs " + fmtMed(p.med) + " median (+" + pct + "%)" + (p.n ? " over " + p.n + " meetings" : "");
 }
+function pickemAllSports(n){
+  /* The coach reads every sport that has cached rows, not just the open board. */
+  const out = [];
+  ORDER.filter(k => SPORTS[k]).forEach(k => {
+    try{ pickemCandidates(simRowsForSport(k), 3).forEach(p => out.push(Object.assign({ sport: k }, p))); }catch(e){}
+  });
+  return out.sort((a, b) => b.ratio - a.ratio).slice(0, n || 8);
+}
 function renderOracleSim(){
   const el = document.getElementById("oracleSim");
   if (!el) return;
   stopSimBars();
-  if (!_simSport) _simSport = cur;
-  const cfg = SPORTS[_simSport] || SPORTS[cur] || {};
-  const rows = simRowsForSport(_simSport);
-  const names = [...new Set(rows.map(r => r.name))].sort();
-  if (!names.includes(_simPlayer)){ _simPlayer = names[0] || ""; _simMarket = ""; _simLine = null; }
-  const mkts = [];
-  rows.filter(r => r.name === _simPlayer).forEach(r => { if (!mkts.some(m => m.key === r.market)) mkts.push({ key: r.market, label: r.marketLabel || r.market }); });
-  if (!mkts.some(m => m.key === _simMarket)){ _simMarket = (mkts[0] || {}).key || ""; _simLine = null; }
-  const row = rows.find(r => r.name === _simPlayer && r.market === _simMarket);
-  const vals = row && Array.isArray(row.values) ? row.values : [];
-  const med = vals.length ? medianOf(vals.map(Number)) : 0;
-  if (_simLine == null || !isFinite(Number(_simLine))) _simLine = Math.round(med * 10) / 10;
-  const line = Number(_simLine);
-  const sportOpts = ORDER.filter(k => SPORTS[k]).map(k => `<option value="${esc(k)}"${k === _simSport ? " selected" : ""}>${esc((SPORTS[k].emoji || "") + " " + SPORTS[k].label)}</option>`).join("");
-  const coachPicks = pickemCandidates(rows, 3);
-  window.__pickem = coachPicks;
+  const picks = pickemAllSports(8);
+  window.__pickem = picks;
   el.innerHTML = `<div class="profile-sec-title" style="margin-top:0">🎯 PICK'EM COACH</div>
-    <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:10px">Your best edges on the loaded board - form over the player's own matchup median. Tap one to load it into the lab.</div>
-    <div class="rk-card coach-card">${coachPicks.length ? coachPicks.map((p, i) => {
+    <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:10px">Best edges across every sport that has data - recent form over the player's own matchup median. Tap a player to open his page.</div>
+    <div class="rk-card coach-card">${picks.length ? picks.map((p, i) => {
       const head = headshotForName(p.name);
-      return `<div class="coach-row"><button type="button" class="coach-main" data-pickem="${i}"><span class="coach-av">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(p.name).trim().charAt(0))}</span><span class="coach-txt"><b>${esc(p.name)}</b><span>${esc(tMarket(p.marketLabel))} · ${esc(pickemReason(p))}</span></span><span class="coach-edge">+${Math.round((p.ratio - 1) * 100)}%</span></button></div>`;
-    }).join("") : `<div class="small" style="line-height:1.5;opacity:.75">No positive edges in this sport's data yet - open its board once so it has form and matchups.</div>`}</div>
-    <div class="profile-sec-title" style="margin-top:16px">🧪 Matchup lab</div>
-    <div class="sim-controls">
-      <select id="simSport" class="sel" style="max-width:100%;width:100%">${sportOpts}</select>
-      ${names.length ? `<select id="simPlayer" class="sel" style="max-width:100%;width:100%;margin-top:8px">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<div class="small" style="margin-top:10px;line-height:1.5">No cached data for ${esc(cfg.label || _simSport)} yet - open its board on the Stats tab once and come back.</div>`}
-      ${names.length ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(tMarket(m.label))}</option>`).join("")}</select>
-      <input id="simLine" class="fd-input" type="number" step="0.5" value="${esc(String(line))}" style="flex:0 0 96px" aria-label="Line"></div>
-      <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>` : ""}
-    </div>
-    <div class="small" style="margin-top:8px;opacity:.7;line-height:1.45">${rows.length ? rows.length + " player-market lines · " + names.length + " players from the " + esc(cfg.label || _simSport) + " data" : ""}</div>
-    <div id="simStage" class="sim-stage"><div class="small" style="margin-top:12px;line-height:1.5">Press run - the bars stream in and turn red below the line, yellow on it and green above it${med ? " (board median " + fmtMed(med) + ")" : ""}.</div></div>`;
+      return `<div class="coach-row"><button type="button" class="coach-main" data-pickem="${i}"><span class="coach-av">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(p.name).trim().charAt(0))}</span><span class="coach-txt"><b>${esc(p.name)}</b><span>${esc((SPORTS[p.sport] || {}).label || p.sport)} · ${esc(tMarket(p.marketLabel))} · ${esc(pickemReason(p))}</span></span><span class="coach-edge">+${Math.round((p.ratio - 1) * 100)}%</span></button></div>`;
+    }).join("") : `<div class="small" style="line-height:1.5;opacity:.75">No positive edges yet - open a sport's board once so the coach has form and matchups.</div>`}</div>`;
 }
 
 /* --- Vault --- */
@@ -8971,7 +8981,7 @@ try{
     }
     if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }
     const seg = t.closest("[data-oracle-sec]"); if (seg){ oracleSetSec(seg.dataset.oracleSec); return; }
-    if (t.closest("#ooOrb")){ oracleSetSec("home"); return; }
+    if (t.closest("#ooOrb")){ oracleSetSec("radar"); return; }
     const rn = t.closest("[data-radar-name]"); if (rn){ showRadarCard(rn.dataset.radarName); return; }
     if (t.closest("[data-radar-close]")){ document.getElementById("radarCard")?.classList.add("hidden"); return; }
     const ro = t.closest("[data-radar-open]"); if (ro){ document.getElementById("radarCard")?.classList.add("hidden"); openPlayerDetail(ro.dataset.radarOpen); return; }
@@ -9058,11 +9068,20 @@ try{
     if (e.target && e.target.id === "oracleQ" && e.key === "Enter"){ e.preventDefault(); oracleAskNow(); }
     if (e.target && e.target.id === "oracleSearchInp" && e.key === "Enter"){ e.preventDefault(); oracleSearchJump(e.target.value); }
   });
+  document.getElementById("oracleSheet")?.addEventListener("input", (e) => {
+    const t = e.target;
+    if (!t || t.id !== "injSearch") return;
+    const q = String(t.value || "").trim().toLowerCase();
+    document.querySelectorAll("#oracleInjuries .inj-sport-body > *").forEach(row => {
+      const on = !q || String(row.textContent || "").toLowerCase().includes(q);
+      row.style.display = on ? "" : "none";
+    });
+  });
   document.getElementById("oracleSheet")?.addEventListener("change", (e) => {
     const t = e.target;
     if (t.id === "simSport"){ _simSport = t.value; _simPlayer = ""; _simMarket = ""; _simLine = null; renderOracleSim(); }
     const pk = t.closest("[data-pickem]");
-    if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ _simPlayer = p.name; _simMarket = p.market; _simLine = Math.round(p.med * 10) / 10; renderOracleSim(); } return; }
+    if (pk){ const p = (window.__pickem || [])[Number(pk.dataset.pickem)]; if (p){ try{ openPlayerDetail(p.name); }catch(e){ showToast(p.name); } } return; }
     else if (t.id === "simPlayer"){ _simPlayer = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simMarket"){ _simMarket = t.value; _simLine = null; renderOracleSim(); }
     else if (t.id === "simLine"){ _simLine = t.value; renderOracleSim(); }
