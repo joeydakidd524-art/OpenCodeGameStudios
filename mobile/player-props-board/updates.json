@@ -1,8 +1,8 @@
 {
-  "build": 298,
-  "version": "2.24",
+  "build": 299,
+  "version": "2.25",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 298: removed the splash-screen page scroll lock that could freeze scrolling on every page, and cleaned up the splash markup.",
-  "sha256": "a7624aa88fccf6f95ed9a3e3432dc3b54896e0c168df33dad0437de42dfc3d0e",
-  "sig": "uf5zNMBG8T+jN5+0dyv3HbqH+TPKoNI8nJQ1K0TMnSgYR0asWlbe1n9AM7z6CB7nNxF1gfDERG980hgSLwzbQw=="
+  "notes": "Build 299: the favorite-player picker lists every player in every sport - removed the 30-item render cap, the 4-row scroll box and the 300-player fetch limit, with a progressive Show more list.",
+  "sha256": "cb3eb9f1cb26b9a9f90d82a3e2db71054a517fac0ae4353c608832c02c3542c3",
+  "sig": "S/X89WzJGShwC2yWsPq/yiwr3A9jP/jS39DzsVyy5Ypz/hzwPKVyNzHjZO3z6TM5rXeh60Aa47gRe2/ryireTA=="
 }
