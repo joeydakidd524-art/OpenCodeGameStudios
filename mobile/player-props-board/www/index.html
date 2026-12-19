@@ -1422,8 +1422,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .rk-duel{display:flex;gap:10px;align-items:stretch}
   .rk-side{flex:1;min-width:0;background:rgba(34,211,238,.05);border:1px solid rgba(34,211,238,.16);border-radius:12px;padding:8px;font-size:12px}
   .rk-vs{align-self:center;font-weight:900;font-size:10px;opacity:.5}
-  .rk-board{display:flex;flex-direction:column;gap:4px}
-  .rk-board-row{display:flex;align-items:center;gap:8px;font-size:12px;background:rgba(148,163,184,.06);border-radius:10px;padding:7px 10px}
+  .pd-empty-card{margin-top:14px;padding:12px 14px;border:1px dashed rgba(148,163,184,.25);border-radius:14px;background:rgba(148,163,184,.04)}
+  .pd-empty-title{font-weight:800;font-size:12.5px;margin-bottom:4px}
+  .rk-board{display:flex;flex-direction:column;gap:6px}
+  .rk-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#a5f3fc}
+  .rk-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .rk-board-row{display:flex;align-items:center;gap:9px;font-size:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(148,163,184,.05));border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:7px 10px}
+  .rk-board-row.t1{background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,.04));border-color:rgba(251,191,36,.4);box-shadow:0 0 18px rgba(251,191,36,.08)}
+  .rk-board-row.t2{background:linear-gradient(90deg,rgba(203,213,225,.13),rgba(203,213,225,.03));border-color:rgba(203,213,225,.32)}
+  .rk-board-row.t3{background:linear-gradient(90deg,rgba(251,146,60,.13),rgba(251,146,60,.03));border-color:rgba(251,146,60,.32)}
+  .rk-board-row.t1 .rk-rank{color:#fbbf24}
+  .rk-board-row .rk-name em{font-style:normal;opacity:.5;font-weight:600}
   .rk-rank{width:26px;font-weight:900;color:#22d3ee}
   .rk-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rk-score{font-weight:900;color:#fbbf24}
@@ -1432,6 +1441,15 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-rec-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:11px;font-weight:800;color:#fbbf24;margin-top:6px}
   .oracle-shield-btn{margin-left:auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fde68a;font:inherit;font-size:10px;font-weight:800;padding:5px 10px;cursor:pointer}
   .pickem-row{display:flex;align-items:center;gap:8px;margin-top:6px}
+  .coach-card{padding:6px 10px}
+  .coach-row+.coach-row{border-top:1px solid rgba(148,163,184,.1)}
+  .coach-main{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:9px 0;cursor:pointer;text-align:left}
+  .coach-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#a5f3fc}
+  .coach-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
+  .coach-txt{flex:1;min-width:0;display:flex;flex-direction:column}
+  .coach-txt b{font-size:12.5px}
+  .coach-txt span{font-size:10px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .coach-edge{flex:0 0 auto;font-weight:900;font-size:12px;color:#4ade80}
   .pickem-name{flex:1;min-width:0;text-align:left;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.22);border-radius:12px;color:#e2f3ff;font:inherit;font-weight:800;font-size:12.5px;padding:8px 10px;cursor:pointer}
   .pickem-name span{font-weight:600;opacity:.6;font-size:10.5px}
   .pickem-edge{flex:0 0 auto;font-weight:900;font-size:12px;color:#4ade80}
@@ -2118,7 +2136,7 @@ try{
       <button type="button" class="oracle-lens" data-oracle-sec="ask" style="left:50%;top:3%">🏆 Ranked</button>
       <button type="button" class="oracle-lens" data-oracle-sec="trend" style="left:88%;top:27%">🔥 Trending</button>
       <button type="button" class="oracle-lens" data-oracle-sec="radar" style="left:80%;top:85%">📡 Radar</button>
-      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎲 Simulate</button>
+      <button type="button" class="oracle-lens" data-oracle-sec="sim" style="left:20%;top:85%">🎯 Pick'em Coach</button>
       <button type="button" class="oracle-lens" data-oracle-sec="injuries" style="left:50%;top:94%">🚑 Injuries</button>
       <button type="button" class="oracle-lens" data-oracle-sec="vault" style="left:12%;top:27%">🃏 Vault</button>
     </div>
@@ -4928,7 +4946,7 @@ async function openPlayerDetail(name, oppCtx){
       return `<i class="${cls}" style="height:${h}px;animation-delay:${vi * 35}ms"></i>`;
     }).join("")}</span>` : "";
     return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
-  }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
+  }).join("") : `<div class="pd-empty-card"><div class="pd-empty-title">${ng ? "No meetings vs " + esc(ng.opp) + " yet" : "No upcoming opponent on the board"}</div><div class="small" style="line-height:1.5;opacity:.7">${base && (base.vsOppAvg != null || base.l5avg != null) ? "Board read · median " + fmtMed(base.vsOppAvg) + " · last 5 " + fmtMed(base.l5avg) + (base.injury ? " · " + (base.injury.cls === "out" ? "OUT" : "GTD") : "") : "Open the Stats board for more on this player - meetings fill in as games are played."}</div></div>`;
   body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
   /* Correct a short stored window with the player's full career log - just the
      numbers, no extra section. Re-renders only when the meeting count grows. */
@@ -7751,7 +7769,7 @@ function oracleAnswer(q){
     const chase = cards.filter(c => c.sty).length;
     return ["🃏 " + cards.length + " cards in your vault · " + chase + " chase pulls.", "Open the Vault lens to browse and trade up duplicates."];
   }
-  if (/sim|chance|probability|odds of/.test(lower)) return ["🎲 Open the Simulate lens: pick a player, market and line, then run 10,000 simulations from his real history."];
+  if (/sim|chance|probability|odds of/.test(lower)) return ["🎯 Open the Pick'em Coach lens: your best edges are listed, and the matchup lab can simulate any player, market and line from his real history."];
   if (/who.*(play|game)|next game/.test(lower)){
     const withNext = rowsCache.filter(r => r.nextGame).slice(0, 6);
     return withNext.length ? ["🕒 Upcoming games:"].concat(withNext.map(r => "• " + r.name + " vs " + r.nextGame.opp + " · " + fmtDate(r.nextGame.date))) : ["No upcoming games found for " + (cfg.label || cur) + " right now."];
@@ -8095,13 +8113,20 @@ function renderOracleAsk(){
   } else {
     body = `<div class="rk-card">
       <div class="small" style="opacity:.65;margin-bottom:6px">Daily slate · pick one prop and a side, blind. You cannot see the rival's pick until both are locked.</div>
-      ${m.slate.map((p, i) => `<div class="rk-row"><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(tMarket(p.marketLabel))} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}${p.game ? " · vs " + esc(p.game) : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`).join("")}
+      ${m.slate.map((p, i) => {
+      const head = headshotForName(p.name);
+      return `<div class="rk-row"><span class="rk-av">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(p.name || "P").trim().charAt(0).toUpperCase())}</span><div class="rk-prop"><b>${esc(p.name)}</b><span>${esc(tMarket(p.marketLabel))} ${p.line} · med ${fmtMed(p.med)}${p.n ? " · " + p.n + " mtg" : ""}${p.game ? " · vs " + esc(p.game) : ""}</span></div><div class="rk-picks"><button type="button" class="rk-pick over" data-ranked-pick="${i}|over">O</button><button type="button" class="rk-pick under" data-ranked-pick="${i}|under">U</button></div></div>`;
+    }).join("")}
     </div>`;
   }
 
   const board = rankedBoardTop(loadRankedBoard(), 8);
   const boardHTML = `<div class="profile-sec-title" style="margin-top:16px">🌍 Global streak board</div>
-    <div class="rk-board">${board.length ? board.map((x, i) => `<div class="rk-board-row"><span class="rk-rank">#${i + 1}</span><span class="rk-name">${esc(x.name)}${x.device === deviceId() ? " (you)" : ""}</span><span class="rk-score">🔥 ${x.streak}</span></div>`).join("") : `<div class="small" style="opacity:.65;padding:4px 2px">No ranked players yet - play a match to post your streak.</div>`}</div>`;
+    <div class="rk-board">${board.length ? board.map((x, i) => {
+      const head = headshotForName(x.name);
+      const tier = i === 0 ? " t1" : i === 1 ? " t2" : i === 2 ? " t3" : "";
+      return `<div class="rk-board-row${tier}"><span class="rk-rank">#${i + 1}</span><span class="rk-av">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(x.name || "F").trim().charAt(0).toUpperCase())}</span><span class="rk-name">${esc(x.name)}${x.device === deviceId() ? " <em>(you)</em>" : ""}</span><span class="rk-score">🔥 ${x.streak}</span></div>`;
+    }).join("") : `<div class="small" style="opacity:.65;padding:4px 2px">No ranked players yet - play a match to post your streak.</div>`}</div>`;
 
   const histHTML = s.history.length ? `<div class="profile-sec-title" style="margin-top:16px">📜 Your ranked history</div><div class="rk-hist">${s.history.slice(0, 5).map(h => `<div class="rk-hist-row"><span>${h.result === "win" ? "🏆" : h.result === "loss" ? "💀" : "🤝"}</span><span>${esc(h.day)}</span><span>🔥 ${h.streak}</span><span class="small" style="opacity:.6">${esc(h.my.name)} ${esc(h.my.dir)} ${h.my.line} · ${esc(h.my.status)}</span></div>`).join("")}</div>` : "";
 
@@ -8332,7 +8357,16 @@ function renderOracleSim(){
   if (_simLine == null || !isFinite(Number(_simLine))) _simLine = Math.round(med * 10) / 10;
   const line = Number(_simLine);
   const sportOpts = ORDER.filter(k => SPORTS[k]).map(k => `<option value="${esc(k)}"${k === _simSport ? " selected" : ""}>${esc((SPORTS[k].emoji || "") + " " + SPORTS[k].label)}</option>`).join("");
-  el.innerHTML = `<div class="sim-controls">
+  const coachPicks = pickemCandidates(rows, 3);
+  window.__pickem = coachPicks;
+  el.innerHTML = `<div class="profile-sec-title" style="margin-top:0">🎯 PICK'EM COACH</div>
+    <div class="small" style="opacity:.65;line-height:1.45;margin-bottom:10px">Your best edges on the loaded board - form over the player's own matchup median. Tap one to load it into the lab.</div>
+    <div class="rk-card coach-card">${coachPicks.length ? coachPicks.map((p, i) => {
+      const head = headshotForName(p.name);
+      return `<div class="coach-row"><button type="button" class="coach-main" data-pickem="${i}"><span class="coach-av">${head ? `<img src="${esc(head)}" alt="" loading="lazy" onerror="this.remove()">` : esc(String(p.name).trim().charAt(0))}</span><span class="coach-txt"><b>${esc(p.name)}</b><span>${esc(tMarket(p.marketLabel))} · ${esc(pickemReason(p))}</span></span><span class="coach-edge">+${Math.round((p.ratio - 1) * 100)}%</span></button></div>`;
+    }).join("") : `<div class="small" style="line-height:1.5;opacity:.75">No positive edges in this sport's data yet - open its board once so it has form and matchups.</div>`}</div>
+    <div class="profile-sec-title" style="margin-top:16px">🧪 Matchup lab</div>
+    <div class="sim-controls">
       <select id="simSport" class="sel" style="max-width:100%;width:100%">${sportOpts}</select>
       ${names.length ? `<select id="simPlayer" class="sel" style="max-width:100%;width:100%;margin-top:8px">${names.map(n => `<option${n === _simPlayer ? " selected" : ""}>${esc(n)}</option>`).join("")}</select>` : `<div class="small" style="margin-top:10px;line-height:1.5">No cached data for ${esc(cfg.label || _simSport)} yet - open its board on the Stats tab once and come back.</div>`}
       ${names.length ? `<div style="display:flex;gap:8px;margin-top:8px"><select id="simMarket" class="sel" style="flex:1;min-width:0">${mkts.map(m => `<option value="${esc(m.key)}"${m.key === _simMarket ? " selected" : ""}>${esc(tMarket(m.label))}</option>`).join("")}</select>
@@ -8340,10 +8374,6 @@ function renderOracleSim(){
       <button type="button" id="simRun" class="act" style="width:100%;margin-top:8px">🎲 Run 10,000 simulations</button>` : ""}
     </div>
     <div class="small" style="margin-top:8px;opacity:.7;line-height:1.45">${rows.length ? rows.length + " player-market lines · " + names.length + " players from the " + esc(cfg.label || _simSport) + " data" : ""}</div>
-    <div class="oracle-card" style="margin-top:12px">
-      <div class="profile-sec-title" style="margin-top:0">🎯 Pick'em Coach</div>
-      ${(() => { const picks = pickemCandidates(rows, 3); window.__pickem = picks; return picks.length ? picks.map((p, i) => `<div class="pickem-row"><button type="button" class="pickem-name" data-pickem="${i}">${esc(p.name)} <span>${esc(p.marketLabel)}</span></button><span class="pickem-edge">+${Math.round((p.ratio - 1) * 100)}%</span></div><div class="small" style="opacity:.65;margin:0 0 8px 2px">${esc(pickemReason(p))}</div>`).join("") : `<div class="small" style="line-height:1.5;opacity:.75">No positive edges in this sport's data yet - open its board once so it has form and matchups.</div>`; })()}
-    </div>
     <div id="simStage" class="sim-stage"><div class="small" style="margin-top:12px;line-height:1.5">Press run - the bars stream in and turn red below the line, yellow on it and green above it${med ? " (board median " + fmtMed(med) + ")" : ""}.</div></div>`;
 }
 
