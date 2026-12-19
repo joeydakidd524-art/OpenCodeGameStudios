@@ -1,8 +1,8 @@
 {
-  "build": 305,
-  "version": "2.31",
+  "build": 306,
+  "version": "2.32",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 305: web-ready AdSense loader (web only, skipped inside native app) plus performance/open-profile fixes from 304.",
-  "sha256": "e77a83f628e8f6eeb453ab90269ba504c2f5e67d06f068fd21acce3cdbc4123c",
-  "sig": "s6pRbBqATMESp7pD10dbwNMVkfiNarks483ZvA67tk0vcj+b/1oOQFxCfDX5WWQOY6/9I4Lt8mE2RSlNvEDrpA=="
+  "notes": "Build 306: ads disabled for now (web AdSense loader off, native ad placements disabled by default). Ad config preserved for easy re-enable when ready.",
+  "sha256": "71a1a3df7a2188892c33a7ee70695d87d272d77c6c72ae90b3e8a61b742daba8",
+  "sig": "cjYWTPWo1VN6QGsjOghhQUenejpBo+zmNL6cgOLujEEej1fDOJQXD0Sek6B9cFPcVu2gPskkDCJDpp6N9tfYlA=="
 }

@@ -185,7 +185,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <meta name="description" content="CONGO live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>CONGO — Vs Opponent Median Board</title>
 <link rel="manifest" href="manifest.webmanifest">
-<!-- AdSense (web only - skipped inside native app). Remove if not using web ads. -->
+<!-- AdSense (web only) - DISABLED for now. To re-enable, restore the block below.
 <script>
 (function(){
   var isNative = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || !!window.CongoNative;
@@ -197,6 +197,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   document.head.appendChild(s);
 })();
 </script>
+-->
 <meta name="description" content="CONGO - live player medians vs their next opponent, collectible prop cards, the Oracle and chat. Stats only.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="CONGO">
@@ -2411,7 +2412,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 305; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 306; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -11863,7 +11864,8 @@ let _perfRaf = null, _perfFrames = 0, _perfLast = 0;
 /* Ad placements. Each surface has its own AdMob unit so eCPM and RPM can be
    measured separately instead of blended. Tune from the field without a build
    by setting localStorage pb_ad_config, e.g.
-   {"rewarded":"ca-app-pub-.../...","minGapMs":300000} */
+   {"rewarded":"ca-app-pub-.../...","minGapMs":300000,"enabled":true}
+   ADS DISABLED by default for now - set pb_ad_config.enabled=true to re-enable. */
 const AD_UNITS = {
   banner: "ca-app-pub-6561268823734922/3668012063",
   interstitial: "ca-app-pub-6561268823734922/8657769818",
@@ -11873,10 +11875,12 @@ function adConfig(){
   let over = {};
   try{ over = JSON.parse(localStorage.getItem("pb_ad_config") || "{}") || {}; }catch(e){ over = {}; }
   const num = (k, d) => { const v = Number(over[k]); return isFinite(v) && v >= 0 ? v : d; };
+  const enabled = over.enabled === true; // ads disabled by default; set {"enabled":true} in pb_ad_config to re-enable
   return {
-    banner: over.banner || AD_UNITS.banner,
-    interstitial: over.interstitial || AD_UNITS.interstitial,
-    rewarded: over.rewarded || AD_UNITS.rewarded,
+    enabled,
+    banner: enabled ? (over.banner || AD_UNITS.banner) : "",
+    interstitial: enabled ? (over.interstitial || AD_UNITS.interstitial) : "",
+    rewarded: enabled ? (over.rewarded || AD_UNITS.rewarded) : "",
     minDwellMs: num("minDwellMs", 20000),
     minGapMs: num("minGapMs", 180000)
   };

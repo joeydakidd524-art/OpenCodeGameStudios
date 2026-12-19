@@ -164,9 +164,9 @@ check('offline queue stores', loadPublishQueue().length === 1);
 savePublishQueue([]);
 
 /* --- ad placements --- */
-check('placements: real units by default', adConfig().banner.includes('ca-app-pub-') && adConfig().minGapMs === 180000);
-localStorage.setItem('pb_ad_config', JSON.stringify({ minGapMs: 300000 }));
-check('placements: field override', adConfig().minGapMs === 300000);
+check('placements: ads disabled by default', adConfig().enabled === false && adConfig().banner === '' && adConfig().interstitial === '' && adConfig().minGapMs === 180000);
+localStorage.setItem('pb_ad_config', JSON.stringify({ enabled: true, minGapMs: 300000 }));
+check('placements: field override when enabled', adConfig().enabled === true && adConfig().banner.includes('ca-app-pub-') && adConfig().minGapMs === 300000);
 localStorage.removeItem('pb_ad_config');
 
 /* --- pickem coach --- */
