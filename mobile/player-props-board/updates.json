@@ -1,8 +1,8 @@
 {
-  "build": 308,
-  "version": "2.34",
+  "build": 309,
+  "version": "2.35",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 308: no sign-up wall (anonymous device profile), optional password gate, anonymous chat toggle, Play tab with Phaser mini-game, feedback sheet, first-run language picker, single-market Oracle answers and radar with avg shown beside median.",
-  "sha256": "9177661615c2741c443a4c46e314681b6ab836ababeef3cd877b302a2ad657cd",
-  "sig": "ewx+WGG/9W/GooXJWtEmmehNSJ5o+Yk0+Y7GBu+q0AHU6K2v7+TpHXVb4/4LZkP+ExoHdTJyf3LJruddsbcN9g=="
+  "notes": "Build 309: splash holds for 2s instead of 6.5s - faster first impression for visitors arriving from Facebook.",
+  "sha256": "9a03b6be06b7520683c6944dd90837ef3a0c661c2f0cc73968ec4996d07a8404",
+  "sig": "uTXbvqpZgJfSQFrz5dTNZdjCn20+3FOcoZ9TuyZWwdHxhEz7hSNNux3GjQ7JdzVqWS9tDN3UDZPAru5Tj4ti2w=="
 }

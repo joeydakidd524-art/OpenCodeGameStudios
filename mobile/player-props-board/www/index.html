@@ -50,7 +50,7 @@ try{
     if (_src0) localStorage.setItem("pb_src", _src0);
   }
 }catch(e){}
-window.__splashMinMs = 6500;
+window.__splashMinMs = 2000;
 // Never leave the app frozen on the splash: a broken script hides it and shows the error instead.
 window.addEventListener("error", function(ev){
   try{
@@ -1041,11 +1041,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .amgpickz-diamond{width:.52em;height:.52em;vertical-align:-.03em;margin-left:.1em;filter:drop-shadow(0 0 5px rgba(129,140,248,.8))}
   #splash .amgpickz-diamond{position:static;width:1.05em;height:1.05em;vertical-align:-.12em;margin:0 0 0 .14em;animation:markPulse 2.6s ease-in-out infinite;will-change:filter}
   @keyframes markPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(129,140,248,.55))}50%{filter:drop-shadow(0 0 11px rgba(232,121,249,.9))}}
-  #splash .splash-box{animation:splashIn 6.5s ease both}
+  #splash .splash-box{animation:splashIn 2s ease both}
   @keyframes splashIn{from{transform:scale(.94);opacity:0}18%{opacity:1}100%{transform:scale(1);opacity:1}}
   @keyframes splashWordIn{from{transform:scaleX(1.14)}to{transform:scaleX(1)}}
   @media (prefers-reduced-motion: reduce){#splash .amgpickz-diamond,#splash .gem-sweep{animation-duration:.01s}#splash .splash-box,#splash .splash-word{animation:none}}
-  #splash .splash-word{padding-right:4px;animation:splashWordIn 6.5s ease both}
+  #splash .splash-word{padding-right:4px;animation:splashWordIn 2s ease both}
 
   .prem-tray-btn.armed-ice{border-color:#38bdf8 !important;background:rgba(56,189,248,.25) !important;color:#bae6fd;font-weight:900}
   .prem-count{font-size:11px;color:#fbbf24;font-weight:900;margin-left:4px}
@@ -2491,7 +2491,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 308; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 309; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
