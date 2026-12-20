@@ -36,15 +36,16 @@ EXPORT = Path("/sdcard/Download/amgpickz-drafts/cards")
 UA = "AMGPICKZ-breaking/1.0"
 
 QUESTIONS = [
-    (r"trade|traded|acquire", "Good trade or bad trade?"),
-    (r"injur|surgery|torn|fractur|out for|sidelined", "Does this change the playoff picture?"),
-    (r"sign|contract|extension|deal|waive", "Upgrade or overpay?"),
-    (r"record|history|youngest|oldest|career-high|all-time", "Legit or overrated?"),
-    (r"offseason|what.s next|questions|needs|upgrade", "What should they do first?"),
-    (r"win|beat|upset|comeback|buzzer|topping|tops|edge|outlast|rout|sweep", "Statement win or lucky break?"),
-    (r"coach|fired|hire|bench", "Right call?"),
-    (r"draft|pick|prospect", "Steal or bust?"),
+    (r"trade|traded|acquire", ["Good trade or bad trade?", "Who won this trade?", "Would you make that move?"]),
+    (r"injur|surgery|torn|fractur|out for|sidelined", ["Does this change the playoff picture?", "How big is this loss?", "Next man up or real problem?"]),
+    (r"sign|contract|extension|deal|waive", ["Upgrade or overpay?", "Good signing?", "How many years is too many?"]),
+    (r"record|history|youngest|oldest|career-high|all-time", ["Legit or overrated?", "Where does this rank all-time?", "Best ever or best right now?"]),
+    (r"offseason|what.s next|questions|needs|upgrade", ["What should they do first?", "Biggest need this offseason?", "What would you fix first?"]),
+    (r"win|beat|upset|comeback|buzzer|topping|tops|edge|outlast|rout|sweep", ["Statement win or lucky break?", "Did they get lucky?", "Who was the difference?"]),
+    (r"coach|fired|hire|bench", ["Right call?", "Should the coach go?", "Who would you hire?"]),
+    (r"draft|pick|prospect", ["Steal or bust?", "Best pick in the draft?", "Would you take him first?"]),
 ]
+DEFAULT_QUESTIONS = ["What's your read?", "Who's right here?", "How would you call it?", "What would you do?", "Where do you stand?"]
 
 
 def _nick(names):
@@ -88,12 +89,22 @@ def meta(sport):
     return content.SPORTS.get(sport) or ("SPORTS", "🏟️", "")
 
 
-def question_for(text):
+def question_for(text, st=None):
+    """Pick an opinion question; with state, rotate so none repeats recently."""
     low = (text or "").lower()
-    for pat, q in QUESTIONS:
+    pool = []
+    for pat, qs in QUESTIONS:
         if re.search(pat, low):
-            return q
-    return "Agree or disagree?"
+            pool.extend(qs)
+    pool = pool or list(DEFAULT_QUESTIONS)
+    if st is None:
+        return pool[0]
+    recent = set(st.get("recentQ") or [])
+    fresh = [q for q in pool if q not in recent]
+    q = (fresh or pool)[0]
+    st["recentQ"] = (st.get("recentQ") or []) + [q]
+    st["recentQ"] = st["recentQ"][-24:]
+    return q
 
 
 def get_json(url, timeout=25):
@@ -284,7 +295,7 @@ def compose(story, photo, out):
         d.text((60, y), ln, font=f, fill=pc.TXT)
         y += lh
     # the question that invites a take
-    q = question_for(hl)
+    q = story.get("question") or question_for(hl)
     band = Image.new("RGBA", (W - 120, 96), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
     bd.rounded_rectangle([0, 0, band.width - 1, 95], radius=20, fill=(13, 20, 42, 205),
@@ -310,7 +321,7 @@ def compose(story, photo, out):
 def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
     hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
-    q = question_for(hl)
+    q = story.get("question") or question_for(hl)
     src = story.get("source") or "ESPN"
     lines = [f"{emoji} {hl}", ""]
     desc = (story.get("description") or "").strip()
@@ -367,6 +378,7 @@ def cmd_make(args):
         story = items[min(args.index, len(items) - 1)]
     if getattr(args, "hook", ""):
         story = {**story, "hook": args.hook}
+    story["question"] = question_for(story.get("hook") or story.get("headline") or "", st)
     photo, credit = story_photo(story)
     stamp = datetime.now().strftime("%H%M%S")
     out = OUT / f"{story['sport']}-news-{stamp}.jpg"
@@ -386,6 +398,7 @@ def cmd_watch(args):
     for story in fresh(list(content.SPORTS), args.hours):
         if story["url"] in seen or made >= args.max:
             continue
+        story["question"] = question_for(story.get("headline") or "", st)
         photo, credit = story_photo(story)
         stamp = datetime.now().strftime("%H%M%S")
         out = OUT / f"{story['sport']}-news-{stamp}.jpg"
