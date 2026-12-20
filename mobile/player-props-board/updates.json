@@ -1,8 +1,8 @@
 {
-  "build": 312,
-  "version": "2.38",
+  "build": 313,
+  "version": "2.39",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 312: one-tap sharing - the Play score, your profile and feedback now use the native share sheet (Facebook included), falling back to copy.",
-  "sha256": "febfd78fb2f6dc829d29394b866a909683a884221f384a23ac3538bc168cd1e4",
-  "sig": "uP6p53WX41CXHhdALmkp//x9gfrXtBVwqfGbIIhZf/UoLl1pJNJZt4H0AMZYgmBK1JvfYvxsyZ/AmGg0tRJYlQ=="
+  "notes": "Build 313: anonymous chat is fully anonymous - no avatar, add-friend button or profile link on anonymous messages.",
+  "sha256": "5f7b0d2c83801d2add98811be058234e3bbaf8eb68a098d931c488d5863e4da3",
+  "sig": "w/fS/e/IqdHGMFUM5lLfeiVwfJVwcVdIXUabdor8cf5gHvBQzUp1lpcNfW70g6KpqGDhn33QapHKXN/mk4twqQ=="
 }

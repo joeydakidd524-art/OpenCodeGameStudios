@@ -2502,7 +2502,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 312; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 313; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -11339,10 +11339,11 @@ function renderMsgs(){
   }catch(e){}
   box.innerHTML = msgs.length ? msgs.map(m=>{
 
-    const mine = did && m.device ? (m.device === did || (m.name === "Anonymous" && m.device === anonDeviceId())) : (myName && m.name === myName);
+    const isAnon = m.name === "Anonymous";
+    const mine = did && m.device ? (m.device === did || (isAnon && m.device === anonDeviceId())) : (myName && m.name === myName);
     let avatarData = "";
-    try{ avatarData = mine ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
-    const initial = m.name === "Anonymous" ? "🎭" : esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
+    try{ avatarData = (mine && !isAnon) ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
+    const initial = isAnon ? "🎭" : esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
     const flair = premiumForMsg(m, mine);
     const frozenUntil = (m.frozenUntil && m.frozenUntil > Date.now()) ? m.frozenUntil : 0;
     if (frozenUntil) ensureFreezeTicker();
@@ -11369,7 +11370,7 @@ function renderMsgs(){
       return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar">${initial}</div><div class="bubble out-bubble${outAnim}"><div class="out-stamp" aria-hidden="true">OUT</div><div class="meta"><b>${esc(m.name)}</b><span class="out-chip">🚫 You're out</span></div><div class="bubble-text" dir="auto">Comment removed by ${esc(m.outBy || "the umpire")}</div></div></div>`;
     }
 
-    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${m.device ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<div class="msg-acts"><button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div></div>`;
+    return `<div class="msg${mine ? " mine" : ""}" data-mid="${esc(m.id)}"><div class="avatar"${(!mine && m.device && !m.system && !isAnon) ? ` data-friendbtn="${esc(m.device)}" data-friendname="${esc(m.name || "")}" role="button" aria-label="Add friend" style="cursor:pointer"` : ""}>${mine && avatarData ? `<img class="avatar-img" src="${avatarData}" alt="">` : initial}${(!mine && m.device && !m.system && !isAnon) ? `<span class="friend-plus state-${friendStateOf(m) || "add"}">${friendStateOf(m) === "friend" ? "✓" : friendStateOf(m) === "sent" ? "…" : "+"}</span>` : ""}</div><div class="bubble${flair ? " prem-bubble" : ""}${frozenUntil ? " frozen-bubble" : ""}">${frozenUntil ? '<div class="igloo-dome" aria-hidden="true"></div>' : ""}<div class="meta">${metaIcons}<b${flair ? ' class="prem-name"' : ""}${m.bio ? ` title="${esc(m.bio)}"` : ""}${(m.device && !isAnon) ? ` data-profileview="${esc(m.device)}" style="cursor:pointer"` : ""}>${esc(m.name)}</b> · ${esc(timeAgo(new Date(m.ts).toISOString()))}${frozenUntil ? `<span class="freeze-chip">❄ Frozen · <span data-freeze-left="${esc(m.id)}">${Math.ceil((frozenUntil - Date.now()) / 1000)}s</span></span>` : ""}</div>${m.replyTo && m.replyTo.id ? `<div class="reply-quote"><b>${esc(m.replyTo.name || "Fan")}</b> <span>${esc(m.replyTo.text || "")}</span></div>` : ""}${body}${reactRow}<div class="msg-acts"><button type="button" class="replybtn" data-reply="${esc(m.id)}">${t("replyBtn")}</button><button type="button" class="replybtn" data-msgmenu="${esc(m.id)}" aria-label="Message options">···</button></div></div></div>`;
   }).join("") : `<div class="status">No messages yet — be the first to call the game. Live worldwide 🌍</div>`;
   if (_wasNearBottom) box.scrollTop = box.scrollHeight;
   /* A chat re-render must not stop a voice note that is playing. */
