@@ -250,14 +250,12 @@ def draw_card(sport, art, out_path, hero=None):
     if ys + 220 < H - 250:
         draw_scoreline(im, art["headline"], ys)
 
-    # brand block
+    # brand block (no URL - the artwork must not carry the repo address)
     A = a_mark(96)
-    im.alpha_composite(A, (60, H - 190))
+    im.alpha_composite(A, (60, H - 160))
     bf = font(ORB, 52, 900)
     bimg = gradient_layer((W, 70), lambda md: spaced(md, (0, 0), "AMGPICKZ", bf, 255, 2))
-    im.alpha_composite(bimg, (176, H - 192))
-    d = ImageDraw.Draw(im)
-    d.text((60, H - 96), "joeydakidd524-art.github.io/OpenCodeGameStudios", font=font(RAJ_M, 26), fill=MUT)
+    im.alpha_composite(bimg, (176, H - 162))
 
     # bottom wave line
     line = hgrad(W, 4).convert("RGBA")

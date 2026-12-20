@@ -72,12 +72,10 @@ def kicker(im, text, sub=""):
 
 def brand(im):
     A = pc.a_mark(96)
-    im.alpha_composite(A, (60, H - 190))
+    im.alpha_composite(A, (60, H - 160))
     bf = pc.font(pc.ORB, 52, 900)
     img = pc.gradient_layer((W, 70), lambda md: pc.spaced(md, (0, 0), "AMGPICKZ", bf, 255, 2))
-    im.alpha_composite(img, (176, H - 192))
-    d = ImageDraw.Draw(im)
-    d.text((60, H - 96), "joeydakidd524-art.github.io/OpenCodeGameStudios", font=pc.font(pc.RAJ_M, 26), fill=pc.MUT)
+    im.alpha_composite(img, (176, H - 162))
     line = pc.hgrad(W, 4).convert("RGBA")
     line.putalpha(150)
     im.alpha_composite(line, (0, H - 4))
