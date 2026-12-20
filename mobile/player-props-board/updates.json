@@ -1,8 +1,8 @@
 {
-  "build": 313,
-  "version": "2.39",
+  "build": 314,
+  "version": "2.40",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 313: anonymous chat is fully anonymous - no avatar, add-friend button or profile link on anonymous messages.",
-  "sha256": "5f7b0d2c83801d2add98811be058234e3bbaf8eb68a098d931c488d5863e4da3",
-  "sig": "w/fS/e/IqdHGMFUM5lLfeiVwfJVwcVdIXUabdor8cf5gHvBQzUp1lpcNfW70g6KpqGDhn33QapHKXN/mk4twqQ=="
+  "notes": "Build 314: Pop the LeBron v2 - head types (golden, fast, big, zigzag, ice slow-mo), lives with escape penalty, waves and a boss head, named combo tiers.",
+  "sha256": "a103645a6706725ea16047d7e11dd1b61f601c0ffac012be450cb60245f3f65c",
+  "sig": "0AdyDEksMkOkrmyJoyOQebg6BUWI//4+7GUEzDxqSAybblIgPbmoUPNdMSL4d94BzP7G0Hvxdku3By318aO0Sg=="
 }

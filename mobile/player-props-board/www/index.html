@@ -2502,7 +2502,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 313; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 314; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -11534,6 +11534,16 @@ function loadScriptOnce(src){
 let _phaserGame = null, _phaserLoading = null;
 function stopPlayGame(){ try{ if (_phaserGame) _phaserGame.loop.sleep(); }catch(e){} }
 function createPlayScene(){
+  /* Head types: v2 gives the game variety and risk. pts multiplies the combo score. */
+  const HEAD_KINDS = {
+    normal: { r: [26, 33], speed: 1.0, pts: 1, color: 0x22d3ee },
+    fast:   { r: [19, 24], speed: 1.8, pts: 2, color: 0xf472b6 },
+    big:    { r: [36, 44], speed: 0.6, pts: 3, color: 0xa78bfa },
+    zigzag: { r: [24, 30], speed: 1.1, pts: 2, color: 0x38bdf8 },
+    golden: { r: [25, 31], speed: 1.2, pts: 5, color: 0xfbbf24 },
+    ice:    { r: [26, 32], speed: 0.9, pts: 2, color: 0x93c5fd },
+    bomb:   { r: [24, 30], speed: 1.0, pts: 0, color: 0xfb7185 }
+  };
   /* Pop the LeBron: LeBron-head balloons float up and you tap to pop them
      (Fruit-Ninja feel without the slice - slice mode can come later).
      Bombs cost points and kill the combo. */
@@ -11586,7 +11596,8 @@ function createPlayScene(){
     }
     create(){
       this.balloons = [];
-      this.score = 0; this.combo = 0; this.lastPop = -99999; this.timeLeft = 30; this.over = false;
+      this.score = 0; this.combo = 0; this.shownTier = 0; this.lastPop = -99999; this.timeLeft = 30; this.over = false;
+      this.lives = 3; this.wave = 1; this.boss = null; this.bossSpawned = false; this.slowUntil = 0;
       try{ this.best = Number(localStorage.getItem("pb_pop_lebron_best") || 0) || 0; }catch(e){ this.best = 0; }
       this._headTex = this.headTexture();
       try{ this.mode = localStorage.getItem("pb_pop_mode") === "slice" ? "slice" : "tap"; }catch(e){ this.mode = "tap"; }
@@ -11600,12 +11611,18 @@ function createPlayScene(){
       });
       if (this.mode === "slice") this.initSlice();
       this.comboTxt = this.add.text(this.scale.width / 2, 46, "", { fontFamily: "system-ui, sans-serif", fontSize: "20px", fontWeight: "900", color: "#a5f3fc" }).setOrigin(0.5).setDepth(10);
+      this.statusTxt = this.add.text(14, 34, "", { fontFamily: "system-ui, sans-serif", fontSize: "13px", fontWeight: "700", color: "#fda4af" }).setDepth(10);
+      this.tierTxt = this.add.text(this.scale.width / 2, this.scale.height / 2, "", { fontFamily: "system-ui, sans-serif", fontSize: "30px", fontWeight: "900", color: "#a5f3fc", align: "center" }).setOrigin(0.5).setDepth(19).setAlpha(0);
+      this.updateStatus();
       this.updateHud();
-      this.spawnEvent = this.time.addEvent({ delay: 640, loop: true, callback: () => this.spawn() });
+      this.spawnEvent = this.time.addEvent({ delay: 900, loop: true, callback: () => this.spawn() });
       this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => {
         if (this.over) return;
         this.timeLeft--;
-        if (this.timeLeft <= 0) this.endRound(); else this.updateHud();
+        const w = 1 + Math.floor((30 - Math.max(0, this.timeLeft)) / 10);
+        if (w !== this.wave) this.setWave(w);
+        if (this.timeLeft === 8 && !this.bossSpawned) this.spawnBoss();
+        if (this.timeLeft <= 0) this.endRound("TIME!"); else this.updateHud();
       }});
       this.spawn(); this.spawn(); this.spawn();
       this.scale.on("resize", this.onResize, this);
@@ -11617,70 +11634,129 @@ function createPlayScene(){
     onResize(gs){
       if (this.msg) this.msg.setPosition(gs.width / 2, gs.height / 2);
       if (this.comboTxt) this.comboTxt.setPosition(gs.width / 2, 46);
+      if (this.tierTxt) this.tierTxt.setPosition(gs.width / 2, gs.height / 2);
       if (this.modeBtn) this.modeBtn.setPosition(gs.width - 12, 10);
       this.balloons.forEach(b => { b.x = Phaser.Math.Clamp(b.x, b.r + 8, Math.max(b.r + 9, gs.width - b.r - 8)); });
     }
     updateHud(){
       this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s");
     }
+    updateStatus(){
+      if (this.statusTxt) this.statusTxt.setText("❤️".repeat(Math.max(0, this.lives)) + "  ·  wave " + this.wave + (this.boss ? "  ·  👑 boss" : ""));
+    }
+    setWave(w){
+      this.wave = w;
+      try{ this.spawnEvent.remove(); }catch(e){}
+      this.spawnEvent = this.time.addEvent({ delay: Math.max(420, 900 - (w - 1) * 170), loop: true, callback: () => this.spawn() });
+      this.updateStatus();
+    }
     updateModeBtn(){
       if (this.modeBtn) this.modeBtn.setText(this.mode === "slice" ? "👆 Tap mode" : "✂️ Slice mode");
     }
     spawn(){
-      if (this.over || this.balloons.length > 7) return;
+      if (this.over || this.balloons.length > 8) return;
       const w = this.scale.width, h = this.scale.height;
-      const bomb = this.balloons.length > 2 && Math.random() < 0.16;
-      const r = Phaser.Math.Between(26, 33);
+      const kind = this.pickKind();
+      const spec = HEAD_KINDS[kind];
+      const r = Phaser.Math.Between(spec.r[0], spec.r[1]);
       const x = Phaser.Math.Between(r + 10, Math.max(r + 11, w - r - 10));
       const y = h + r + 16;
-      const speed = Phaser.Math.Between(70, 110) + (30 - Math.max(0, this.timeLeft)) * 2.4;
+      const speed = (Phaser.Math.Between(70, 110) + (30 - Math.max(0, this.timeLeft)) * 2.4) * spec.speed;
       let head, ring;
-      if (bomb){
+      if (kind === "bomb"){
         head = this.add.text(x, y, "🚨", { fontSize: Math.round(r * 1.7) + "px" }).setOrigin(0.5);
         ring = this.add.circle(x, y, r).setStrokeStyle(3, 0xfb7185, 0.95);
       } else {
         head = this.add.image(x, y, this._headTex || "__WHITE").setDisplaySize(r * 2, r * 2);
-        ring = this.add.circle(x, y, r).setStrokeStyle(3, 0x22d3ee, 0.9);
+        if (kind === "golden"){ try{ head.setTint(0xffe066); }catch(e){} }
+        ring = this.add.circle(x, y, r).setStrokeStyle(kind === "golden" ? 4 : 3, spec.color, 0.95);
       }
-      const b = { head, ring, x, y, r, speed, phase: Math.random() * 1000, bomb, dead: false };
+      const b = { head, ring, x, y, r, speed, kind, phase: Math.random() * 1000, bomb: kind === "bomb", dead: false };
       if (this.mode === "tap"){
         head.setInteractive({ useHandCursor: true });
         head.on("pointerdown", () => this.pop(b));
       }
       this.balloons.push(b);
     }
+    pickKind(){
+      const wts = this.wave >= 3
+        ? [["normal", 38], ["fast", 18], ["zigzag", 12], ["big", 8], ["golden", 8], ["ice", 6], ["bomb", 10]]
+        : this.wave === 2
+          ? [["normal", 50], ["fast", 15], ["zigzag", 10], ["big", 8], ["golden", 7], ["ice", 5], ["bomb", 5]]
+          : [["normal", 72], ["fast", 10], ["zigzag", 8], ["golden", 5], ["bomb", 5]];
+      let total = 0; wts.forEach(x => total += x[1]);
+      let n = Math.random() * total;
+      for (const pair of wts){ n -= pair[1]; if (n <= 0) return pair[0]; }
+      return "normal";
+    }
     update(time, delta){
       if (this.over) return;
-      const dt = Math.min(64, delta) / 1000;
+      const slow = time < this.slowUntil ? 0.45 : 1;
+      const dt = (Math.min(64, delta) / 1000) * slow;
       for (const b of this.balloons.slice()){
+        if (this.over) break;
         b.y -= b.speed * dt;
-        b.x += Math.sin((time + b.phase) / 420) * 26 * dt;
+        const amp = b.kind === "zigzag" ? 90 : 26;
+        b.x += Math.sin((time + b.phase) / (b.kind === "zigzag" ? 220 : 420)) * amp * dt;
+        b.x = Phaser.Math.Clamp(b.x, b.r + 4, Math.max(b.r + 5, this.scale.width - b.r - 4));
         b.head.setPosition(b.x, b.y);
         b.ring.setPosition(b.x, b.y);
-        if (b.y < -b.r - 30) this.removeBalloon(b);
+        if (b.y < -b.r - 30){
+          this.removeBalloon(b);
+          if (!b.bomb) this.loseLife();
+        }
       }
+      this.updateBoss(dt);
       this.drawTrail();
     }
     pop(b){
       if (this.over || b.dead) return;
       if (b.bomb){ this.popBomb(b); return; }
       const now = this.time.now;
-      this.combo = (now - this.lastPop < 1100) ? Math.min(9, this.combo + 1) : 1;
+      this.combo = (now - this.lastPop < 1100) ? Math.min(20, this.combo + 1) : 1;
+      if (this.combo === 1) this.shownTier = 0;
       this.lastPop = now;
-      this.score += 10 * this.combo;
-      this.tone(480 + this.combo * 70, 0.11);
+      const spec = HEAD_KINDS[b.kind] || HEAD_KINDS.normal;
+      this.score += 10 * this.combo * spec.pts;
+      this.tone(480 + this.combo * 55, 0.11);
       if (this.combo > 1){
         this.tweens.killTweensOf(this.comboTxt);
-        this.comboTxt.setText("x" + this.combo + (this.combo >= 5 ? " 🔥" : "")).setAlpha(1);
+        this.comboTxt.setText("x" + this.combo).setAlpha(1);
         this.tweens.add({ targets: this.comboTxt, alpha: 0, duration: 650, delay: 250 });
       }
-      this.burst(b.x, b.y, 0x67e8f9);
+      if (b.kind === "ice"){ this.slowUntil = now + 2500; this.tone(240, 0.3, "sine", 0.2); }
+      this.checkTier();
+      this.burst(b.x, b.y, spec.color);
       this.removeBalloon(b);
       this.updateHud();
-      try{ amgpickzHaptic(8); }catch(e){}
+      try{ amgpickzHaptic(b.kind === "golden" ? 20 : 8); }catch(e){}
+    }
+    loseLife(){
+      if (this.over) return;
+      this.lives--;
+      this.updateStatus();
+      this.tone(70, 0.22, "square", 0.2);
+      try{ this.cameras.main.flash(140, 120, 0, 20); }catch(e){}
+      if (this.lives <= 0) this.endRound("GAME OVER");
+    }
+    checkTier(){
+      const TIERS = [[16, "LEGENDARY"], [12, "UNCONSCIOUS"], [8, "ON FIRE"], [5, "HEAT CHECK"], [3, "NICE"]];
+      const hit = TIERS.find(x => this.combo >= x[0]);
+      if (!hit || hit[0] <= this.shownTier) return;
+      this.shownTier = hit[0];
+      try{
+        this.tweens.killTweensOf(this.tierTxt);
+        this.tierTxt.setText(hit[1]).setAlpha(1).setScale(0.6);
+        this.tweens.add({ targets: this.tierTxt, scale: 1, duration: 180, ease: "Back.Out" });
+        this.tweens.add({ targets: this.tierTxt, alpha: 0, delay: 700, duration: 500 });
+        this.cameras.main.flash(120, 30, 80, 120);
+      }catch(e){}
+      this.tone(700, 0.12);
+      setTimeout(() => { try{ this.tone(900, 0.14); }catch(e){} }, 110);
+      setTimeout(() => { try{ this.tone(1200, 0.16); }catch(e){} }, 220);
     }
     popBomb(b){
-      this.combo = 0; this.lastPop = -99999;
+      this.combo = 0; this.shownTier = 0; this.lastPop = -99999;
       this.score = Math.max(0, this.score - 25);
       this.tone(85, 0.35, "sawtooth", 0.25);
       try{ this.cameras.main.flash(180, 120, 10, 30); this.cameras.main.shake(140, 0.006); }catch(e){}
@@ -11700,6 +11776,72 @@ function createPlayScene(){
       }
       const ring = this.add.circle(x, y, 10).setStrokeStyle(3, color, 1).setDepth(8);
       this.tweens.add({ targets: ring, scale: 4, alpha: 0, duration: 320, ease: "Cubic.Out", onComplete: () => ring.destroy() });
+    }
+    spawnBoss(){
+      if (this.over || this.boss) return;
+      this.bossSpawned = true;
+      const w = this.scale.width, h = this.scale.height;
+      const r = 64;
+      const x = w / 2, y = h + r + 20;
+      const head = this.add.image(x, y, this._headTex || "__WHITE").setDisplaySize(r * 2, r * 2).setDepth(6);
+      try{ head.setTint(0xc084fc); }catch(e){}
+      const ring = this.add.circle(x, y, r).setStrokeStyle(5, 0xa78bfa, 0.95).setDepth(6);
+      const hpTxt = this.add.text(x, y - r - 18, "", { fontFamily: "system-ui, sans-serif", fontSize: "14px", fontWeight: "900", color: "#e9d5ff" }).setOrigin(0.5).setDepth(7);
+      const maxHp = 6 + this.wave * 2;
+      this.boss = { head, ring, hpTxt, x, y, r, hp: maxHp, maxHp, dir: 1, speedY: 26, dead: false };
+      this.updateBossHp();
+      this.updateStatus();
+      if (this.mode === "tap"){
+        head.setInteractive({ useHandCursor: true });
+        head.on("pointerdown", () => this.popBoss());
+      }
+      this.tone(180, 0.5, "sawtooth", 0.2);
+    }
+    updateBossHp(){
+      if (this.boss && this.boss.hpTxt) this.boss.hpTxt.setText("👑 BOSS " + Math.max(0, this.boss.hp) + "/" + this.boss.maxHp);
+    }
+    updateBoss(dt){
+      const B = this.boss;
+      if (!B || B.dead) return;
+      B.y -= B.speedY * dt;
+      B.x += B.dir * 40 * dt;
+      if (B.x > this.scale.width - B.r){ B.x = this.scale.width - B.r; B.dir = -1; }
+      if (B.x < B.r){ B.x = B.r; B.dir = 1; }
+      B.head.setPosition(B.x, B.y);
+      B.ring.setPosition(B.x, B.y);
+      B.hpTxt.setPosition(B.x, B.y - B.r - 18);
+      if (B.y < -B.r - 20) this.killBoss(false);
+    }
+    popBoss(){
+      const B = this.boss;
+      if (!B || B.dead || this.over) return;
+      if (this.time.now - (this.lastBossHit || 0) < 180) return;
+      this.lastBossHit = this.time.now;
+      B.hp--;
+      this.updateBossHp();
+      this.burst(B.x, B.y, 0xc084fc);
+      this.tone(300 + Math.max(0, B.hp) * 40, 0.12);
+      try{ amgpickzHaptic(10); }catch(e){}
+      if (B.hp <= 0) this.killBoss(true);
+    }
+    killBoss(byPlayer){
+      const B = this.boss;
+      if (!B || B.dead) return;
+      B.dead = true;
+      this.boss = null;
+      try{ B.head.destroy(); B.ring.destroy(); B.hpTxt.destroy(); }catch(e){}
+      this.updateStatus();
+      if (byPlayer){
+        this.score += 200;
+        this.burst(B.x, B.y, 0xfbbf24);
+        this.burst(B.x - 30, B.y + 20, 0xf472b6);
+        this.burst(B.x + 30, B.y + 20, 0x22d3ee);
+        this.tone(520, 0.2);
+        setTimeout(() => { try{ this.tone(780, 0.25); }catch(e){} }, 130);
+        setTimeout(() => { try{ this.tone(1040, 0.3); }catch(e){} }, 260);
+        try{ this.cameras.main.flash(220, 120, 90, 20); this.cameras.main.shake(180, 0.008); }catch(e){}
+        this.updateHud();
+      }
     }
     removeBalloon(b){
       const i = this.balloons.indexOf(b);
@@ -11759,6 +11901,7 @@ function createPlayScene(){
           if (bal.dead) continue;
           if (Phaser.Geom.Intersects.LineToCircle(line, new Phaser.Geom.Circle(bal.x, bal.y, bal.r))) this.pop(bal);
         }
+        if (this.boss && !this.boss.dead && Phaser.Geom.Intersects.LineToCircle(line, new Phaser.Geom.Circle(this.boss.x, this.boss.y, this.boss.r))) this.popBoss();
       });
       this.input.on("pointerup", () => { this.slicePts = []; });
     }
@@ -11774,7 +11917,8 @@ function createPlayScene(){
         this.trail.lineBetween(a.x, a.y, b.x, b.y);
       }
     }
-    endRound(){
+    endRound(reason){
+      if (this.over) return;
       this.over = true;
       if (this.score > this.best){
         this.best = this.score;
@@ -11783,8 +11927,9 @@ function createPlayScene(){
       try{ this.timer.remove(); }catch(e){}
       try{ this.spawnEvent.remove(); }catch(e){}
       this.balloons.slice().forEach(b => this.removeBalloon(b));
+      try{ this.killBoss(false); }catch(e){}
       const cx = this.scale.width / 2, cy = this.scale.height / 2;
-      this.msg = this.add.text(cx, cy - 40, "TIME!\nScore " + this.score + " · Best " + this.best, { align: "center", fontFamily: "system-ui, sans-serif", fontSize: "20px", color: "#e8f6ff", lineSpacing: 8 }).setOrigin(0.5).setDepth(20);
+      this.msg = this.add.text(cx, cy - 40, (reason || "TIME!") + "\nScore " + this.score + " · Best " + this.best, { align: "center", fontFamily: "system-ui, sans-serif", fontSize: "20px", color: "#e8f6ff", lineSpacing: 8 }).setOrigin(0.5).setDepth(20);
       this.noteTxt = this.add.text(cx, cy + 96, "", { fontFamily: "system-ui, sans-serif", fontSize: "13px", color: "#a5f3fc" }).setOrigin(0.5).setDepth(21);
       this.button(cx - 78, cy + 46, "▶ Play again", () => this.scene.restart());
       this.button(cx + 82, cy + 46, "📤 Share", () => this.shareScore());
