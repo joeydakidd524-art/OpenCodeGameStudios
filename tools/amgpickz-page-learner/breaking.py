@@ -404,10 +404,10 @@ document.addEventListener('click', async (ev) => {
                                : 'Could not copy - open the post text and select it');
     return;
   }
-  if (btn.classList.contains('share')) {
+  if (btn.classList.contains('post')) {
     const name = img.getAttribute('src');
-    // Facebook drops the text from an image share, so put the post on the
-    // clipboard first: after the image is attached, long-press and paste.
+    // One tap: caption on the clipboard, image into the share sheet (or saved
+    // when this browser cannot share files), then straight into Facebook.
     const copied = text ? await copyText(text) : false;
     try {
       const res = await fetch(name);
@@ -419,8 +419,16 @@ document.addEventListener('click', async (ev) => {
       }
     } catch (e) {}
     card.querySelector('a.save').click();
-    toast(copied ? 'Image saved and caption copied - open Facebook and paste'
-                 : 'Image saved to Downloads - open Facebook to post it');
+    toast(copied ? 'Caption copied, image saved - attach it in Facebook'
+                 : 'Image saved - attach it in Facebook');
+    setTimeout(function(){
+      try {
+        location.href = 'intent://#Intent;scheme=fb;package=com.facebook.katana;S.browser_fallback_url=' +
+          encodeURIComponent('https://m.facebook.com/') + ';end';
+      } catch (e) {
+        try { location.href = 'https://m.facebook.com/'; } catch (e2) {}
+      }
+    }, 700);
   }
 });
 """
@@ -473,7 +481,7 @@ def update_gallery():
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
             row += ('<div class="actions"><a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>'
-                    '<button class="btn share" type="button">↗ Share image</button>')
+                    '<button class="btn post" type="button">📲 Post to Facebook</button>')
             if text:
                 row += ('<button class="btn share-text" type="button">📝 Share text</button>'
                         '<button class="btn copy" type="button">⧉ Copy caption</button>')
@@ -501,6 +509,7 @@ def update_gallery():
                '.btn{appearance:none;border:1px solid rgba(103,210,255,.28);background:rgba(21,30,60,.6);'
                'color:#eaf6ff;border-radius:10px;padding:8px 12px;font:600 12px system-ui;text-decoration:none;cursor:pointer}'
                '.btn.save{border-color:rgba(103,232,249,.55);background:rgba(21,60,80,.55)}'
+               '.btn.post{border-color:rgba(232,121,249,.6);background:rgba(70,23,92,.6)}'
                '.btn:active{transform:scale(.97)}'
                'details{padding:0 12px 10px}summary{color:#a5f3fc;font-size:12px;cursor:pointer}'
                'pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:#cfe3ff;margin:8px 0 0}'
@@ -510,7 +519,7 @@ def update_gallery():
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
                '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
-               '<p class="hint">Facebook drops the caption when you share an image. Share image copies it first: after the image attaches, long-press the Facebook text box and paste. Share text sends only the caption.</p>'
+               '<p class="hint">Post to Facebook copies the caption and opens the share sheet with the image - pick Facebook, attach the image, long-press the text box and paste. If this browser cannot share files, the image is saved and Facebook opens instead.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
         GALLERY.write_text(doc, encoding="utf-8")

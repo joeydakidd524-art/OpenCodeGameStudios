@@ -193,12 +193,14 @@ not free to reuse.
 Every card also lands in `/sdcard/Download/amgpickz-drafts/cards/` next to
 its `.txt` caption, and `index.html` there is a gallery of the newest cards:
 each one shows the image, its headline and description, and has **Save
-image** (tap the image too), **Share image**, **Share text** and **Copy
+image** (tap the image too), **Post to Facebook**, **Share text** and **Copy
 caption** buttons - so a post can go out from the phone in one pass without
-hunting for the file. Facebook drops the text from an image share, so Share
-image puts the caption on the clipboard first: after the image is attached,
-long-press the Facebook text box and paste. Share text sends only the
-caption, and tapping the post text selects it for the system Copy menu.
+hunting for the file. Facebook drops the text from an image share, so Post to
+Facebook puts the caption on the clipboard first and opens the share sheet
+with the image: pick Facebook, attach the image, long-press the text box and
+paste. When the browser cannot share files, it saves the image and opens
+Facebook instead. Share text sends only the caption, and tapping the post
+text selects it for the system Copy menu.
 Pin the gallery to the home screen and refresh it by running any `make` /
 `watch` command again.
 
