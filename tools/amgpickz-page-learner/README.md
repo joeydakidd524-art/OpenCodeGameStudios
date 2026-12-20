@@ -17,7 +17,7 @@ python3 breaking.py watch --hours 1            # every unseen fresh story (bound
 
 Cards and captions land in `drafts/cards/` and are exported to
 `/sdcard/Download/amgpickz-drafts/cards/` (open `index.html` there for the
-gallery). Drafts expire after an hour (`ephemeral.py`). Promo, odds and
+gallery). Drafts expire after two hours (`ephemeral.py`). Promo, odds and
 betting-pick headlines are filtered out.
 
 An automation ("AMGPICKZ breaking draft (every 5 min)") runs
