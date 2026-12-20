@@ -364,8 +364,11 @@ def caption_for(story):
     if summ:
         head += "\n" + summ
     lines = [head, "", q, "Drop your take 👇", ""]
-    # No raw ESPN link in the caption: Facebook turns it into a link preview
-    # with ESPN's title/description, which we don't want shown on our posts.
+    # A quiet link back to the full story - one line, no source name.
+    # Facebook may show a link preview for it, which is the tradeoff for
+    # readers who need the rest of the story.
+    if story.get("url"):
+        lines += [f"Full story: {story['url']}", ""]
     lines += [f"#AMGPICKZ #{tag}"]
     return "\n".join(lines)
 
