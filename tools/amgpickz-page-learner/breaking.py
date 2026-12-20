@@ -373,7 +373,7 @@ def cmd_make(args):
 
 
 def cmd_preview(args):
-    """Upcoming game matchup poster - no news needed, always something to post."""
+    """Upcoming game matchup poster - team-accurate crests, no guessed photos."""
     data = content.scoreboard(args.sport)
     games = [g for g in content.games_of(data) if g["state"] == "pre"]
     if not games:
@@ -384,32 +384,39 @@ def cmd_preview(args):
     im = po.base()
     po.hero_panel(im, args.sport, (60, 60, W - 60, 560), args.art or po.sport_art(args.sport))
     po.kicker(im, "AMGPICKZ MATCHUP", tag)
-    po.team_badge(im, a, 250, 700, r=92, winner=False)
-    po.team_badge(im, b, W - 250, 700, r=92, winner=False)
+    # team-colored halos behind the crests
+    for side, cx in ((a, 255), (b, W - 255)):
+        col = po.team_color(side)
+        halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
+        ImageDraw.Draw(halo).ellipse([cx - 190, 150, cx + 190, 530], fill=col + (95,))
+        im.alpha_composite(halo.filter(ImageFilter.GaussianBlur(55)))
+    po.team_badge(im, a, 255, 330, r=112)
+    po.team_badge(im, b, W - 255, 330, r=112)
+    # VS pill between the crests
+    pill = Image.new("RGBA", (150, 74), (0, 0, 0, 0))
+    pd = ImageDraw.Draw(pill)
+    pd.rounded_rectangle([0, 0, 149, 73], radius=37, fill=(4, 6, 16, 235), outline=pc.wave_color(.5) + (180,), width=2)
+    vf = pc.font(pc.ORB, 40, 900)
+    pd.text(((150 - pd.textlength("VS", font=vf)) / 2, 14), "VS", font=vf, fill=pc.TXT)
+    im.alpha_composite(pill, (int(W / 2 - 75), 293))
     d = ImageDraw.Draw(im)
-    vf = pc.font(pc.ORB, 56, 900)
-    tw = d.textlength("VS", font=vf)
-    gtmp = pc.gradient_layer(im.size, lambda md: md.text(((W - tw) / 2, 672), "VS", font=vf, fill=255))
-    im.alpha_composite(gtmp)
-    d = ImageDraw.Draw(im)
-    nf = pc.font(pc.RAJ_B, 42)
-    for side, cx in ((a, 250), (b, W - 250)):
+    nf = pc.font(pc.RAJ_B, 46)
+    for side, cx in ((a, 255), (b, W - 255)):
         nm = side.get("name") or side["abbr"]
         rec = side.get("record") or ""
-        rw = d.textlength(nm, font=nf)
-        d.text((cx - rw / 2, 806), nm, font=nf, fill=pc.TXT)
+        d.text((cx - d.textlength(nm, font=nf) / 2, 640), nm, font=nf, fill=pc.TXT)
         if rec:
-            rf = pc.font(pc.RAJ_M, 30)
-            d.text((cx - d.textlength(rec, font=rf) / 2, 852), rec, font=rf, fill=pc.MUT)
+            rf = pc.font(pc.RAJ_M, 32)
+            d.text((cx - d.textlength(rec, font=rf) / 2, 694), rec, font=rf, fill=pc.MUT)
     when = content.local_time(g["date"])
     day = ""
     try:
         day = datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00")).astimezone().strftime("%a, %b %-d")
     except Exception:
         pass
-    tf = pc.font(pc.RAJ_B, 34)
+    tf = pc.font(pc.RAJ_B, 36)
     label = when + (" · " + day if day else "")
-    d.text(((W - d.textlength(label, font=tf)) / 2, 916), label, font=tf, fill=pc.wave_color(.5) + (255,))
+    d.text(((W - d.textlength(label, font=tf)) / 2, 790), label, font=tf, fill=pc.wave_color(.5) + (255,))
     band = Image.new("RGBA", (W - 120, 96), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
     bd.rounded_rectangle([0, 0, band.width - 1, 95], radius=20, fill=(13, 20, 42, 205),
@@ -418,7 +425,7 @@ def cmd_preview(args):
     qf = pc.font(pc.RAJ_B, 44)
     q = f"WHO YA GOT?  {a['abbr']} OR {b['abbr']}?"
     bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 22), q, font=qf, fill=pc.TXT)
-    im.alpha_composite(band, (60, 990))
+    im.alpha_composite(band, (60, 900))
     po.brand(im)
     stamp = datetime.now().strftime("%H%M")
     out = OUT / f"{args.sport}-preview-{stamp}.jpg"
