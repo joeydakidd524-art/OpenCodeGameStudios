@@ -873,6 +873,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === STREAMS tab (legal watch listings) === */
   #oracleSheet{position:fixed;inset:0;z-index:850;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #oracleSheet.hidden{display:none}
+  #feedbackSheet{position:fixed;inset:0;z-index:1500;background:rgba(2,6,18,.66);display:flex;align-items:flex-end}
+  #feedbackSheet .pick-card{width:100%}
+  .fb-chips{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
+  .fb-chip{background:#0d1526;border:1px solid rgba(103,210,255,.25);color:#9fb4d8;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700}
+  .fb-chip.on{color:#06121f;background:#22d3ee;border-color:#22d3ee}
+  #fbText{width:100%;background:#0b1222;border:1px solid rgba(103,210,255,.25);border-radius:14px;color:#e8f6ff;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;min-height:96px}
+  #fbText:focus{outline:none;border-color:rgba(103,210,255,.55)}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
   .stream-game{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:16px;padding:13px 14px}
   .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
@@ -2147,6 +2154,7 @@ try{
     </details>
 
     <button id="profLogout" class="logout-btn" type="button" style="width:100%;margin-top:14px" data-i18n="logoutBtn">🚪 Log out</button>
+    <button id="profFeedback" class="pickbtn" type="button" style="width:100%;margin-top:10px">💬 Send feedback</button>
 
     <div class="pf-foot">AMGPICKZ · stats only, no server accounts<br>Your data stays on this device</div>
   </div>
@@ -2168,6 +2176,24 @@ try{
 </div>
 <div id="gameSheet" class="hidden" aria-label="Play">
   <div id="game-container"></div>
+</div>
+<div id="feedbackSheet" class="hidden" role="dialog" aria-modal="true" aria-label="Send feedback">
+  <div class="pick-card">
+    <div class="profile-sec-title" style="margin:0 0 6px">💬 Send feedback</div>
+    <div class="small" style="margin-bottom:10px;line-height:1.5">Found a bug, have an idea, or just want to say something? Write it below.</div>
+    <div class="fb-chips" id="fbChips">
+      <button type="button" class="fb-chip on" data-fb="Idea">💡 Idea</button>
+      <button type="button" class="fb-chip" data-fb="Bug">🐞 Bug</button>
+      <button type="button" class="fb-chip" data-fb="Other">💬 Other</button>
+    </div>
+    <textarea id="fbText" rows="4" maxlength="2000" placeholder="Your feedback…"></textarea>
+    <div id="fbMeta" class="small" style="opacity:.55;margin-top:6px;line-height:1.45"></div>
+    <div style="display:flex;gap:8px;margin-top:12px">
+      <button id="fbCopy" type="button" class="act" style="flex:1">📋 Copy feedback</button>
+      <button id="fbShare" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px;display:none">📤 Share</button>
+      <button id="fbClose" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 16px">Close</button>
+    </div>
+  </div>
 </div>
 <div id="oracleSheet" class="hidden">
   <div id="oracleCover" aria-hidden="true"></div>
@@ -12460,7 +12486,7 @@ function openTerms(sec){
 function anySheetOpen(){
   try{
     if (document.body.classList.contains("wire-open")) return true;
-    const ids = ["gamesSheet","oracleSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet","gameSheet"];
+    const ids = ["gamesSheet","oracleSheet","profileSheet","chatSheet","gamePreview","playerDetail","termsSheet","gameSheet","feedbackSheet"];
     for (const id of ids){ const el = document.getElementById(id); if (el && !el.classList.contains("hidden")) return true; }
   }catch(e){}
   return false;
@@ -13421,6 +13447,45 @@ try{ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("cl
   else if (tnav === "home") window.scrollTo({ top: 0, behavior: "smooth" });
   document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
 })); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
+/* ---------- Feedback ---------- */
+try{
+  const fbSheet = document.getElementById("feedbackSheet");
+  let fbKind = "Idea";
+  const fbTextEl = () => document.getElementById("fbText");
+  const fbValue = () => ((fbTextEl() && fbTextEl().value) || "").trim();
+  const fbPayload = () => "AMGPICKZ feedback [" + fbKind + "]\n" + fbValue() + "\n\n- AMGPICKZ b" + APP_BUILD;
+  const fbOpen = () => {
+    if (!fbSheet) return;
+    const meta = document.getElementById("fbMeta");
+    if (meta) meta.textContent = "Build b" + APP_BUILD + " is attached automatically when you copy.";
+    const share = document.getElementById("fbShare");
+    if (share) share.style.display = (navigator.share ? "" : "none");
+    fbSheet.classList.remove("hidden");
+    try{ fbTextEl().focus(); }catch(e){}
+  };
+  const fbCloseFn = () => { if (fbSheet) fbSheet.classList.add("hidden"); };
+  document.getElementById("profFeedback")?.addEventListener("click", fbOpen);
+  document.getElementById("fbClose")?.addEventListener("click", fbCloseFn);
+  if (fbSheet) fbSheet.addEventListener("click", (e) => { if (e.target === fbSheet) fbCloseFn(); });
+  document.getElementById("fbChips")?.addEventListener("click", (e) => {
+    const b = e.target.closest(".fb-chip"); if (!b) return;
+    fbKind = b.dataset.fb || "Idea";
+    document.querySelectorAll("#fbChips .fb-chip").forEach(x => x.classList.toggle("on", x === b));
+  });
+  document.getElementById("fbCopy")?.addEventListener("click", async () => {
+    if (!fbValue()){ showToast("Write something first 🙂"); return; }
+    const txt = fbPayload();
+    try{ await navigator.clipboard.writeText(txt); showToast("Feedback copied - paste it anywhere you talk to us"); }
+    catch(e){
+      try{ const ta = fbTextEl(); ta.focus(); ta.select(); document.execCommand("copy"); showToast("Feedback copied"); }
+      catch(e2){ showToast("Could not copy on this device"); }
+    }
+  });
+  document.getElementById("fbShare")?.addEventListener("click", async () => {
+    if (!fbValue()){ showToast("Write something first 🙂"); return; }
+    try{ await navigator.share({ title: "AMGPICKZ feedback", text: fbPayload() }); }catch(e){}
+  });
+}catch(_e){ try{ console.warn("AMGPICKZ feedback:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profileAvatarBtn")?.addEventListener("click", ()=> document.getElementById("avatarInput")?.click()); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("avatarInput")?.addEventListener("change", (e)=>{ const f = e.target.files && e.target.files[0]; handleAvatarFile(f); e.target.value = ""; }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("favPlayerSearch")?.addEventListener("input", (e)=> renderFavPlayers(e.target.value)); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
