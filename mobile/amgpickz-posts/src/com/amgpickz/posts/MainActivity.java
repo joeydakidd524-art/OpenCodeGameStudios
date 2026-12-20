@@ -107,7 +107,7 @@ public class MainActivity extends Activity {
         if (watcher != null || !canReadStorage()) return;
         watcher = new FileObserver(CARDS_DIR, FileObserver.CREATE | FileObserver.CLOSE_WRITE) {
             @Override public void onEvent(int event, String path) {
-                if (path != null && path.endsWith(".jpg")) NotifyReceiver.check(MainActivity.this);
+                if (path != null && (path.endsWith(".jpg") || path.endsWith(".mp4"))) NotifyReceiver.check(MainActivity.this);
             }
         };
         watcher.startWatching();
@@ -217,7 +217,8 @@ public class MainActivity extends Activity {
         }
         Uri uri = Uri.parse("content://" + CardsProvider.AUTHORITY + "/" + Uri.encode(f.getName()));
         Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("image/jpeg");
+        boolean vid = f.getName().toLowerCase().endsWith(".mp4");
+        i.setType(vid ? "video/mp4" : "image/jpeg");
         i.putExtra(Intent.EXTRA_STREAM, uri);
         // Facebook drops the picture when EXTRA_TEXT rides along with an image,
         // so share the image alone - the caption is already on the clipboard.
@@ -247,6 +248,10 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
+    private static String mimeOf(String name) {
+        return name != null && name.toLowerCase().endsWith(".mp4") ? "video/mp4" : "image/jpeg";
+    }
+
     private void saveToDownloads(File src, String name) {
         if (src == null || !src.isFile()) {
             toast("Image not found");
@@ -256,7 +261,7 @@ public class MainActivity extends Activity {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                v.put(MediaStore.Downloads.MIME_TYPE, "image/jpeg");
+                v.put(MediaStore.Downloads.MIME_TYPE, mimeOf(name));
                 Uri target = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (target == null) throw new IllegalStateException("no target");
                 try (InputStream in = new FileInputStream(src);
@@ -269,8 +274,10 @@ public class MainActivity extends Activity {
                 File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                 File dst = new File(dir, name);
                 for (int n = 1; dst.exists(); n++) {
-                    String base = name.endsWith(".jpg") ? name.substring(0, name.length() - 4) : name;
-                    dst = new File(dir, base + "-" + n + ".jpg");
+                    int dot = name.lastIndexOf('.');
+                    String base = dot > 0 ? name.substring(0, dot) : name;
+                    String ext = dot > 0 ? name.substring(dot) : "";
+                    dst = new File(dir, base + "-" + n + ext);
                 }
                 try (InputStream in = new FileInputStream(src);
                      OutputStream out = new FileOutputStream(dst)) {

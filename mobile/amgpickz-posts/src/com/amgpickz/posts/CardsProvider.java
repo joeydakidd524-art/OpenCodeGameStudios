@@ -48,7 +48,11 @@ public class CardsProvider extends ContentProvider {
         return c;
     }
 
-    @Override public String getType(Uri uri) { return "image/jpeg"; }
+    @Override public String getType(Uri uri) {
+        File f = fileFor(uri);
+        if (f != null && f.getName().toLowerCase().endsWith(".mp4")) return "video/mp4";
+        return "image/jpeg";
+    }
 
     @Override public Uri insert(Uri uri, ContentValues values) { return null; }
 
