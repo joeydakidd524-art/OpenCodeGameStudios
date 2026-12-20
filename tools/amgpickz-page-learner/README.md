@@ -74,6 +74,21 @@ No token yet? Export insights from Facebook and import them:
 python3 learner.py import-csv insights.csv
 ```
 
+## Content drafts (content.py)
+
+ESPN-powered post drafts so the page gives value even when nobody opens the app:
+
+```bash
+python3 content.py slate  --sport nba    # today's games + tip times
+python3 content.py recap  --sport nba    # finals from today
+python3 content.py wire   --sport nba    # ESPN headlines with links
+python3 content.py digest --sport nba    # wire + slate in one draft
+python3 content.py all                  # slate across every sport
+```
+
+Scores and facts are free to post; headlines are quoted briefly with a link
+back to ESPN - no article text or highlight video is copied.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated

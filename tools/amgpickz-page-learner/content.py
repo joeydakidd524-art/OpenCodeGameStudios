@@ -1,0 +1,244 @@
+#!/usr/bin/env python3
+"""AMGPICKZ Page Content - ESPN-powered Facebook post drafts.
+
+Pulls today's scoreboard and the ESPN news wire for a sport and formats
+ready-to-post drafts (slate, finals, headlines). Facts and scores are free
+to use; headlines are quoted short with a link back to ESPN - no article
+text or highlight video is copied.
+
+  content.py slate  --sport nba
+  content.py recap  --sport nba
+  content.py wire   --sport nba --limit 5
+  content.py digest --sport nba
+  content.py all
+  content.py selftest
+"""
+import argparse
+import json
+import sys
+import urllib.error
+import urllib.request
+from datetime import datetime, timezone
+
+API = "https://site.api.espn.com/apis/site/v2/sports"
+UA = "AMGPICKZ-page-tool/1.0"
+
+SPORTS = {
+    "nba": ("NBA", "🏀", "basketball/nba"),
+    "wnba": ("WNBA", "🏀", "basketball/wnba"),
+    "ncaab": ("NCAAB", "🏀", "basketball/mens-college-basketball"),
+    "nfl": ("NFL", "🏈", "football/nfl"),
+    "ncaaf": ("NCAAF", "🏈", "football/college-football"),
+    "mlb": ("MLB", "⚾", "baseball/mlb"),
+    "nhl": ("NHL", "🏒", "hockey/nhl"),
+    "ufc": ("UFC", "🥊", "mma/ufc"),
+}
+ORDER = ["nba", "nfl", "mlb", "nhl", "wnba", "ncaab", "ncaaf", "ufc"]
+
+
+# ------------------------------------------------------------------ http
+def fetch(url, timeout=25):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8"))
+
+
+def scoreboard(sport):
+    return fetch(f"{API}/{SPORTS[sport][2]}/scoreboard")
+
+
+def news(sport, limit=8):
+    d = fetch(f"{API}/{SPORTS[sport][2]}/news?limit={int(limit)}")
+    out = []
+    for a in d.get("articles") or []:
+        out.append({
+            "headline": a.get("headline") or "",
+            "published": a.get("published") or "",
+            "url": (((a.get("links") or {}).get("web") or {}).get("href") or "").replace("http:", "https:"),
+        })
+    return [a for a in out if a["headline"] and a["url"]]
+
+
+# ------------------------------------------------------------------ format
+def parse_dt(s):
+    try:
+        return datetime.fromisoformat(str(s).replace("Z", "+00:00"))
+    except Exception:
+        return None
+
+
+def local_time(s):
+    dt = parse_dt(s)
+    if not dt:
+        return ""
+    return dt.astimezone().strftime("%-I:%M %p")
+
+
+def day_label():
+    return datetime.now().astimezone().strftime("%A, %b %-d")
+
+
+def games_of(data):
+    out = []
+    for ev in data.get("events") or []:
+        comp = ((ev.get("competitions") or [{}])[0]) or {}
+        st = ((comp.get("status") or ev.get("status") or {}).get("type")) or {}
+        sides = []
+        for c in comp.get("competitors") or []:
+            team = c.get("team") or {}
+            sides.append({
+                "abbr": team.get("abbreviation") or team.get("shortDisplayName") or "",
+                "name": team.get("shortDisplayName") or team.get("displayName") or "",
+                "home": c.get("homeAway") == "home",
+                "score": c.get("score"),
+                "winner": bool(c.get("winner")),
+            })
+        if len(sides) < 2:
+            continue
+        out.append({"id": ev.get("id"), "date": ev.get("date"), "state": st.get("state") or "pre",
+                    "detail": st.get("shortDetail") or st.get("detail") or "", "sides": sides})
+    return out
+
+
+def hashtags(sport):
+    return f"#AMGPICKZ #{SPORTS[sport][0]}"
+
+
+def draft_slate(sport, data):
+    tag, emoji, _ = SPORTS[sport]
+    games = [g for g in games_of(data) if g["state"] in ("pre", "in")]
+    if not games:
+        return ""
+    lines = [f"{emoji} {tag} SLATE · {day_label()}", ""]
+    for g in games:
+        away = next((x for x in g["sides"] if not x["home"]), g["sides"][0])
+        home = next((x for x in g["sides"] if x["home"]), g["sides"][1])
+        when = "LIVE" if g["state"] == "in" else local_time(g["date"])
+        lines.append(f"{away['abbr']} @ {home['abbr']} · {when}")
+    lines += ["", "Boards, medians and player cards in the app.", hashtags(sport)]
+    return "\n".join(lines)
+
+
+def draft_recap(sport, data):
+    tag, emoji, _ = SPORTS[sport]
+    finals = [g for g in games_of(data) if g["state"] == "post"]
+    if not finals:
+        return ""
+    lines = [f"{emoji} {tag} FINALS · {day_label()}", ""]
+    for g in finals[:8]:
+        a, b = g["sides"][0], g["sides"][1]
+        lines.append(f"{a['abbr']} {a['score']} · {b['abbr']} {b['score']}")
+    lines += ["", "Every box score turned into vs-opponent medians in the app.", hashtags(sport)]
+    return "\n".join(lines)
+
+
+def draft_wire(sport, arts, limit=5):
+    tag, emoji, _ = SPORTS[sport]
+    if not arts:
+        return ""
+    lines = [f"📰 AROUND THE {tag} · via ESPN", ""]
+    for a in arts[:limit]:
+        lines.append(f"• {a['headline']}")
+        lines.append(f"  {a['url']}")
+    lines += ["", "Full stories on ESPN · boards in AMGPICKZ", hashtags(sport)]
+    return "\n".join(lines)
+
+
+def draft_digest(sport, data, arts):
+    parts = [draft_wire(sport, arts, 3), draft_slate(sport, data)]
+    return "\n\n---\n\n".join(p for p in parts if p)
+
+
+# ------------------------------------------------------------------ selftest
+def selftest():
+    board = {"events": [
+        {"id": "1", "date": "2026-12-21T00:30:00Z", "status": {"type": {"state": "pre", "shortDetail": "7:30 PM"}},
+         "competitions": [{"competitors": [
+             {"homeAway": "away", "team": {"abbreviation": "LAL"}, "score": "0"},
+             {"homeAway": "home", "team": {"abbreviation": "BOS"}, "score": "0"}]}]},
+        {"id": "2", "date": "2026-12-20T01:00:00Z", "status": {"type": {"state": "post", "shortDetail": "Final"}},
+         "competitions": [{"competitors": [
+             {"homeAway": "away", "team": {"abbreviation": "NYK"}, "score": "98"},
+             {"homeAway": "home", "team": {"abbreviation": "MIA"}, "score": "104"}]}]},
+    ]}
+    arts = [{"headline": "Trade buzz around the league", "url": "https://espn.com/x", "published": ""}]
+    slate = draft_slate("nba", board)
+    recap = draft_recap("nba", board)
+    wire = draft_wire("nba", arts)
+    checks = [
+        ("slate lists the upcoming game", "LAL @ BOS" in slate),
+        ("slate has the brand tag", "#AMGPICKZ #NBA" in slate),
+        ("recap lists the final", "NYK 98" in recap and "MIA 104" in recap),
+        ("wire quotes the headline with a link", "Trade buzz" in wire and "https://espn.com/x" in wire),
+        ("no draft when there is nothing", draft_slate("nba", {"events": []}) == ""),
+    ]
+    ok = True
+    for name, cond in checks:
+        print(("PASS " if cond else "FAIL ") + name)
+        ok = ok and cond
+    if not ok:
+        sys.exit(1)
+    print("selftest passed")
+
+
+# ------------------------------------------------------------------ cli
+def main():
+    ap = argparse.ArgumentParser(description="AMGPICKZ Page Content")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+
+    for name in ("slate", "recap", "wire", "digest"):
+        p = sub.add_parser(name)
+        p.add_argument("--sport", default="nba", choices=list(SPORTS))
+        p.add_argument("--limit", type=int, default=5, help="headlines for wire/digest")
+        p.add_argument("--json", action="store_true")
+
+    p = sub.add_parser("all", help="today's slate across every sport")
+    p.set_defaults(fn=cmd_all)
+
+    p = sub.add_parser("selftest")
+    p.set_defaults(fn=lambda a: selftest())
+
+    args = ap.parse_args()
+    if args.cmd == "selftest":
+        selftest()
+        return
+    if args.cmd == "all":
+        cmd_all(args)
+        return
+    sports = [args.sport]
+    for sport in sports:
+        try:
+            data = scoreboard(sport)
+        except Exception as e:
+            data = {"events": []}
+        try:
+            arts = news(sport, max(8, args.limit))
+        except Exception:
+            arts = []
+        drafts = {
+            "slate": lambda: draft_slate(sport, data),
+            "recap": lambda: draft_recap(sport, data),
+            "wire": lambda: draft_wire(sport, arts, args.limit),
+            "digest": lambda: draft_digest(sport, data, arts),
+        }
+        text = drafts[args.cmd]()
+        if not text:
+            text = f"(nothing to draft for {SPORTS[sport][0]} right now)"
+        print(text)
+
+
+def cmd_all(args):
+    chunks = []
+    for sport in ORDER:
+        try:
+            data = scoreboard(sport)
+        except Exception:
+            continue
+        text = draft_slate(sport, data)
+        if text:
+            chunks.append(text)
+    print("\n\n---\n\n".join(chunks) if chunks else "(no games today)")
+
+
+if __name__ == "__main__":
+    main()
