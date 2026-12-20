@@ -989,6 +989,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
 
+  .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
+  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wire-share-btn:active{transform:scale(.94)}
+  .wire-share-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
   .wire-hero>a{display:block;text-decoration:none;color:inherit}
   .wire-story{display:block}
   .wire-story-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:inherit;min-width:0}
@@ -4904,6 +4908,7 @@ function momentCardHTML(c, i){
     ${c.mp4 ? `<button type="button" class="pickbtn mcard-replay" data-clip="${esc(c.mp4)}" data-clip-title="${esc(c.headline || c.playerName || "Moment replay")}">▶ Replay</button>` : ""}
     ${sea ? `<div class="mcard-season" style="color:${sea.color}">${sea.icon} ${esc(sea.label)} edition</div>` : ""}
     ${editionRegistryHTML(c)}
+    <button type="button" class="pickbtn mcard-share" data-cardshare="${esc(c.id)}">↗ Share card</button>
   </div>`;
 }
 function renderCards(){
@@ -4988,6 +4993,8 @@ document.addEventListener("click", (e) => {
       return;
     }
   }
+  const cs = e.target.closest && e.target.closest("[data-cardshare]");
+  if (cs){ e.preventDefault(); const card = loadCards().find(x => x.id === cs.dataset.cardshare); if (card) shareCard(card); return; }
   const c = e.target.closest && e.target.closest("[data-clip]");
   if (c){ openClip(c.dataset.clip, c.dataset.clipTitle || ""); e.preventDefault(); return; }
   const p = e.target.closest && e.target.closest("[data-party-join]");
@@ -5287,6 +5294,34 @@ async function openGamePreview(g){
     <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" data-gp-url="${esc("https://www.espn.com/" + (SPORTS[cur] && SPORTS[cur].web ? SPORTS[cur].web : "nfl") + "/game/_/gameId/" + (g.id || ""))}">Open on ESPN</button></div>`;
   body.innerHTML = bannerHtml + oddsHtml + playersHtml + injHtml + emptyHtml + (hasData ? '<div class="small" style="margin-top:16px">Preview data from ESPN · tap any player card on the board for full career vs-opponent history.</div>' : "");
 }
+function shareToPlatform(net, title, url){
+  /* Share destinations are limited to Facebook, Instagram, Reddit, Discord and Telegram; X, generic More/share-sheet and copy are intentionally unavailable. */
+  if (["facebook", "instagram", "reddit", "discord", "telegram"].indexOf(net) < 0) return;
+  const text = title + " — via AMGPICKZ";
+  const U = encodeURIComponent(url || ""), T = encodeURIComponent(text), TT = encodeURIComponent(title);
+  /* One-touch: hand straight to that platform's native app (where the user is already logged in) - no chooser, no second web login. Falls through to the chooser/web intents below if the app is absent. */
+  const APP_PKGS = { facebook: "com.facebook.katana", instagram: "com.instagram.android", reddit: "com.reddit.frontpage", discord: "com.discord", telegram: "org.telegram.messenger" };
+  if (window.CongoNative && window.CongoNative.shareTextToApp){ try{ if (window.CongoNative.shareTextToApp(text + " " + (url || ""), title, APP_PKGS[net] || "")) return; }catch(e){} }
+  if (net === "facebook") return openInAppBrowser("https://www.facebook.com/sharer/sharer.php?u=" + U + "&quote=" + T);
+  if (net === "reddit") return openInAppBrowser("https://www.reddit.com/submit?url=" + U + "&title=" + TT);
+  if (net === "telegram") return openInAppBrowser("https://t.me/share/url?url=" + U + "&text=" + T);
+  if (net === "discord" || net === "instagram"){
+    try{ if (navigator.clipboard) navigator.clipboard.writeText(text + " " + (url || "")).catch(() => {}); }catch(e){}
+    /* Prefer the native share sheet: it hands the story to the logged-in Instagram/Discord app with no second login in AMGPICKZ's separate browser session. */
+    if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text + " " + (url || ""), title); return; }catch(e){} }
+    openInAppBrowser(net === "discord" ? "https://discord.com/app" : "https://www.instagram.com/accounts/login/");
+    return;
+  }
+}
+function shareButtonsHTML(a){
+  const tt = esc(a.headline || ""), uu = esc(a.url || "");
+  const btn = (net, label, bg) => `<button type="button" class="share-net" style="background:${bg}" data-share-net="${net}" data-share-title="${tt}" data-share-url="${uu}" aria-label="Share via ${label}">${label}</button>`;
+  return btn("facebook", "f Facebook", "#1877F2")
+    + btn("instagram", "◎ Instagram", "linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888)")
+    + btn("reddit", "r/ Reddit", "#FF4500")
+    + btn("discord", "🎮 Discord", "#5865F2")
+    + btn("telegram", "✈ Telegram", "#229ED9");
+}
 /* One-tap share for any text: the native share sheet (Facebook app included),
    then the browser share API, then copy. Returns true when something happened. */
 function shareAppText(text, title){
@@ -5296,6 +5331,63 @@ function shareAppText(text, title){
   return false;
 }
 /* Share a claimed/minted card to any app via the native share sheet. */
+function b64urlEncode(str){
+  try{ return btoa(unescape(encodeURIComponent(String(str)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }catch(e){ return ""; }
+}
+function b64urlDecode(str){
+  let s = String(str || "").replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return decodeURIComponent(escape(atob(s)));
+}
+function cardShareURL(c){
+  try{ return APP_ORIGIN + "?card=" + b64urlEncode(JSON.stringify(cmpCard(c))); }catch(e){ return APP_ORIGIN; }
+}
+function cardFromShareParam(raw){
+  try{
+    const cc = JSON.parse(b64urlDecode(raw));
+    if (!cc || typeof cc !== "object" || !cc.i) return null;
+    const R = String(cc.r || "common");
+    return { id: String(cc.i).slice(0, 80), ts: Number(cc.t) || Date.now(), sport: "", eventId: "", playerId: "",
+      playerName: String(cc.n || "Card").slice(0, 40), head: String(cc.h || ""), thumb: "", market: "",
+      marketLabel: String(cc.m || "").slice(0, 60), value: (cc.v == null ? null : cc.v), median: (cc.med == null ? null : cc.med),
+      game: cc.g || {}, witness: "shared card", kind: String(cc.k || "shared").slice(0, 16),
+      rar: R.slice(0, 12), edition: Number(cc.e) || 0, sty: String(cc.s || "").slice(0, 12),
+      headline: String(cc.hl || "") };
+  }catch(e){ return null; }
+}
+function shareCard(c){
+  if (!c) return;
+  const url = cardShareURL(c);
+  const fallback = () => {
+    if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(url, ""); return; }catch(e){} }
+    try{ navigator.clipboard.writeText(url).then(() => showToast("Card link copied"), () => showToast("Could not share this card")); }catch(e){ showToast("Could not share this card"); }
+  };
+  try{ if (navigator.share){ navigator.share({ url: url }).catch(fallback); return; } }catch(e){}
+  fallback();
+}
+function showSharedCardFromURL(){
+  try{
+    const raw = new URLSearchParams(location.search || "").get("card");
+    if (!raw) return false;
+    const card = cardFromShareParam(raw);
+    if (!card) return false;
+    const ov = document.getElementById("cardZoom"), body = document.getElementById("cardZoomBody");
+    if (!ov || !body) return false;
+    body.innerHTML = momentCardHTML(card);
+    ov.classList.remove("hidden");
+    return true;
+  }catch(e){ return false; }
+}
+document.getElementById("newsList")?.addEventListener("click", (e) => {
+  const netBtn = e.target.closest && e.target.closest("[data-share-net]");
+  if (netBtn){ shareToPlatform(netBtn.dataset.shareNet, netBtn.dataset.shareTitle || "", netBtn.dataset.shareUrl || ""); return; }
+  const tog = e.target.closest && e.target.closest("[data-share-toggle]");
+  if (tog){
+    const wrap = tog.closest(".wire-hero, .wire-story");
+    const row2 = wrap && wrap.querySelector("[data-share-row]");
+    if (row2) row2.classList.toggle("hidden");
+  }
+});
 function renderNews(){
   buildWireLookup();
   const cfg = SPORTS[cur];
@@ -5320,8 +5412,8 @@ function renderNews(){
   };
   const hero = arts[0];
   list.innerHTML =
-    `<div class="wire-hero"><a href="${esc(hero.url)}"${tgt}>${wireImgFor(hero, "wire-hero-img")}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a></div>` +
-    arts.slice(1, 12).map(a => `<div class="wire-story"><a class="wire-story-link" href="${esc(a.url)}"${tgt}>${wireImgFor(a, "wire-thumb")}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a></div>`).join("");
+    `<div class="wire-hero"><a href="${esc(hero.url)}"${tgt}>${wireImgFor(hero, "wire-hero-img")}<div class="wire-hero-body"><div class="wire-hero-title">${esc(hero.headline)}${tagFor(hero)}</div><div class="wire-hero-meta">${esc(timeAgo(hero.published))} · ESPN</div></div></a><button type="button" class="wire-share-btn" data-share-toggle style="margin:0 12px 12px">↗ Share</button><div class="wire-share-row hidden" data-share-row>${shareButtonsHTML(hero)}</div></div>` +
+    arts.slice(1, 12).map(a => `<div class="wire-story"><a class="wire-story-link" href="${esc(a.url)}"${tgt}>${wireImgFor(a, "wire-thumb")}<div class="wire-story-body"><div class="wire-story-title">${esc(a.headline)}${tagFor(a)}</div><div class="wire-story-meta">${esc(timeAgo(a.published))} · ESPN</div></div></a><button type="button" class="wire-share-btn" data-share-toggle style="margin-top:8px">↗ Share</button><div class="wire-share-row hidden" data-share-row style="padding:8px 0 2px">${shareButtonsHTML(a)}</div></div>`).join("");
 }
 let nextBySport = {};
 const nextTs = {};
@@ -7434,6 +7526,7 @@ function renderOracleCanon(){
           <div class="canon-seal"><b style="color:#d4af37;font-family:inherit">SEAL</b> ${esc(seal.slice(0,24))}${seal.length>24?"…":""} · verified record</div>
         </div>
         <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <button type="button" class="canon-btn" data-cardshare="${esc(card.id)}">↗ Share record</button>
           <button type="button" class="pickbtn" data-canon-remove="${esc(card.id)}" style="padding:0 12px">Remove</button>
         </div>
       </div>`;
@@ -13996,6 +14089,7 @@ try{ (function(){
 })(); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ startInbox(); }catch(_e){ try{ console.warn("AMGPICKZ inbox:", _e && _e.message); }catch(_e2){} }
+try{ showSharedCardFromURL(); }catch(_e){}
 /* Service worker intentionally not registered: without it (and the manifest)
    the web app is not installable from the browser. Existing registrations
    from older visits are removed so the app stops acting like a PWA. */
