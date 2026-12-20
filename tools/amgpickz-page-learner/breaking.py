@@ -347,6 +347,48 @@ def save_state(st):
     STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
 
 
+GALLERY = EXPORT / "index.html"
+
+
+def update_gallery():
+    """Rewrite the cards-folder gallery page (pin it to the home screen)."""
+    import html as _html
+    try:
+        files = sorted(EXPORT.glob("*.jpg"), key=lambda p: p.stat().st_mtime, reverse=True)[:80]
+        rows = []
+        for f in files:
+            cap = f.with_suffix(".txt")
+            text = cap.read_text(encoding="utf-8").strip() if cap.exists() else ""
+            first = (text.splitlines()[0] if text else f.stem)[:120]
+            when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
+            rows.append(
+                '<article><img src="' + f.name + '" loading="lazy" alt="">'
+                '<div class="meta"><b>' + _html.escape(first) + '</b><span>' + when + '</span></div>'
+                '<details><summary>Caption</summary><pre>' + _html.escape(text) + '</pre></details></article>')
+        doc = ('<!doctype html><html><head><meta charset="utf-8">'
+               '<meta name="viewport" content="width=device-width,initial-scale=1">'
+               '<meta name="theme-color" content="#04050d"><title>AMGPICKZ posts</title><style>'
+               ':root{color-scheme:dark}body{margin:0;background:#04050d;color:#eaf6ff;'
+               'font:15px/1.45 system-ui,sans-serif;padding:14px 12px 60px}'
+               'header{display:flex;align-items:center;gap:10px;margin:4px 2px 16px}'
+               'header b{font-size:19px;letter-spacing:.04em;background:linear-gradient(90deg,#67e8f9,#818cf8,#e879f9,#f472b6);'
+               '-webkit-background-clip:text;background-clip:text;color:transparent}'
+               'header span{color:#8ea6c8;font-size:12px}'
+               'article{margin:0 0 18px;border:1px solid rgba(103,210,255,.16);border-radius:16px;overflow:hidden;'
+               'background:linear-gradient(160deg,rgba(21,30,60,.55),rgba(7,10,24,.7))}'
+               'img{display:block;width:100%;height:auto}'
+               '.meta{padding:9px 12px 4px;display:flex;flex-direction:column;gap:2px}'
+               '.meta b{font-size:13px}.meta span{color:#8ea6c8;font-size:11px}'
+               'details{padding:0 12px 10px}summary{color:#a5f3fc;font-size:12px;cursor:pointer}'
+               'pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:#cfe3ff;margin:8px 0 0}'
+               '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
+               + "".join(rows) + '</body></html>')
+        EXPORT.mkdir(parents=True, exist_ok=True)
+        GALLERY.write_text(doc, encoding="utf-8")
+    except Exception:
+        pass
+
+
 def pick(args):
     sports = list(content.SPORTS) if args.sport == "all" else [args.sport]
     items = fresh(sports, args.hours, getattr(args, "source", "all"))
@@ -387,6 +429,7 @@ def cmd_make(args):
     (out.with_suffix(".txt")).write_text(cap, encoding="utf-8")
     st.setdefault("seen", []).append(story["url"])
     save_state(st)
+    update_gallery()
     print(cap)
     print(f"\nPoster: {out}\nPhoto: {credit or 'sport art'}")
 
@@ -408,6 +451,7 @@ def cmd_watch(args):
         made += 1
         print(f"made {out.name} · {story['headline'][:70]}")
     save_state(st)
+    update_gallery()
     print(f"{made} new post(s)")
 
 
