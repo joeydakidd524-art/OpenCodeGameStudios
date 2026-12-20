@@ -1784,6 +1784,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chatfoot input[type=text]:focus{border-color:rgba(34,211,238,.55);box-shadow:none}
   .chat-cam{height:38px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb2cc;font-size:15px;padding:0 9px}
   #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-weight:700;font-size:13px;box-shadow:none}
+  #chatAnonBtn.on{background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.65);color:#e9d5ff;box-shadow:0 0 10px rgba(167,139,250,.45)}
   /* === Chat v3: extra-slender pass === */
   #chatMsgs{font-size:13px}
   #chatMsgs .msg{gap:6px;margin:0 0 5px}
@@ -2396,7 +2397,7 @@ try{
     <div id="thunderHint" class="hidden"></div>
     <div id="outHint" class="hidden"></div>
     <div id="freezeHint" class="hidden"></div>
-        <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><button id="chatVoiceBtn" type="button" class="chat-cam" aria-label="Record a voice note">🎤</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
+        <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><button id="chatVoiceBtn" type="button" class="chat-cam" aria-label="Record a voice note">🎤</button><button id="chatAnonBtn" type="button" class="chat-cam" aria-label="Chat anonymously" aria-pressed="false" title="Chat anonymously">🎭</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
         <div id="chatVoiceBar" class="chat-voice-bar hidden"><span class="voice-dot"></span><span id="chatVoiceTime">0:00</span><span class="small" style="flex:1;opacity:.7">Recording voice note…</span><button id="chatVoiceCancel" type="button" class="pickbtn" style="padding:0 12px">✕</button><button id="chatVoiceStop" type="button" class="act" style="padding:0 14px">Send</button></div>
   </div>
 </div>
@@ -11320,10 +11321,10 @@ function renderMsgs(){
   }catch(e){}
   box.innerHTML = msgs.length ? msgs.map(m=>{
 
-    const mine = did && m.device ? m.device === did : (myName && m.name === myName);
+    const mine = did && m.device ? (m.device === did || (m.name === "Anonymous" && m.device === anonDeviceId())) : (myName && m.name === myName);
     let avatarData = "";
     try{ avatarData = mine ? (localStorage.getItem("pb_avatar") || "") : ""; }catch(e){}
-    const initial = esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
+    const initial = m.name === "Anonymous" ? "🎭" : esc((m.name || "F").trim().charAt(0).toUpperCase() || "F");
     const flair = premiumForMsg(m, mine);
     const frozenUntil = (m.frozenUntil && m.frozenUntil > Date.now()) ? m.frozenUntil : 0;
     if (frozenUntil) ensureFreezeTicker();
@@ -11436,6 +11437,33 @@ function useVenomClear(){
   renderPremiumTray();
   renderMsgs();
 }
+/* ---------- Anonymous chat ----------
+   When on, messages go out as "Anonymous" with an anonymous device id (a hash
+   of the real one): other users cannot see who you are, but blocking/reporting
+   still works on that stable anonymous id. No badges, bio, premium flair or
+   showcase are attached - those would give you away. */
+let _chatAnon = false;
+try{ _chatAnon = localStorage.getItem("pb_chat_anon") === "1"; }catch(e){}
+function anonDeviceId(){
+  const d = String(deviceId() || "");
+  let h = 5381;
+  for (let i = 0; i < d.length; i++) h = ((h << 5) + h + d.charCodeAt(i)) >>> 0;
+  return "anon" + h.toString(36);
+}
+function setChatAnon(on){
+  _chatAnon = !!on;
+  try{ localStorage.setItem("pb_chat_anon", _chatAnon ? "1" : "0"); }catch(e){}
+  const b = document.getElementById("chatAnonBtn");
+  if (b){ b.classList.toggle("on", _chatAnon); b.setAttribute("aria-pressed", _chatAnon ? "true" : "false"); }
+  const inp = document.getElementById("chatInput");
+  if (inp) inp.placeholder = _chatAnon ? "Message anonymously…" : t("chatPh");
+  const nm = document.getElementById("chatNameText");
+  if (nm){
+    let real = "Fan";
+    try{ real = (localStorage.getItem("pb_name") || "").trim() || real; }catch(e){}
+    nm.textContent = _chatAnon ? "🎭 Anonymous" : real;
+  }
+}
 function sendChat(){
   const inp = document.getElementById("chatInput");
   const text = inp.value.trim();
@@ -11446,11 +11474,13 @@ function sendChat(){
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
   const msgTs = Date.now();
-  let _myBio = "";
-  try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){}
-  let _myShowcase = [];
-  try{ _myShowcase = myShowcasePub(); }catch(e){ _myShowcase = []; }
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: primaryPremiumId(), bio: _myBio || undefined, badges: myPublicBadges(), psaEd: myPsaEditionPub() || undefined, showcase: _myShowcase.length ? _myShowcase : undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
+  const _anon = _chatAnon;
+  let _myBio = "", _myShowcase = [];
+  if (!_anon){
+    try{ _myBio = (localStorage.getItem("pb_bio_v1") || "").slice(0, 100); }catch(e){}
+    try{ _myShowcase = myShowcasePub(); }catch(e){ _myShowcase = []; }
+  }
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: _anon ? "Anonymous" : name, device: _anon ? anonDeviceId() : deviceId(), text: text.slice(0, 500), ts: msgTs, likes: [], premium: _anon ? undefined : primaryPremiumId(), bio: _myBio || undefined, badges: _anon ? undefined : myPublicBadges(), psaEd: _anon ? undefined : (myPsaEditionPub() || undefined), showcase: _myShowcase.length ? _myShowcase : undefined, replyTo: chatReplyTo ? { id: chatReplyTo.id, name: chatReplyTo.name, text: chatReplyTo.text } : undefined };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
@@ -11649,7 +11679,7 @@ function pushChatImageMsg(att, w, h){
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: "", ts: Date.now(), likes: [], premium: primaryPremiumId(), badges: myPublicBadges(), image: { url, w: Math.max(1, Math.round(w || 0)), h: Math.max(1, Math.round(h || 0)), ts: Date.now() } };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: _chatAnon ? "Anonymous" : name, device: _chatAnon ? anonDeviceId() : deviceId(), text: "", ts: Date.now(), likes: [], premium: _chatAnon ? undefined : primaryPremiumId(), badges: _chatAnon ? undefined : myPublicBadges(), image: { url, w: Math.max(1, Math.round(w || 0)), h: Math.max(1, Math.round(h || 0)), ts: Date.now() } };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
@@ -11853,7 +11883,7 @@ function pushChatAudioMsg(att, dur){
   try{ name = (localStorage.getItem("pb_name") || "").trim() || name; }catch(e){}
   const all = loadComments();
   const thread = all[chatKeyNow] || (all[chatKeyNow] = []);
-  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name, device: deviceId(), text: "", ts: Date.now(), likes: [], premium: primaryPremiumId(), badges: myPublicBadges(), audio: { url, dur: Math.max(1, Math.round(dur || 0)), ts: Date.now() } };
+  const msg = { id: Date.now().toString(36) + Math.random().toString(36).slice(2, 7), name: _chatAnon ? "Anonymous" : name, device: _chatAnon ? anonDeviceId() : deviceId(), text: "", ts: Date.now(), likes: [], premium: _chatAnon ? undefined : primaryPremiumId(), badges: _chatAnon ? undefined : myPublicBadges(), audio: { url, dur: Math.max(1, Math.round(dur || 0)), ts: Date.now() } };
   thread.push(msg);
   if (thread.length > CHAT_CAP) thread.splice(0, thread.length - CHAT_CAP);
   saveComments(all);
@@ -13391,6 +13421,8 @@ try{ $("q").addEventListener("blur", ()=>{ setTimeout(hideSearchSuggest, 180); }
 try{ $("q").addEventListener("keydown", (e)=>{ if (e.key === "Escape") hideSearchSuggest(); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ $("reload").addEventListener("click", ()=> loadSport(true)); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("chatSend").addEventListener("click", sendChat); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("chatAnonBtn")?.addEventListener("click", () => setChatAnon(!_chatAnon)); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
+try{ setChatAnon(_chatAnon); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("chatInput")?.addEventListener("pointerdown", (e) => { e.currentTarget.focus(); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("chatInput").addEventListener("keydown", e=>{ if (e.key === "Enter") sendChat(); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("chatClose").addEventListener("click", closeChat); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
