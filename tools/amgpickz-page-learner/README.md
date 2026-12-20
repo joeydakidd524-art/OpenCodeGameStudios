@@ -132,8 +132,9 @@ python3 postcard.py make --sport nfl --index 2 --art drafts/cards/art-nfl.jpg
 ```
 
 The card carries the kicker, the headline, a sourced ESPN meta line, an
-optional context card (real ESPN text only), sport line-art, a big final
-score when the headline is a result, and the brand block. `--art` uses any
+optional read card (our own take on the story, never the wire's text), sport
+line-art, a big final score when the headline is a result, and the brand
+block. `--art` uses any
 image as the background (e.g. one made with `tools/gen_image.py` when the
 harness image tool has no credential). Output lands in `drafts/cards/` and
 mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
@@ -183,20 +184,33 @@ hours, skipping video clips, and picks a real image: the story's own photo,
 otherwise the ESPN headshot of the player named in the headline, otherwise
 the sport art. The poster shows the headline (or your `--hook`), a ribbon
 that says BREAKING only for the last 90 minutes (THE WIRE after that), and an
-opinion-driving question; the caption adds the source and link. Google
+opinion-driving question; the caption carries the trimmed headline, our own
+read and the question, plus the source and link - the wire's article text is
+never copied. Google
 Images is deliberately not used: it blocks automation and its results are
 not free to reuse.
 
 Every card also lands in `/sdcard/Download/amgpickz-drafts/cards/` next to
 its `.txt` caption, and `index.html` there is a gallery of the newest cards:
 each one shows the image, its headline and description, and has **Save
-image** (tap the image too), **Share** and **Copy caption** buttons - so a
-post can go out from the phone in one pass without hunting for the file.
-Share puts the caption on the clipboard before opening the share sheet,
-because Facebook drops the text from an image share: after the image is
-attached, long-press the Facebook text box and paste.
+image** (tap the image too), **Share image**, **Share text** and **Copy
+caption** buttons - so a post can go out from the phone in one pass without
+hunting for the file. Facebook drops the text from an image share, so Share
+image puts the caption on the clipboard first: after the image is attached,
+long-press the Facebook text box and paste. Share text sends only the
+caption, and tapping the post text selects it for the system Copy menu.
 Pin the gallery to the home screen and refresh it by running any `make` /
 `watch` command again.
+
+## Our own spin (spin.py)
+
+Captions are written, not copied. `spin.py` reads a story only to classify it
+(trade, injury, signing, coaching, draft, playoffs, record, legal, offseason,
+result) and then picks a take from its own phrase banks, plus an optional
+watch line. The wire headline stays as the factual hook with its packaging
+("Sources:", "Report:") trimmed - nothing the wire wrote ends up in the post.
+`breaking.py` and `postcard.py` both use it for the caption and the read card
+on the image.
 
 ## Auto poster (autopost.py)
 

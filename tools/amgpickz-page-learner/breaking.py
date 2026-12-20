@@ -27,6 +27,7 @@ from PIL import Image, ImageDraw, ImageFilter
 import content
 import poster as po
 import postcard as pc
+import spin
 
 W, H = po.W, po.H
 PHOTOS = Path(__file__).resolve().parent / "assets" / "photos"
@@ -320,13 +321,10 @@ def compose(story, photo, out):
 
 def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
-    hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
-    q = story.get("question") or question_for(hl)
+    sp = spin.story(story)
+    q = story.get("question") or question_for(sp["title"])
     src = story.get("source") or "ESPN"
-    lines = [f"{emoji} {hl}", ""]
-    desc = (story.get("description") or "").strip()
-    if desc:
-        lines += [desc, ""]
+    lines = [f"{emoji} {sp['title']}", "", sp["blurb"], ""]
     lines += [q, "Drop your take 👇", ""]
     if story.get("url"):
         lines += [f"Full story ({src}): {story['url']}"]
@@ -355,22 +353,37 @@ const toast = (msg) => {
   t.textContent = msg;
   t.classList.add('show');
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+  toast._t = setTimeout(() => t.classList.remove('show'), 3200);
 };
 const copyText = async (text) => {
+  if (!text) return false;
   try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
   const ta = document.createElement('textarea');
   ta.value = text;
   ta.style.position = 'fixed';
+  ta.style.top = '0';
   ta.style.opacity = '0';
   document.body.appendChild(ta);
+  ta.focus();
   ta.select();
+  ta.setSelectionRange(0, text.length);
   let ok = false;
   try { ok = document.execCommand('copy'); } catch (e) {}
   ta.remove();
   return ok;
 };
 document.addEventListener('click', async (ev) => {
+  // tapping the post text selects it, so the system Copy menu works even
+  // where the clipboard API is blocked (local files, in-app viewers)
+  const pre = ev.target.closest('pre.cap');
+  if (pre && !ev.target.closest('button')) {
+    const range = document.createRange();
+    range.selectNodeContents(pre);
+    const sel = window.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    return;
+  }
   const btn = ev.target.closest('button.btn');
   if (!btn) return;
   const card = btn.closest('article');
@@ -378,7 +391,16 @@ document.addEventListener('click', async (ev) => {
   const cap = card.querySelector('pre.cap');
   const text = cap ? cap.textContent : '';
   if (btn.classList.contains('copy')) {
-    toast(await copyText(text) ? 'Caption copied - paste it in Facebook' : 'Could not copy the caption');
+    toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
+                               : 'Could not copy - open the post text and select it');
+    return;
+  }
+  if (btn.classList.contains('share-text')) {
+    if (navigator.share) {
+      try { await navigator.share({ text }); return; } catch (e) {}
+    }
+    toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
+                               : 'Could not copy - open the post text and select it');
     return;
   }
   if (btn.classList.contains('share')) {
@@ -450,12 +472,13 @@ def update_gallery():
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
             row += ('<div class="actions"><a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>'
-                    '<button class="btn share" type="button">↗ Share</button>')
+                    '<button class="btn share" type="button">↗ Share image</button>')
             if text:
-                row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
+                row += ('<button class="btn share-text" type="button">📝 Share text</button>'
+                        '<button class="btn copy" type="button">⧉ Copy caption</button>')
             row += '</div>'
             if text:
-                row += ('<details><summary>Full post text</summary><pre class="cap">'
+                row += ('<details><summary>Post text (tap to select)</summary><pre class="cap">'
                         + _html.escape(text) + '</pre></details>')
             rows.append(row + '</article>')
         doc = ('<!doctype html><html><head><meta charset="utf-8">'
@@ -486,7 +509,7 @@ def update_gallery():
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
                '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
-               '<p class="hint">Share copies the caption first - after the image attaches in Facebook, long-press the text box and paste.</p>'
+               '<p class="hint">Facebook drops the caption when you share an image. Share image copies it first: after the image attaches, long-press the Facebook text box and paste. Share text sends only the caption.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
         GALLERY.write_text(doc, encoding="utf-8")

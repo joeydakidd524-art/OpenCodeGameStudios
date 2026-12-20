@@ -7,8 +7,8 @@
   postcard.py list
 
 The card is 1080x1350 (4:5, the best feed size) in the obsidian / 2029-wave
-identity: kicker, big headline, a sourced quote card (real ESPN text, never
-invented), brand block and URL. The caption is a paragraph-form hook plus a
+identity: kicker, big headline, our own read of the story (never the wire's
+text), brand block and URL. The caption is a paragraph-form hook plus a
 question and the link. Output goes to drafts/cards/ and is mirrored to
 /sdcard/Download/amgpickz-drafts/cards/.
 """
@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 import content  # noqa: E402
+import spin  # noqa: E402
 
 CARDS = HERE / "drafts" / "cards"
 EXPORT = Path("/sdcard/Download/amgpickz-drafts/cards")
@@ -168,6 +169,7 @@ def spaced_w(draw, text, fnt, tracking=0):
 def draw_card(sport, art, out_path, hero=None):
     tag = content.SPORTS[sport][0]
     emoji = content.SPORTS[sport][1]
+    sp = spin.story(art)
     im = obsidian(W, H)
     if hero:
         hero = hero.convert("RGB")
@@ -208,7 +210,7 @@ def draw_card(sport, art, out_path, hero=None):
 
     # headline
     y = 200
-    hf, lines, lh = fit_text(d, art["headline"], RAJ_B, W - 120, 400, 92, 58, max_lines=5)
+    hf, lines, lh = fit_text(d, sp["title"], RAJ_B, W - 120, 400, 92, 58, max_lines=5)
     for ln in lines:
         d.text((60, y), ln, font=hf, fill=TXT)
         y += lh
@@ -223,8 +225,8 @@ def draw_card(sport, art, out_path, hero=None):
     d.text((60, y), ("ESPN WIRE" + (" · " + dt if dt else "")), font=font(RAJ_B, 28), fill=wave_color(.5) + (255,))
     y += 52
 
-    # context card - real ESPN text only
-    desc = (art.get("description") or "").strip()
+    # context card - our own read, never the wire's text
+    desc = sp["blurb"]
     if desc:
         pf = font(RAJ_M, 36)
         plines = wrap(d, desc, pf, W - 200)[:5]
@@ -235,7 +237,7 @@ def draw_card(sport, art, out_path, hero=None):
                              outline=wave_color(.55) + (110,), width=2)
         cd.rectangle([0, 26, 5, ph - 26], fill=wave_color(.4) + (255,))
         ef = font(ORB, 18, 600)
-        spaced(cd, (30, 20), "VIA ESPN", ef, MUT, 3)
+        spaced(cd, (30, 20), "AMGPICKZ READ", ef, MUT, 3)
         yy = 56
         for ln in plines:
             cd.text((30, yy), ln, font=pf, fill=(207, 227, 255))
@@ -367,27 +369,12 @@ def question_for(text):
     return "What's your take?"
 
 
-REACTION = [
-    (r"\bwin\b|\bbeat\b|\bedge\b|\bclinch", "Statement win."),
-    (r"trade", "Roster shake-up."),
-    (r"injur", "Injury news always moves the board."),
-    (r"record|career|history", "History made."),
-    (r"sign", "New home, new chapter."),
-]
-
-
 def caption_for(sport, art):
-    """Paragraph-form caption built only from the story's own facts."""
+    """Paragraph-form caption in our own words: title, our read, the question."""
     tag = content.SPORTS[sport][0]
-    hl = art["headline"].rstrip(" .")
-    desc = (art.get("description") or "").strip()
-    low = (hl + " " + desc).lower()
-    react = next((r for pat, r in REACTION if re.search(pat, low)), "")
-    q = question_for(low)
-    para = hl + "." + (" " + react if react else "")
-    lines = [f"🚨 {para}", ""]
-    if desc:
-        lines += [desc, ""]
+    sp = spin.story(art)
+    q = question_for(sp["title"] + " " + sp["blurb"])
+    lines = [f"🚨 {sp['title']}", "", sp["blurb"], ""]
     lines += [q, "", f"Full story: {art['url']}", f"#AMGPICKZ #{tag}"]
     return "\n".join(lines)
 
