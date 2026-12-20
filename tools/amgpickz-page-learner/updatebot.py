@@ -30,6 +30,8 @@ import urllib.request
 from datetime import date, datetime
 from pathlib import Path
 
+import ephemeral
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 STATE = HERE / "data" / "update_state.json"
@@ -144,6 +146,7 @@ def append_drafts(posts):
 
 
 def cmd_draft(args):
+    ephemeral.expire()          # files the bots made and you never used
     st = load_state()
     commits = new_commits(st, args.since)
     lines = [line for line in (postable(c[2]) for c in commits) if line]
@@ -163,7 +166,9 @@ def cmd_draft(args):
         return 0
     st["pending"] = st.get("pending", []) + [{"id": "up" + str(int(datetime.now().timestamp())), "text": p, "ts": datetime.now().isoformat(timespec="seconds")} for p in posts]
     save_state(st)
-    print("Saved to " + str(append_drafts(posts)) + " and queued " + str(len(posts)) + " post(s) for publishing.")
+    path = append_drafts(posts)
+    ephemeral.track(path)
+    print("Saved to " + str(path) + " and queued " + str(len(posts)) + " post(s) for publishing.")
     return 0
 
 

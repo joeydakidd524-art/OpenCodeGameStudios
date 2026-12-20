@@ -25,6 +25,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 import content
+import ephemeral
 import poster as po
 import postcard as pc
 import spin
@@ -536,6 +537,7 @@ def cmd_list(args):
 
 
 def cmd_make(args):
+    ephemeral.expire()          # files the bots made and you never used
     st = load_state()
     items = pick(args)          # same order as `list`, so --index matches
     if args.index < 0:          # automation default: newest story not posted yet
@@ -554,7 +556,9 @@ def cmd_make(args):
     out = OUT / f"{story['sport']}-news-{stamp}.jpg"
     compose(story, photo, out)
     cap = caption_for(story)
-    write_caption(out, cap)
+    cap_path = write_caption(out, cap)
+    ephemeral.track(out, EXPORT / out.name)
+    ephemeral.track(cap_path, EXPORT / cap_path.name)
     st.setdefault("seen", []).append(story["url"])
     save_state(st)
     update_gallery()
@@ -563,6 +567,7 @@ def cmd_make(args):
 
 
 def cmd_watch(args):
+    ephemeral.expire()          # files the bots made and you never used
     st = load_state()
     seen = set(st.get("seen") or [])
     made = 0
@@ -574,7 +579,9 @@ def cmd_watch(args):
         stamp = datetime.now().strftime("%H%M%S")
         out = OUT / f"{story['sport']}-news-{stamp}.jpg"
         compose(story, photo, out)
-        write_caption(out, caption_for(story))
+        cap_path = write_caption(out, caption_for(story))
+        ephemeral.track(out, EXPORT / out.name)
+        ephemeral.track(cap_path, EXPORT / cap_path.name)
         st.setdefault("seen", []).append(story["url"])
         made += 1
         print(f"made {out.name} · {story['headline'][:70]}")

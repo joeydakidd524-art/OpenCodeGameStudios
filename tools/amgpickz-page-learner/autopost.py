@@ -28,9 +28,11 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 import postbot  # noqa: E402  (same folder)
 import updatebot  # noqa: E402
+import ephemeral  # noqa: E402
 
 STATE = HERE / "data" / "autopost_state.json"
 LOG = HERE / "drafts" / "autopost.log"
+DRAFTS = HERE / "drafts"
 SPORTS = ["nba", "nfl", "mlb", "nhl", "wnba", "ncaab", "ncaaf", "ufc"]
 
 
@@ -95,6 +97,7 @@ def next_item(st):
 
 
 def post_one(dry_run=False, max_per_day=0):
+    ephemeral.expire()          # files the bots made and you never used
     st = load_state()
     today = date.today().isoformat()
     if st["day"] != today:
@@ -179,6 +182,7 @@ def cmd_plan(args):
         f.write(("\n\n---\n\n" if mode == "a" else "") + "\n\n---\n\n".join(blocks) + "\n")
     st["planned"] = (st.get("planned", []) + [k for k, _, _ in items])[-800:]
     save_state(st)
+    ephemeral.track(path)
     print("planned " + str(len(items)) + " posts -> " + str(path))
     return 0
 

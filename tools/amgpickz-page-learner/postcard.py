@@ -25,6 +25,7 @@ from PIL import Image, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 HERE = Path(__file__).resolve().parent
 import content  # noqa: E402
+import ephemeral  # noqa: E402
 import spin  # noqa: E402
 
 CARDS = HERE / "drafts" / "cards"
@@ -395,6 +396,7 @@ def save_state(st):
 
 # ------------------------------------------------------------------ cli
 def cmd_make(args):
+    ephemeral.expire()          # files the bots made and you never used
     sport = args.sport
     arts = content.news(sport, 12)
     if not arts:
@@ -428,6 +430,8 @@ def cmd_make(args):
             (EXPORT / p.name).write_bytes(p.read_bytes())
     except Exception:
         pass
+    ephemeral.track(out, EXPORT / out.name)
+    ephemeral.track(cap_path, EXPORT / cap_path.name)
     print(cap)
     print(f"\nCard: {out}")
     print(f"Caption: {cap_path}")

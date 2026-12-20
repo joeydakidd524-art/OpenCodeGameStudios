@@ -35,6 +35,7 @@ def export(path):
         return ""
 
 import content  # noqa: E402  (same folder)
+import ephemeral  # noqa: E402
 
 ORDER = ["nba", "nfl", "mlb", "nhl", "wnba", "ncaab", "ncaaf", "ufc"]
 APP_URL = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/"
@@ -168,6 +169,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="for tick: show the next post without saving it")
     args = ap.parse_args()
 
+    ephemeral.expire()          # files the bots made and you never used
     DRAFTS.mkdir(parents=True, exist_ok=True)
     day = args.date or datetime.now().astimezone().strftime("%Y-%m-%d")
 
@@ -203,7 +205,9 @@ def main():
                 st.setdefault("done", []).append(it[0])
         save_state(st)
         print(f"queued {len(picked)} posts -> {path}")
-        if export(path):
+        mirror = export(path)
+        ephemeral.track(path, EXPORT / path.name if mirror else None)
+        if mirror:
             print(f"mirrored -> {EXPORT / path.name}")
         return
 
@@ -224,7 +228,8 @@ def main():
             save_state(st)
         print(text)
         if not args.dry_run:
-            export(path)
+            mirror = export(path)
+            ephemeral.track(path, EXPORT / path.name if mirror else None)
             print(f"\nSaved: {path}  ({len(items) - 1} items still queued)")
         return
 
@@ -240,7 +245,9 @@ def main():
     digest_path.write_text(body, encoding="utf-8")
     print(body)
     print(f"\nSaved: {digest_path}")
-    if export(digest_path):
+    mirror = export(digest_path)
+    ephemeral.track(digest_path, EXPORT / digest_path.name if mirror else None)
+    if mirror:
         print(f"Mirrored: {EXPORT / digest_path.name}")
 
 

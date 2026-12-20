@@ -247,6 +247,28 @@ post and says what is missing. Note that every 8 minutes is ~180 posts a day -
 `--max-per-day` and a slower `--every` keep followers (and Facebook's rate
 limits) happy.
 
+## Ephemeral drafts (ephemeral.py)
+
+Every file the bots write - the day's draft file, card images and captions,
+their `/sdcard` mirrors - expires 8 minutes after the bot's last write if you
+never used it. The check runs at the start of each bot run (the 8-minute
+autopost tick, `postbot.py tick`, `breaking.py make`, ...), so no extra
+daemon is needed:
+
+- you edited the file (or its mirror) since the bot wrote it -> kept for good
+- the bot wrote again before the deadline -> the window restarts, there is
+  fresh content you have not seen
+- nothing touched it for 8 minutes -> the file and its mirror are deleted
+
+Reading or copying a file does not change it on Android (access times are
+usually disabled), so a read-only glance cannot be detected - edit or move
+the file if you want to keep it.
+
+```bash
+python3 ephemeral.py list     # what is tracked, with the time left
+python3 ephemeral.py check    # run the expiry check now
+```
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated

@@ -21,6 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 import content
+import ephemeral
 import postcard as pc
 
 W, H = 1080, 1350
@@ -43,6 +44,7 @@ def save(im, name):
         (EXPORT / path.name).write_bytes(path.read_bytes())
     except Exception:
         pass
+    ephemeral.track(path, EXPORT / path.name)
     print(f"Poster: {path}")
     return path
 
@@ -426,6 +428,7 @@ def main():
     p.add_argument("--accent", type=int, default=3, help="how many closing words get the wave")
     p.set_defaults(fn=cmd_quote)
     args = ap.parse_args()
+    ephemeral.expire()          # files the bots made and you never used
     args.fn(args)
 
 
