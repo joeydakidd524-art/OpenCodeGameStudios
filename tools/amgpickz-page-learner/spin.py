@@ -9,11 +9,12 @@ returns
   blurb - one or two sentences of our read, picked from the phrase banks
           below from the story's subject so the same angle does not repeat
 
-The wire's article text is never copied: it is only read to classify what
-kind of story this is. Everything printed comes from the banks in this file,
-so a post can never carry a sentence the wire wrote.
+`summary(s)` quotes the short description the wire publishes with the
+headline (two or three sentences) so a post can lead with the actual story.
+The article body is never fetched or copied.
 """
 import hashlib
+import html
 import re
 
 # Most specific first: the first matching category drives the take.
@@ -152,6 +153,13 @@ FILLER = [
 ]
 SUFFIX = r"\s*[-|]\s*(espn|cbs sports|yahoo sports|mlb\.com|reuters|ap)$"
 
+# The wire's own summary, quoted short under the headline (never the article).
+SUMMARY_SENTENCES = 3
+SUMMARY_CHARS = 320
+_ABBR = re.compile(r"\b(?:mr|mrs|ms|dr|jr|sr|st|vs|no|inc|co|u\.s|e\.g|i\.e|a\.m|p\.m)\.$", re.I)
+_BOILER = re.compile(r"\s*(?:read more.*|click here.*|watch:.*)$", re.I)
+_CREDIT = re.compile(r"\s*[-|·]\s*(?:espn|ap|reuters|cbs sports|yahoo sports|mlb\.com)\s*$", re.I)
+
 
 def _seed(text):
     return int(hashlib.sha1(text.encode("utf-8")).hexdigest()[:8], 16)
@@ -189,6 +197,44 @@ def blurb(s):
         if lead:
             lines[0] = lead + lines[0][0].lower() + lines[0][1:]
     return " ".join(lines)
+
+
+def _sentences(text):
+    """Split into sentences, gluing back ones that end on an abbreviation."""
+    out = []
+    for part in re.split(r"(?<=[.!?])\s+", text):
+        part = part.strip()
+        if not part:
+            continue
+        if out and _ABBR.search(out[-1]):
+            out[-1] += " " + part
+        else:
+            out.append(part)
+    return out
+
+
+def summary(s, max_sentences=SUMMARY_SENTENCES, max_chars=SUMMARY_CHARS):
+    """Two or three sentences of the wire's summary, clean and quoted short.
+
+    Only the description the feed publishes next to the headline is used -
+    the article itself is never fetched. HTML, source credits and "read more"
+    packaging are stripped, and the text stops on a sentence boundary.
+    """
+    text = html.unescape(re.sub(r"<[^>]+>", " ", s.get("description") or ""))
+    text = _CREDIT.sub("", re.sub(r"\s+", " ", text).strip())
+    text = _BOILER.sub("", text).strip()
+    for pat in FILLER:
+        text = re.sub(pat, "", text, flags=re.I)
+    picked = []
+    for sent in _sentences(text):
+        if picked and (len(picked) >= max_sentences or
+                       len(" ".join(picked + [sent])) > max_chars):
+            break
+        picked.append(sent)
+    out = " ".join(picked).strip()
+    if out and out[-1] not in ".!?\"'”’":
+        out += "."
+    return out
 
 
 def story(s):

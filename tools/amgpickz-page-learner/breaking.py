@@ -357,8 +357,13 @@ def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
     sp = spin.story(story)
     q = story.get("question") or question_for(sp["title"])
-    lines = [f"{emoji} {sp['title']}", "", sp["blurb"], ""]
-    lines += [q, "Drop your take 👇", ""]
+    # Headline block: the wire headline plus its own two or three sentence
+    # summary. No generic "our read" line between it and the question.
+    head = f"{emoji} {sp['title']}"
+    summ = spin.summary(story)
+    if summ:
+        head += "\n" + summ
+    lines = [head, "", q, "Drop your take 👇", ""]
     # No raw ESPN link in the caption: Facebook turns it into a link preview
     # with ESPN's title/description, which we don't want shown on our posts.
     lines += [f"#AMGPICKZ #{tag}"]
