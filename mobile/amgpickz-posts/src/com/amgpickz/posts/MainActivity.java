@@ -51,6 +51,12 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
+        // Honour the page's <meta name="viewport" content="width=device-width">,
+        // otherwise WebView lays the gallery out at physical-pixel width and
+        // everything (text and card images) renders ~3x too large.
+        s.setUseWideViewPort(true);
+        s.setLoadWithOverviewMode(true);
+        s.setSupportZoom(false);
         web.setWebViewClient(new WebViewClient());
         web.addJavascriptInterface(new Bridge(), "AndroidPosts");
         web.setDownloadListener(new DownloadListener() {
