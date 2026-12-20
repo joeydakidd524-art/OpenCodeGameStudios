@@ -549,6 +549,33 @@ def cmd_next(args):
         print(json.dumps({"pick": pick, "topics": [t for _, t in topics[:5]]}, indent=2))
 
 
+def cmd_log(args):
+    """Record one post by hand - no developer account, no token."""
+    cfg = load_config()
+    posts = read_posts()
+    ts = time.time()
+    ptime = args.time or datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
+    pid = args.id or ("manual-%d" % time.time_ns())
+    rec = posts.get(pid) or {"id": pid, "first_seen": ts}
+    rec.update({
+        "created_time": ptime,
+        "message": args.message or "",
+        "attachments": {"data": [{"media_type": args.media}]} if args.media else {},
+        "reactions": args.reactions,
+        "comments": args.comments,
+        "shares": args.shares,
+        "metrics": {
+            "post_impressions_unique": args.reach,
+            "post_clicks": args.clicks,
+            "post_video_views": args.video_views,
+        },
+        "fetched_at": ts,
+    })
+    posts[pid] = rec
+    write_posts(posts)
+    print(f"logged {pid} - {len(posts)} posts stored -> {POSTS}")
+
+
 def cmd_import_csv(args):
     cfg = load_config()
     posts = read_posts()
@@ -662,6 +689,19 @@ def main():
     p.add_argument("--seed", type=int, default=None)
     p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_next)
+
+    p = sub.add_parser("log", help="record one post by hand (no developer account needed)")
+    p.add_argument("--message", default="")
+    p.add_argument("--media", choices=["photo", "video", "album", "link", "text"], default="photo")
+    p.add_argument("--reach", type=float, default=0)
+    p.add_argument("--reactions", type=int, default=0)
+    p.add_argument("--comments", type=int, default=0)
+    p.add_argument("--shares", type=int, default=0)
+    p.add_argument("--clicks", type=int, default=0)
+    p.add_argument("--video-views", type=int, default=0, dest="video_views")
+    p.add_argument("--time", default="", help="ISO time, default now")
+    p.add_argument("--id", default="", help="post id, default manual-<timestamp>")
+    p.set_defaults(fn=cmd_log)
 
     p = sub.add_parser("import-csv", help="ingest a Page Insights CSV export")
     p.add_argument("path")

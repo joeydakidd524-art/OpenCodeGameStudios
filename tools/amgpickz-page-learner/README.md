@@ -28,7 +28,23 @@ The reward is a weighted engagement score per 1,000 people reached
 (reactions 1, comments 2, shares 3, clicks 1, video views 0.2 - configurable
 in `config.json`).
 
-## Setup
+## No developer account needed
+
+You can feed the learner without any Meta app or token:
+
+```bash
+# log a post you published from the Facebook app
+python3 learner.py log --message "AMGPICKZ picks tonight" --media photo \
+  --reach 1200 --reactions 40 --comments 5 --shares 2 --clicks 10
+
+# or export insights from the page (Professional dashboard -> Insights -> Export)
+python3 learner.py import-csv insights.csv
+```
+
+Numbers are visible on each post in the Facebook app ("View insights").
+Even a handful of logged posts is enough for `learn` to start ranking features.
+
+## Setup with the Graph API (optional, automatic)
 
 1. Create a Meta app at <https://developers.facebook.com> (type: Business).
 2. In Graph API Explorer get a **user token** with:
