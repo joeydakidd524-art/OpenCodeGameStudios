@@ -174,7 +174,6 @@ python3 breaking.py make  --hours 3                  # one story -> poster + cap
 python3 breaking.py make  --source feeds --index 4   # CBS/Yahoo/MLB.com/ESPN feeds
 python3 breaking.py make  --index 2 --hook "our own headline"
 python3 breaking.py watch --hours 1                  # every fresh story (max 3)
-python3 breaking.py preview --sport nfl               # upcoming matchup, "who ya got?"
 ```
 
 Sources: the ESPN API per sport plus the public RSS feeds of ESPN, CBS

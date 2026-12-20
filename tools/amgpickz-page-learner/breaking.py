@@ -357,11 +357,18 @@ def cmd_list(args):
 def cmd_make(args):
     st = load_state()
     items = pick(args)          # same order as `list`, so --index matches
-    story = items[min(args.index, len(items) - 1)]
+    if args.index < 0:          # automation default: newest story not posted yet
+        seen = set(st.get("seen") or [])
+        cands = [a for a in items if a["url"] not in seen] or items
+        # real photo first - a story without one is only used when nothing else is left
+        with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
+        story = (with_img or cands)[0]
+    else:
+        story = items[min(args.index, len(items) - 1)]
     if getattr(args, "hook", ""):
         story = {**story, "hook": args.hook}
     photo, credit = story_photo(story)
-    stamp = datetime.now().strftime("%H%M")
+    stamp = datetime.now().strftime("%H%M%S")
     out = OUT / f"{story['sport']}-news-{stamp}.jpg"
     compose(story, photo, out)
     cap = caption_for(story)
@@ -370,79 +377,6 @@ def cmd_make(args):
     save_state(st)
     print(cap)
     print(f"\nPoster: {out}\nPhoto: {credit or 'sport art'}")
-
-
-def cmd_preview(args):
-    """Upcoming game matchup poster - team-accurate crests, no guessed photos."""
-    data = content.scoreboard(args.sport)
-    games = [g for g in content.games_of(data) if g["state"] == "pre"]
-    if not games:
-        sys.exit(f"no upcoming {content.SPORTS[args.sport][0]} games on the board")
-    g = games[min(args.index, len(games) - 1)]
-    a, b = g["sides"][0], g["sides"][1]
-    tag, emoji = content.SPORTS[args.sport][0], content.SPORTS[args.sport][1]
-    im = po.base()
-    po.hero_panel(im, args.sport, (60, 60, W - 60, 560), args.art or po.sport_art(args.sport))
-    po.kicker(im, "AMGPICKZ MATCHUP", tag)
-    # team-colored halos behind the crests
-    for side, cx in ((a, 255), (b, W - 255)):
-        col = po.team_color(side)
-        halo = Image.new("RGBA", im.size, (0, 0, 0, 0))
-        ImageDraw.Draw(halo).ellipse([cx - 190, 150, cx + 190, 530], fill=col + (95,))
-        im.alpha_composite(halo.filter(ImageFilter.GaussianBlur(55)))
-    po.team_badge(im, a, 255, 330, r=112)
-    po.team_badge(im, b, W - 255, 330, r=112)
-    # VS pill between the crests
-    pill = Image.new("RGBA", (150, 74), (0, 0, 0, 0))
-    pd = ImageDraw.Draw(pill)
-    pd.rounded_rectangle([0, 0, 149, 73], radius=37, fill=(4, 6, 16, 235), outline=pc.wave_color(.5) + (180,), width=2)
-    vf = pc.font(pc.ORB, 40, 900)
-    pd.text(((150 - pd.textlength("VS", font=vf)) / 2, 14), "VS", font=vf, fill=pc.TXT)
-    im.alpha_composite(pill, (int(W / 2 - 75), 293))
-    d = ImageDraw.Draw(im)
-    nf = pc.font(pc.RAJ_B, 46)
-    for side, cx in ((a, 255), (b, W - 255)):
-        nm = side.get("name") or side["abbr"]
-        rec = side.get("record") or ""
-        d.text((cx - d.textlength(nm, font=nf) / 2, 640), nm, font=nf, fill=pc.TXT)
-        if rec:
-            rf = pc.font(pc.RAJ_M, 32)
-            d.text((cx - d.textlength(rec, font=rf) / 2, 694), rec, font=rf, fill=pc.MUT)
-    when = content.local_time(g["date"])
-    day = ""
-    try:
-        day = datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00")).astimezone().strftime("%a, %b %-d")
-    except Exception:
-        pass
-    tf = pc.font(pc.RAJ_B, 36)
-    label = when + (" · " + day if day else "")
-    d.text(((W - d.textlength(label, font=tf)) / 2, 790), label, font=tf, fill=pc.wave_color(.5) + (255,))
-    band = Image.new("RGBA", (W - 120, 96), (0, 0, 0, 0))
-    bd = ImageDraw.Draw(band)
-    bd.rounded_rectangle([0, 0, band.width - 1, 95], radius=20, fill=(13, 20, 42, 205),
-                         outline=pc.wave_color(.55) + (120,), width=2)
-    bd.rectangle([0, 26, 5, 70], fill=pc.wave_color(.45) + (255,))
-    qf = pc.font(pc.RAJ_B, 44)
-    q = f"WHO YA GOT?  {a['abbr']} OR {b['abbr']}?"
-    bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 22), q, font=qf, fill=pc.TXT)
-    im.alpha_composite(band, (60, 900))
-    po.brand(im)
-    stamp = datetime.now().strftime("%H%M")
-    out = OUT / f"{args.sport}-preview-{stamp}.jpg"
-    OUT.mkdir(parents=True, exist_ok=True)
-    im.convert("RGB").save(out, quality=93)
-    try:
-        EXPORT.mkdir(parents=True, exist_ok=True)
-        (EXPORT / out.name).write_bytes(out.read_bytes())
-    except Exception:
-        pass
-    slot = "TONIGHT" if datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00")).astimezone().hour >= 17 else "TODAY"
-    cap = (f"{emoji} {slot}: {a['abbr']} @ {b['abbr']} · {when}\n\n"
-           f"Who ya got - {a['abbr']} or {b['abbr']}? Drop your pick 👇\n\n"
-           f"#AMGPICKZ #{tag}")
-    (out.with_suffix(".txt")).write_text(cap, encoding="utf-8")
-    print(cap)
-    print(f"\nPoster: {out}")
 
 
 def cmd_watch(args):
@@ -471,17 +405,12 @@ def main():
         p = sub.add_parser(name)
         p.add_argument("--sport", default="all", choices=["all"] + list(content.SPORTS))
         p.add_argument("--hours", type=float, default=3)
-        p.add_argument("--index", type=int, default=0)
+        p.add_argument("--index", type=int, default=-1, help="-1 = newest unseen")
         p.add_argument("--max", type=int, default=3)
         p.add_argument("--source", default="all", choices=["all", "espn", "feeds"],
                        help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.set_defaults(fn=fn)
-    p = sub.add_parser("preview", help="upcoming game matchup post")
-    p.add_argument("--sport", default="nba", choices=list(content.SPORTS))
-    p.add_argument("--index", type=int, default=0)
-    p.add_argument("--art", default="")
-    p.set_defaults(fn=cmd_preview)
     args = ap.parse_args()
     args.fn(args)
 
