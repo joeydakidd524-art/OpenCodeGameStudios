@@ -1,0 +1,242 @@
+package com.amgpickz.posts;
+
+import android.app.Activity;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.ContentValues;
+import android.content.Intent;
+import android.content.pm.PackageManager;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Bundle;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.provider.Settings;
+import android.webkit.DownloadListener;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebSettings;
+import android.webkit.WebView;
+import android.webkit.WebViewClient;
+import android.widget.Toast;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+
+/**
+ * AMGPICKZ Posts - a one-tap wrapper around the drafts gallery that the
+ * breaking-card generator writes to Download/amgpickz-drafts/cards.
+ * The gallery's "Post to Facebook" button calls the AndroidPosts bridge:
+ * caption to the clipboard, image into the share sheet.
+ */
+public class MainActivity extends Activity {
+
+    /** Where breaking.py exports cards, captions and index.html. */
+    static final String CARDS_DIR = "/sdcard/Download/amgpickz-drafts/cards";
+
+    private static final int REQ_STORAGE = 1001;
+
+    private WebView web;
+
+    @Override protected void onCreate(Bundle saved) {
+        super.onCreate(saved);
+        web = new WebView(this);
+        WebSettings s = web.getSettings();
+        s.setJavaScriptEnabled(true);
+        s.setDomStorageEnabled(true);
+        s.setAllowFileAccess(true);
+        s.setAllowContentAccess(true);
+        web.setWebViewClient(new WebViewClient());
+        web.addJavascriptInterface(new Bridge(), "AndroidPosts");
+        web.setDownloadListener(new DownloadListener() {
+            @Override public void onDownloadStart(String url, String userAgent, String disposition,
+                                                  String mime, long length) {
+                if (url == null || !url.startsWith("file://")) return;
+                try {
+                    File src = new File(Uri.parse(url).getPath());
+                    saveToDownloads(src, src.getName());
+                } catch (Exception e) {
+                    toast("Could not save the image");
+                }
+            }
+        });
+        setContentView(web);
+        getWindow().setStatusBarColor(0xFF04050D);
+        getWindow().setNavigationBarColor(0xFF04050D);
+        showGallery();
+    }
+
+    @Override protected void onResume() {
+        super.onResume();
+        showGallery();
+    }
+
+    @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {
+        super.onRequestPermissionsResult(code, perms, results);
+        if (code == REQ_STORAGE) showGallery();
+    }
+
+    private boolean canReadStorage() {
+        if (Build.VERSION.SDK_INT >= 30) return Environment.isExternalStorageManager();
+        return checkSelfPermission(android.Manifest.permission.READ_EXTERNAL_STORAGE)
+                == PackageManager.PERMISSION_GRANTED;
+    }
+
+    /** Loads the live gallery, or an explanation page when it is not reachable yet. */
+    private void showGallery() {
+        if (!canReadStorage()) {
+            web.loadDataWithBaseURL(null, page("Access needed",
+                    "AMGPICKZ Posts needs to read the drafts folder in Download.",
+                    "<p><a class=\"btn\" href=\"#\" onclick=\"AndroidPosts.requestStorage();return false\">Grant access</a></p>"),
+                    "text/html", "utf-8", null);
+            return;
+        }
+        File index = new File(CARDS_DIR, "index.html");
+        if (!index.exists()) {
+            web.loadDataWithBaseURL(null, page("No drafts yet",
+                    "Run the draft generator (breaking.py make) and the cards will appear here.",
+                    ""), "text/html", "utf-8", null);
+            return;
+        }
+        web.loadUrl("file://" + index.getAbsolutePath());
+    }
+
+    private static String page(String title, String body, String extra) {
+        return "<!doctype html><html><head><meta charset=\"utf-8\">"
+                + "<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"></head>"
+                + "<body style=\"margin:0;background:#04050d;color:#eaf6ff;font:15px/1.5 system-ui,sans-serif;padding:28px 20px\">"
+                + "<h2 style=\"margin:0 0 8px;font-size:20px\">" + title + "</h2>"
+                + "<p style=\"color:#cfe3ff\">" + body + "</p>" + extra
+                + "<style>.btn{display:inline-block;margin-top:12px;padding:12px 18px;border-radius:12px;"
+                + "border:1px solid rgba(103,232,249,.55);background:rgba(21,60,80,.55);color:#eaf6ff;"
+                + "text-decoration:none;font-weight:600}</style></body></html>";
+    }
+
+    private void toast(String msg) {
+        Toast.makeText(this, msg, Toast.LENGTH_SHORT).show();
+    }
+
+    private void copyText(String text) {
+        if (text == null || text.isEmpty()) return;
+        try {
+            ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("AMGPICKZ caption", text));
+        } catch (Exception ignored) { }
+    }
+
+    /** Post flow: caption on the clipboard, image into the share sheet. */
+    private void doPost(String name, String text) {
+        copyText(text);
+        File f = new File(CARDS_DIR, name == null ? "" : name);
+        if (!f.isFile()) {
+            toast("Card not found - open the gallery again");
+            return;
+        }
+        Uri uri = Uri.parse("content://" + CardsProvider.AUTHORITY + "/" + Uri.encode(f.getName()));
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("image/jpeg");
+        i.putExtra(Intent.EXTRA_STREAM, uri);
+        if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        try {
+            startActivity(Intent.createChooser(i, "Post to"));
+        } catch (Exception e) {
+            toast("No app can share this image");
+        }
+    }
+
+    private void saveToDownloads(File src, String name) {
+        if (src == null || !src.isFile()) {
+            toast("Image not found");
+            return;
+        }
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, "image/jpeg");
+                Uri target = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (target == null) throw new IllegalStateException("no target");
+                try (InputStream in = new FileInputStream(src);
+                     OutputStream out = getContentResolver().openOutputStream(target)) {
+                    byte[] buf = new byte[8192];
+                    int n;
+                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                }
+            } else {
+                File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                File dst = new File(dir, name);
+                for (int n = 1; dst.exists(); n++) {
+                    String base = name.endsWith(".jpg") ? name.substring(0, name.length() - 4) : name;
+                    dst = new File(dir, base + "-" + n + ".jpg");
+                }
+                try (InputStream in = new FileInputStream(src);
+                     OutputStream out = new FileOutputStream(dst)) {
+                    byte[] buf = new byte[8192];
+                    int k;
+                    while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
+                }
+            }
+            toast("Image saved to Download");
+        } catch (Exception e) {
+            toast("Could not save the image");
+        }
+    }
+
+    /** Exposed to the gallery page as window.AndroidPosts. */
+    private class Bridge {
+
+        @JavascriptInterface public void requestStorage() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    if (Build.VERSION.SDK_INT >= 30) {
+                        try {
+                            startActivity(new Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
+                                    Uri.parse("package:" + getPackageName())));
+                        } catch (Exception e) {
+                            startActivity(new Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION));
+                        }
+                    } else {
+                        requestPermissions(new String[] { android.Manifest.permission.READ_EXTERNAL_STORAGE }, REQ_STORAGE);
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface public void post(final String name, final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { doPost(name, text); }
+            });
+        }
+
+        @JavascriptInterface public void shareText(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    Intent i = new Intent(Intent.ACTION_SEND);
+                    i.setType("text/plain");
+                    i.putExtra(Intent.EXTRA_TEXT, text);
+                    startActivity(Intent.createChooser(i, "Share text"));
+                }
+            });
+        }
+
+        @JavascriptInterface public void copy(final String text) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    copyText(text);
+                    toast("Caption copied");
+                }
+            });
+        }
+
+        @JavascriptInterface public void save(final String name) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    saveToDownloads(new File(CARDS_DIR, name == null ? "" : name), name);
+                }
+            });
+        }
+    }
+}

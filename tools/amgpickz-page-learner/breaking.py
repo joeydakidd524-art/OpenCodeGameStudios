@@ -410,6 +410,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (btn.classList.contains('share-text')) {
+    if (window.AndroidPosts) { window.AndroidPosts.shareText(text); return; }
     if (navigator.share) {
       try { await navigator.share({ text }); return; } catch (e) {}
     }
@@ -419,6 +420,13 @@ document.addEventListener('click', async (ev) => {
   }
   if (btn.classList.contains('post')) {
     const name = img ? img.getAttribute('src') : '';
+    // In the AMGPICKZ Posts app: caption to the clipboard, image into the
+    // Android share sheet (the app bridge), no browser round-trip needed.
+    if (window.AndroidPosts) {
+      if (name) window.AndroidPosts.post(name, text);
+      else window.AndroidPosts.shareText(text);
+      return;
+    }
     // One tap: caption on the clipboard, image into the share sheet (or saved
     // when this browser cannot share files), then straight into Facebook.
     const copied = text ? await copyText(text) : false;
