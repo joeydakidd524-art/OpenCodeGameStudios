@@ -2,12 +2,12 @@
 """Ephemeral drafts - what the bots made for you expires if you never use it.
 
 Every artifact a bot writes (the day's draft file, card images and captions,
-their /sdcard mirrors) is tracked with a 1-hour life. The check runs at the
+their /sdcard mirrors) is tracked with a 2-hour life. The check runs at the
 start of each bot run, so no extra daemon is needed:
 
   - you touched the file since the bot wrote it (edited it by hand)
     -> it is kept for good and stops being tracked
-  - nothing touched it and 60 minutes passed since the bot's last write
+  - nothing touched it and 120 minutes passed since the bot's last write
     -> the file and its mirror are deleted
   - the bot wrote again before the deadline -> the window restarts, because
     there is fresh content you have not seen yet
@@ -26,7 +26,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 REGISTRY = HERE / "data" / "ephemeral.json"
-TTL_MINUTES = 60
+TTL_MINUTES = 120
 
 
 def _load():
