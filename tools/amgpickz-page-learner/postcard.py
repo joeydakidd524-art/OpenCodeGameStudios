@@ -223,7 +223,7 @@ def draw_card(sport, art, out_path, hero=None):
         dt = datetime.fromisoformat(str(art.get("published") or "").replace("Z", "+00:00")).astimezone().strftime("%b %-d · %-I:%M %p")
     except Exception:
         pass
-    d.text((60, y), ("ESPN WIRE" + (" · " + dt if dt else "")), font=font(RAJ_B, 28), fill=wave_color(.5) + (255,))
+    d.text((60, y), ("AMGPICKZ WIRE" + (" · " + dt if dt else "")), font=font(RAJ_B, 28), fill=wave_color(.5) + (255,))
     y += 52
 
     # context card - our own read, never the wire's text
