@@ -232,11 +232,10 @@ def draft_wire(sport, arts, limit=5):
     tag, emoji, _ = SPORTS[sport]
     if not arts:
         return ""
-    lines = [f"📰 AROUND THE {tag} · via ESPN", ""]
+    lines = [f"📰 AROUND THE {tag}", ""]
     for a in arts[:limit]:
         lines.append(f"• {a['headline']}")
-        lines.append(f"  {a['url']}")
-    lines += ["", "Full stories on ESPN · boards in AMGPICKZ", hashtags(sport)]
+    lines += ["", "Boards and box scores in AMGPICKZ", hashtags(sport)]
     return "\n".join(lines)
 
 
@@ -265,7 +264,7 @@ def selftest():
         ("slate lists the upcoming game", "LAL @ BOS" in slate),
         ("slate has the brand tag", "#AMGPICKZ #NBA" in slate),
         ("recap lists the final", "NYK 98" in recap and "MIA 104" in recap),
-        ("wire quotes the headline with a link", "Trade buzz" in wire and "https://espn.com/x" in wire),
+        ("wire quotes the headline without the link", "Trade buzz" in wire and "https://espn.com/x" not in wire),
         ("no draft when there is nothing", draft_slate("nba", {"events": []}) == ""),
         ("sports news is sports related", sports_related("Lakers beat Celtics in overtime")),
         ("world news with a sports angle is kept", sports_related("Olympic committee approves a new venue")),

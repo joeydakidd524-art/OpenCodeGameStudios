@@ -285,7 +285,6 @@ def compose(story, photo, out):
     tag = meta(sport)[0]
     age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
     ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
-    src_label = story.get("source") or "ESPN"
     im = po.base()
     if photo:
         panel(im, (60, 60, W - 60, 620), photo)
@@ -321,7 +320,6 @@ def compose(story, photo, out):
     band_y = min(y + 40, H - 350)
     im.alpha_composite(band, (60, band_y))
     d = ImageDraw.Draw(im)
-    d.text((60, band_y + 124), "VIA " + src_label.upper(), font=pc.font(pc.ORB, 20, 700), fill=pc.wave_color(.5) + (255,))
     po.brand(im)
     OUT.mkdir(parents=True, exist_ok=True)
     im.convert("RGB").save(out, quality=93)
