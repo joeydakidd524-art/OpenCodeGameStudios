@@ -138,6 +138,23 @@ image as the background (e.g. one made with `tools/gen_image.py` when the
 harness image tool has no credential). Output lands in `drafts/cards/` and
 mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
 
+## Posters (poster.py)
+
+Broadcast-style graphics from real data - the "Bleacher Report / ESPN" look:
+
+```bash
+python3 poster.py score --sport nba          # hero final + rest of the slate
+python3 poster.py breaking --sport nba --art art.jpg   # giant stacked headline
+```
+
+- `score`: team badges, huge scores, FINAL chip with the margin, a gradient
+  ribbon with the winner, and the rest of the day's finals underneath.
+- `breaking`: BREAKING ribbon, auto-fitted stacked headline (last lines in the
+  wave gradient), optional generated art, engagement strip.
+
+All numbers come from the ESPN scoreboard and all headlines from the ESPN wire.
+Output mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
