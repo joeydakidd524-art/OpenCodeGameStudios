@@ -496,8 +496,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chat-img-card img{max-width:100%;max-height:46vh;border-radius:10px;display:block;margin:8px auto}
   #chatImgLightbox{position:fixed;inset:0;z-index:2300;background:rgba(2,4,10,.95);display:flex;align-items:center;justify-content:center;padding:16px}
   #chatImgLightbox.hidden{display:none}
-  #chatImgLightbox img{max-width:100%;max-height:90vh;border-radius:12px}
+  #chatImgLightbox img{max-width:100%;max-height:88vh;border-radius:12px;cursor:zoom-out}
   #chatImgLightbox button{position:absolute;top:calc(var(--safe-area-inset-top) + 10px);right:12px;background:rgba(16,24,40,.9);color:#dbeafe;border:1px solid rgba(103,210,255,.35);border-radius:999px;width:40px;height:40px;font-size:18px}
+  .lightbox-hint{position:absolute;left:0;right:0;bottom:calc(var(--safe-area-inset-bottom) + 16px);text-align:center;color:#8ea6c8;font-size:12px;pointer-events:none}
   body{padding-top:var(--safe-area-inset-top)}
   /* === Player name emphasis === */
   td.p{font-weight:900;letter-spacing:.015em;font-size:18px;text-shadow:0 0 12px rgba(103,232,249,.22)}
@@ -1658,6 +1659,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .zoom-profile .zp-sub{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
   .card-zoom-x{position:absolute;top:calc(var(--safe-area-inset-top) + 12px);right:14px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.9);color:#eaf6ff;font-size:16px}
+  .card-zoom-done{display:block;width:100%;margin-top:12px;padding:10px 24px;border-radius:999px;border:1px solid rgba(103,210,255,.4);background:rgba(10,16,32,.92);color:#eaf6ff;font-weight:800;font-size:14px}
   .mcard-val{font-size:9px;font-weight:900;color:#a7f3d0;margin-top:3px;letter-spacing:.04em}
   .mcard-tamper{font-size:8.5px;font-weight:900;color:#fb7185;margin-top:3px;letter-spacing:.03em}
   .mcard-season{font-size:8.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;margin-top:4px;padding:1px 7px;border-radius:99px;border:1px solid currentColor;background:rgba(2,4,10,.6);display:inline-block}
@@ -2471,7 +2473,7 @@ try{
   <button type="button" id="cardZoomClose" class="card-zoom-x" aria-label="Close">✕</button>
   <div id="cardZoomBody" class="card-zoom-body"></div>
 </div>
-<div id="chatImgLightbox" class="hidden"><img id="chatImgFull" alt="Shared photo"><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
+<div id="chatImgLightbox" class="hidden" role="dialog" aria-label="Shared photo"><img id="chatImgFull" alt="Shared photo"><span class="lightbox-hint">Tap anywhere to close</span><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
 <div id="namePicker" class="hidden">
   <div class="name-card auth-card">
     <label class="auth-label" for="langSelect" style="margin-top:0">🌐 <span data-i18n="langLabel">Language</span></label>
@@ -4999,9 +5001,9 @@ document.getElementById("gameTicker")?.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const zoom = document.getElementById("cardZoom");
   if (zoom && !zoom.classList.contains("hidden")){
-    if ((e.target && e.target.id === "cardZoom") || (e.target.closest && e.target.closest("#cardZoomClose"))){ zoom.classList.add("hidden"); return; }
+    if ((e.target && e.target.id === "cardZoom") || (e.target.closest && e.target.closest("#cardZoomClose, #cardZoomDone"))){ closeCardZoom(); return; }
     const zp = e.target.closest && e.target.closest("[data-zoom-profile]");
-    if (zp){ zoom.classList.add("hidden"); openPlayerDetail(zp.dataset.zoomProfile); return; }
+    if (zp){ closeCardZoom(); openPlayerDetail(zp.dataset.zoomProfile); return; }
   }
   const mc = e.target.closest && e.target.closest(".mcard");
   if (mc && !(e.target.closest && e.target.closest("button"))){
@@ -5022,7 +5024,13 @@ document.addEventListener("click", (e) => {
           <button type="button" class="pickbtn" data-zoom-profile="${esc(nm)}">Open →</button>`;
         body.appendChild(strip);
       }
-      zoom.classList.remove("hidden");
+      const done = document.createElement("button");
+      done.type = "button";
+      done.className = "card-zoom-done";
+      done.textContent = "✕ Close";
+      done.addEventListener("click", closeCardZoom);
+      body.appendChild(done);
+      openCardZoom();
       return;
     }
   }
@@ -12170,17 +12178,69 @@ document.getElementById("chatImgSend")?.addEventListener("click", async () => {
     sendBtn.disabled = false;
   }
 });
-document.getElementById("chatImgLightbox")?.addEventListener("click", (e) => {
-  if (e.target && e.target.id === "chatImgFull") return;
-  document.getElementById("chatImgLightbox")?.classList.add("hidden");
+/* ---------- Image layers: any tap or the Android Back closes them ---------- */
+/* Each open layer pushes a history entry, so Back pops the layer instead of
+   leaving the app. Closing by hand pops that entry with a skip flag. */
+const _backLayers = [];
+let _skipPop = 0;
+function openBackLayer(close){
+  const layer = { close };
+  _backLayers.push(layer);
+  try{ history.pushState({ amgLayer: _backLayers.length }, ""); }catch(e){}
+  return layer;
+}
+function closeBackLayer(layer){
+  const i = _backLayers.indexOf(layer);
+  if (i < 0) return;
+  _backLayers.splice(i, 1);
+  _skipPop++;
+  try{ history.back(); }catch(e){ _skipPop--; }
+}
+window.addEventListener("popstate", () => {
+  if (_skipPop > 0){ _skipPop--; return; }
+  const top = _backLayers.pop();
+  if (top) top.close();
 });
+let _chatImgLayer = null, _cardZoomLayer = null;
+function _hideChatImgLightbox(){
+  _chatImgLayer = null;
+  document.getElementById("chatImgLightbox")?.classList.add("hidden");
+  document.getElementById("chatImgFull")?.removeAttribute("src");
+}
+function _hideCardZoom(){
+  _cardZoomLayer = null;
+  document.getElementById("cardZoom")?.classList.add("hidden");
+}
+function openChatImgLightbox(url){
+  const lb = document.getElementById("chatImgLightbox"), full = document.getElementById("chatImgFull");
+  if (!lb || !full) return;
+  full.src = url;
+  lb.classList.remove("hidden");
+  if (!_chatImgLayer) _chatImgLayer = openBackLayer(_hideChatImgLightbox);
+}
+function closeChatImgLightbox(){
+  const layer = _chatImgLayer;
+  _hideChatImgLightbox();
+  if (layer) closeBackLayer(layer);
+}
+function openCardZoom(){
+  const zoom = document.getElementById("cardZoom");
+  if (!zoom) return;
+  zoom.classList.remove("hidden");
+  if (!_cardZoomLayer) _cardZoomLayer = openBackLayer(_hideCardZoom);
+}
+function closeCardZoom(){
+  const layer = _cardZoomLayer;
+  _hideCardZoom();
+  if (layer) closeBackLayer(layer);
+}
+document.getElementById("chatImgLightbox")?.addEventListener("click", closeChatImgLightbox);
 document.addEventListener("click", (e) => {
   const im = e.target && e.target.closest ? e.target.closest("[data-chat-img]") : null;
   if (!im) return;
   const url = im.getAttribute("data-chat-img");
   if (!CHAT_IMG_URL_RE.test(url || "")) return;
-  const lb = document.getElementById("chatImgLightbox"), full = document.getElementById("chatImgFull");
-  if (lb && full){ full.src = url; lb.classList.remove("hidden"); }
+  openChatImgLightbox(url);
 });
 /* ---------- Chat voice notes (opus, on-device recording) ---------- */
 const VOICE_MAX_MS = 60000, VOICE_MAX_BYTES = 900 * 1024;

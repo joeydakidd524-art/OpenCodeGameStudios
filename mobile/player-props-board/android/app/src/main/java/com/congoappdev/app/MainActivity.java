@@ -345,6 +345,13 @@ public class MainActivity extends BridgeActivity {
                         if (miniExpanded) toggleMiniExpand(); else hideMiniStream();
                         return;
                     }
+                    // Give the page first refusal: an open layer (photo zoom,
+                    // card zoom ...) is a history entry, so Back closes it
+                    // instead of leaving the app.
+                    try{
+                        android.webkit.WebView w = (getBridge() != null) ? getBridge().getWebView() : null;
+                        if (w != null && w.canGoBack()){ w.goBack(); return; }
+                    }catch(Throwable ignored){}
                     setEnabled(false);
                     getOnBackPressedDispatcher().onBackPressed();
                 }
