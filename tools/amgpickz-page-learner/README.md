@@ -1,0 +1,51 @@
+# AMGPICKZ Breaking Drafts + Page Learner
+
+Restored subset of the page toolkit: the breaking-news card generator and the
+engagement learner. Posting is manual - cards are drafts you publish from the
+Facebook app.
+
+## Breaking cards (`breaking.py`)
+
+Fresh sports stories from the ESPN wire (plus RSS feeds) rendered as an
+AMGPICKZ BREAKING card with a caption and an engagement question.
+
+```bash
+python3 breaking.py list  --hours 6            # fresh stories with their photo source
+python3 breaking.py make  --hours 2            # newest unseen story -> card + caption
+python3 breaking.py watch --hours 1            # every unseen fresh story (bounded)
+```
+
+Cards and captions land in `drafts/cards/` and are exported to
+`/sdcard/Download/amgpickz-drafts/cards/` (open `index.html` there for the
+gallery). Drafts expire after an hour (`ephemeral.py`). Promo, odds and
+betting-pick headlines are filtered out.
+
+An automation ("AMGPICKZ breaking draft (every 5 min)") runs
+`breaking.py make --hours 2` every 5 minutes; its log is `data/cron.log`.
+
+## Learner (`learner.py`)
+
+A hierarchical bandit that learns which post features earn engagement. It
+needs no developer account:
+
+```bash
+# log a post you published
+python3 learner.py log --message "..." --media photo \
+  --reach 1200 --reactions 40 --comments 5 --shares 2 --clicks 10
+
+# or import an insights CSV exported from the page dashboard
+python3 learner.py import-csv insights.csv
+
+python3 learner.py learn     # rebuild the model
+python3 learner.py report    # what is working, with sample sizes
+python3 learner.py next      # recommended next post
+```
+
+Automatic insight pulls (`learner.py pull`) need a Facebook page token saved
+at `~/.amgpickz/fb_token` - the old token was deleted and must be re-created
+by the page owner if wanted. `config.example.json` documents the optional
+`page_id`.
+
+## Requirements
+
+Python 3 with Pillow (`python3 -m pip install pillow`).
