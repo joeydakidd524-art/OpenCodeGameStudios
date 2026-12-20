@@ -2180,7 +2180,6 @@ try{
     </details>
 
     <button id="profLock" class="pickbtn" type="button" style="width:100%;margin-top:14px">🔐 Password &amp; sign-in (optional)</button>
-    <button id="profLogout" class="logout-btn" type="button" style="width:100%;margin-top:10px" data-i18n="logoutBtn">🚪 Log out</button>
     <button id="profFeedback" class="pickbtn" type="button" style="width:100%;margin-top:10px">💬 Send feedback</button>
 
     <div class="pf-foot">AMGPICKZ · stats only, no server accounts<br>Your data stays on this device</div>
@@ -2492,7 +2491,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 307; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 308; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */

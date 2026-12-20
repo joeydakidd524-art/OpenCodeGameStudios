@@ -1,8 +1,8 @@
 {
-  "build": 307,
-  "version": "2.33",
+  "build": 308,
+  "version": "2.34",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 307: replaced ad slot with a Powered by ESPN / Open ESPN promo banner on the games tab (ads remain disabled).",
-  "sha256": "30b686c5803eb2eb62389a7aeaa77ae320e8a90ca02f311f5f263d4b291b66d9",
-  "sig": "jS3/pSVtoznOTKj3KUdE3CAqilcku8Ws7vMxCLcXl+P5Smzcwk+rGqezvXHCfctycTecK5mBV2yzivvha7+7gw=="
+  "notes": "Build 308: no sign-up wall (anonymous device profile), optional password gate, anonymous chat toggle, Play tab with Phaser mini-game, feedback sheet, first-run language picker, single-market Oracle answers and radar with avg shown beside median.",
+  "sha256": "9177661615c2741c443a4c46e314681b6ab836ababeef3cd877b302a2ad657cd",
+  "sig": "ewx+WGG/9W/GooXJWtEmmehNSJ5o+Yk0+Y7GBu+q0AHU6K2v7+TpHXVb4/4LZkP+ExoHdTJyf3LJruddsbcN9g=="
 }
