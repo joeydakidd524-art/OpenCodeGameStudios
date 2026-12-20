@@ -9,7 +9,7 @@ trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
 mkdir -p "$OUT_DIR" "$WORK/src/com/amgpickzappdev/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
-cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
+cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$ROOT"/www/*.mp4 "$WORK/assets/"
 cp -r "$ROOT/www/fonts" "$WORK/assets/fonts"
 printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">AMGPICKZ</string></resources>' > "$WORK/res/values/strings.xml"
 cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"

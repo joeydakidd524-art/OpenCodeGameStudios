@@ -386,6 +386,13 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* Last resort: even if every script fails, the splash can't block the app forever. */
   @keyframes splashAutoHide{to{opacity:0;visibility:hidden}}
   #splash{animation:splashAutoHide .3s 20s forwards}
+  /* Brand sting plays once over the splash background; the loading bar stays at the bottom. */
+  .splash-sting{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .5s ease;pointer-events:none}
+  #splash.sting-on .splash-sting{opacity:1}
+  #splash.sting-on .splash-box{position:absolute;left:0;right:0;bottom:calc(16px + var(--safe-area-inset-bottom));padding:0 22px;pointer-events:none}
+  #splash.sting-on .splash-box .splash-lang{pointer-events:auto}
+  #splash.sting-on .splash-word, #splash.sting-on .splash-slogan{display:none}
+  @media (prefers-reduced-motion: reduce){.splash-sting{display:none}}
   .splash-box{text-align:center;padding:24px 18px;position:relative;z-index:1;max-width:100%;max-height:100%;overflow:hidden}
   .splash-box .splash-slogan, .splash-box .splash-slogan *{max-width:100%;white-space:normal;overflow-wrap:anywhere}
   .splash-stars{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -1930,6 +1937,7 @@ html[data-season="christmas"] .oracle-home-peek:active{border-color:rgba(248,113
 </head>
 <body>
 <div id="splash" aria-hidden="true">
+  <video id="splashSting" class="splash-sting" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"><source src="amgpickz-sting.mp4" type="video/mp4"></video>
   <div class="splash-box">
     <div class="splash-word" aria-label="AMGPICKZ"><span class="splash-letter" style="--lc:#67e8f9">A</span><span class="splash-letter" style="--lc:#22d3ee">M</span><span class="splash-letter" style="--lc:#38bdf8">G</span><span class="splash-letter" style="--lc:#818cf8">P</span><span class="splash-letter" style="--lc:#a78bfa">I</span><span class="splash-letter" style="--lc:#c084fc">C</span><span class="splash-letter" style="--lc:#e879f9">K</span><span class="splash-letter" style="--lc:#f472b6">Z</span><svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
@@ -1958,6 +1966,28 @@ try{
     }
   }
 }catch(e){}
+</script>
+<script>
+/* Brand sting on the splash: play once, hold the last frame, never block the app.
+   Falls back to the letters + bar splash when the video is missing or blocked. */
+(function(){
+  var vid = document.getElementById("splashSting");
+  var sp = document.getElementById("splash");
+  if (!vid || !sp) return;
+  try{
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    var started = false;
+    var start = function(){
+      if (started) return;
+      started = true;
+      sp.classList.add("sting-on");
+      var p = vid.play();
+      if (p && p.catch) p.catch(function(){ sp.classList.remove("sting-on"); });
+    };
+    vid.addEventListener("canplay", start, {once:true});
+    if (vid.readyState >= 3) start();
+  }catch(e){}
+})();
 </script>
 
 <header>
