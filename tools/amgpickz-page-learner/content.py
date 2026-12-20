@@ -55,6 +55,7 @@ def news(sport, limit=8):
             "headline": a.get("headline") or "",
             "published": a.get("published") or "",
             "url": (((a.get("links") or {}).get("web") or {}).get("href") or "").replace("http:", "https:"),
+            "image": ((((a.get("images") or [{}])[0]) or {}).get("url")) or "",
         })
     return [a for a in out if a["headline"] and a["url"]]
 

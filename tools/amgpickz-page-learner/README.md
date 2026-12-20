@@ -152,8 +152,9 @@ python3 poster.py quote --sport nba --quote "..." --who "Ja Morant on Nikola Jok
 text for a quoted line and attributes it to ESPN. The closing words take the
 wave gradient (`--accent N` controls how many).
 
-- `score`: hero image panel, team badges, huge scores, FINAL chip with the
-  margin, a gradient ribbon with the winner, and the rest of the day's finals.
+- `score`: hero image panel, team badges in each club's own colors with their
+  logo, huge scores, FINAL chip with the margin, a gradient ribbon with the
+  winner, and the rest of the day's finals.
 - `breaking`: BREAKING ribbon, auto-fitted stacked headline (last lines in the
   wave gradient), engagement strip.
 
@@ -162,6 +163,24 @@ Art comes from `assets/art/<sport>.jpg` automatically (generated with
 pass `--art` for a specific image. All numbers come from the ESPN scoreboard
 and all headlines from the ESPN wire. Output mirrors to
 `/sdcard/Download/amgpickz-drafts/cards/`.
+
+## Breaking news (breaking.py)
+
+Fresh sports news -> a post with a real photo:
+
+```bash
+python3 breaking.py list  --hours 3     # fresh stories + their photo source
+python3 breaking.py make  --hours 3     # newest unseen story -> poster + caption
+python3 breaking.py watch --hours 1     # every unseen fresh story (max 3)
+```
+
+It scans the ESPN wire for every sport, keeps stories published in the last
+N hours (skipping video clips), and picks a real image: the story's own ESPN
+photo, otherwise the ESPN headshot of the player named in the headline,
+otherwise the sport art. The poster is the BREAKING style - photo panel,
+headline, an opinion-driving question - with a paragraph caption and the
+story link. Google Images is deliberately not used: it blocks automation and
+its results are not free to reuse.
 
 ## Keeping it updated
 
