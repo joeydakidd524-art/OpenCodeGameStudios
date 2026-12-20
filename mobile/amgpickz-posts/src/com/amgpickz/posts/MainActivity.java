@@ -10,6 +10,7 @@ import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
+import android.os.FileObserver;
 import android.provider.MediaStore;
 import android.provider.Settings;
 import android.webkit.DownloadListener;
@@ -37,8 +38,10 @@ public class MainActivity extends Activity {
     static final String CARDS_DIR = "/sdcard/Download/amgpickz-drafts/cards";
 
     private static final int REQ_STORAGE = 1001;
+    private static final int REQ_NOTIFY = 1002;
 
     private WebView web;
+    private FileObserver watcher;
 
     @Override protected void onCreate(Bundle saved) {
         super.onCreate(saved);
@@ -65,12 +68,38 @@ public class MainActivity extends Activity {
         setContentView(web);
         getWindow().setStatusBarColor(0xFF04050D);
         getWindow().setNavigationBarColor(0xFF04050D);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[] { "android.permission.POST_NOTIFICATIONS" }, REQ_NOTIFY);
+        }
+        NotifyReceiver.schedule(this);   // background check for new drafts
+        startWatcher();
         showGallery();
+    }
+
+    /** Instant notification while the app is alive; the alarm covers the rest. */
+    private void startWatcher() {
+        if (watcher != null || !canReadStorage()) return;
+        watcher = new FileObserver(CARDS_DIR, FileObserver.CREATE | FileObserver.CLOSE_WRITE) {
+            @Override public void onEvent(int event, String path) {
+                if (path != null && path.endsWith(".jpg")) NotifyReceiver.check(MainActivity.this);
+            }
+        };
+        watcher.startWatching();
     }
 
     @Override protected void onResume() {
         super.onResume();
+        startWatcher();
         showGallery();
+    }
+
+    @Override protected void onDestroy() {
+        if (watcher != null) {
+            watcher.stopWatching();
+            watcher = null;
+        }
+        super.onDestroy();
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] perms, int[] results) {

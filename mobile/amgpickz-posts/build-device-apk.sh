@@ -19,15 +19,17 @@ fi
 }
 
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/classes" "$WORK/dex"
-
-javac -cp "$ANDROID_JAR" -d "$WORK/classes" $(find "$ROOT/src" -name '*.java')
-d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
+mkdir -p "$OUT_DIR" "$WORK/classes" "$WORK/dex" "$WORK/gen"
 
 aapt2 compile --dir "$ROOT/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 1 --version-name 1.0 \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 2 --version-name 1.1 \
   -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
-  --min-sdk-version 26 --target-sdk-version 34 --auto-add-overlay "$WORK/res.zip"
+  --min-sdk-version 26 --target-sdk-version 34 --auto-add-overlay \
+  --java "$WORK/gen" "$WORK/res.zip"
+
+javac -cp "$ANDROID_JAR" -d "$WORK/classes" \
+  $(find "$ROOT/src" -name '*.java') $(find "$WORK/gen" -name '*.java')
+d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 (cd "$WORK/dex" && zip -q "$WORK/app-unsigned.apk" classes.dex)
 
 KS="$OUT_DIR/debug.keystore"
