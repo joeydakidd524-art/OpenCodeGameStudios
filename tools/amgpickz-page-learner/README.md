@@ -122,6 +122,22 @@ token setup as the learner (`~/.amgpickz/fb_token` + `page_id` in
 `config.json`); without a token it stays drafts you paste into the Facebook
 app.
 
+## Post cards (postcard.py)
+
+Turns one ESPN story into a branded 1080x1350 image plus a paragraph caption:
+
+```bash
+python3 postcard.py make --sport nba
+python3 postcard.py make --sport nfl --index 2 --art drafts/cards/art-nfl.jpg
+```
+
+The card carries the kicker, the headline, a sourced ESPN meta line, an
+optional context card (real ESPN text only), sport line-art, a big final
+score when the headline is a result, and the brand block. `--art` uses any
+image as the background (e.g. one made with `tools/gen_image.py` when the
+harness image tool has no credential). Output lands in `drafts/cards/` and
+mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
