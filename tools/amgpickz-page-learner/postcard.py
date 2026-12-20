@@ -376,7 +376,9 @@ def caption_for(sport, art):
     sp = spin.story(art)
     q = question_for(sp["title"] + " " + sp["blurb"])
     lines = [f"🚨 {sp['title']}", "", sp["blurb"], ""]
-    lines += [q, "", f"Full story: {art['url']}", f"#AMGPICKZ #{tag}"]
+    # No raw ESPN link in the caption: Facebook turns it into a link preview
+    # with ESPN's title/description, which we don't want shown on our posts.
+    lines += [q, "", f"#AMGPICKZ #{tag}"]
     return "\n".join(lines)
 
 

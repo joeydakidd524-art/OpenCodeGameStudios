@@ -337,11 +337,10 @@ def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
     sp = spin.story(story)
     q = story.get("question") or question_for(sp["title"])
-    src = story.get("source") or "ESPN"
     lines = [f"{emoji} {sp['title']}", "", sp["blurb"], ""]
     lines += [q, "Drop your take 👇", ""]
-    if story.get("url"):
-        lines += [f"Full story ({src}): {story['url']}"]
+    # No raw ESPN link in the caption: Facebook turns it into a link preview
+    # with ESPN's title/description, which we don't want shown on our posts.
     lines += [f"#AMGPICKZ #{tag}"]
     return "\n".join(lines)
 
