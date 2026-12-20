@@ -30,23 +30,6 @@ betting-pick headlines are filtered out.
 An automation ("AMGPICKZ breaking draft (every 5 min)") runs
 `breaking.py make --hours 2` every 5 minutes; its log is `data/cron.log`.
 
-## Reels (`reel.py`)
-
-Every card can become a 12-second vertical reel (1080x1920, slow push-in,
-fade in/out) - what Facebook treats as a Reel:
-
-```bash
-python3 reel.py make  --card drafts/cards/<card>.jpg   # one card -> one reel
-python3 reel.py make  --card <card>.jpg --seconds 15 --audio track.mp3
-python3 reel.py batch --count 2                        # newest cards -> reels
-```
-
-Reels land next to the cards (also mirrored to Download) and show up in the
-posts app with a video player, a Save video button and the card's caption
-for Post to Facebook. A "AMGPICKZ reel render (every 30 min)" automation
-keeps rendering the newest cards; already-rendered cards are skipped.
-Needs ffmpeg on PATH.
-
 ## Learner (`learner.py`)
 
 A hierarchical bandit that learns which post features earn engagement. It

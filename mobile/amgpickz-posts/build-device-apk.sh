@@ -22,7 +22,7 @@ OUT_DIR="$ROOT/build-local"
 mkdir -p "$OUT_DIR" "$WORK/classes" "$WORK/dex" "$WORK/gen"
 
 aapt2 compile --dir "$ROOT/res" -o "$WORK/res.zip"
-aapt2 link -o "$WORK/app-unsigned.apk" --version-code 6 --version-name 1.5 \
+aapt2 link -o "$WORK/app-unsigned.apk" --version-code 7 --version-name 1.6 \
   -I "$ANDROID_JAR" --manifest "$ROOT/AndroidManifest.xml" \
   --min-sdk-version 26 --target-sdk-version 34 --auto-add-overlay \
   --java "$WORK/gen" "$WORK/res.zip"

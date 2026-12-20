@@ -60,7 +60,7 @@ public class NotifyReceiver extends BroadcastReceiver {
         File[] all = dir.listFiles();
         if (all == null) return 0;
         File[] cards = Arrays.stream(all)
-                .filter(f -> f.isFile() && (f.getName().endsWith(".jpg") || f.getName().endsWith(".mp4")))
+                .filter(f -> f.isFile() && f.getName().endsWith(".jpg"))
                 .sorted(Comparator.comparingLong(File::lastModified))
                 .toArray(File[]::new);
         if (cards.length == 0) return 0;

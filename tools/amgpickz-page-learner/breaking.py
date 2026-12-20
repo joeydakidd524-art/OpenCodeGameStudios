@@ -477,6 +477,7 @@ document.addEventListener('click', async (ev) => {
   const btn = ev.target.closest('button.btn');
   if (!btn) return;
   const card = btn.closest('article');
+  const img = card.querySelector('img');
   const text = card.getAttribute('data-cap') || '';
   if (btn.classList.contains('copy')) {
     toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
@@ -484,8 +485,7 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (btn.classList.contains('post')) {
-    const media = card.querySelector('img, video');
-    const name = media ? (media.getAttribute('src') || '') : '';
+    const name = img ? img.getAttribute('src') : '';
     // In the AMGPICKZ Posts app: caption to the clipboard, image into the
     // Android share sheet (the app bridge), no browser round-trip needed.
     if (window.AndroidPosts) {
@@ -543,18 +543,14 @@ def write_caption(out, text):
 
 
 def card_caption(f):
-    """The caption for a card image (or its reel): export folder first, then the drafts."""
-    stems = [f.stem]
-    if f.stem.endswith("-reel"):
-        stems.append(f.stem[: -len("-reel")])
-    for stem in stems:
-        for base in (EXPORT, OUT):
-            cap = base / (stem + ".txt")
-            if cap.exists():
-                try:
-                    return cap.read_text(encoding="utf-8").strip()
-                except Exception:
-                    continue
+    """The caption for a card image: export folder first, then the drafts."""
+    for base in (EXPORT, OUT):
+        cap = base / (f.stem + ".txt")
+        if cap.exists():
+            try:
+                return cap.read_text(encoding="utf-8").strip()
+            except Exception:
+                continue
     return ""
 
 
@@ -567,32 +563,25 @@ def update_gallery():
                 src = OUT / (f.stem + ".txt")
                 if src.exists():
                     (EXPORT / src.name).write_bytes(src.read_bytes())
-        entries = [(f, card_caption(f)) for f in
-                   list(EXPORT.glob("*.jpg")) + list(EXPORT.glob("*.mp4"))]
+        entries = [(f, card_caption(f)) for f in EXPORT.glob("*.jpg")]
         entries.sort(key=lambda e: e[0].stat().st_mtime, reverse=True)
         rows = []
         for f, text in entries[:80]:
             is_img = f.suffix.lower() == ".jpg"
-            is_vid = f.suffix.lower() == ".mp4"
             lines = [ln for ln in text.splitlines() if ln.strip()]
-            head = lines[0] if lines else f.stem.removesuffix("-reel")
+            head = lines[0] if lines else f.stem
             desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
             row = '<article data-cap="' + _html.escape(text or "", quote=True) + '">'
             if is_img:
                 row += ('<a class="shot" href="' + f.name + '" download="' + f.name + '">'
                         '<img src="' + f.name + '" loading="lazy" alt=""></a>')
-            elif is_vid:
-                row += ('<video src="' + f.name + '" controls playsinline preload="metadata"'
-                        ' style="width:100%;display:block;background:#000"></video>')
             row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + '</span></div>')
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
             row += '<div class="actions">'
             if is_img:
                 row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>')
-            elif is_vid:
-                row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save video</a>')
             row += '<button class="btn post" type="button">📲 Post to Facebook</button>'
             if text:
                 row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
