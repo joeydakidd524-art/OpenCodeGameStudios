@@ -1,0 +1,68 @@
+# AMGPICKZ Page Learner
+
+A small learning loop for the AMGPICKZ Facebook page. It pulls post
+performance from the Facebook Graph API, learns which post features earn
+engagement, and recommends the next post's best mix.
+
+It is **not** an LLM. Language models do not learn from clicks - this uses a
+hierarchical bandit (per-feature running statistics with shrinkage and
+Thompson sampling), which does.
+
+## What it learns from
+
+Every post is described by features:
+
+| feature | values |
+|---|---|
+| media | photo / video / album / link / text |
+| weekday | Mon … Sun |
+| hour | night 0-5, morning 6-10, midday 11-14, afternoon 15-18, evening 19-22, late 23+ |
+| length | short <80, medium 80-199, long 200-399, very long 400+ |
+| hashtags | 0, 1, 2, 3+ |
+| cta | yes / no (tap, watch, comment, share …) |
+| question | yes / no |
+| emoji | 0, 1-3, 4+ |
+| topic:* | keywords found in the message |
+
+The reward is a weighted engagement score per 1,000 people reached
+(reactions 1, comments 2, shares 3, clicks 1, video views 0.2 - configurable
+in `config.json`).
+
+## Setup
+
+1. Create a Meta app at <https://developers.facebook.com> (type: Business).
+2. In Graph API Explorer get a **user token** with:
+   `pages_show_list`, `pages_read_engagement`, `read_insights`.
+3. Exchange it for a long-lived **page token**:
+   `GET /{page-id}?fields=access_token` (use the user token).
+4. Save the page token on the phone - never in this repo:
+   ```bash
+   mkdir -p ~/.amgpickz && printf '%s' 'YOUR_PAGE_TOKEN' > ~/.amgpickz/fb_token
+   chmod 600 ~/.amgpickz/fb_token
+   ```
+5. Optional: copy `config.example.json` to `config.json` and set `page_id`.
+
+## Use
+
+```bash
+python3 learner.py pull --fill   # fetch posts + insights
+python3 learner.py learn        # rebuild the model
+python3 learner.py report      # what is working (with sample sizes)
+python3 learner.py next        # recommended next post
+python3 learner.py selftest    # prove it learns planted winners
+```
+
+No token yet? Export insights from Facebook and import them:
+
+```bash
+python3 learner.py import-csv insights.csv
+```
+
+## Keeping it updated
+
+Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
+by Facebook - per-visitor clicks or time-on-page are not available to apps -
+but reach, clicks, reactions, comments, shares and video watch time are
+enough to learn what works.
+
+`data/` (your metrics) and the token are gitignored.
