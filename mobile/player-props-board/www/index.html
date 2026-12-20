@@ -2181,6 +2181,7 @@ try{
 
     <button id="profLock" class="pickbtn" type="button" style="width:100%;margin-top:14px">🔐 Password &amp; sign-in (optional)</button>
     <button id="profFeedback" class="pickbtn" type="button" style="width:100%;margin-top:10px">💬 Send feedback</button>
+    <button id="profShare" class="pickbtn" type="button" style="width:100%;margin-top:10px">📤 Share AMGPICKZ</button>
 
     <div class="pf-foot">AMGPICKZ · stats only, no server accounts<br>Your data stays on this device</div>
   </div>
@@ -2491,7 +2492,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 311; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 312; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -5310,6 +5311,14 @@ function shareButtonsHTML(a){
     + btn("reddit", "r/ Reddit", "#FF4500")
     + btn("discord", "🎮 Discord", "#5865F2")
     + btn("telegram", "✈ Telegram", "#229ED9");
+}
+/* One-tap share for any text: the native share sheet (Facebook app included),
+   then the browser share API, then copy. Returns true when something happened. */
+function shareAppText(text, title){
+  if (window.CongoNative && window.CongoNative.shareTextNative){ try{ window.CongoNative.shareTextNative(text, title || "AMGPICKZ"); return true; }catch(e){} }
+  try{ if (navigator.share){ navigator.share({ title: title || "AMGPICKZ", text: text }).catch(() => {}); return true; } }catch(e){}
+  try{ if (navigator.clipboard){ navigator.clipboard.writeText(text).then(() => showToast("Copied - paste it on Facebook"), () => showToast("Could not copy")); return true; } }catch(e){}
+  return false;
 }
 /* Share a claimed/minted card to any app via the native share sheet. */
 function b64urlEncode(str){
@@ -11700,10 +11709,8 @@ function createPlayScene(){
       let origin = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/";
       try{ if (typeof APP_ORIGIN === "string") origin = APP_ORIGIN; }catch(e){}
       const text = "I scored " + this.score + " popping LeBron heads 🎮🏀 Beat me: " + origin + " #AMGPICKZ";
-      try{ if (navigator.share){ navigator.share({ title: "Pop the LeBron", text: text }).catch(() => {}); return; } }catch(e){}
-      try{
-        navigator.clipboard.writeText(text).then(() => this.flashNote("Copied - paste it anywhere"), () => this.flashNote("Could not copy"));
-      }catch(e){ this.flashNote("Could not copy"); }
+      if (typeof shareAppText === "function" && shareAppText(text, "Pop the LeBron")) return;
+      this.flashNote("Could not share");
     }
     flashNote(txt){
       if (!this.noteTxt) return;
@@ -13845,7 +13852,7 @@ try{
     const meta = document.getElementById("fbMeta");
     if (meta) meta.textContent = "Build b" + APP_BUILD + " is attached automatically when you copy.";
     const share = document.getElementById("fbShare");
-    if (share) share.style.display = (navigator.share ? "" : "none");
+    if (share) share.style.display = (navigator.share || (window.CongoNative && window.CongoNative.shareTextNative)) ? "" : "none";
     fbSheet.classList.remove("hidden");
     try{ fbTextEl().focus(); }catch(e){}
   };
@@ -13867,9 +13874,14 @@ try{
       catch(e2){ showToast("Could not copy on this device"); }
     }
   });
-  document.getElementById("fbShare")?.addEventListener("click", async () => {
+  document.getElementById("fbShare")?.addEventListener("click", () => {
     if (!fbValue()){ showToast("Write something first 🙂"); return; }
-    try{ await navigator.share({ title: "AMGPICKZ feedback", text: fbPayload() }); }catch(e){}
+    shareAppText(fbPayload(), "AMGPICKZ feedback");
+  });
+  document.getElementById("profShare")?.addEventListener("click", () => {
+    let origin = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/";
+    try{ if (typeof APP_ORIGIN === "string") origin = APP_ORIGIN; }catch(e){}
+    shareAppText("AMGPICKZ - live player stats vs their next opponent, collectible prop cards and the Oracle. " + origin + " #AMGPICKZ", "AMGPICKZ");
   });
 }catch(_e){ try{ console.warn("AMGPICKZ feedback:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profileAvatarBtn")?.addEventListener("click", ()=> document.getElementById("avatarInput")?.click()); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }

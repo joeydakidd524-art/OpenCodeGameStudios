@@ -22,7 +22,7 @@ Without them it refuses to post and says what is missing.
 import argparse
 import json
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -39,12 +39,13 @@ def load_state():
         st = json.loads(STATE.read_text(encoding="utf-8"))
         if isinstance(st, dict):
             st.setdefault("posted", [])
+            st.setdefault("planned", [])
             st.setdefault("day", "")
             st.setdefault("count", 0)
             return st
     except Exception:
         pass
-    return {"posted": [], "day": "", "count": 0}
+    return {"posted": [], "planned": [], "day": "", "count": 0}
 
 
 def save_state(st):
@@ -61,25 +62,36 @@ def log(line):
     print(stamp + " " + line)
 
 
-def next_item(st):
-    """(key, text, kind) for the next thing worth posting, or None."""
-    # 1. App updates first: they are the freshest news about the product.
+def collect_items(st, limit):
+    """Up to `limit` (key, text, kind) items: app updates first, then ESPN."""
+    out = []
+    done = set(st["posted"]) | set(st.get("planned", []))
     us = updatebot.load_state()
-    pending = us.get("pending", [])
-    if pending:
-        item = pending[0]
-        return ("app|" + str(item.get("id", "")), str(item.get("text", "")), "app")
-    # 2. ESPN content from the post bot's queue.
+    for p in us.get("pending", []):
+        key = "app|" + str(p.get("id", ""))
+        if key in done:
+            continue
+        out.append((key, str(p.get("text", "")), "app"))
+        if len(out) >= limit:
+            return out
     try:
-        items = postbot.queue_items(SPORTS)
+        q = postbot.queue_items(SPORTS)
     except Exception as e:
         log("could not build the ESPN queue: " + str(e))
-        return None
-    done = set(st["posted"])
-    for key, sport, kind, text in items:
-        if key not in done:
-            return (key, text, "espn")
-    return None
+        q = []
+    for key, sport, kind, text in q:
+        if key in done:
+            continue
+        out.append((key, text, "espn"))
+        if len(out) >= limit:
+            break
+    return out
+
+
+def next_item(st):
+    """(key, text, kind) for the next thing worth posting, or None."""
+    items = collect_items(st, 1)
+    return items[0] if items else None
 
 
 def post_one(dry_run=False, max_per_day=0):
@@ -140,6 +152,37 @@ def cmd_run(args):
         return 0
 
 
+def cmd_plan(args):
+    st = load_state()
+    items = collect_items(st, max(1, args.count))
+    if not items:
+        print("nothing to plan - the queue is empty")
+        return 0
+    start = datetime.now().replace(second=0, microsecond=0)
+    if args.start:
+        try:
+            hh, mm = [int(x) for x in args.start.split(":")]
+            start = start.replace(hour=hh, minute=mm)
+        except Exception:
+            print("bad --start, use HH:MM")
+            return 1
+    blocks = []
+    for i, (key, text, kind) in enumerate(items):
+        when = start + timedelta(minutes=i * max(1, args.every))
+        blocks.append(when.strftime("%H:%M") + "\n" + text)
+    DRAFTS.mkdir(parents=True, exist_ok=True)
+    path = DRAFTS / ("business-suite-" + date.today().isoformat() + ".md")
+    mode = "a" if path.exists() else "w"
+    with path.open(mode, encoding="utf-8") as f:
+        if mode == "w":
+            f.write("# Schedule these in Meta Business Suite\n\n")
+        f.write(("\n\n---\n\n" if mode == "a" else "") + "\n\n---\n\n".join(blocks) + "\n")
+    st["planned"] = (st.get("planned", []) + [k for k, _, _ in items])[-800:]
+    save_state(st)
+    print("planned " + str(len(items)) + " posts -> " + str(path))
+    return 0
+
+
 def cmd_status(args):
     st = load_state()
     print("today (" + (st["day"] or "never") + "): " + str(st["count"]) + " posted")
@@ -166,8 +209,12 @@ def main(argv=None):
     r.add_argument("--max-per-day", type=int, default=0, help="stop after N posts per day (0 = no cap)")
     r.add_argument("--dry-run", action="store_true")
     sub.add_parser("status", help="what was posted today")
+    pl = sub.add_parser("plan", help="write the day's posts for Meta Business Suite scheduling")
+    pl.add_argument("--count", type=int, default=12, help="how many posts to plan (default 12)")
+    pl.add_argument("--every", type=int, default=8, help="minutes between posts (default 8)")
+    pl.add_argument("--start", default="", help="first time of day, HH:MM (default: now)")
     args = ap.parse_args(argv)
-    return {"once": cmd_once, "run": cmd_run, "status": cmd_status}[args.cmd](args)
+    return {"once": cmd_once, "run": cmd_run, "status": cmd_status, "plan": cmd_plan}[args.cmd](args)
 
 
 if __name__ == "__main__":

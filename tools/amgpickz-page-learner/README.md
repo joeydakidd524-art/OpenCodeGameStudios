@@ -206,10 +206,21 @@ Run it in the background on the phone:
 nohup python3 autopost.py run >/dev/null 2>&1 &
 ```
 
+No token? Plan instead and schedule the posts in Meta Business Suite (free, no
+developer account):
+
+```bash
+python3 autopost.py plan --count 12 --every 8 --start 08:00
+```
+
+That writes `drafts/business-suite-<date>.md` with timed blocks you paste into
+Business Suite's scheduler; items are never planned twice.
+
 It needs the same page token setup as `publish` above (`~/.amgpickz/fb_token`
-+ `page_id` in `config.json`); without it, it refuses to post and says what is
-missing. Note that every 8 minutes is ~180 posts a day - `--max-per-day` and a
-slower `--every` keep followers (and Facebook's rate limits) happy.
++ `page_id` in `config.json`) to post by itself; without it, it refuses to
+post and says what is missing. Note that every 8 minutes is ~180 posts a day -
+`--max-per-day` and a slower `--every` keep followers (and Facebook's rate
+limits) happy.
 
 ## Keeping it updated
 
