@@ -184,7 +184,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <meta name="theme-color" content="#04050d">
 <meta name="description" content="AMGPICKZ live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>AMGPICKZ — Vs Opponent Median Board</title>
-<link rel="manifest" href="manifest.webmanifest">
+<!-- PWA manifest link intentionally removed: the web app must not be installable
+     ("Add to Home Screen") from the Facebook page or any browser. -->
+
 <!-- AdSense (web only) - DISABLED for now. To re-enable, restore the block below.
 <script>
 (function(){
@@ -13505,9 +13507,14 @@ try{ (function(){
 try{ try{ if (window.CongoNative && window.CongoNative.heartbeat) setInterval(function(){ try{ window.CongoNative.heartbeat(); }catch(e){} }, 5000); }catch(e){} }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ startInbox(); }catch(_e){ try{ console.warn("AMGPICKZ inbox:", _e && _e.message); }catch(_e2){} }
 try{ showSharedCardFromURL(); }catch(_e){}
+/* Service worker intentionally not registered: without it (and the manifest)
+   the web app is not installable from the browser. Existing registrations
+   from older visits are removed so the app stops acting like a PWA. */
 try{
   if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)){
-    window.addEventListener("load", () => { navigator.serviceWorker.register("sw.js").catch(() => {}); });
+    navigator.serviceWorker.getRegistrations().then(function(regs){
+      regs.forEach(function(r){ try{ r.unregister(); }catch(e){} });
+    }).catch(function(){});
   }
 }catch(_e){}
 /* Startup kick-off: the rewrite swallowed these three standalone statements. */
