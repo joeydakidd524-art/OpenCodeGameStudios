@@ -2491,7 +2491,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 310; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 311; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -11569,7 +11569,16 @@ function createPlayScene(){
       this.score = 0; this.combo = 0; this.lastPop = -99999; this.timeLeft = 30; this.over = false;
       try{ this.best = Number(localStorage.getItem("pb_pop_lebron_best") || 0) || 0; }catch(e){ this.best = 0; }
       this._headTex = this.headTexture();
-      this.hud = this.add.text(14, 12, "", { fontFamily: "system-ui, sans-serif", fontSize: "15px", fontWeight: "700", color: "#e8f6ff" }).setDepth(10);
+      try{ this.mode = localStorage.getItem("pb_pop_mode") === "slice" ? "slice" : "tap"; }catch(e){ this.mode = "tap"; }
+      this.hud = this.add.text(14, 12, "", { fontFamily: "system-ui, sans-serif", fontSize: "14px", fontWeight: "700", color: "#e8f6ff" }).setDepth(10);
+      this.modeBtn = this.add.text(this.scale.width - 12, 10, "", { fontFamily: "system-ui, sans-serif", fontSize: "12px", fontWeight: "800", color: "#a5f3fc", backgroundColor: "rgba(34,211,238,.14)", padding: { x: 9, y: 5 } }).setOrigin(1, 0).setDepth(11).setInteractive({ useHandCursor: true });
+      this.updateModeBtn();
+      this.modeBtn.on("pointerdown", () => {
+        this.mode = this.mode === "tap" ? "slice" : "tap";
+        try{ localStorage.setItem("pb_pop_mode", this.mode); }catch(e){}
+        this.scene.restart();
+      });
+      if (this.mode === "slice") this.initSlice();
       this.comboTxt = this.add.text(this.scale.width / 2, 46, "", { fontFamily: "system-ui, sans-serif", fontSize: "20px", fontWeight: "900", color: "#a5f3fc" }).setOrigin(0.5).setDepth(10);
       this.updateHud();
       this.spawnEvent = this.time.addEvent({ delay: 640, loop: true, callback: () => this.spawn() });
@@ -11588,10 +11597,14 @@ function createPlayScene(){
     onResize(gs){
       if (this.msg) this.msg.setPosition(gs.width / 2, gs.height / 2);
       if (this.comboTxt) this.comboTxt.setPosition(gs.width / 2, 46);
+      if (this.modeBtn) this.modeBtn.setPosition(gs.width - 12, 10);
       this.balloons.forEach(b => { b.x = Phaser.Math.Clamp(b.x, b.r + 8, Math.max(b.r + 9, gs.width - b.r - 8)); });
     }
     updateHud(){
-      this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s   ·   best " + this.best);
+      this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s");
+    }
+    updateModeBtn(){
+      if (this.modeBtn) this.modeBtn.setText(this.mode === "slice" ? "👆 Tap mode" : "✂️ Slice mode");
     }
     spawn(){
       if (this.over || this.balloons.length > 7) return;
@@ -11609,9 +11622,11 @@ function createPlayScene(){
         head = this.add.image(x, y, this._headTex || "__WHITE").setDisplaySize(r * 2, r * 2);
         ring = this.add.circle(x, y, r).setStrokeStyle(3, 0x22d3ee, 0.9);
       }
-      head.setInteractive({ useHandCursor: true });
       const b = { head, ring, x, y, r, speed, phase: Math.random() * 1000, bomb, dead: false };
-      head.on("pointerdown", () => this.pop(b));
+      if (this.mode === "tap"){
+        head.setInteractive({ useHandCursor: true });
+        head.on("pointerdown", () => this.pop(b));
+      }
       this.balloons.push(b);
     }
     update(time, delta){
@@ -11624,6 +11639,7 @@ function createPlayScene(){
         b.ring.setPosition(b.x, b.y);
         if (b.y < -b.r - 30) this.removeBalloon(b);
       }
+      this.drawTrail();
     }
     pop(b){
       if (this.over || b.dead) return;
@@ -11632,6 +11648,7 @@ function createPlayScene(){
       this.combo = (now - this.lastPop < 1100) ? Math.min(9, this.combo + 1) : 1;
       this.lastPop = now;
       this.score += 10 * this.combo;
+      this.tone(480 + this.combo * 70, 0.11);
       if (this.combo > 1){
         this.tweens.killTweensOf(this.comboTxt);
         this.comboTxt.setText("x" + this.combo + (this.combo >= 5 ? " 🔥" : "")).setAlpha(1);
@@ -11645,6 +11662,7 @@ function createPlayScene(){
     popBomb(b){
       this.combo = 0; this.lastPop = -99999;
       this.score = Math.max(0, this.score - 25);
+      this.tone(85, 0.35, "sawtooth", 0.25);
       try{ this.cameras.main.flash(180, 120, 10, 30); this.cameras.main.shake(140, 0.006); }catch(e){}
       this.tweens.killTweensOf(this.comboTxt);
       this.comboTxt.setText("BOOM -25").setAlpha(1);
@@ -11673,6 +11691,71 @@ function createPlayScene(){
       try{ if (b.head) b.head.destroy(); }catch(e){}
       try{ if (b.ring) b.ring.destroy(); }catch(e){}
     }
+    button(x, y, label, cb){
+      const b = this.add.text(x, y, label, { fontFamily: "system-ui, sans-serif", fontSize: "16px", fontWeight: "800", color: "#04121c", backgroundColor: "#22d3ee", padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
+      b.on("pointerdown", cb);
+      return b;
+    }
+    shareScore(){
+      let origin = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/";
+      try{ if (typeof APP_ORIGIN === "string") origin = APP_ORIGIN; }catch(e){}
+      const text = "I scored " + this.score + " popping LeBron heads 🎮🏀 Beat me: " + origin + " #AMGPICKZ";
+      try{ if (navigator.share){ navigator.share({ title: "Pop the LeBron", text: text }).catch(() => {}); return; } }catch(e){}
+      try{
+        navigator.clipboard.writeText(text).then(() => this.flashNote("Copied - paste it anywhere"), () => this.flashNote("Could not copy"));
+      }catch(e){ this.flashNote("Could not copy"); }
+    }
+    flashNote(txt){
+      if (!this.noteTxt) return;
+      this.noteTxt.setText(txt).setAlpha(1);
+      this.tweens.add({ targets: this.noteTxt, alpha: 0, duration: 900, delay: 900 });
+    }
+    tone(freq, dur, type, vol){
+      try{
+        const ctx = this.sound && this.sound.context;
+        if (!ctx) return;
+        const t0 = ctx.currentTime;
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "triangle";
+        o.frequency.setValueAtTime(freq, t0);
+        o.frequency.exponentialRampToValueAtTime(Math.max(40, freq * 0.45), t0 + dur);
+        g.gain.setValueAtTime(vol == null ? 0.18 : vol, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(t0); o.stop(t0 + dur + 0.02);
+      }catch(e){}
+    }
+    initSlice(){
+      this.trail = this.add.graphics().setDepth(15);
+      this.slicePts = [];
+      this.input.on("pointerdown", (p) => { this.slicePts = [{ x: p.x, y: p.y, t: this.time.now }]; });
+      this.input.on("pointermove", (p) => {
+        if (!p.isDown || this.over) return;
+        const now = this.time.now;
+        this.slicePts.push({ x: p.x, y: p.y, t: now });
+        if (this.slicePts.length > 24) this.slicePts.shift();
+        if (this.slicePts.length < 2) return;
+        const a = this.slicePts[this.slicePts.length - 2], b = this.slicePts[this.slicePts.length - 1];
+        const line = new Phaser.Geom.Line(a.x, a.y, b.x, b.y);
+        for (const bal of this.balloons.slice()){
+          if (bal.dead) continue;
+          if (Phaser.Geom.Intersects.LineToCircle(line, new Phaser.Geom.Circle(bal.x, bal.y, bal.r))) this.pop(bal);
+        }
+      });
+      this.input.on("pointerup", () => { this.slicePts = []; });
+    }
+    drawTrail(){
+      if (this.mode !== "slice" || !this.trail || !this.slicePts) return;
+      const now = this.time.now;
+      this.slicePts = this.slicePts.filter(p => now - p.t < 180);
+      this.trail.clear();
+      for (let i = 1; i < this.slicePts.length; i++){
+        const a = this.slicePts[i - 1], b = this.slicePts[i];
+        const k = i / this.slicePts.length;
+        this.trail.lineStyle(2 + 5 * k, 0x67e8f9, 0.15 + 0.75 * k);
+        this.trail.lineBetween(a.x, a.y, b.x, b.y);
+      }
+    }
     endRound(){
       this.over = true;
       if (this.score > this.best){
@@ -11682,9 +11765,12 @@ function createPlayScene(){
       try{ this.timer.remove(); }catch(e){}
       try{ this.spawnEvent.remove(); }catch(e){}
       this.balloons.slice().forEach(b => this.removeBalloon(b));
-      this.msg = this.add.text(this.scale.width / 2, this.scale.height / 2, "TIME!\nScore " + this.score + " · Best " + this.best + "\n\nTap to play again", { align: "center", fontFamily: "system-ui, sans-serif", fontSize: "20px", color: "#e8f6ff", lineSpacing: 8 }).setOrigin(0.5).setDepth(20);
+      const cx = this.scale.width / 2, cy = this.scale.height / 2;
+      this.msg = this.add.text(cx, cy - 40, "TIME!\nScore " + this.score + " · Best " + this.best, { align: "center", fontFamily: "system-ui, sans-serif", fontSize: "20px", color: "#e8f6ff", lineSpacing: 8 }).setOrigin(0.5).setDepth(20);
+      this.noteTxt = this.add.text(cx, cy + 96, "", { fontFamily: "system-ui, sans-serif", fontSize: "13px", color: "#a5f3fc" }).setOrigin(0.5).setDepth(21);
+      this.button(cx - 78, cy + 46, "▶ Play again", () => this.scene.restart());
+      this.button(cx + 82, cy + 46, "📤 Share", () => this.shareScore());
       this.updateHud();
-      this.input.once("pointerdown", () => this.scene.restart());
     }
   };
 }

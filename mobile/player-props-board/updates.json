@@ -1,8 +1,8 @@
 {
-  "build": 310,
-  "version": "2.36",
+  "build": 311,
+  "version": "2.37",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 310: Play tab is now Pop the LeBron - pop rising head-balloons for combo points, avoid the referee bombs, best score saved.",
-  "sha256": "ba0da3b2ee7b82ee80bcfcefc06e0276d68d97db31b050628d47150f02841b5c",
-  "sig": "kPD3SLU3rclkvQ0WYj/osRKtVgxL8G7iYpsataCyz7B8ySsrQeY1rnXhBBwMwA+2YGfqu7kCqZk1gmsg53zVJw=="
+  "notes": "Build 311: Pop the LeBron gains slice mode (swipe), pop sounds and a share-your-score button.",
+  "sha256": "c4df8b04b94c9604b060238d5d7681f8648e204fc129a60ca89906d01136a9ac",
+  "sig": "SgndN+gieS+17uqfzwGditmqzOh/8XpFkuwmxo5AC1zYXrOmA/HfJ9UDOd48cfgs72N5ot/s+4t6Ue5F0I6pkA=="
 }
