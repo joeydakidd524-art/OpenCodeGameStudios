@@ -383,6 +383,9 @@ document.addEventListener('click', async (ev) => {
   }
   if (btn.classList.contains('share')) {
     const name = img.getAttribute('src');
+    // Facebook drops the text from an image share, so put the post on the
+    // clipboard first: after the image is attached, long-press and paste.
+    const copied = text ? await copyText(text) : false;
     try {
       const res = await fetch(name);
       const blob = await res.blob();
@@ -393,9 +396,8 @@ document.addEventListener('click', async (ev) => {
       }
     } catch (e) {}
     card.querySelector('a.save').click();
-    const ok = text ? await copyText(text) : false;
-    toast(ok ? 'Image saved and caption copied - open Facebook and paste'
-             : 'Image saved to Downloads - open Facebook to post it');
+    toast(copied ? 'Image saved and caption copied - open Facebook and paste'
+                 : 'Image saved to Downloads - open Facebook to post it');
   }
 });
 """
@@ -482,7 +484,9 @@ def update_gallery():
                'background:#111a33;border:1px solid rgba(103,210,255,.35);color:#eaf6ff;font-size:13px;'
                'text-align:center;opacity:0;transform:translate(-50%,80px);transition:.25s;pointer-events:none}'
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
+               '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
                '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
+               '<p class="hint">Share copies the caption first - after the image attaches in Facebook, long-press the text box and paste.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
         GALLERY.write_text(doc, encoding="utf-8")

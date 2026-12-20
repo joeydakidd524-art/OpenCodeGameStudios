@@ -192,6 +192,9 @@ its `.txt` caption, and `index.html` there is a gallery of the newest cards:
 each one shows the image, its headline and description, and has **Save
 image** (tap the image too), **Share** and **Copy caption** buttons - so a
 post can go out from the phone in one pass without hunting for the file.
+Share puts the caption on the clipboard before opening the share sheet,
+because Facebook drops the text from an image share: after the image is
+attached, long-press the Facebook text box and paste.
 Pin the gallery to the home screen and refresh it by running any `make` /
 `watch` command again.
 
