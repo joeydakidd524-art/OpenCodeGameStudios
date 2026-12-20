@@ -102,6 +102,8 @@ const BLOCKS = [
   ['marketI18n', () => grabBlock('function t(key){', 'function tMarket')],
   ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')],
   ['vsHistory', () => grabBlock('function medianOf(', 'function vsMeetingsFor')],
+  ['oracleLearning', () => grabBlock('const ORACLE_CALL_KEY', 'function oracleBestRead')],
+  ['primaryMarket', () => grabBlock('function primaryMarket(', 'function primaryMarket')],
   ['radar', () => grabBlock('function radarProjectionEntries(', 'function radarProjectionEntries')]
 ];
 
@@ -182,9 +184,26 @@ rowsCache = [
 const rp = radarProjectionEntries();
 check('radar: skips players with no meetings vs opponent', !rp.some(x => x.name === 'A'));
 check('radar: skips injured-out players', !rp.some(x => x.name === 'D'));
-check('radar: best market represents the player', rp.length === 1 && rp[0].name === 'B' && Math.abs(rp[0].ratio - 2) < 1e-9);
-check('radar: line is the opponent median', rp[0].med === 5);
+check('radar: only the primary market is used', rp.length === 1 && rp[0].name === 'B' && Math.abs(rp[0].ratio - 1.5) < 1e-9);
+check('radar: line is the opponent median', rp[0].med === 20);
 rowsCache = [];
+
+/* --- Oracle learning: calibration from graded calls --- */
+localStorage.setItem('pb_oracle_calls_v1', JSON.stringify([
+  { conf: 82, status: 'hit', market: 'PTS', features: { kind: 'due' } },
+  { conf: 81, status: 'hit', market: 'PTS', features: { kind: 'due' } },
+  { conf: 85, status: 'miss', market: 'REB', features: { kind: 'streak' } },
+  { conf: 22, status: 'miss', market: 'REB', features: { kind: 'streak' } },
+  { conf: 79, status: 'void', market: 'PTS', features: { kind: 'due' } }
+]));
+const cal = oracleCalibration();
+check('calibration: only graded calls count', cal.n === 4 && cal.hits === 2);
+check('calibration: confidence bucket tallies hits', cal.buckets[8].h === 2 && cal.buckets[8].n === 3);
+check('calibration: high confidence is pulled toward reality', oracleCalibratedConf(80) < 80);
+check('calibration: low confidence is pulled up', oracleCalibratedConf(20) > 20);
+localStorage.removeItem('pb_oracle_calls_v1');
+check('calibration: cold start keeps the heuristic', oracleCalibratedConf(80) === 80);
+check('calibration: best read needs at least 3 calls', oracleBestRead() === null);
 
 /* --- shields --- */
 saveStreakShields([{ ts: Date.now() - 1000 }]);

@@ -9008,9 +9008,10 @@ function settleOracleCalls(){
     if (c.sport !== cur) continue;
     const cfg = SPORTS[c.sport] || null;
     const mk = cfg && (cfg.markets || []).find(m => m.key === c.market);
-    let best = null;
+    let best = null, fallback = null;
     /* Grade the game the call was made for, not just any game in the window:
-       the reading snapshots the opponent and tip-off, so match those first. */
+       the reading snapshots the opponent and tip-off, so match those first -
+       but if ESPN spells the opponent differently, still grade by time. */
     const wantT = c.features && c.features.gameDate ? new Date(c.features.gameDate).getTime() : null;
     const wantOpp = c.features && c.features.opp ? normName(c.features.opp) : "";
     try{
@@ -9019,15 +9020,20 @@ function settleOracleCalls(){
         if (!isFinite(t) || t > now) continue;
         if (t < c.ts - 3 * 86400000 || t - c.ts > 10 * 86400000) continue;
         if (wantT && Math.abs(t - wantT) > 3 * 86400000) continue;
-        if (wantOpp && g.opp && normName(g.opp) !== wantOpp) continue;
         const pl = (g.players || []).find(pp => normName(pp.name) === normName(c.player));
         if (!pl) continue;
         const v = mk ? mk.get(pl.stats) : (pl.stats || {})[c.market];
         if (v == null) continue;
         const dist = wantT ? Math.abs(t - wantT) : Math.abs(t - c.ts);
-        if (!best || dist < best.dist) best = { t: t, v: Number(v), dist: dist, opp: g.opp || "" };
+        const cand = { t: t, v: Number(v), dist: dist, opp: g.opp || "" };
+        if (wantOpp && normName(g.opp || "") !== wantOpp){
+          if (!fallback || dist < fallback.dist) fallback = cand;
+          continue;
+        }
+        if (!best || dist < best.dist) best = cand;
       }
     }catch(e){}
+    if (!best) best = fallback;
     if (best){
       c.actual = best.v; c.settledTs = now; c.gradedOpp = best.opp; c.gradedDate = new Date(best.t).toISOString().slice(0, 10);
       if (best.v === c.line) c.status = "void";
