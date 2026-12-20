@@ -405,10 +405,19 @@ document.addEventListener('click', async (ev) => {
     return;
   }
   if (btn.classList.contains('post')) {
-    const name = img.getAttribute('src');
+    const name = img ? img.getAttribute('src') : '';
     // One tap: caption on the clipboard, image into the share sheet (or saved
     // when this browser cannot share files), then straight into Facebook.
     const copied = text ? await copyText(text) : false;
+    if (!name) {
+      // text-only post - nothing to attach
+      if (navigator.share) {
+        try { await navigator.share({ text }); return; } catch (e) {}
+      }
+      toast(copied ? 'Caption copied - paste it in Facebook'
+                   : 'Could not copy - open the post text and select it');
+      return;
+    }
     try {
       const res = await fetch(name);
       const blob = await res.blob();
@@ -467,21 +476,33 @@ def update_gallery():
                 src = OUT / (f.stem + ".txt")
                 if src.exists():
                     (EXPORT / src.name).write_bytes(src.read_bytes())
-        files = sorted(EXPORT.glob("*.jpg"), key=lambda p: p.stat().st_mtime, reverse=True)[:80]
+        entries = [(f, card_caption(f)) for f in EXPORT.glob("*.jpg")]
+        for t in EXPORT.glob("*.txt"):   # text-only posts: caption without a card
+            if (EXPORT / (t.stem + ".jpg")).exists():
+                continue
+            try:
+                entries.append((t, t.read_text(encoding="utf-8").strip()))
+            except Exception:
+                pass
+        entries.sort(key=lambda e: e[0].stat().st_mtime, reverse=True)
         rows = []
-        for f in files:
-            text = card_caption(f)
+        for f, text in entries[:80]:
+            is_img = f.suffix.lower() == ".jpg"
             lines = [ln for ln in text.splitlines() if ln.strip()]
             head = lines[0] if lines else f.stem
             desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
-            row = ('<article><a class="shot" href="' + f.name + '" download="' + f.name + '">'
-                   '<img src="' + f.name + '" loading="lazy" alt=""></a>'
-                   '<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + '</span></div>')
+            row = '<article>'
+            if is_img:
+                row += ('<a class="shot" href="' + f.name + '" download="' + f.name + '">'
+                        '<img src="' + f.name + '" loading="lazy" alt=""></a>')
+            row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + '</span></div>')
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
-            row += ('<div class="actions"><a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>'
-                    '<button class="btn post" type="button">📲 Post to Facebook</button>')
+            row += '<div class="actions">'
+            if is_img:
+                row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>')
+            row += '<button class="btn post" type="button">📲 Post to Facebook</button>'
             if text:
                 row += ('<button class="btn share-text" type="button">📝 Share text</button>'
                         '<button class="btn copy" type="button">⧉ Copy caption</button>')
@@ -560,19 +581,26 @@ def cmd_make(args):
     if getattr(args, "hook", ""):
         story = {**story, "hook": args.hook}
     story["question"] = question_for(story.get("hook") or story.get("headline") or "", st)
-    photo, credit = story_photo(story)
     stamp = datetime.now().strftime("%H%M%S")
-    out = OUT / f"{story['sport']}-news-{stamp}.jpg"
-    compose(story, photo, out)
+    base = OUT / f"{story['sport']}-news-{stamp}"
     cap = caption_for(story)
-    cap_path = write_caption(out, cap)
-    ephemeral.track(out, EXPORT / out.name)
-    ephemeral.track(cap_path, EXPORT / cap_path.name)
+    if args.text_only:          # headline + our read, no card image
+        cap_path = write_caption(base.with_suffix(".jpg"), cap)
+        ephemeral.track(cap_path, EXPORT / cap_path.name)
+        line = f"Text post: {cap_path}"
+    else:
+        photo, credit = story_photo(story)
+        out = base.with_suffix(".jpg")
+        compose(story, photo, out)
+        cap_path = write_caption(out, cap)
+        ephemeral.track(out, EXPORT / out.name)
+        ephemeral.track(cap_path, EXPORT / cap_path.name)
+        line = f"Poster: {out}\nPhoto: {credit or 'sport art'}"
     st.setdefault("seen", []).append(story["url"])
     save_state(st)
     update_gallery()
     print(cap)
-    print(f"\nPoster: {out}\nPhoto: {credit or 'sport art'}")
+    print(f"\n{line}")
 
 
 def cmd_watch(args):
@@ -584,16 +612,21 @@ def cmd_watch(args):
         if story["url"] in seen or made >= args.max:
             continue
         story["question"] = question_for(story.get("headline") or "", st)
-        photo, credit = story_photo(story)
         stamp = datetime.now().strftime("%H%M%S")
-        out = OUT / f"{story['sport']}-news-{stamp}.jpg"
-        compose(story, photo, out)
-        cap_path = write_caption(out, caption_for(story))
-        ephemeral.track(out, EXPORT / out.name)
-        ephemeral.track(cap_path, EXPORT / cap_path.name)
+        base = OUT / f"{story['sport']}-news-{stamp}"
+        if args.text_only:
+            cap_path = write_caption(base.with_suffix(".jpg"), caption_for(story))
+            ephemeral.track(cap_path, EXPORT / cap_path.name)
+        else:
+            photo, credit = story_photo(story)
+            out = base.with_suffix(".jpg")
+            compose(story, photo, out)
+            cap_path = write_caption(out, caption_for(story))
+            ephemeral.track(out, EXPORT / out.name)
+            ephemeral.track(cap_path, EXPORT / cap_path.name)
         st.setdefault("seen", []).append(story["url"])
         made += 1
-        print(f"made {out.name} · {story['headline'][:70]}")
+        print(f"made {cap_path.name} · {story['headline'][:70]}")
     save_state(st)
     update_gallery()
     print(f"{made} new post(s)")
@@ -611,6 +644,7 @@ def main():
         p.add_argument("--source", default="all", choices=["all", "espn", "feeds"],
                        help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
+        p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
         p.set_defaults(fn=fn)
     args = ap.parse_args()
     args.fn(args)

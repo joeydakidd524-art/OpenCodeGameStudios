@@ -174,6 +174,7 @@ python3 breaking.py list  --hours 3                  # fresh stories + photo sou
 python3 breaking.py make  --hours 3                  # one story -> poster + caption
 python3 breaking.py make  --source feeds --index 4   # CBS/Yahoo/MLB.com/ESPN feeds
 python3 breaking.py make  --index 2 --hook "our own headline"
+python3 breaking.py make  --text-only                # caption only, no card image
 python3 breaking.py watch --hours 1                  # every fresh story (max 3)
 ```
 
@@ -186,15 +187,17 @@ the sport art. The poster shows the headline (or your `--hook`), a ribbon
 that says BREAKING only for the last 90 minutes (THE WIRE after that), and an
 opinion-driving question; the caption carries the trimmed headline, our own
 read and the question, plus the source and link - the wire's article text is
-never copied. Google
+never copied. `--text-only` writes just the caption (headline + our read +
+question), no card image, for a plain text post. Google
 Images is deliberately not used: it blocks automation and its results are
 not free to reuse.
 
 Every card also lands in `/sdcard/Download/amgpickz-drafts/cards/` next to
-its `.txt` caption, and `index.html` there is a gallery of the newest cards:
-each one shows the image, its headline and description, and has **Save
-image** (tap the image too), **Post to Facebook**, **Share text** and **Copy
-caption** buttons - so a post can go out from the phone in one pass without
+its `.txt` caption, and `index.html` there is a gallery of the newest posts:
+each one shows the image when there is one, its headline and description, and
+has **Save image** (cards only), **Post to Facebook**, **Share text** and
+**Copy caption** buttons - so a post can go out from the phone in one pass
+without
 hunting for the file. Facebook drops the text from an image share, so Post to
 Facebook puts the caption on the clipboard first and opens the share sheet
 with the image: pick Facebook, attach the image, long-press the text box and
