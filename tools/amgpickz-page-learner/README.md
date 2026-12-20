@@ -21,9 +21,6 @@ minutes (default 10), but a serious ESPN breaking story (injury, firing,
 death, no-hitter, blockbuster trade ...) is posted immediately instead,
 with a `--cooldown` (default 5 minutes) between urgent cards. Only stories
 from the last `--urgent-hours` (default 45 minutes) can count as urgent.
-Regular slots rotate through content types - breaking news, ESPN wire
-headlines, tonight's slate, finals recaps and engagement polls - skipping
-any type that has nothing to say right now.
 
 Cards and captions land in `drafts/cards/` and are exported to
 `/sdcard/Download/amgpickz-drafts/cards/` (open `index.html` there for the

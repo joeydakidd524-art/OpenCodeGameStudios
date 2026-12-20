@@ -462,8 +462,7 @@ document.addEventListener('click', async (ev) => {
     if (shot) {
       ev.preventDefault();
       const card = shot.closest('article');
-      const cap = card.querySelector('pre.cap');
-      window.AndroidPosts.post(shot.getAttribute('href') || '', cap ? cap.textContent : '');
+      window.AndroidPosts.post(shot.getAttribute('href') || '', card.getAttribute('data-cap') || '');
       return;
     }
     const save = ev.target.closest('a.save');
@@ -475,31 +474,12 @@ document.addEventListener('click', async (ev) => {
   }
   // tapping the post text selects it, so the system Copy menu works even
   // where the clipboard API is blocked (local files, in-app viewers)
-  const pre = ev.target.closest('pre.cap');
-  if (pre && !ev.target.closest('button')) {
-    const range = document.createRange();
-    range.selectNodeContents(pre);
-    const sel = window.getSelection();
-    sel.removeAllRanges();
-    sel.addRange(range);
-    return;
-  }
   const btn = ev.target.closest('button.btn');
   if (!btn) return;
   const card = btn.closest('article');
   const img = card.querySelector('img');
-  const cap = card.querySelector('pre.cap');
-  const text = cap ? cap.textContent : '';
+  const text = card.getAttribute('data-cap') || '';
   if (btn.classList.contains('copy')) {
-    toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
-                               : 'Could not copy - open the post text and select it');
-    return;
-  }
-  if (btn.classList.contains('share-text')) {
-    if (window.AndroidPosts) { window.AndroidPosts.shareText(text); return; }
-    if (navigator.share) {
-      try { await navigator.share({ text }); return; } catch (e) {}
-    }
     toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
                                : 'Could not copy - open the post text and select it');
     return;
@@ -584,13 +564,6 @@ def update_gallery():
                 if src.exists():
                     (EXPORT / src.name).write_bytes(src.read_bytes())
         entries = [(f, card_caption(f)) for f in EXPORT.glob("*.jpg")]
-        for t in EXPORT.glob("*.txt"):   # text-only posts: caption without a card
-            if (EXPORT / (t.stem + ".jpg")).exists():
-                continue
-            try:
-                entries.append((t, t.read_text(encoding="utf-8").strip()))
-            except Exception:
-                pass
         entries.sort(key=lambda e: e[0].stat().st_mtime, reverse=True)
         rows = []
         for f, text in entries[:80]:
@@ -599,7 +572,7 @@ def update_gallery():
             head = lines[0] if lines else f.stem
             desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
-            row = '<article>'
+            row = '<article data-cap="' + _html.escape(text or "", quote=True) + '">'
             if is_img:
                 row += ('<a class="shot" href="' + f.name + '" download="' + f.name + '">'
                         '<img src="' + f.name + '" loading="lazy" alt=""></a>')
@@ -611,12 +584,8 @@ def update_gallery():
                 row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>')
             row += '<button class="btn post" type="button">📲 Post to Facebook</button>'
             if text:
-                row += ('<button class="btn share-text" type="button">📝 Share text</button>'
-                        '<button class="btn copy" type="button">⧉ Copy caption</button>')
+                row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
             row += '</div>'
-            if text:
-                row += ('<details><summary>Post text (tap to select)</summary><pre class="cap">'
-                        + _html.escape(text) + '</pre></details>')
             rows.append(row + '</article>')
         doc = ('<!doctype html><html><head><meta charset="utf-8">'
                '<meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -639,8 +608,6 @@ def update_gallery():
                '.btn.save{border-color:rgba(103,232,249,.55);background:rgba(21,60,80,.55)}'
                '.btn.post{border-color:rgba(232,121,249,.6);background:rgba(70,23,92,.6)}'
                '.btn:active{transform:scale(.97)}'
-               'details{padding:0 12px 10px}summary{color:#a5f3fc;font-size:12px;cursor:pointer}'
-               'pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:#cfe3ff;margin:8px 0 0}'
                '#toast{position:fixed;left:50%;bottom:24px;max-width:86vw;padding:10px 16px;border-radius:12px;'
                'background:#111a33;border:1px solid rgba(103,210,255,.35);color:#eaf6ff;font-size:13px;'
                'text-align:center;opacity:0;transform:translate(-50%,80px);transition:.25s;pointer-events:none}'
@@ -718,75 +685,6 @@ def cmd_make(args):
     make_card(story, st, args.text_only)
 
 
-MIX_ORDER = ["breaking", "wire", "slate", "finals", "poll"]
-
-
-def _mix_sport(st):
-    order = list(content.SPORTS)
-    i = int(st.get("mixSport") or 0) % len(order)
-    st["mixSport"] = i + 1
-    return order[i]
-
-
-def poll_text(sport, data):
-    """An engagement poll from tonight's games - text only, no card needed."""
-    tag, emoji, _ = content.SPORTS[sport]
-    games = [g for g in content.games_of(data) if g["state"] in ("pre", "in")]
-    if not games:
-        return ""
-    lines = [f"{emoji} {tag} - who you got?", ""]
-    for g in games[:3]:
-        away = next((x for x in g["sides"] if not x["home"]), g["sides"][0])
-        home = next((x for x in g["sides"] if x["home"]), g["sides"][1])
-        when = "LIVE" if g["state"] == "in" else content.local_time(g["date"])
-        lines.append(f"{away['name']} @ {home['name']} · {when}")
-    lines += ["", "Drop your picks 👇", "", content.hashtags(sport)]
-    return "\n".join(lines)
-
-
-def write_text_draft(text, st, sport="nba"):
-    """A caption-only post (no card image) - the gallery lists it the same way."""
-    stamp = datetime.now().strftime("%H%M%S")
-    cap_path = write_caption(OUT / f"{sport}-mix-{stamp}.jpg", text)
-    ephemeral.track(cap_path, EXPORT / cap_path.name)
-    st["last_card"] = datetime.now(timezone.utc).timestamp()
-    save_state(st)
-    update_gallery()
-    print(text)
-    print(f"\nText post: {cap_path}")
-    return cap_path
-
-
-def draft_mix(kind, items, st, args):
-    """One regular slot: the next type in the rotation; False when it has no content."""
-    if kind == "breaking":
-        seen = set(st.get("seen") or [])
-        recent = [_sig(h) for h in (st.get("recentHeads") or [])]
-        cands = [a for a in items if a["url"] not in seen
-                 and not any(_same_event(_sig(a["headline"]), r) for r in recent)]
-        if not cands:
-            return False
-        with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
-        make_card((with_img or cands)[0], st, args.text_only)
-        return True
-    sport = _mix_sport(st)
-    try:
-        if kind == "wire":
-            text = content.draft_wire(sport, content.news(sport, 6))
-        elif kind == "slate":
-            text = content.draft_slate(sport, content.scoreboard(sport))
-        elif kind == "finals":
-            text = content.draft_recap(sport, content.scoreboard(sport))
-        else:  # poll
-            text = poll_text(sport, content.scoreboard(sport))
-    except Exception:
-        return False
-    if not text:
-        return False
-    write_text_draft(text, st, sport)
-    return True
-
-
 def cmd_auto(args):
     """Automation entry: serious ESPN breaking news first, else one card every --gap minutes."""
     ephemeral.expire()
@@ -811,13 +709,15 @@ def cmd_auto(args):
         wait = int((args.gap * 60 - (now - last_card)) / 60) + 1
         print(f"next card in ~{wait} min (nothing urgent)")
         return
-    idx = int(st.get("mixIndex") or 0)
-    for k in range(len(MIX_ORDER)):
-        if draft_mix(MIX_ORDER[(idx + k) % len(MIX_ORDER)], items, st, args):
-            st["mixIndex"] = (idx + k + 1) % len(MIX_ORDER)
-            save_state(st)
-            return
-    print("nothing fresh")
+    seen = set(st.get("seen") or [])
+    recent = [_sig(h) for h in (st.get("recentHeads") or [])]
+    cands = [a for a in items if a["url"] not in seen
+             and not any(_same_event(_sig(a["headline"]), r) for r in recent)]
+    if not cands:
+        print("nothing fresh")
+        return
+    with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
+    make_card((with_img or cands)[0], st, args.text_only)
 
 
 def cmd_watch(args):
