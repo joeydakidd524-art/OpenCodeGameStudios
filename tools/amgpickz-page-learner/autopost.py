@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """AMGPICKZ Auto Poster - keeps the Facebook page fed without manual posting.
 
-Every tick (default: 8 minutes) it posts ONE item to the page:
+Every tick (default: 4 minutes) it posts ONE item to the page:
 
   1. pending app-update posts from updatebot.py, if any
   2. otherwise the next ESPN item from postbot's queue (slate, finals, wire)
 
   autopost.py once              # post one item now
   autopost.py once --dry-run    # show what would be posted
-  autopost.py run               # keep posting every 8 minutes
-  autopost.py run --every 15    # slower
+  autopost.py run               # keep posting every 4 minutes
+  autopost.py run --every 8     # slower
   autopost.py run --max-per-day 40
   autopost.py status            # what went out today
 
@@ -29,6 +29,7 @@ HERE = Path(__file__).resolve().parent
 import postbot  # noqa: E402  (same folder)
 import updatebot  # noqa: E402
 import ephemeral  # noqa: E402
+import worldnews  # noqa: E402
 
 STATE = HERE / "data" / "autopost_state.json"
 LOG = HERE / "drafts" / "autopost.log"
@@ -65,7 +66,12 @@ def log(line):
 
 
 def collect_items(st, limit):
-    """Up to `limit` (key, text, kind) items: app updates first, then ESPN."""
+    """Up to `limit` (key, text, kind): app updates, sports, then world news.
+
+    The page is a sports page: world news is capped at one item per four
+    posts, and worldnews only offers sports-related stories. When nothing
+    else is left it still fills the slot, so the page never goes silent.
+    """
     out = []
     done = set(st["posted"]) | set(st.get("planned", []))
     us = updatebot.load_state()
@@ -74,6 +80,17 @@ def collect_items(st, limit):
         if key in done:
             continue
         out.append((key, str(p.get("text", "")), "app"))
+        if len(out) >= limit:
+            return out
+    try:
+        news = worldnews.collect_items(done, limit - len(out))
+    except Exception as e:
+        log("could not build the world news queue: " + str(e))
+        news = []
+    # at most one world news item in the last four posts
+    if not any(k.startswith("news|") for k in st["posted"][-3:]):
+        for key, text in news[:limit - len(out)]:
+            out.append((key, text, "news"))
         if len(out) >= limit:
             return out
     try:
@@ -87,6 +104,9 @@ def collect_items(st, limit):
         out.append((key, text, "espn"))
         if len(out) >= limit:
             break
+    if len(out) < limit:          # nothing else left - world news fills in
+        for key, text in news[:limit - len(out)]:
+            out.append((key, text, "news"))
     return out
 
 
@@ -209,13 +229,13 @@ def main(argv=None):
     o.add_argument("--dry-run", action="store_true")
     o.add_argument("--max-per-day", type=int, default=0)
     r = sub.add_parser("run", help="loop forever, posting every N minutes")
-    r.add_argument("--every", type=int, default=8, help="minutes between posts (default 8)")
+    r.add_argument("--every", type=int, default=4, help="minutes between posts (default 4)")
     r.add_argument("--max-per-day", type=int, default=0, help="stop after N posts per day (0 = no cap)")
     r.add_argument("--dry-run", action="store_true")
     sub.add_parser("status", help="what was posted today")
     pl = sub.add_parser("plan", help="write the day's posts for Meta Business Suite scheduling")
     pl.add_argument("--count", type=int, default=12, help="how many posts to plan (default 12)")
-    pl.add_argument("--every", type=int, default=8, help="minutes between posts (default 8)")
+    pl.add_argument("--every", type=int, default=4, help="minutes between posts (default 4)")
     pl.add_argument("--start", default="", help="first time of day, HH:MM (default: now)")
     args = ap.parse_args(argv)
     return {"once": cmd_once, "run": cmd_run, "status": cmd_status, "plan": cmd_plan}[args.cmd](args)

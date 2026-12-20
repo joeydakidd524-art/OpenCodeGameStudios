@@ -15,6 +15,7 @@ text or highlight video is copied.
 """
 import argparse
 import json
+import re
 import sys
 import urllib.error
 import urllib.request
@@ -122,6 +123,31 @@ def rss_items(url, source, limit=20):
 def rss_news(source, limit=20):
     url = FEEDS.get(source)
     return rss_items(url, source, limit) if url else []
+
+
+# A story is sports news when it names a league, a sport or the vocabulary
+# below. World news only gets through when it carries that sports angle
+# ("Olympic committee ...", "stadium deal ..."), never plain world news.
+SPORT_SIGNALS = (
+    "sport", "sports", "game", "games", "match", "matches", "team", "teams",
+    "player", "players", "coach", "coaches", "season", "seasons", "playoff",
+    "playoffs", "postseason", "championship", "championships", "league",
+    "leagues", "cup", "olympic", "olympics", "olympian", "tournament",
+    "athlete", "athletes", "stadium", "arena", "draft", "trade", "traded",
+    "trades", "signing", "injury", "injured", "injuries", "score", "scores",
+    "scored", "win", "wins", "loss", "losses", "beat", "beats", "final",
+    "finals", "bracket", "roster", "franchise", "fan", "fans", "touchdown",
+    "home run", "slam", "knockout", "nba", "nfl", "mlb", "nhl", "wnba",
+    "ncaa", "ncaab", "ncaaf", "ufc", "mma", "mls", "fifa", "nascar", "tennis",
+    "golf", "boxing", "soccer", "football", "basketball", "baseball", "hockey",
+    "cricket", "rugby",
+)
+_SPORT_RE = re.compile(r"\b(?:" + "|".join(re.escape(s) for s in SPORT_SIGNALS) + r")\b")
+
+
+def sports_related(text):
+    """True when the text is sports news - or world news with a sports angle."""
+    return bool(_SPORT_RE.search((text or "").lower()))
 
 
 # ------------------------------------------------------------------ format
@@ -241,6 +267,9 @@ def selftest():
         ("recap lists the final", "NYK 98" in recap and "MIA 104" in recap),
         ("wire quotes the headline with a link", "Trade buzz" in wire and "https://espn.com/x" in wire),
         ("no draft when there is nothing", draft_slate("nba", {"events": []}) == ""),
+        ("sports news is sports related", sports_related("Lakers beat Celtics in overtime")),
+        ("world news with a sports angle is kept", sports_related("Olympic committee approves a new venue")),
+        ("plain world news is dropped", not sports_related("Election results announced for the city council")),
     ]
     ok = True
     for name, cond in checks:

@@ -154,8 +154,11 @@ def fresh(sports, hours, source="all"):
             return
         if "highlight" in (a.get("headline") or "").lower():
             return
+        # sports first: a story with no sport and no sports angle is world news
+        if not sport and not content.sports_related((a.get("headline") or "") + " " + (a.get("description") or "")):
+            return
         seen.add(a["url"])
-        out.append({**a, "sport": sport, "ts": dt.timestamp()})
+        out.append({**a, "sport": sport or "sports", "ts": dt.timestamp()})
 
     if source in ("all", "espn"):
         for s in sports:
@@ -176,7 +179,7 @@ def fresh(sports, hours, source="all"):
                 s = FEED_SPORT.get(name) or guess_sport(a)
                 if specific and s not in sports:
                     continue
-                take(a, s or "sports")
+                take(a, s)
 
     out.sort(key=lambda a: a["ts"], reverse=True)
     return out

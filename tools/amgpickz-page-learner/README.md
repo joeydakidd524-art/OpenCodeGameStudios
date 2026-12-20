@@ -220,12 +220,13 @@ on the image.
 ## Auto poster (autopost.py)
 
 Posts to the page on a timer, one item per tick - app updates first, then
-the ESPN queue - and never repeats an item:
+mostly ESPN sports, with world news capped at one post in four (and only
+sports-related world news at that) - and never repeats an item:
 
 ```bash
 python3 autopost.py once --dry-run  # show what would go out
 python3 autopost.py once            # post one item now
-python3 autopost.py run             # keep posting every 8 minutes
+python3 autopost.py run             # keep posting every 4 minutes
 python3 autopost.py run --every 15 --max-per-day 40
 python3 autopost.py status          # what was posted today
 ```
@@ -240,7 +241,7 @@ No token? Plan instead and schedule the posts in Meta Business Suite (free, no
 developer account):
 
 ```bash
-python3 autopost.py plan --count 12 --every 8 --start 08:00
+python3 autopost.py plan --count 12 --every 4 --start 08:00
 ```
 
 That writes `drafts/business-suite-<date>.md` with timed blocks you paste into
@@ -248,7 +249,7 @@ Business Suite's scheduler; items are never planned twice.
 
 It needs the same page token setup as `publish` above (`~/.amgpickz/fb_token`
 + `page_id` in `config.json`) to post by itself; without it, it refuses to
-post and says what is missing. Note that every 8 minutes is ~180 posts a day -
+post and says what is missing. Note that every 4 minutes is ~360 posts a day -
 `--max-per-day` and a slower `--every` keep followers (and Facebook's rate
 limits) happy.
 
@@ -273,6 +274,58 @@ the file if you want to keep it.
 python3 ephemeral.py list     # what is tracked, with the time left
 python3 ephemeral.py check    # run the expiry check now
 ```
+
+## World news (worldnews.py)
+
+Headlines from every region, not just sports - Africa, Europe, the Americas,
+Asia, the Middle East, California, plus tech, business, entertainment and
+sport - from public RSS/Atom feeds (BBC, Al Jazeera, DW, France 24, Euronews,
+Guardian, NYT, Washington Post, LA Times, IOL, AllAfrica, The Africa Report,
+Premium Times, Japan Times, SCMP, Times of India, ABC Australia, ESPN, Sky
+Sports, The Verge, Ars Technica, CNBC, Variety):
+
+```bash
+python3 worldnews.py sources               # every feed it reads
+python3 worldnews.py fetch --hours 12      # fresh stories, newest first
+python3 worldnews.py fetch --region Africa
+python3 worldnews.py tick                 # one story -> caption + card + draft
+python3 worldnews.py tick --dry-run       # caption only, nothing written
+python3 worldnews.py batch --count 6      # six stories at once
+python3 worldnews.py batch --count 3 --reel   # cards plus 12s vertical reels
+python3 worldnews.py status              # seen count, feed health, today's file
+```
+
+It never repeats a story (per-day state in `data/worldnews_state.json`),
+collapses the same story coming from several outlets, and round-robins regions
+so one chatty feed cannot crowd out the rest of the world. Feed results are
+cached for 10 minutes so the autoposter can tick cheaply.
+
+Captions quote the headline as the factual hook, then add our own read and a
+question - the outlet's article text is never copied, only linked. Cards are
+1080x1350 (or 1080x1920 with `--format reel`) and each one ships with its
+`.txt` caption next to it, so it also shows up in the cards gallery with its
+share buttons. `autopost.py` pulls the news queue after app updates and before
+ESPN, so a tick posts worldwide news too.
+
+Strategy notes for the page (what actually pays in 2026, what formats get
+demonetized, why originality matters for a faceless page) are in
+[FACEBOOK-MONETIZATION-2026.md](FACEBOOK-MONETIZATION-2026.md).
+
+## Reels (reel.py)
+
+Turns any card into a vertical video - 12 seconds of slow push-in, padded to
+1080x1920, faded in and out, H.264. Facebook shares every video as a Reel and a
+monetizable Reel is at least 10 seconds, so the default clears the bar:
+
+```bash
+python3 reel.py make --card drafts/cards/news-abc123-feed.jpg
+python3 reel.py make --card card.jpg --seconds 15 --audio track.mp3
+python3 reel.py batch --count 3          # newest cards -> reels
+python3 reel.py batch --format reel      # only the 1080x1920 reel cards
+```
+
+Output goes to `drafts/reels/` and mirrors to
+`/sdcard/Download/amgpickz-drafts/reels/`. Needs `ffmpeg`.
 
 ## Keeping it updated
 
