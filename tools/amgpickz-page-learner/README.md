@@ -187,6 +187,30 @@ opinion-driving question; the caption adds the source and link. Google
 Images is deliberately not used: it blocks automation and its results are
 not free to reuse.
 
+## Auto poster (autopost.py)
+
+Posts to the page on a timer, one item per tick - app updates first, then
+the ESPN queue - and never repeats an item:
+
+```bash
+python3 autopost.py once --dry-run  # show what would go out
+python3 autopost.py once            # post one item now
+python3 autopost.py run             # keep posting every 8 minutes
+python3 autopost.py run --every 15 --max-per-day 40
+python3 autopost.py status          # what was posted today
+```
+
+Run it in the background on the phone:
+
+```bash
+nohup python3 autopost.py run >/dev/null 2>&1 &
+```
+
+It needs the same page token setup as `publish` above (`~/.amgpickz/fb_token`
++ `page_id` in `config.json`); without it, it refuses to post and says what is
+missing. Note that every 8 minutes is ~180 posts a day - `--max-per-day` and a
+slower `--every` keep followers (and Facebook's rate limits) happy.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
