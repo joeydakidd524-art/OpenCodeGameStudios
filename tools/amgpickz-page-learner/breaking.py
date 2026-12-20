@@ -349,22 +349,113 @@ def save_state(st):
 
 GALLERY = EXPORT / "index.html"
 
+GALLERY_JS = r"""
+const toast = (msg) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
+};
+const copyText = async (text) => {
+  try { await navigator.clipboard.writeText(text); return true; } catch (e) {}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove();
+  return ok;
+};
+document.addEventListener('click', async (ev) => {
+  const btn = ev.target.closest('button.btn');
+  if (!btn) return;
+  const card = btn.closest('article');
+  const img = card.querySelector('img');
+  const cap = card.querySelector('pre.cap');
+  const text = cap ? cap.textContent : '';
+  if (btn.classList.contains('copy')) {
+    toast(await copyText(text) ? 'Caption copied - paste it in Facebook' : 'Could not copy the caption');
+    return;
+  }
+  if (btn.classList.contains('share')) {
+    const name = img.getAttribute('src');
+    try {
+      const res = await fetch(name);
+      const blob = await res.blob();
+      const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) {
+        await navigator.share({ files: [file], text });
+        return;
+      }
+    } catch (e) {}
+    card.querySelector('a.save').click();
+    const ok = text ? await copyText(text) : false;
+    toast(ok ? 'Image saved and caption copied - open Facebook and paste'
+             : 'Image saved to Downloads - open Facebook to post it');
+  }
+});
+"""
+
+
+def write_caption(out, text):
+    """Write the post text next to the card and mirror it to the export folder."""
+    cap = out.with_suffix(".txt")
+    cap.write_text(text, encoding="utf-8")
+    try:
+        EXPORT.mkdir(parents=True, exist_ok=True)
+        (EXPORT / cap.name).write_bytes(cap.read_bytes())
+    except Exception:
+        pass
+    return cap
+
+
+def card_caption(f):
+    """The caption for a card image: export folder first, then the drafts."""
+    for base in (EXPORT, OUT):
+        cap = base / (f.stem + ".txt")
+        if cap.exists():
+            try:
+                return cap.read_text(encoding="utf-8").strip()
+            except Exception:
+                continue
+    return ""
+
 
 def update_gallery():
-    """Rewrite the cards-folder gallery page (pin it to the home screen)."""
+    """Rewrite the cards-folder gallery: image, post text, one-tap save/share."""
     import html as _html
     try:
+        for f in EXPORT.glob("*.jpg"):   # captions written before they were mirrored
+            if not (EXPORT / (f.stem + ".txt")).exists():
+                src = OUT / (f.stem + ".txt")
+                if src.exists():
+                    (EXPORT / src.name).write_bytes(src.read_bytes())
         files = sorted(EXPORT.glob("*.jpg"), key=lambda p: p.stat().st_mtime, reverse=True)[:80]
         rows = []
         for f in files:
-            cap = f.with_suffix(".txt")
-            text = cap.read_text(encoding="utf-8").strip() if cap.exists() else ""
-            first = (text.splitlines()[0] if text else f.stem)[:120]
+            text = card_caption(f)
+            lines = [ln for ln in text.splitlines() if ln.strip()]
+            head = lines[0] if lines else f.stem
+            desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
-            rows.append(
-                '<article><img src="' + f.name + '" loading="lazy" alt="">'
-                '<div class="meta"><b>' + _html.escape(first) + '</b><span>' + when + '</span></div>'
-                '<details><summary>Caption</summary><pre>' + _html.escape(text) + '</pre></details></article>')
+            row = ('<article><a class="shot" href="' + f.name + '" download="' + f.name + '">'
+                   '<img src="' + f.name + '" loading="lazy" alt=""></a>'
+                   '<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + '</span></div>')
+            if desc:
+                row += '<p class="desc">' + _html.escape(desc) + '</p>'
+            row += ('<div class="actions"><a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>'
+                    '<button class="btn share" type="button">↗ Share</button>')
+            if text:
+                row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
+            row += '</div>'
+            if text:
+                row += ('<details><summary>Full post text</summary><pre class="cap">'
+                        + _html.escape(text) + '</pre></details>')
+            rows.append(row + '</article>')
         doc = ('<!doctype html><html><head><meta charset="utf-8">'
                '<meta name="viewport" content="width=device-width,initial-scale=1">'
                '<meta name="theme-color" content="#04050d"><title>AMGPICKZ posts</title><style>'
@@ -376,13 +467,23 @@ def update_gallery():
                'header span{color:#8ea6c8;font-size:12px}'
                'article{margin:0 0 18px;border:1px solid rgba(103,210,255,.16);border-radius:16px;overflow:hidden;'
                'background:linear-gradient(160deg,rgba(21,30,60,.55),rgba(7,10,24,.7))}'
-               'img{display:block;width:100%;height:auto}'
+               'img{display:block;width:100%;height:auto}.shot{display:block}'
                '.meta{padding:9px 12px 4px;display:flex;flex-direction:column;gap:2px}'
                '.meta b{font-size:13px}.meta span{color:#8ea6c8;font-size:11px}'
+               '.desc{margin:0;padding:2px 12px 8px;color:#cfe3ff;font-size:13px}'
+               '.actions{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 12px}'
+               '.btn{appearance:none;border:1px solid rgba(103,210,255,.28);background:rgba(21,30,60,.6);'
+               'color:#eaf6ff;border-radius:10px;padding:8px 12px;font:600 12px system-ui;text-decoration:none;cursor:pointer}'
+               '.btn.save{border-color:rgba(103,232,249,.55);background:rgba(21,60,80,.55)}'
+               '.btn:active{transform:scale(.97)}'
                'details{padding:0 12px 10px}summary{color:#a5f3fc;font-size:12px;cursor:pointer}'
                'pre{white-space:pre-wrap;font:12px/1.5 ui-monospace,monospace;color:#cfe3ff;margin:8px 0 0}'
+               '#toast{position:fixed;left:50%;bottom:24px;max-width:86vw;padding:10px 16px;border-radius:12px;'
+               'background:#111a33;border:1px solid rgba(103,210,255,.35);color:#eaf6ff;font-size:13px;'
+               'text-align:center;opacity:0;transform:translate(-50%,80px);transition:.25s;pointer-events:none}'
+               '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
-               + "".join(rows) + '</body></html>')
+               + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
         GALLERY.write_text(doc, encoding="utf-8")
     except Exception:
@@ -426,7 +527,7 @@ def cmd_make(args):
     out = OUT / f"{story['sport']}-news-{stamp}.jpg"
     compose(story, photo, out)
     cap = caption_for(story)
-    (out.with_suffix(".txt")).write_text(cap, encoding="utf-8")
+    write_caption(out, cap)
     st.setdefault("seen", []).append(story["url"])
     save_state(st)
     update_gallery()
@@ -446,7 +547,7 @@ def cmd_watch(args):
         stamp = datetime.now().strftime("%H%M%S")
         out = OUT / f"{story['sport']}-news-{stamp}.jpg"
         compose(story, photo, out)
-        (out.with_suffix(".txt")).write_text(caption_for(story), encoding="utf-8")
+        write_caption(out, caption_for(story))
         st.setdefault("seen", []).append(story["url"])
         made += 1
         print(f"made {out.name} · {story['headline'][:70]}")
