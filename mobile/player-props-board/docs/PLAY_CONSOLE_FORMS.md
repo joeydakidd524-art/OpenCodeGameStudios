@@ -1,4 +1,4 @@
-# Play Console forms - prepared answers (CONGO)
+# Play Console forms - prepared answers (AMGPICKZ)
 
 Paste-ready answers for the Play Console "App content" and store-listing forms.
 Derived from the code (build 270) and `docs/PRIVACY_POLICY.md`. Items marked

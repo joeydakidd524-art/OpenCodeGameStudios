@@ -1,7 +1,7 @@
-# CONGO AI Ecosystem
+# AMGPICKZ AI Ecosystem
 
 Principal-architect blueprint for a "super intelligent" sports-social layer in
-CONGO. Everything is phased: **MVP** means shippable in the current
+AMGPICKZ. Everything is phased: **MVP** means shippable in the current
 client-first architecture (static PWA + Capacitor shell, user-owned AI key,
 ESPN public data, localStorage). **V2** means it needs a backend.
 
@@ -13,7 +13,7 @@ Current MVP implemented in this repo: **Oracle Agents** (`Stat-Check`,
 
 ## 1. Real-Time Data & Context Engine (RAG / live feeds)
 
-**What CONGO already has:** rows cache warmed per sport, injury report,
+**What AMGPICKZ already has:** rows cache warmed per sport, injury report,
 live-game ticker (`_tickerSeen`), vs-opponent medians, last-5 form, ESPN wire
 headlines, and `oracleContextForLLM()` which already compresses the board into
 a prompt-sized DATA block.

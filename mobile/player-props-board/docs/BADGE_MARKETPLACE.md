@@ -1,7 +1,7 @@
 # Badge Marketplace — how it works and its limits
 
 Profile → **🏷️ Badge Marketplace** lets users resell badges they own to other
-CONGO users at a fixed price of their choosing, receive offers, and buy
+AMGPICKZ users at a fixed price of their choosing, receive offers, and buy
 badges from others.
 
 ## Flow
@@ -47,29 +47,29 @@ When a seller's badge transfers, the agreed sale amount is recorded
 automatically as a pending earning (badge/edition, buyer, date). The seller
 saves payout methods and can **Cash out** any pending earning — or all of
 them at once (two-tap confirm) — at any time, with no minimums, holds or
-CONGO fees. Cash-out stamps the method, handle and date and moves the
+AMGPICKZ fees. Cash-out stamps the method, handle and date and moves the
 amount to the lifetime cashed-out total.
 
 Universal destinations (saved in Profile, any of them selectable per
-cash-out): **CONGO balance** (instant, spendable in-app, no external
+cash-out): **AMGPICKZ balance** (instant, spendable in-app, no external
 account needed — cashed-out earnings credit the balance directly),
 **Cash App**, **Venmo**, **PayPal**, **Zelle**, **Bank / Wise**, or a
 custom handle. External methods record payouts the buyer sends the seller
-directly; CONGO-balance cash-out is the one rail that settles inside the
+directly; AMGPICKZ-balance cash-out is the one rail that settles inside the
 app today. A future server escrow (Stripe Connect bank/debit payouts with
 KYC) is documented under "Honest limits" below.
 
 Important: marketplace payments settle **directly buyer → seller** (see
 below), so “cash out” here records/settles the payout the seller has
-received off-app; CONGO is not holding the funds. Moving money *through*
-CONGO (buyer pays CONGO → seller withdraws to bank) requires a server
+received off-app; AMGPICKZ is not holding the funds. Moving money *through*
+AMGPICKZ (buyer pays AMGPICKZ → seller withdraws to bank) requires a server
 ledger plus Stripe Connect payouts with seller KYC/onboarding, fraud and
 chargeback holds, and tax reporting — deliberately not faked client-side.
 See `docs/BALANCE.md` for the same constraint on balance loads.
 
 ## Honest limits (no server = no escrow)
 
-- **CONGO does not hold money, escrow payments, or guarantee trades.**
+- **AMGPICKZ does not hold money, escrow payments, or guarantee trades.**
   Payment happens directly between buyer and seller using the seller's
   payment handle (Cash App, Venmo, a Stripe Payment Link, …) at whatever
   fixed price they agreed. The only order that protects a seller is:
@@ -83,7 +83,7 @@ See `docs/BALANCE.md` for the same constraint on balance loads.
   updates reach a user when they're next in the app within that window
   (the app also polls). Long-offline users may miss offers.
 - Badge ownership remains device-local (`pb_premium_v2`), consistent with
-  the rest of CONGO. A real-money marketplace at scale needs a server:
+  the rest of AMGPICKZ. A real-money marketplace at scale needs a server:
   verified accounts, authoritative ownership registry, payment escrow
   (e.g. Stripe Connect), and dispute handling — plus Google Play Billing
   rules for digital goods on Play distribution. See `docs/BALANCE.md`.

@@ -1,6 +1,6 @@
 name: Build Android APK (sideload)
 
-# Automatic cloud build: runs on every push to main that touches the Congo app,
+# Automatic cloud build: runs on every push to main that touches the AMGPICKZ app,
 # bumps the version, builds a signed APK and publishes it as a GitHub Release.
 # Obtainium on the phone watches the releases and prompts for updates.
 # The web app and Capacitor config are synced into the APK with `npx cap sync android`.
@@ -81,7 +81,7 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           cd ..
-          printf '{"name":"congo-app","version":"1.0.0","private":true}\n' > package.json
+          printf '{"name":"amgpickz-app","version":"1.0.0","private":true}\n' > package.json
           npx --yes pnpm@10 add @capacitor/cli@9.2.0 @capacitor/android@9.2.0 @capacitor/core@9.2.0
           # Generate assets/public (the bundled web app), capacitor.config.json and
           # the Capacitor plugin registry. Without this the APK is an empty WebView
@@ -105,7 +105,7 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: congo-app-release-apk
+          name: amgpickz-app-release-apk
           path: mobile/player-props-board/android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
@@ -116,7 +116,7 @@ jobs:
         run: |
           gh release create "congo-apk-${{ github.run_number }}" \
             mobile/player-props-board/android/app/build/outputs/apk/release/*.apk \
-            --title "Congo APK ${{ github.run_number }}" \
+            --title "AMGPICKZ APK ${{ github.run_number }}" \
             --notes "Automatic sideload build. Install or update with Obtainium."
 
       - name: Release skipped (no upload keystore)

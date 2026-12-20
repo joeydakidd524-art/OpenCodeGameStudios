@@ -1,4 +1,4 @@
-# Running CONGO on iPhone
+# Running AMGPICKZ on iPhone
 
 Two paths: the PWA (works today, nothing to build) and a native iOS app
 (needs a Mac and an Apple account).

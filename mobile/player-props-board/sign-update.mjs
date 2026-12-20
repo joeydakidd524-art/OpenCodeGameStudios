@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Signs updates.json for CONGO's in-app auto-updater.
+// Signs updates.json for AMGPICKZ's in-app auto-updater.
 //
 // The bundled app only accepts a remote payload when BOTH checks pass:
 //   1. sha256(html) === updates.json.sha256
@@ -7,7 +7,7 @@
 //      the public key embedded in www/index.html (bootstrapper/updater).
 // Anyone able to write the GitHub repo still cannot forge an update without
 // this private key. NEVER commit the private key. Default location:
-//   ~/.congo-update-signing.pem   (override with CONGO_SIGN_KEY env var)
+//   ~/.congo-update-signing.pem   (override with AMGPICKZ_SIGN_KEY env var)
 // Workflow for each release: bump APP_BUILD in www/index.html FIRST, update
 // updates.json build/notes, THEN run:  node sign-update.mjs
 // Do not edit www/index.html after signing without re-running this script.
@@ -18,9 +18,9 @@ import path from "path";
 import { fileURLToPath } from "url";
 
 const root = path.dirname(fileURLToPath(import.meta.url));
-const keyPath = process.env.CONGO_SIGN_KEY || path.join(os.homedir(), ".congo-update-signing.pem");
+const keyPath = process.env.AMGPICKZ_SIGN_KEY || path.join(os.homedir(), ".congo-update-signing.pem");
 if (!fs.existsSync(keyPath)) {
-  console.error("Signing key not found at " + keyPath + " (set CONGO_SIGN_KEY). Refusing to write an unsigned manifest.");
+  console.error("Signing key not found at " + keyPath + " (set AMGPICKZ_SIGN_KEY). Refusing to write an unsigned manifest.");
   process.exit(1);
 }
 const html = fs.readFileSync(path.join(root, "www", "index.html"));

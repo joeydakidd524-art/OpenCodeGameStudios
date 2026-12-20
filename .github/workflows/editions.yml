@@ -1,7 +1,7 @@
 name: Card editions registry
 
 # Free backend: assigns card serials from claims published on the public relay
-# and commits data/editions.json, which the CONGO app reads.
+# and commits data/editions.json, which the AMGPICKZ app reads.
 on:
   schedule:
     - cron: "*/5 * * * *"

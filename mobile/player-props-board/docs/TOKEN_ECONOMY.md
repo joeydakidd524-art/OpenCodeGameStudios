@@ -1,12 +1,12 @@
-# CONGO token economy - design options
+# AMGPICKZ token economy - design options
 
-This document works through the six questions in order for CONGO
+This document works through the six questions in order for AMGPICKZ
 specifically, and ends with a recommendation ladder: what to build now,
 what needs what before going further.
 
 ## 1. Real use case & users - why would a token exist?
 
-CONGO's economy today: cards are minted only from witnessed live moments,
+AMGPICKZ's economy today: cards are minted only from witnessed live moments,
 pack tokens are earned by staying in live rooms, cards trade between
 devices over the relay, and the Vault/Canon/editions give them identity.
 That is already an economy. A token only adds value if it does one of:
@@ -16,7 +16,7 @@ That is already an economy. A token only adds value if it does one of:
   loses the collection). This is the strongest real argument.
 - **Provable scarcity**: editions and serials are currently trusted to the
   client. An on-chain record makes "1 of 1" verifiable by anyone.
-- **Cross-app trading**: cards tradable with other collectors outside CONGO.
+- **Cross-app trading**: cards tradable with other collectors outside AMGPICKZ.
 - **Incentives**: rewarding early users without paying cash.
 
 Anything else ("price goes up", speculation) is not a use case, and building
@@ -75,19 +75,19 @@ liquidity is a serious financial commitment. Design A and B need none.
   far.
 - Get qualified legal advice before selling anything to the public. Nothing in
   this document is legal advice.
-- CONGO's audience includes minors in sports spaces - a cash-out token plus
+- AMGPICKZ's audience includes minors in sports spaces - a cash-out token plus
   kids is a serious problem. Age-gating and no cash-out would be mandatory.
 
 ## 6. Trust
 
 People assume a token is a scam unless proven otherwise. Minimum bar: real
 identity behind it, public docs, audited contracts, locked liquidity,
-published vesting, no presale hype. CONGO has a stronger trust asset than
+published vesting, no presale hype. AMGPICKZ has a stronger trust asset than
 most: the witness model - cards are proof you were there, not a lottery.
 
 ---
 
-## Recommendation ladder for CONGO
+## Recommendation ladder for AMGPICKZ
 
 1. **Stage 0 (build now)**: inventory ledger on the relay + earned-only
    witness credits. Cards survive devices, credits have sinks, nothing is
@@ -99,4 +99,4 @@ most: the witness model - cards are proof you were there, not a lottery.
 4. **Stage 3**: a public token only if demand is real and counsel clears it.
 
 Avoid starting at stage 3: it inverts the trust and legal order and puts the
-whole app at risk for a feature nobody asked CONGO for yet.
+whole app at risk for a feature nobody asked AMGPICKZ for yet.

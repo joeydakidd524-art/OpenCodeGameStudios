@@ -1,17 +1,17 @@
-# Store listing copy - CONGO
+# Store listing copy - AMGPICKZ
 
 Paste into Play Console › Store presence › Main store listing.
 Category: **Sports**. Target audience: **18+** (see publishing checklist for why).
 
 ## Title (≤30 chars)
-`CONGO` (5)
+`AMGPICKZ` (8)
 
 ## Short description (≤80 chars)
 `Live player medians, collectible prop cards, trades and chat. Stats only.` (76)
 
 ## Full description
 ```
-CONGO - where the players live.
+AMGPICKZ - where the players live.
 
 Real box scores for NBA, NFL, NCAAF, NCAAB, NHL and UFC, turned into
 one thing that matters: each player's median against the opponent he
@@ -28,10 +28,10 @@ is about to face, next to what he has done lately.
 • Trade cards with friends, pin a showcase, complete sets
 • Chat rooms per game with cards dropping in real time
 
-CONGO is a stats and entertainment app. It does not accept bets and
+AMGPICKZ is a stats and entertainment app. It does not accept bets and
 never moves money on a game. Where the app links out to sportsbook or
 prediction-market pages, those are separate licensed services with
-their own terms and age requirements - CONGO is not affiliated with
+their own terms and age requirements - AMGPICKZ is not affiliated with
 any league, team or bookmaker.
 
 18+. If gambling stops being fun, call or text 1-800-GAMBLER

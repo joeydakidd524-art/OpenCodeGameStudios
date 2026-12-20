@@ -1,7 +1,7 @@
 # Account Balance (wallet) — how it works and how to go live
 
-CONGO users can load USD onto an **Account Balance** in Profile and spend it
-on Premium Chat Shop items. Balance is **for CONGO digital items only**: it
+AMGPICKZ users can load USD onto an **Account Balance** in Profile and spend it
+on Premium Chat Shop items. Balance is **for AMGPICKZ digital items only**: it
 cannot be used for betting, transferred between users, or cashed out.
 
 ## How it works in the app
@@ -11,8 +11,8 @@ cannot be used for betting, transferred between users, or cashed out.
    `$5.00` (`bal500`), `$10.00` (`bal1000`), `$25.00` (`bal2500`),
    `$50.00` (`bal5000`).
 2. Tapping a pack opens that pack's **Stripe Payment Link** (hosted checkout:
-   cards, Google Pay/Apple Pay where enabled) inside CONGO's in-app browser.
-   CONGO never sees or stores card details.
+   cards, Google Pay/Apple Pay where enabled) inside AMGPICKZ's in-app browser.
+   AMGPICKZ never sees or stores card details.
 3. The Payment Link's confirmation page must redirect to an HTTPS URL whose
    path contains `/pay/success` with the session id, e.g.
    `https://example.com/pay/success?session_id={CHECKOUT_SESSION_ID}`

@@ -33,7 +33,7 @@ GitHub Actions can build it in the cloud — you only need your phone browser.
 1. On github.com (phone browser) open this repo → **Actions** tab →
    **Build Android App Bundle (AAB)** → **Run workflow** → Run.
 2. Wait for the run to go green (a few minutes), open it, and download the
-   **`congo-app-release-aab`** artifact (a zip containing
+   **`amgpickz-app-release-aab`** artifact (a zip containing
    `app-release.aab`). Unzip it from your Downloads.
 3. In **Play Console** (phone browser works): your app
    (`com.congoappdev.app`) → Release → create release → upload the `.aab` →
@@ -72,7 +72,7 @@ One-time setup:
 3. **IAM & Admin → Service accounts** → **Create service account** (no Cloud roles
    needed) → open it → **Keys → Add key → JSON** → download the file.
 4. Play Console → **Users and permissions → Invite new users** → paste the service
-   account email → App permissions: CONGO → check **Release to testing tracks**
+   account email → App permissions: AMGPICKZ → check **Release to testing tracks**
    (and “View app information”). Invite.
    (Google removed the old “Setup → API access” page; no Cloud project linking happens
    in Play Console anymore.)

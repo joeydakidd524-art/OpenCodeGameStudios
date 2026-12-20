@@ -20,7 +20,7 @@ down after ~15 minutes without traffic and cold-starts on the next request
 4. Environment variables:
    - `RELAY_TOKEN` = a long random string (e.g. `openssl rand -hex 24`)
    - optional: `ALLOWED_LINKS` = comma separated trusted link prefixes
-5. Deploy, then note the URL, e.g. `https://congo-relay.onrender.com`.
+5. Deploy, then note the URL, e.g. `https://amgpickz-relay.onrender.com`.
 
 ## Option B - Fly.io Free plan (card required, always on)
 
@@ -30,7 +30,7 @@ card is required to unlock the $5.
 
 ```sh
 cd mobile/player-props-board/server/relay
-fly launch --no-deploy --name congo-relay
+fly launch --no-deploy --name amgpickz-relay
 fly deploy --ha=false
 fly secrets set RELAY_TOKEN=$(openssl rand -hex 24)
 ```
@@ -55,7 +55,7 @@ The relay reports its mode at `/healthz` (`{"ok":true,"mode":"lite"|"full"}`).
 In the app's console (or a one-off code snippet) set:
 
 ```js
-localStorage.pb_relay_base = "https://congo-relay.onrender.com";
+localStorage.pb_relay_base = "https://amgpickz-relay.onrender.com";
 localStorage.pb_relay_token = "<the RELAY_TOKEN>";
 ```
 

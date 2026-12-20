@@ -1,10 +1,10 @@
 # Messaging Relay
 
-How CONGO messages move today, and the target relay architecture.
+How AMGPICKZ messages move today, and the target relay architecture.
 
 ## Today (in the app)
 
-CONGO has no owned backend. The app uses the public ntfy pub/sub service
+AMGPICKZ has no owned backend. The app uses the public ntfy pub/sub service
 (`ntfy.envs.net`) as a relay:
 
 - **Chat**: one topic per room. Outgoing messages are published with an HTTP

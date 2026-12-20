@@ -50,6 +50,7 @@ Model choice is harness-owned. `.agents/agents/` files intentionally omit
 | `devops-engineer` | Build/deploy | CI/CD, build scripts, version control workflow |
 | `analytics-engineer` | Telemetry | Event tracking, dashboards, A/B test design |
 | `ux-designer` | UX flows | User flows, wireframes, accessibility, input handling |
+| `amgpickz-app` | AMGPICKZ app | App-specific feature implementation and maintenance |
 | `prototyper` | Rapid prototyping | Throwaway prototypes, mechanic testing, feasibility validation |
 | `security-engineer` | Security | Anti-cheat, exploit prevention, save encryption, network security |
 | `accessibility-specialist` | Accessibility | WCAG compliance, colorblind modes, remapping, text scaling |

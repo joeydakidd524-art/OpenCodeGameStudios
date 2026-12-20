@@ -7,7 +7,7 @@ Premium Chat Shop items unlock **only** after a completed hosted checkout:
    and Cash App Pay where enabled in Stripe). Empty = locked with a
    "being finalized" notice; nothing unlocks.
 2. Tapping **Secure checkout** stores a pending purchase
-   (`pb_store_pending`) and opens the checkout in CONGO's in-app browser
+   (`pb_store_pending`) and opens the checkout in AMGPICKZ's in-app browser
    (native `openBook` bridge, `bookId = "store:<id>"`).
 3. Configure the Stripe Payment Link's confirmation page to redirect to any
    HTTPS URL whose path contains `/pay/success` and which carries the session

@@ -8,10 +8,10 @@ WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 ANDROID_JAR="${ANDROID_JAR:-/data/user/0/ai.antigem/files/usr/tmp/android-sdk/sdk/platforms/android-35/android.jar}"
 OUT_DIR="$ROOT/build-local"
-mkdir -p "$OUT_DIR" "$WORK/src/com/congoappdev/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
+mkdir -p "$OUT_DIR" "$WORK/src/com/amgpickzappdev/app" "$WORK/assets" "$WORK/res/values" "$WORK/res/drawable" "$WORK/res/xml" "$WORK/res/drawable-nodpi" "$WORK/classes" "$WORK/dex"
 cp "$ROOT"/www/*.html "$ROOT"/www/*.png "$WORK/assets/"
 cp -r "$ROOT/www/fonts" "$WORK/assets/fonts"
-printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">CONGO</string></resources>' > "$WORK/res/values/strings.xml"
+printf '%s\n' '<?xml version="1.0" encoding="utf-8"?>' '<resources><string name="app_name">AMGPICKZ</string></resources>' > "$WORK/res/values/strings.xml"
 cp "$ROOT/android/app/src/main/res/drawable-nodpi/splash_bg.png" "$WORK/res/drawable-nodpi/splash_bg.png"
 cat > "$WORK/res/xml/network_security_config.xml" <<'EOF'
 <?xml version="1.0" encoding="utf-8"?>
@@ -77,7 +77,7 @@ cat > "$WORK/AndroidManifest.xml" <<'EOF'
     </application>
 </manifest>
 EOF
-cat > "$WORK/src/com/congoappdev/app/MainActivity.java" <<'EOF'
+cat > "$WORK/src/com/amgpickzappdev/app/MainActivity.java" <<'EOF'
 package com.congoappdev.app;
 import android.app.Activity;
 import android.os.Bundle;
@@ -528,7 +528,7 @@ public class MainActivity extends Activity {
     }
 }
 EOF
-cat > "$WORK/src/com/congoappdev/app/ArticleActivity.java" <<'EOF'
+cat > "$WORK/src/com/amgpickzappdev/app/ArticleActivity.java" <<'EOF'
 package com.congoappdev.app;
 
 import android.app.Activity;
@@ -555,7 +555,7 @@ import android.widget.ProgressBar;
 import android.widget.TextView;
 
 /**
- * In-app Live Wire article browser: keeps ESPN story pages inside CONGO
+ * In-app Live Wire article browser: keeps ESPN story pages inside AMGPICKZ
  * (own toolbar + WebView) instead of handing off to an external browser.
  */
 public class ArticleActivity extends Activity {
@@ -786,7 +786,7 @@ public class ArticleActivity extends Activity {
         }
         boolean isBook = "book".equals(mode);
         Button backBtn = new Button(this);
-        backBtn.setText(isBook ? "← CONGO" : "← Live Wire");
+        backBtn.setText(isBook ? "← AMGPICKZ" : "← Live Wire");
         backBtn.setTextColor(Color.WHITE);
         backBtn.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
         backBtn.setAllCaps(false);
@@ -870,7 +870,7 @@ public class ArticleActivity extends Activity {
             closeBg.setStroke(dp(1), 0xFFF43F5E);
             closeBtn.setBackground(closeBg);
         } catch (Exception ignored) {}
-        closeBtn.setContentDescription("Close page and return to CONGO");
+        closeBtn.setContentDescription("Close page and return to AMGPICKZ");
         closeBtn.setOnTouchListener((v, event) -> {
             try {
                 if (event.getAction() == android.view.MotionEvent.ACTION_DOWN) {
@@ -926,7 +926,7 @@ public class ArticleActivity extends Activity {
         if (isBook) {
             // Book pages: mobile layout by default (responsive sites fit the phone, nothing clips off-screen);
             // desktop only for books whose mobile web is blocked (Underdog/ProphetX) or when the user picks
-            // Desktop in the toolbar. The choice is remembered per book and always stays inside CONGO.
+            // Desktop in the toolbar. The choice is remembered per book and always stays inside AMGPICKZ.
             if (desktopView) {
                 s.setUserAgentString(desktopUa != null ? desktopUa : DESKTOP_UA);
                 s.setLoadWithOverviewMode(false);
@@ -956,7 +956,7 @@ public class ArticleActivity extends Activity {
             }
             @Override public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, android.os.Message resultMsg) {
                 // Popup windows (OAuth sign-in, wallet connect, share flows): mirror the popup
-                // navigation into our single WebView so the flow continues inside CONGO.
+                // navigation into our single WebView so the flow continues inside AMGPICKZ.
                 try {
                     WebView popup = new WebView(ArticleActivity.this);
                     popup.getSettings().setJavaScriptEnabled(true);
@@ -1013,7 +1013,7 @@ public class ArticleActivity extends Activity {
                 String scheme = u.getScheme();
                 if ("http".equals(scheme) || "https".equals(scheme)) return false;
                 if (isBook){
-                    // Stay inside CONGO: don't hand off to the book's native app via deep link.
+                    // Stay inside AMGPICKZ: don't hand off to the book's native app via deep link.
                     // Use the web fallback URL if the deep link carries one, otherwise swallow it.
                     try{
                         String us = u.toString();
@@ -1060,7 +1060,7 @@ public class ArticleActivity extends Activity {
             }
             @Override public void onPageStarted(WebView v, String u, android.graphics.Bitmap favicon) {
                 if (desktopView && !("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}}catch(e){}})();", null); }catch(Exception ignored){} }
-                if (desktopView && ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__congoGeoFix&&window.__congoGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
+                if (desktopView && ("underdog".equals(bookIdExtra) || "prophetx".equals(bookIdExtra) || "thescore".equals(bookIdExtra))) { try{ v.evaluateJavascript("(function(){try{var LW=1280;try{var bw=window.__amgpickzGeoFix&&window.__amgpickzGeoFix.getLayoutWidth();if(bw)LW=parseInt(bw)||1280;}catch(e){}var sc=Math.max(0.5,Math.min(1,(window.screen&&window.screen.width?window.screen.width:384)/LW));var m=document.querySelector('meta[name=\"viewport\"]');if(m){m.setAttribute('content','width='+LW+', initial-scale='+sc);}try{Object.defineProperty(window,'innerWidth',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'width',{get:function(){return LW;},configurable:true});}catch(e){}try{Object.defineProperty(screen,'availWidth',{get:function(){return LW;},configurable:true});}catch(e){}if(window.matchMedia){var om=window.matchMedia.bind(window);window.matchMedia=function(q){try{if(/max-width/.test(q))return {matches:false,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};if(/min-width/.test(q))return {matches:true,media:q,addEventListener:function(){},removeEventListener:function(){},addListener:function(){},removeListener:function(){}};}catch(e){}return om(q);};}}catch(e){}})();", null); }catch(Exception ignored){} }
                 if (geoShim != null && !("fanduel".equals(bookIdExtra) || "draftkings".equals(bookIdExtra) || "betmgm".equals(bookIdExtra) || "caesars".equals(bookIdExtra) || "superbook".equals(bookIdExtra))) { try{ v.evaluateJavascript(geoShim, null); }catch(Exception ignored){} }
             }
             @Override public void onPageFinished(WebView v, String u) {
@@ -1221,10 +1221,10 @@ public class ArticleActivity extends Activity {
                         }catch(Exception e){ return ""; }
                     }
                     @android.webkit.JavascriptInterface public String getLayoutWidth(){ return String.valueOf(layoutWidth); }
-                }, "__congoGeoFix");
+                }, "__amgpickzGeoFix");
             }catch(Exception ignored){}
             try{
-                String shim = "(function(){try{var nf=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);var nw=navigator.geolocation.watchPosition.bind(navigator.geolocation);function fix(){try{var r=window.__congoGeoFix&&window.__congoGeoFix.getLastFix();if(!r)return null;var p=r.split(',');return {coords:{latitude:parseFloat(p[0]),longitude:parseFloat(p[1]),accuracy:parseFloat(p[2])||65,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:parseInt(p[3]||'0')||Date.now()};}catch(e){return null;}}navigator.geolocation.getCurrentPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return;}return nf(s,e,o);};navigator.geolocation.watchPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return 1;}return nw(s,e,o);};}catch(e){}})();";
+                String shim = "(function(){try{var nf=navigator.geolocation.getCurrentPosition.bind(navigator.geolocation);var nw=navigator.geolocation.watchPosition.bind(navigator.geolocation);function fix(){try{var r=window.__amgpickzGeoFix&&window.__amgpickzGeoFix.getLastFix();if(!r)return null;var p=r.split(',');return {coords:{latitude:parseFloat(p[0]),longitude:parseFloat(p[1]),accuracy:parseFloat(p[2])||65,altitude:null,altitudeAccuracy:null,heading:null,speed:null},timestamp:parseInt(p[3]||'0')||Date.now()};}catch(e){return null;}}navigator.geolocation.getCurrentPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return;}return nf(s,e,o);};navigator.geolocation.watchPosition=function(s,e,o){var f=fix();if(f&&s){s(f);return 1;}return nw(s,e,o);};}catch(e){}})();";
                 geoShim = shim;
             }catch(Exception ignored){}
         }
@@ -1270,7 +1270,7 @@ public class ArticleActivity extends Activity {
     }
 }
 EOF
-cat > "$WORK/src/com/congoappdev/app/AdMobManager.java" <<'EOF'
+cat > "$WORK/src/com/amgpickzappdev/app/AdMobManager.java" <<'EOF'
 package com.congoappdev.app;
 import android.app.Activity;
 /* Sideload stub: the Ads SDK AAR tree (>=10 artifacts + res/manifest merging) cannot be
@@ -1284,7 +1284,7 @@ public final class AdMobManager {
     public static void showInterstitialIfReady(Activity activity) {}
 }
 EOF
-javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/congoappdev/app/MainActivity.java" "$WORK/src/com/congoappdev/app/ArticleActivity.java" "$WORK/src/com/congoappdev/app/AdMobManager.java"
+javac -cp "$ANDROID_JAR" -d "$WORK/classes" "$WORK/src/com/amgpickzappdev/app/MainActivity.java" "$WORK/src/com/amgpickzappdev/app/ArticleActivity.java" "$WORK/src/com/amgpickzappdev/app/AdMobManager.java"
 d8 --lib "$ANDROID_JAR" --output "$WORK/dex" $(find "$WORK/classes" -name '*.class')
 aapt2 compile --dir "$WORK/res" -o "$WORK/res.zip"
 aapt2 link -o "$WORK/app-unsigned.apk" --version-code 266 --version-name 3.246 -I "$ANDROID_JAR" --manifest "$WORK/AndroidManifest.xml" \
@@ -1293,7 +1293,7 @@ aapt2 link -o "$WORK/app-unsigned.apk" --version-code 266 --version-name 3.246 -
 KS="$OUT_DIR/debug.keystore"
 if [ ! -f "$KS" ]; then
   keytool -genkeypair -keystore "$KS" -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
-    -storepass android -keypass android -dname "CN=Android Debug,O=CONGO,C=US" >/dev/null 2>&1
+    -storepass android -keypass android -dname "CN=Android Debug,O=AMGPICKZ,C=US" >/dev/null 2>&1
 fi
 zipalign -f -p 4 "$WORK/app-unsigned.apk" "$WORK/app-aligned.apk"
 apksigner sign --ks "$KS" --ks-pass pass:android --key-pass pass:android \

@@ -1,16 +1,16 @@
 #!/usr/bin/env node
 /* Card editions registry.
    Reads claim messages from the public ntfy registry topic and assigns serials
-   (first claim wins), then writes data/editions.json which the CONGO app reads.
+   (first claim wins), then writes data/editions.json which the AMGPICKZ app reads.
    Runs for free in GitHub Actions - see .github/workflows/editions.yml. */
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from "node:fs";
 import { dirname } from "node:path";
 import { pathToFileURL } from "node:url";
 
-const TOPIC = process.env.CONGO_REGISTRY_TOPIC || "congo-card-registry-v1";
+const TOPIC = process.env.AMGPICKZ_REGISTRY_TOPIC || "congo-card-registry-v1";
 const NTFY_BASE = process.env.CONGO_NTFY_BASE || "https://ntfy.envs.net";
-const OUT = process.env.CONGO_EDITIONS_FILE || "data/editions.json";
-const SINCE = process.env.CONGO_REGISTRY_SINCE || "12h";
+const OUT = process.env.AMGPICKZ_EDITIONS_FILE || "data/editions.json";
+const SINCE = process.env.AMGPICKZ_REGISTRY_SINCE || "12h";
 const MAX_CARDS = 5000;
 
 export function hashCode(s){

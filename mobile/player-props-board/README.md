@@ -1,4 +1,4 @@
-# CONGO — Android app (Capacitor)
+# AMGPICKZ — Android app (Capacitor)
 
 Mobile (Android / Google Play) version of the last-5-games over/under board in
 `tools/player-props-app/index.html`. The heavy lifting (fetching ESPN boxscores,

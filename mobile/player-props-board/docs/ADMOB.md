@@ -1,12 +1,12 @@
 # AdMob integration (banner + interstitial on Oddsmaker)
 
-CONGO has a complete AdMob integration wired for the **Play Store (Gradle/Capacitor) build**:
+AMGPICKZ has a complete AdMob integration wired for the **Play Store (Gradle/Capacitor) build**:
 banner ads while the Oddsmaker tab is open, and an interstitial at a natural break
 (leaving Oddsmaker after real browsing, frequency-capped in JS).
 
 ## What is implemented
 
-- **Native AdMobManager** (`android/app/src/main/java/com/congoappdev/app/AdMobManager.java`)
+- **Native AdMobManager** (`android/app/src/main/java/com/amgpickzappdev/app/AdMobManager.java`)
   - `MobileAds.initialize` + UMP consent update/form (EEA/UK) at app start
   - Anchored adaptive **banner** pinned to the bottom of MainActivity; the WebView gets a
     bottom margin while the banner is visible so the in-app bottom nav is never covered
@@ -34,7 +34,7 @@ risks account validity:
 | Banner unit (JS `ADMOB_BANNER_UNIT`) | `ca-app-pub-6561268823734922/3668012063` |
 | Interstitial unit (JS `ADMOB_INTERSTITIAL_UNIT`) | `ca-app-pub-6561268823734922/8657769818` |
 
-Real CONGO units are configured as of build 273 (created in AdMob on 2026-12-17). While
+Real AMGPICKZ units are configured as of build 273 (created in AdMob on 2026-12-17). While
 testing, register the phone as a test device in AdMob instead of tapping live ads.
 
 ## Owner checklist before earning revenue

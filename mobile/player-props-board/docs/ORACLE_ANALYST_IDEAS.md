@@ -5,7 +5,7 @@
   headlines for the player/team, with the analyst's name tagged when the wire
   text actually mentions one (Schefter, Stephen A. Smith, Woj, Windhorst,
   Shams, Perkins, Redick, Burke, Broussard, Orlovsky...).
-- A clearly separated **CONGO read** line keeps the local median-based verdict.
+- A clearly separated **AMGPICKZ read** line keeps the local median-based verdict.
 - Honest labels: "ESPN wire · 12m ago" and "Headlines from ESPN - shown as
   published, not reworded".
 

@@ -73,7 +73,7 @@ node mobile/player-props-board/sign-update.mjs
 ```
 
 The private key lives outside the repo at `~/.congo-update-signing.pem`
-(override with `CONGO_SIGN_KEY`). **Never commit it.** If it is lost, remote
+(override with `AMGPICKZ_SIGN_KEY`). **Never commit it.** If it is lost, remote
 updates stop verifying until a new public key is shipped in an APK update;
 the bundled app keeps working either way. Verified payloads are cached under
 `pb_remote_html_v2` / `pb_remote_build_v2`; legacy unsigned cache keys are

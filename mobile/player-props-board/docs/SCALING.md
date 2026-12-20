@@ -5,8 +5,8 @@
   (boards 6h, rosters 12h, streams 5min). This scales to arbitrary user counts —
   ESPN absorbs read fan-out; per-client fetch pools are bounded.
 - **Chat** uses the public ntfy.sh relay, one topic per sport room
-  (`congo-{sport}-room-v1`), WebSocket subscribe with a 25s polling fallback.
-  There is no CONGO server to saturate.
+  (`amgpickz-{sport}-room-v1`), WebSocket subscribe with a 25s polling fallback.
+  There is no AMGPICKZ server to saturate.
 
 ## Client-side hardening (build 195)
 - Remote messages are **drained in batches of 25** (≈500/sec max ingest processing)

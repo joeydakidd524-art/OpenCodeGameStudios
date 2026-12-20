@@ -1,6 +1,6 @@
-/* CONGO service worker - offline shell for the hosted PWA.
+/* AMGPICKZ service worker - offline shell for the hosted PWA.
    Live sports data always goes to the network; only the app shell is cached. */
-const CACHE = "congo-pwa-v1";
+const CACHE = "amgpickz-pwa-v1";
 const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (e) => {
