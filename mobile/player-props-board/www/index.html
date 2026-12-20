@@ -29,7 +29,27 @@
 <script>
 window.__splashT0 = Date.now();
 try{ document.documentElement.classList.add("splash-lock"); }catch(e){}
-try{ window.__needName = !(localStorage.getItem("pb_name") || "").trim(); window.__needAuth = true; }catch(e){ window.__needName = false; window.__needAuth = false; }
+try{
+  if (!(localStorage.getItem("pb_name") || "").trim()){
+    var _A0 = ["Turbo","Lucky","Neon","Sharp","Golden","Cosmic","Rapid","Bold","Swift","Mighty"];
+    var _B0 = ["Tiger","Falcon","Viper","Lynx","Cobra","Panda","Orca","Bolt","Comet","Raven"];
+    localStorage.setItem("pb_name", _A0[Math.floor(Math.random()*_A0.length)] + _B0[Math.floor(Math.random()*_B0.length)] + Math.floor(Math.random()*90+10));
+    if (!localStorage.getItem("pb_since")) localStorage.setItem("pb_since", new Date().toISOString());
+  }
+  /* No sign-up wall: the anonymous device profile IS the user. The password
+     gate only opens on demand from the profile page. */
+  window.__needName = false; window.__needAuth = false;
+}catch(e){ window.__needName = false; window.__needAuth = false; }
+/* Where the visitor came from (e.g. the Facebook link ?src=fb) - stored once,
+   never sent anywhere by itself. */
+try{
+  if (!localStorage.getItem("pb_src")){
+    var _q0 = new URLSearchParams(location.search);
+    var _src0 = (_q0.get("src") || _q0.get("utm_source") || "").toLowerCase().slice(0, 24);
+    if (!_src0 && /facebook|fb\.|l\.facebook|m\.facebook/i.test(document.referrer || "")) _src0 = "facebook";
+    if (_src0) localStorage.setItem("pb_src", _src0);
+  }
+}catch(e){}
 window.__splashMinMs = 6500;
 // Never leave the app frozen on the splash: a broken script hides it and shows the error instead.
 window.addEventListener("error", function(ev){
@@ -2153,7 +2173,8 @@ try{
       </div>
     </details>
 
-    <button id="profLogout" class="logout-btn" type="button" style="width:100%;margin-top:14px" data-i18n="logoutBtn">🚪 Log out</button>
+    <button id="profLock" class="pickbtn" type="button" style="width:100%;margin-top:14px">🔐 Password &amp; sign-in (optional)</button>
+    <button id="profLogout" class="logout-btn" type="button" style="width:100%;margin-top:10px" data-i18n="logoutBtn">🚪 Log out</button>
     <button id="profFeedback" class="pickbtn" type="button" style="width:100%;margin-top:10px">💬 Send feedback</button>
 
     <div class="pf-foot">AMGPICKZ · stats only, no server accounts<br>Your data stays on this device</div>
@@ -2430,6 +2451,7 @@ try{
     <button id="authReset" type="button" class="auth-reset" data-i18n="forgotPassword">Forgot password?</button>
     <button id="authRestore" type="button" class="auth-reset">📥 Restore from backup</button>
     <button id="authBack" type="button" class="auth-reset" hidden data-i18n="backToLogin">← Back to login</button>
+    <button id="authSkip" type="button" class="auth-reset" hidden>✕ Not now</button>
   </div>
 </div>
 <div id="termsSheet" class="hidden">
@@ -12355,10 +12377,14 @@ function applyLang(code){
   try{ if (typeof renderMsgs === "function") renderMsgs(); }catch(e){}
   try{ if (typeof updateChatNameBadge === "function") updateChatNameBadge(); }catch(e){}
 }
-function showAuthGate(){
+function showAuthGate(voluntary){
   const picker = document.getElementById("namePicker");
   if (!picker) return;
+  if (voluntary === undefined) voluntary = !!window.__authVoluntary;
+  window.__authVoluntary = !!voluntary;
   document.body.classList.add("nav-locked");
+  const skipBtn0 = document.getElementById("authSkip");
+  if (skipBtn0) skipBtn0.hidden = !voluntary;
   const rem0 = document.getElementById("authRemember");
   if (rem0) rem0.checked = false;
   const existing = authExistingName();
@@ -12396,6 +12422,7 @@ function showAuthGate(){
 async function finishAuth(name){
   window.__needName = false;
   window.__needAuth = false;
+  window.__authVoluntary = false;
   if (!document.getElementById("splash")) document.body.classList.remove("nav-locked");
   if (window.__authManual){
     window.__authManual = false;
@@ -13519,7 +13546,7 @@ try{ document.getElementById("profLogout")?.addEventListener("click", (e) => {
   document.body.classList.remove("wire-open");
   try{ localStorage.removeItem("pb_token"); localStorage.removeItem("pb_token_hash"); }catch(e){}
   window.__needAuth = true;
-  showAuthGate();
+  showAuthGate(true);
 }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
@@ -13631,6 +13658,12 @@ try{ ["authPw", "authPw2"].forEach(id => document.getElementById(id)?.addEventLi
 try{ document.querySelectorAll(".auth-eye").forEach(b => b.addEventListener("click", ()=>{ const el = document.getElementById(b.dataset.eye); if (el) el.type = el.type === "password" ? "text" : "password"; })); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("authReset")?.addEventListener("click", resetAuthProfile); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("authBack")?.addEventListener("click", () => showAuthGate()); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("authSkip")?.addEventListener("click", () => {
+  document.getElementById("namePicker")?.classList.add("hidden");
+  window.__authVoluntary = false;
+  document.body.classList.remove("nav-locked");
+}); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
+try{ document.getElementById("profLock")?.addEventListener("click", () => { try{ closeProfile(); }catch(e){} showAuthGate(true); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("authErase")?.addEventListener("click", (e) => eraseLocalProfile(e.currentTarget)); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.querySelectorAll(".auth-card input").forEach(el => el.addEventListener("pointerdown", () => { if (!el.disabled) el.focus(); })); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("termsClose").addEventListener("click", ()=> document.getElementById("termsSheet").classList.add("hidden")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
