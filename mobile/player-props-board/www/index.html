@@ -554,6 +554,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #gameSheet{position:fixed;inset:0;z-index:850;background:#0a0e1a}
   #gameSheet.hidden{display:none}
   #game-container{position:absolute;top:max(var(--safe-area-inset-top),30px);left:0;right:0;bottom:calc(62px + var(--safe-area-inset-bottom));touch-action:none}
+  #game-container:empty::before{content:"🎮 Loading game…";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#8ea6c8;font:14px system-ui,sans-serif}
   .games-page{max-width:640px;margin:0 auto;padding:18px 16px 110px}
   .games-empty{border:1.5px dashed rgba(103,210,255,.35);border-radius:20px;padding:44px 20px;text-align:center;margin-top:26px;background:rgba(20,26,41,.6)}
   .games-empty .ge-icon{font-size:52px;line-height:1.1}
@@ -13769,7 +13770,10 @@ try{ document.getElementById("authBack")?.addEventListener("click", () => showAu
 try{ document.getElementById("authSkip")?.addEventListener("click", () => {
   document.getElementById("namePicker")?.classList.add("hidden");
   window.__authVoluntary = false;
+  window.__needAuth = false;
+  window.__needName = false;
   document.body.classList.remove("nav-locked");
+  try{ if (window.hideSplash) window.hideSplash(true); }catch(e){}
 }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profLock")?.addEventListener("click", () => { try{ closeProfile(); }catch(e){} showAuthGate(true); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("authErase")?.addEventListener("click", (e) => eraseLocalProfile(e.currentTarget)); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
