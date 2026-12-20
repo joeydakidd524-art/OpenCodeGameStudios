@@ -100,7 +100,9 @@ const BLOCKS = [
   ['books', () => { const i = src.indexOf('const ORACLE_BOOKS'); const j = src.indexOf('];', i) + 2; return src.slice(i, j); }],
   ['audio', () => grabBlock('function audioErrorLabel(', 'function audioErrorLabel')],
   ['marketI18n', () => grabBlock('function t(key){', 'function tMarket')],
-  ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')]
+  ['marketKeys', () => grabBlock('function _marketStatKeys(', 'function _marketStatKeys')],
+  ['vsHistory', () => grabBlock('function medianOf(', 'function vsMeetingsFor')],
+  ['radar', () => grabBlock('function radarProjectionEntries(', 'function radarProjectionEntries')]
 ];
 
 for (const [name, fn] of BLOCKS) {
@@ -148,6 +150,41 @@ check('slate: carries the stat mapping', slate.every(p => p.stat || p.parts));
 check('slate: stale when duplicated', rankedSlateStale([{ name: 'A', gameDate: soon }, { name: 'A', gameDate: soon }]) === true);
 check('slate: stale when past', rankedSlateStale([{ name: 'A', gameDate: past }]) === true);
 check('slate: fresh when unique + upcoming', rankedSlateStale([{ name: 'A', gameDate: soon }, { name: 'B', gameDate: soon }]) === false);
+
+/* --- vs-opponent history: career-long, merged, oldest first --- */
+const ngX = { opp: 'Lakers', oppId: '13' };
+const vsRec = { vs: {
+  'id:13': [
+    { date: '2025-01-10', opp: 'Lakers', vals: { PTS: 30 } },
+    { date: '2026-01-10', opp: 'Lakers', vals: { PTS: 10 } }
+  ],
+  'lakers': [
+    { date: '2024-01-10', opp: 'Lakers', vals: { PTS: 20 } },
+    { date: '2026-01-10', opp: 'Lakers', vals: { PTS: 10 } }
+  ]
+} };
+const vsM = vsMeetingsFor(vsRec, ngX);
+check('vs history: merges both keys and dedupes by date', vsM.length === 3);
+check('vs history: oldest first', vsM[0].date === '2024-01-10' && vsM[2].date === '2026-01-10');
+check('vs history: no opponent -> empty', vsMeetingsFor(vsRec, null).length === 0);
+const longRec = { vs: { 'id:9': Array.from({ length: 18 }, (_, i) => ({ date: (2010 + i) + '-01-01', opp: 'X' })) } };
+check('vs history: career-long, never capped at 10', vsMeetingsFor(longRec, { opp: 'X', oppId: '9' }).length === 18);
+check('vs history: median over all career meetings', medianOf([1, 2, 3, 100, 100]) === 3);
+
+/* --- radar: strictly opponent-based, best market per player --- */
+rowsCache = [
+  { id: '1', name: 'A', market: 'PTS', vsOppAvg: 10, vsOppN: 0, l5avg: 20 },
+  { id: '2', name: 'B', market: 'PTS', vsOppAvg: 20, vsOppN: 5, l5avg: 30 },
+  { id: '2', name: 'B', market: 'REB', vsOppAvg: 5, vsOppN: 8, l5avg: 10 },
+  { id: '3', name: 'C', market: 'PTS', vsOppAvg: 10, vsOppN: 3, l5avg: 5 },
+  { id: '4', name: 'D', market: 'PTS', vsOppAvg: 10, vsOppN: 4, l5avg: 99, injury: { cls: 'out' } }
+];
+const rp = radarProjectionEntries();
+check('radar: skips players with no meetings vs opponent', !rp.some(x => x.name === 'A'));
+check('radar: skips injured-out players', !rp.some(x => x.name === 'D'));
+check('radar: best market represents the player', rp.length === 1 && rp[0].name === 'B' && Math.abs(rp[0].ratio - 2) < 1e-9);
+check('radar: line is the opponent median', rp[0].med === 5);
+rowsCache = [];
 
 /* --- shields --- */
 saveStreakShields([{ ts: Date.now() - 1000 }]);

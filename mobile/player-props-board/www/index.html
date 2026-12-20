@@ -4980,8 +4980,7 @@ async function openPlayerDetail(name, oppCtx){
   let vsList = [];
   if (histRec && ng){
     const vsObj = histRec.vs || {};
-    const recs = (ng.oppId ? vsObj["id:" + ng.oppId] : null) || vsObj[normName(ng.opp)] || [];
-    vsList = recs.slice(0, 10);
+    vsList = vsMeetingsFor(histRec, ng);
   }
   const _ov = window.__pdVsOverride;
   if (_ov && String(_ov.pid) === String(pid) && ng && String(_ov.oppId) === String(ng.oppId)) vsList = _ov.list;
@@ -4997,7 +4996,7 @@ async function openPlayerDetail(name, oppCtx){
         if (_pf.hot) emTag += ` <span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span>`;
       }
     }
-    const _disp = vals.slice(0, 10);
+    const _disp = vals;
     const _M = medianOf(_disp);
     let _ov = 0, _un = 0, _pu = 0;
     for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
@@ -5035,7 +5034,7 @@ async function openPlayerDetail(name, oppCtx){
         got.forEach(gm => { if (gm && gm.date) all.set(String(gm.date).slice(0, 10), gm); });
         if (got.length) dry = 0; else dry++;
       }
-      const list = [...all.values()].sort((a, b) => new Date(b.date) - new Date(a.date));
+      const list = [...all.values()].sort((a, b) => new Date(a.date) - new Date(b.date));
       if (list.length > vsList.length && window.__pdVsToken === token && !sheet.classList.contains("hidden")){
         window.__pdVsOverride = { pid: pid, oppId: String(ng.oppId), list: list, ts: Date.now() };
         openPlayerDetail(name, oppCtx);
@@ -6152,13 +6151,14 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints, onlyId
     let newFound = 0;
     let fetchedSeasons = 0;
     let dryStreak = 0;
-    const maxFetchSeasons = pr.have >= 8 ? 3 : 8;
+    /* Career depth: walk every season the player could have on record
+       (12 back), never stopping just because 10 meetings were found. */
+    const maxFetchSeasons = 12;
     for (let s = 0; s < 12; s++){
       if (fetchedSeasons >= maxFetchSeasons) break;
-      if (fetchedSeasons && (pr.have + newFound) >= 10 && (pr.have < 10 || fetchedSeasons >= 2)) break;
-      // Keep digging past empty seasons while the player has fewer than 5 meetings
-      // vs this opponent (e.g. missed seasons to injury); otherwise stop at 2 dry seasons.
-      if (dryStreak >= ((pr.have + newFound) < 5 ? 4 : 2)) break;
+      // Career depth: tolerate up to 4 consecutive seasons without facing the
+      // opponent (injuries, trades, conference changes) before giving up.
+      if (dryStreak >= 4) break;
       const season = startLabel - s;
       let gl = null;
       try{ gl = await fetchJSON(`${GL_API}${cfg.path}/athletes/${pr.id}/gamelog?season=${season}`, 30000); }catch(e){ break; }
@@ -6181,7 +6181,7 @@ async function enrichVsHistory(key, cfg, byPlayer, onProgress, teamHints, onlyId
     const existing = [...(rec.vs[k] || []), ...(rec.vs[normName(pr.oppName || "")] || [])];
     const byDate = new Map();
     [...existing, ...found].forEach(gm => { if (gm && gm.date) byDate.set(String(gm.date).slice(0, 10), gm); });
-    rec.vs[k] = [...byDate.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10);
+    rec.vs[k] = [...byDate.values()].sort((a,b)=>new Date(b.date)-new Date(a.date));
    });
    if (onProgress){ try{ onProgress(); }catch(e){} }
   }
@@ -6345,7 +6345,7 @@ async function fetchVsHistory(key, force){
           window.__histEnriching[key] = true;
           const bp = c.data;
           enrichVsHistory(key, cfg, bp, () => { if (key === cur && rowsCache.length) scheduleRebuild(); }).then(ok => {
-            for (const pid in bp){ const vs = bp[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } }
+            for (const pid in bp){ const vs = bp[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); } }
             if (ok){ vsHistTs[key] = Date.now(); try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: bp, enriched: true })); }catch(e){} }
             if (key === cur && rowsCache.length) scheduleRebuild();
           }).catch(()=>{});
@@ -6397,10 +6397,10 @@ async function fetchVsHistory(key, force){
       }
     }catch(e){}
   });
-  // Last 10 meetings PER upcoming pair (not recent games overall), summaries deduped + capped.
+  // Every meeting PER upcoming pair (not recent games overall), summaries deduped + capped.
   const evMap = new Map();
   byPair.forEach(m => {
-    [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 10).forEach(ev=> evMap.set(ev.id, ev));
+    [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(ev=> evMap.set(ev.id, ev));
   });
   const evList = [...evMap.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 300);
   if (!evList.length){
@@ -6424,7 +6424,7 @@ async function fetchVsHistory(key, force){
       }
     }catch(e){}
   });
-  const trimVs = () => { for (const pid in byPlayer){ const vs = byPlayer[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); vs[ok2] = vs[ok2].slice(0, 10); } } };
+  const trimVs = () => { for (const pid in byPlayer){ const vs = byPlayer[pid].vs; for (const ok2 in vs){ vs[ok2].sort((a,b)=>new Date(b.date)-new Date(a.date)); } } };
   const publishVs = (shouldCache) => { vsHistBySport[key] = byPlayer; vsHistTs[key] = Date.now(); if (shouldCache){ try{ lsSetWithEviction(ck, JSON.stringify({ ts: Date.now(), data: byPlayer, enriched: true })); }catch(e){} } };
   trimVs(); publishVs(false);
   if (rowsCache.length) scheduleRebuild();
@@ -6436,6 +6436,20 @@ function medianOf(arr){
   const s = [...arr].sort((a,b)=>a-b);
   const mid = Math.floor(s.length / 2);
   return s.length % 2 ? s[mid] : (s[mid-1] + s[mid]) / 2;
+}
+/* Every meeting vs an opponent, merged from both stored keys ("id:<oppId>"
+   and the opponent name), deduped by date and ordered oldest -> newest.
+   Career history - never capped: the vs-opponent median uses all of it. */
+function vsMeetingsFor(rec, ng){
+  if (!rec || !ng) return [];
+  const vs = rec.vs || {};
+  const raw = [
+    ...((ng.oppId && vs["id:" + ng.oppId]) || []),
+    ...(vs[normName(ng.opp || "")] || [])
+  ];
+  const byDate = new Map();
+  raw.forEach(gm => { if (gm && gm.date) byDate.set(String(gm.date).slice(0, 10), gm); });
+  return [...byDate.values()].sort((a, b) => new Date(a.date) - new Date(b.date));
 }
 /* Hot-vs-team pair flags (AMGPICKZ "hot vs team" algorithm).
    Per (player, opponent) pair and market:
@@ -6686,11 +6700,11 @@ function buildRows(){
     let _ng0 = (nextBySport[cur] && (isIndividualCfg(cfg) ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
     if (_ng0 && !(new Date(_ng0.date).getTime() > Date.now())) _ng0 = null;
     const _histRec0 = _ng0 && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
-    const _histVs0 = _histRec0 ? ((_ng0.oppId ? _histRec0.vs["id:" + _ng0.oppId] : null) || _histRec0.vs[normName(_ng0.opp)] || null) : null;
-    const _pastGames0 = _histVs0 || (_ng0 ? player.games.filter(gm => normName(gm.opp || "") === normName(_ng0.opp || "")) : []);
+    const _histVs0 = vsMeetingsFor(_histRec0, _ng0);
+    const _pastGames0 = _histVs0.length ? _histVs0 : (_ng0 ? player.games.filter(gm => normName(gm.opp || "") === normName(_ng0.opp || "")) : []);
     const _vsMarketMedians0 = _pastGames0.length ? cfg.markets.map(mm => {
       const vals = _pastGames0.map(gm => gm.vals ? gm.vals[mm.key] : mm.get(gm.stats)).filter(v => v != null);
-      return vals.length ? { key: mm.key, label: mm.label, med: medianOf(vals.slice(-10)) } : null;
+      return vals.length ? { key: mm.key, label: mm.label, med: medianOf(vals) } : null;
     }).filter(Boolean) : [];
     const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1 || _effTeam !== player.team;
     const _lastG = (player.games && player.games.length) ? player.games[player.games.length - 1] : null;
@@ -6726,14 +6740,15 @@ const needBase = 0;
       });
       for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
       const _bookLineVals = last5.map(x => (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null));
-      let _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/5;
+      let _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/Math.max(1,last5.length);
       let _ng = (nextBySport[cur] && (isIndividualCfg(cfg) ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       if (_ng && !(new Date(_ng.date).getTime() > Date.now())) _ng = null;
       const _histRec = _ng && vsHistBySport[cur] ? vsHistBySport[cur][String(player.id)] : null;
-      const _histVs = _histRec ? ((_ng.oppId ? _histRec.vs["id:" + _ng.oppId] : null) || _histRec.vs[normName(_ng.opp)] || null) : null;
-      const _histList = _histVs ? _histVs.map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null) : [];
-      const _seqList = (isIndividualCfg(cfg) && _ng) ? seq.filter(x => normName(x.opp) === normName(_ng.opp)).slice(-10) : [];
-      const _meetList = _histList.length ? _histList.slice(0, 10) : _seqList;
+      const _histList = vsMeetingsFor(_histRec, _ng).map(gm => ({ v: (gm.vals ? gm.vals[m.key] : m.get(gm.stats)), date: gm.date, opp: gm.opp })).filter(x => x.v != null);
+      const _seqList = (isIndividualCfg(cfg) && _ng) ? seq.filter(x => normName(x.opp) === normName(_ng.opp)) : [];
+      /* Career meetings, oldest first - the median and the last-5 read use the
+         same ordered list so "last 5" is always the newest 5. */
+      const _meetList = (_histList.length ? _histList : _seqList).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
       const _vsVals = _meetList.map(x => x.v);
       const _vsOppAvg = _vsVals.length ? medianOf(_vsVals) : null;
       const _vsOppLine = _vsOppAvg != null ? (m.rawLine ? Math.round(_vsOppAvg * 100) : Math.round(_vsOppAvg * 2) / 2) : null;
@@ -6742,7 +6757,7 @@ const needBase = 0;
          we have them - never five arbitrary teams. Overall form is only the
          fallback when there are no meetings. */
       if (_vsVals.length){ const _l5vs = _vsVals.slice(-5); _l5avg = _l5vs.reduce((tt, x) => tt + x, 0) / _l5vs.length; }
-      const _dispMeetings = _meetList.slice(0, 5).reverse();
+      const _dispMeetings = _meetList.slice(-5);
       const _histReady = isIndividualCfg(cfg) || !!vsHistBySport[cur];
       if (_vsVals.length && !m.binary){
         over = 0; under = 0; push = 0;
@@ -8300,20 +8315,20 @@ async function oracleAskNow(){
 
 /* --- Radar --- */
 function radarProjectionEntries(){
-  /* Players projected to beat their median: recent form above the matchup median. */
-  const byId = new Map();
-  rowsCache.forEach(r => { if (!byId.has(r.id)) byId.set(r.id, r); });
-  const out = [];
-  byId.forEach(r => {
+  /* Players projected to beat their median: recent form above the opponent
+     median. Strictly opponent-based - a player with no meetings vs the
+     upcoming opponent never gets a blip from overall-form fallbacks, and his
+     best market (highest projection/median ratio) represents him. */
+  const best = new Map();
+  rowsCache.forEach(r => {
     if (r.injury && r.injury.cls === "out" && !r.injury.playedAfter) return;
-    const med = (r.vsOppAvg != null && r.vsOppAvg > 0) ? r.vsOppAvg : ((r.medianLine != null && r.medianLine > 0) ? r.medianLine : null);
-    const proj = (r.l5avg != null) ? r.l5avg : null;
-    if (med == null || proj == null) return;
-    const ratio = proj / med;
+    if (!r.vsOppN || r.vsOppAvg == null || r.vsOppAvg <= 0 || r.l5avg == null) return;
+    const ratio = r.l5avg / r.vsOppAvg;
     if (!isFinite(ratio) || ratio <= 1) return;
-    out.push({ name: r.name, cur: proj, med: med, ratio: ratio, label: r.marketLabel || "", team: r.team || "" });
+    const prev = best.get(r.id);
+    if (!prev || ratio > prev.ratio) best.set(r.id, { name: r.name, cur: r.l5avg, med: r.vsOppAvg, ratio: ratio, label: r.marketLabel || "", team: r.team || "", head: r.headshot || "" });
   });
-  return out.sort((a,b) => b.ratio - a.ratio).slice(0, 8);
+  return [...best.values()].sort((a,b) => b.ratio - a.ratio).slice(0, 8);
 }
 function radarRadius(ratio){ return Math.max(0, Math.min(1, Math.sqrt(Math.max(0, Number(ratio) - 1) / 4))); }
 function showRadarCard(name){
