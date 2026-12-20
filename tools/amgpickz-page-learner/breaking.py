@@ -39,11 +39,53 @@ QUESTIONS = [
     (r"trade|traded|acquire", "Good trade or bad trade?"),
     (r"injur|surgery|torn|fractur|out for|sidelined", "Does this change the playoff picture?"),
     (r"sign|contract|extension|deal|waive", "Upgrade or overpay?"),
-    (r"record|history|first|youngest|oldest|career-high", "Legit or overrated?"),
+    (r"record|history|youngest|oldest|career-high|all-time", "Legit or overrated?"),
+    (r"offseason|what.s next|questions|needs|upgrade", "What should they do first?"),
     (r"win|beat|upset|comeback|buzzer|topping|tops|edge|outlast|rout|sweep", "Statement win or lucky break?"),
     (r"coach|fired|hire|bench", "Right call?"),
     (r"draft|pick|prospect", "Steal or bust?"),
 ]
+
+
+def _nick(names):
+    return "|".join(r"\b" + n + r"\b" for n in names)
+
+
+SPORT_HINTS = [
+    ("wnba", r"\bwnba\b"),
+    ("nba", r"\bnba\b|" + _nick(["lakers", "celtics", "warriors", "knicks", "bulls", "mavericks", "hawks", "magic", "nuggets", "bucks", "76ers", "heat", "clippers", "suns", "thunder", "spurs"])),
+    ("nfl", r"\bnfl\b|" + _nick(["bills", "chiefs", "cowboys", "eagles", "49ers", "packers", "bears", "patriots", "steelers", "ravens", "commanders", "seahawks", "rams", "vikings", "lions"])),
+    ("ncaaf", r"\bcfp\b|college football|\bcfb\b|" + _nick(["hurricanes", "longhorns"]) + r"|\bsec\b|big ten"),
+    ("ncaab", r"\bncaa\b|march madness|college basketball|ap poll"),
+    ("mlb", r"\bmlb\b|" + _nick(["yankees", "dodgers", "red sox", "cubs", "mets", "braves", "astros", "orioles", "phillies"])),
+    ("nhl", r"\bnhl\b|hockey|" + _nick(["canadiens", "maple leafs", "rangers", "penguins", "bruins", "oilers"])),
+    ("ufc", r"\bufc\b|\bmma\b|octagon|heavyweight|middleweight"),
+]
+# a feed about one league is trusted over keyword guessing
+FEED_SPORT = {"MLB.com": "mlb"}
+
+
+URL_SPORT = [
+    ("ncaaf", "/college-football/"), ("ncaab", "/college-basketball/"),
+    ("nba", "/nba/"), ("wnba", "/wnba/"), ("nfl", "/nfl/"), ("mlb", "/mlb/"),
+    ("nhl", "/nhl/"), ("ufc", "/mma/"), ("ufc", "/ufc/"),
+]
+
+
+def guess_sport(story):
+    url = (story.get("url") or "").lower()
+    for s, frag in URL_SPORT:
+        if frag in url:
+            return s
+    hay = ((story.get("headline") or "") + " " + (story.get("description") or "")).lower()
+    for s, pat in SPORT_HINTS:
+        if re.search(pat, hay):
+            return s
+    return ""
+
+
+def meta(sport):
+    return content.SPORTS.get(sport) or ("SPORTS", "🏟️", "")
 
 
 def question_for(text):
@@ -72,7 +114,11 @@ def download(url, timeout=30):
         req = urllib.request.Request(url, headers={"User-Agent": UA})
         with urllib.request.urlopen(req, timeout=timeout) as r:
             p.write_bytes(r.read())
-        return str(p) if p.stat().st_size else ""
+        with Image.open(p) as im:   # reject tracking pixels and icons
+            if im.width < 240 or im.height < 160:
+                p.unlink(missing_ok=True)
+                return ""
+        return str(p)
     except Exception:
         return ""
 
@@ -84,21 +130,41 @@ def parse_pub(s):
         return None
 
 
-def fresh(sports, hours):
+def fresh(sports, hours, source="all"):
     cutoff = datetime.now(timezone.utc).timestamp() - hours * 3600
-    out = []
-    for s in sports:
-        try:
-            arts = content.news(s, 20)
-        except Exception:
-            continue
-        for a in arts:
-            dt = parse_pub(a.get("published"))
-            if not dt or dt.timestamp() < cutoff:
+    specific = len(sports) < len(content.SPORTS)
+    out, seen = [], set()
+
+    def take(a, sport):
+        dt = parse_pub(a.get("published"))
+        if not dt or dt.timestamp() < cutoff or not a.get("url") or a["url"] in seen:
+            return
+        if "highlight" in (a.get("headline") or "").lower():
+            return
+        seen.add(a["url"])
+        out.append({**a, "sport": sport, "ts": dt.timestamp()})
+
+    if source in ("all", "espn"):
+        for s in sports:
+            try:
+                arts = content.news(s, 20)
+            except Exception:
                 continue
-            if "highlight" in a["headline"].lower():
+            for a in arts:
+                take(a, s)
+
+    if source in ("all", "feeds"):
+        for name in content.FEEDS:
+            try:
+                items = content.rss_news(name, 20)
+            except Exception:
                 continue
-            out.append({**a, "sport": s, "ts": dt.timestamp()})
+            for a in items:
+                s = FEED_SPORT.get(name) or guess_sport(a)
+                if specific and s not in sports:
+                    continue
+                take(a, s or "sports")
+
     out.sort(key=lambda a: a["ts"], reverse=True)
     return out
 
@@ -137,11 +203,11 @@ def athlete_for(text):
 def story_photo(story):
     """Return (local_path, credit) - real photo first, headshot second."""
     url = story.get("image") or ""
-    if url and "stitcher" not in url and "espncdn.com/photo" in url:
+    if url and "stitcher" not in url:
         p = download(url)
         if p:
-            return p, "ESPN"
-    ath = athlete_for(story.get("headline") or "")
+            return p, story.get("source") or "ESPN"
+    ath = athlete_for((story.get("hook") or story.get("headline")) or "")
     if ath and ath.get("head"):
         p = download(ath["head"])
         if p:
@@ -190,22 +256,27 @@ def panel(im, box, src):
 
 def compose(story, photo, out):
     sport = story["sport"]
-    tag = content.SPORTS[sport][0]
+    tag = meta(sport)[0]
+    age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
+    ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
+    src_label = story.get("source") or "ESPN"
     im = po.base()
     if photo:
         panel(im, (60, 60, W - 60, 620), photo)
     else:
         po.hero_panel(im, sport, (60, 60, W - 60, 620), po.sport_art(sport))
-    po.kicker(im, "AMGPICKZ BREAKING", tag)
-    # breaking ribbon overlapping the panel edge
-    rib = Image.new("RGBA", (360, 88), (0, 0, 0, 0))
+    po.kicker(im, "AMGPICKZ " + ribbon, tag)
+    # ribbon overlapping the panel edge
+    rib_w = 360 if ribbon == "BREAKING" else 400
+    rib = Image.new("RGBA", (rib_w, 88), (0, 0, 0, 0))
     rd = ImageDraw.Draw(rib)
-    rd.polygon([(0, 16), (360, 0), (360, 88), (0, 72)], fill=(244, 63, 94, 255))
+    col = (244, 63, 94, 255) if ribbon == "BREAKING" else (129, 140, 248, 255)
+    rd.polygon([(0, 16), (rib_w, 0), (rib_w, 88), (0, 72)], fill=col)
     bf = pc.font(pc.ORB, 40, 900)
-    rd.text(((360 - rd.textlength("BREAKING", font=bf)) / 2, 20), "BREAKING", font=bf, fill=(255, 244, 244))
+    rd.text(((rib_w - rd.textlength(ribbon, font=bf)) / 2, 20), ribbon, font=bf, fill=(255, 244, 244))
     im.alpha_composite(rib, (60, 576))
     d = ImageDraw.Draw(im)
-    hl = (story.get("headline") or "").rstrip(" .")
+    hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
     # leave room for the question band (max y = H - 350)
     f, lines, lh = pc.fit_text(d, hl, pc.RAJ_B, W - 130, 250, 96, 46, max_lines=4)
     y = 700
@@ -224,7 +295,7 @@ def compose(story, photo, out):
     band_y = min(y + 40, H - 350)
     im.alpha_composite(band, (60, band_y))
     d = ImageDraw.Draw(im)
-    d.text((60, band_y + 124), "VIA ESPN", font=pc.font(pc.ORB, 20, 700), fill=pc.wave_color(.5) + (255,))
+    d.text((60, band_y + 124), "VIA " + src_label.upper(), font=pc.font(pc.ORB, 20, 700), fill=pc.wave_color(.5) + (255,))
     po.brand(im)
     OUT.mkdir(parents=True, exist_ok=True)
     im.convert("RGB").save(out, quality=93)
@@ -237,14 +308,18 @@ def compose(story, photo, out):
 
 
 def caption_for(story):
-    tag = content.SPORTS[story["sport"]][0]
-    hl = (story.get("headline") or "").rstrip(" .")
+    emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
+    hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
     q = question_for(hl)
-    lines = [f"🚨 {hl}", ""]
+    src = story.get("source") or "ESPN"
+    lines = [f"{emoji} {hl}", ""]
     desc = (story.get("description") or "").strip()
     if desc:
         lines += [desc, ""]
-    lines += [q + " 👇", "", f"Full story: {story.get('url') or ''}", f"#AMGPICKZ #{tag}"]
+    lines += [q, "Drop your take 👇", ""]
+    if story.get("url"):
+        lines += [f"Full story ({src}): {story['url']}"]
+    lines += [f"#AMGPICKZ #{tag}"]
     return "\n".join(lines)
 
 
@@ -263,7 +338,7 @@ def save_state(st):
 
 def pick(args):
     sports = list(content.SPORTS) if args.sport == "all" else [args.sport]
-    items = fresh(sports, args.hours)
+    items = fresh(sports, args.hours, getattr(args, "source", "all"))
     if not items:
         sys.exit(f"nothing fresh in the last {args.hours}h")
     return items
@@ -274,16 +349,17 @@ def cmd_list(args):
     seen = set(st.get("seen") or [])
     for i, a in enumerate(pick(args)):
         photo, credit = story_photo(a)
-        print(f"[{i}] {content.SPORTS[a['sport']][1]} {content.SPORTS[a['sport']][0]} · {a['published']}")
+        print(f"[{i}] {meta(a['sport'])[1]} {meta(a['sport'])[0]} · {a['published']} · {a.get('source') or 'ESPN'}")
         print(f"    {a['headline']}")
         print(f"    photo: {credit or 'sport art'} · {a['url']}")
 
 
 def cmd_make(args):
     st = load_state()
-    seen = set(st.get("seen") or [])
-    items = [a for a in pick(args) if a["url"] not in seen] or pick(args)
+    items = pick(args)          # same order as `list`, so --index matches
     story = items[min(args.index, len(items) - 1)]
+    if getattr(args, "hook", ""):
+        story = {**story, "hook": args.hook}
     photo, credit = story_photo(story)
     stamp = datetime.now().strftime("%H%M")
     out = OUT / f"{story['sport']}-news-{stamp}.jpg"
@@ -294,6 +370,72 @@ def cmd_make(args):
     save_state(st)
     print(cap)
     print(f"\nPoster: {out}\nPhoto: {credit or 'sport art'}")
+
+
+def cmd_preview(args):
+    """Upcoming game matchup poster - no news needed, always something to post."""
+    data = content.scoreboard(args.sport)
+    games = [g for g in content.games_of(data) if g["state"] == "pre"]
+    if not games:
+        sys.exit(f"no upcoming {content.SPORTS[args.sport][0]} games on the board")
+    g = games[min(args.index, len(games) - 1)]
+    a, b = g["sides"][0], g["sides"][1]
+    tag, emoji = content.SPORTS[args.sport][0], content.SPORTS[args.sport][1]
+    im = po.base()
+    po.hero_panel(im, args.sport, (60, 60, W - 60, 560), args.art or po.sport_art(args.sport))
+    po.kicker(im, "AMGPICKZ MATCHUP", tag)
+    po.team_badge(im, a, 250, 700, r=92, winner=False)
+    po.team_badge(im, b, W - 250, 700, r=92, winner=False)
+    d = ImageDraw.Draw(im)
+    vf = pc.font(pc.ORB, 56, 900)
+    tw = d.textlength("VS", font=vf)
+    gtmp = pc.gradient_layer(im.size, lambda md: md.text(((W - tw) / 2, 672), "VS", font=vf, fill=255))
+    im.alpha_composite(gtmp)
+    d = ImageDraw.Draw(im)
+    nf = pc.font(pc.RAJ_B, 42)
+    for side, cx in ((a, 250), (b, W - 250)):
+        nm = side.get("name") or side["abbr"]
+        rec = side.get("record") or ""
+        rw = d.textlength(nm, font=nf)
+        d.text((cx - rw / 2, 806), nm, font=nf, fill=pc.TXT)
+        if rec:
+            rf = pc.font(pc.RAJ_M, 30)
+            d.text((cx - d.textlength(rec, font=rf) / 2, 852), rec, font=rf, fill=pc.MUT)
+    when = content.local_time(g["date"])
+    day = ""
+    try:
+        day = datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00")).astimezone().strftime("%a, %b %-d")
+    except Exception:
+        pass
+    tf = pc.font(pc.RAJ_B, 34)
+    label = when + (" · " + day if day else "")
+    d.text(((W - d.textlength(label, font=tf)) / 2, 916), label, font=tf, fill=pc.wave_color(.5) + (255,))
+    band = Image.new("RGBA", (W - 120, 96), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    bd.rounded_rectangle([0, 0, band.width - 1, 95], radius=20, fill=(13, 20, 42, 205),
+                         outline=pc.wave_color(.55) + (120,), width=2)
+    bd.rectangle([0, 26, 5, 70], fill=pc.wave_color(.45) + (255,))
+    qf = pc.font(pc.RAJ_B, 44)
+    q = f"WHO YA GOT?  {a['abbr']} OR {b['abbr']}?"
+    bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 22), q, font=qf, fill=pc.TXT)
+    im.alpha_composite(band, (60, 990))
+    po.brand(im)
+    stamp = datetime.now().strftime("%H%M")
+    out = OUT / f"{args.sport}-preview-{stamp}.jpg"
+    OUT.mkdir(parents=True, exist_ok=True)
+    im.convert("RGB").save(out, quality=93)
+    try:
+        EXPORT.mkdir(parents=True, exist_ok=True)
+        (EXPORT / out.name).write_bytes(out.read_bytes())
+    except Exception:
+        pass
+    slot = "TONIGHT" if datetime.fromisoformat(str(g["date"]).replace("Z", "+00:00")).astimezone().hour >= 17 else "TODAY"
+    cap = (f"{emoji} {slot}: {a['abbr']} @ {b['abbr']} · {when}\n\n"
+           f"Who ya got - {a['abbr']} or {b['abbr']}? Drop your pick 👇\n\n"
+           f"#AMGPICKZ #{tag}")
+    (out.with_suffix(".txt")).write_text(cap, encoding="utf-8")
+    print(cap)
+    print(f"\nPoster: {out}")
 
 
 def cmd_watch(args):
@@ -324,7 +466,15 @@ def main():
         p.add_argument("--hours", type=float, default=3)
         p.add_argument("--index", type=int, default=0)
         p.add_argument("--max", type=int, default=3)
+        p.add_argument("--source", default="all", choices=["all", "espn", "feeds"],
+                       help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
+        p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.set_defaults(fn=fn)
+    p = sub.add_parser("preview", help="upcoming game matchup post")
+    p.add_argument("--sport", default="nba", choices=list(content.SPORTS))
+    p.add_argument("--index", type=int, default=0)
+    p.add_argument("--art", default="")
+    p.set_defaults(fn=cmd_preview)
     args = ap.parse_args()
     args.fn(args)
 

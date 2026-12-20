@@ -169,18 +169,24 @@ and all headlines from the ESPN wire. Output mirrors to
 Fresh sports news -> a post with a real photo:
 
 ```bash
-python3 breaking.py list  --hours 3     # fresh stories + their photo source
-python3 breaking.py make  --hours 3     # newest unseen story -> poster + caption
-python3 breaking.py watch --hours 1     # every unseen fresh story (max 3)
+python3 breaking.py list  --hours 3                  # fresh stories + photo source
+python3 breaking.py make  --hours 3                  # one story -> poster + caption
+python3 breaking.py make  --source feeds --index 4   # CBS/Yahoo/MLB.com/ESPN feeds
+python3 breaking.py make  --index 2 --hook "our own headline"
+python3 breaking.py watch --hours 1                  # every fresh story (max 3)
+python3 breaking.py preview --sport nfl               # upcoming matchup, "who ya got?"
 ```
 
-It scans the ESPN wire for every sport, keeps stories published in the last
-N hours (skipping video clips), and picks a real image: the story's own ESPN
-photo, otherwise the ESPN headshot of the player named in the headline,
-otherwise the sport art. The poster is the BREAKING style - photo panel,
-headline, an opinion-driving question - with a paragraph caption and the
-story link. Google Images is deliberately not used: it blocks automation and
-its results are not free to reuse.
+Sources: the ESPN API per sport plus the public RSS feeds of ESPN, CBS
+Sports, Yahoo Sports and MLB.com (`FEEDS` in content.py; NFL.com and
+Bleacher Report no longer publish one). It keeps stories from the last N
+hours, skipping video clips, and picks a real image: the story's own photo,
+otherwise the ESPN headshot of the player named in the headline, otherwise
+the sport art. The poster shows the headline (or your `--hook`), a ribbon
+that says BREAKING only for the last 90 minutes (THE WIRE after that), and an
+opinion-driving question; the caption adds the source and link. Google
+Images is deliberately not used: it blocks automation and its results are
+not free to reuse.
 
 ## Keeping it updated
 

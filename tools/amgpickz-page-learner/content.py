@@ -56,8 +56,72 @@ def news(sport, limit=8):
             "published": a.get("published") or "",
             "url": (((a.get("links") or {}).get("web") or {}).get("href") or "").replace("http:", "https:"),
             "image": ((((a.get("images") or [{}])[0]) or {}).get("url")) or "",
+            "description": a.get("description") or "",
+            "source": "ESPN",
         })
     return [a for a in out if a["headline"] and a["url"]]
+
+
+# Public RSS feeds of the big sports networks (NFL.com and Bleacher Report
+# no longer publish one). Same shape as news() so every consumer just works.
+FEEDS = {
+    "ESPN": "https://www.espn.com/espn/rss/news",
+    "CBS Sports": "https://www.cbssports.com/rss/headlines/",
+    "Yahoo Sports": "https://sports.yahoo.com/rss/",
+    "MLB.com": "https://www.mlb.com/feeds/news/rss.xml",
+}
+
+
+def rss_items(url, source, limit=20):
+    import html as _html
+    import re as _re
+    import xml.etree.ElementTree as ET
+    from email.utils import parsedate_to_datetime
+
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept": "application/rss+xml, application/xml, text/xml"})
+    with urllib.request.urlopen(req, timeout=25) as r:
+        root = ET.fromstring(r.read())
+    out = []
+    for it in root.iter("item"):
+        title = _html.unescape(_html.unescape(it.findtext("title") or "")).strip()
+        link = (it.findtext("link") or "").strip()
+        if not title or not link:
+            continue
+        pub = (it.findtext("pubDate") or "").strip()
+        try:
+            iso = parsedate_to_datetime(pub).isoformat()
+        except Exception:
+            iso = pub
+        desc = _html.unescape(it.findtext("description") or "")
+        img = ""
+        for child in it:
+            tag = child.tag.split("}")[-1]
+            if tag in ("content", "thumbnail", "enclosure"):
+                u = child.get("url") or ""
+                typ = (child.get("type") or "") + (child.get("medium") or "")
+                if u and ("image" in typ or tag == "thumbnail"):
+                    img = u
+                    break
+        if not img:
+            m = _re.search(r'<img[^>]+src="([^"]+)"', desc)
+            if m:
+                img = m.group(1)
+        out.append({
+            "headline": title,
+            "published": iso,
+            "url": link,
+            "image": img,
+            "description": _re.sub(r"<[^>]+>", " ", desc).strip()[:280],
+            "source": source,
+        })
+        if len(out) >= limit:
+            break
+    return out
+
+
+def rss_news(source, limit=20):
+    url = FEEDS.get(source)
+    return rss_items(url, source, limit) if url else []
 
 
 # ------------------------------------------------------------------ format
@@ -96,6 +160,8 @@ def games_of(data):
                 "color": team.get("color") or "",
                 "altColor": team.get("alternateColor") or "",
                 "logo": team.get("logo") or "",
+                "record": next((rec.get("summary") for rec in (c.get("records") or [])
+                                if (rec.get("name") or rec.get("type")) == "overall" and rec.get("summary")), ""),
             })
         if len(sides) < 2:
             continue
