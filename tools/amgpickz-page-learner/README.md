@@ -102,6 +102,26 @@ remembers what was already drafted, and items rotate across sports
 (wire headline + ESPN link, finals with margin/total, tonight's slate).
 An automation runs `tick` every 7 minutes and appends to the day's file.
 
+## App update posts (updatebot.py)
+
+Everything shipped in this repo can also reach the page. `updatebot.py`
+walks the git history of the app (`mobile/player-props-board`), keeps the
+user-facing commits (feat / fix / perf), and writes a short Facebook post:
+
+```bash
+python3 updatebot.py draft            # new app commits -> drafts/<date>.md + queue
+python3 updatebot.py draft --dry-run  # preview only
+python3 updatebot.py pending          # what is waiting to go out
+python3 updatebot.py publish          # post the queue to the page (needs token)
+python3 updatebot.py posted           # you posted them by hand - clear the queue
+```
+
+The first `draft` covers the five most recent app commits; after that it
+only picks up what is new since the last run. Posting uses the same page
+token setup as the learner (`~/.amgpickz/fb_token` + `page_id` in
+`config.json`); without a token it stays drafts you paste into the Facebook
+app.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
