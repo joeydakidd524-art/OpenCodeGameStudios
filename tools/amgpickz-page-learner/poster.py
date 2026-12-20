@@ -12,7 +12,9 @@ drafts/cards/ and mirrors to /sdcard/Download/amgpickz-drafts/cards/.
 """
 import argparse
 import math
+import re
 import sys
+import urllib.request
 from datetime import datetime
 from pathlib import Path
 
@@ -116,13 +118,60 @@ def brand(im):
     im.alpha_composite(line, (0, H - 4))
 
 
-def abbr_badge(im, abbr, cx, cy, r=78, winner=False):
+LOGO_DIR = Path(__file__).resolve().parent / "assets" / "logos"
+
+
+def team_logo(side):
+    url = side.get("logo") or ""
+    abbr = side.get("abbr") or "team"
+    if not url:
+        return None
+    try:
+        LOGO_DIR.mkdir(parents=True, exist_ok=True)
+        p = LOGO_DIR / (abbr + ".png")
+        if not p.exists():
+            req = urllib.request.Request(url, headers={"User-Agent": "AMGPICKZ-poster/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as r:
+                p.write_bytes(r.read())
+        return Image.open(p).convert("RGBA")
+    except Exception:
+        return None
+
+
+def team_color(side, alt=False):
+    h = (side.get("altColor") if alt else side.get("color")) or ""
+    h = h.lstrip("#")
+    if len(h) == 6:
+        try:
+            return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+        except Exception:
+            pass
+    return pc.wave_color(.5)
+
+
+def lum(c):
+    return (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255
+
+
+def team_badge(im, side, cx, cy, r=48, winner=False):
+    """Team disc in the club's own colors, logo when it can be fetched."""
     d = ImageDraw.Draw(im)
-    ring = pc.wave_color(.5) if winner else (103, 210, 255, 90)
-    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(9, 14, 30, 230), outline=ring + (220,) if len(ring) == 3 else ring, width=3)
-    f = pc.font(pc.ORB, int(r * .72), 900)
-    tw = d.textlength(abbr, font=f)
-    d.text((cx - tw / 2, cy - r * .58), abbr, font=f, fill=pc.TXT)
+    col, alt = team_color(side), team_color(side, alt=True)
+    disc = tuple(round(c * .55) for c in col)
+    # brand ring outside, team ring inside
+    d.ellipse([cx - r - 5, cy - r - 5, cx + r + 5, cy + r + 5],
+              outline=pc.wave_color(.5 if winner else .25) + (220 if winner else 110,), width=2)
+    d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=disc + (240,), outline=alt + (235,), width=4)
+    logo = team_logo(side)
+    if logo:
+        sz = int(r * 1.36)
+        logo = logo.resize((sz, sz), Image.LANCZOS)
+        im.alpha_composite(logo, (int(cx - sz / 2), int(cy - sz / 2)))
+    else:
+        f = pc.font(pc.ORB, int(r * .62), 900)
+        tw = d.textlength(side.get("abbr") or "?", font=f)
+        ink = (10, 12, 22) if lum(disc) > .45 else pc.TXT
+        d.text((cx - tw / 2, cy - r * .46), side.get("abbr") or "?", font=f, fill=ink)
 
 
 def big_number(im, num, cx, cy, size=230, winner=False):
@@ -169,8 +218,8 @@ def cmd_score(args):
         sa, sb = 0, 0
     aw, bw = sa >= sb, sb >= sa
     ROW = 700
-    abbr_badge(im, a["abbr"], 100, ROW, r=48, winner=aw)
-    abbr_badge(im, b["abbr"], W - 100, ROW, r=48, winner=bw)
+    team_badge(im, a, 100, ROW, r=48, winner=aw)
+    team_badge(im, b, W - 100, ROW, r=48, winner=bw)
     d0 = ImageDraw.Draw(im)
     fsz = 150
     f0 = pc.font(pc.ORB, fsz, 900)
@@ -261,6 +310,101 @@ def cmd_breaking(args):
     return save(im, f"{args.sport}-breaking-{datetime.now().strftime('%H%M')}.jpg")
 
 
+def wrap_words(d, words, f, maxw):
+    lines, cur = [], []
+    for wd in words:
+        t = " ".join(cur + [wd])
+        if d.textlength(t, font=f) <= maxw or not cur:
+            cur.append(wd)
+        else:
+            lines.append(cur)
+            cur = [wd]
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def fit_words(d, words, path, maxw, maxh, hi, lo, max_lines=6):
+    for size in range(hi, lo - 1, -2):
+        f = pc.font(path, size)
+        lines = wrap_words(d, words, f, maxw)
+        lh = int(size * 1.16)
+        if len(lines) <= max_lines and lh * len(lines) <= maxh:
+            return f, lines, lh
+    f = pc.font(path, lo)
+    return f, wrap_words(d, words, f, maxw)[:max_lines], int(lo * 1.16)
+
+
+def gradient_word(im, x, y, word, f):
+    d = ImageDraw.Draw(im)
+    w = int(d.textlength(word, font=f)) + 10
+    h = int(f.size * 1.5)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).text((0, 0), word, font=f, fill=255)
+    g = pc.hgrad(w, h).convert("RGBA")
+    g.putalpha(mask)
+    im.alpha_composite(g, (int(x), int(y)))
+
+
+def quote_marks(im, x, y, size=110):
+    ov = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(ov)
+    w, h = size * .34, size * .30
+    for k in range(2):
+        x0 = x + k * (w * 1.45)
+        col = pc.wave_color(.25 + k * .35) + (235,)
+        d.rounded_rectangle([x0, y, x0 + w, y + h], radius=int(h * .38), fill=col)
+        d.polygon([(x0 + w * .18, y + h), (x0 + w * .98, y + h), (x0 + w * .52, y + h * 1.85)], fill=col)
+    im.alpha_composite(ov)
+
+
+def cmd_quote(args):
+    sport = args.sport
+    quote, who = (args.quote or "").strip(), (args.who or "").strip()
+    src = ""
+    if not quote:
+        for a in content.news(sport, 12):
+            m = re.search(r'["“]([^"”]{20,180})["”]', a.get("description") or "")
+            if m:
+                quote, who, src = m.group(1).strip(), who or "ESPN", a["url"]
+                break
+        if not quote:
+            sys.exit('no quote in the wire right now - pass --quote "..." --who "..."')
+    if not who:
+        who = "ESPN"
+    im = base(art=args.art or sport_art(sport) or None)
+    kicker(im, "AMGPICKZ QUOTE", content.SPORTS[sport][0])
+    quote_marks(im, 64, 220)
+    d = ImageDraw.Draw(im)
+    words = quote.upper().replace("…", "...").split()
+    accent_from = max(0, len(words) - max(1, args.accent))
+    f, lines, lh = fit_words(d, words, pc.RAJ_B, W - 140, 560, 128, 56)
+    y = 400
+    idx = 0
+    for line in lines:
+        x = 70
+        for wd in line:
+            if idx >= accent_from:
+                gradient_word(im, x, y, wd, f)
+            else:
+                d.text((x, y), wd, font=f, fill=pc.TXT)
+            x += d.textlength(wd + " ", font=f)
+            idx += 1
+        y += lh
+    # attribution, gradient
+    af = pc.font(pc.RAJ_B, 46)
+    y += 30
+    for ln in pc.wrap(d, "- " + who.upper(), af, W - 140):
+        tw = d.textlength(ln, font=af)
+        g = pc.gradient_layer(im.size, lambda md: md.text(((W - tw) / 2, y), ln, font=af, fill=255))
+        im.alpha_composite(g)
+        y += 54
+    if src:
+        d.text((60, H - 210), "VIA ESPN", font=pc.font(pc.ORB, 20, 700), fill=pc.wave_color(.5) + (255,))
+    brand(im)
+    return save(im, f"{sport}-quote-{datetime.now().strftime('%H%M')}.jpg")
+
+
 def main():
     ap = argparse.ArgumentParser(description="AMGPICKZ Posters")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -274,6 +418,13 @@ def main():
     p.add_argument("--index", type=int, default=0)
     p.add_argument("--art", default="")
     p.set_defaults(fn=cmd_breaking)
+    p = sub.add_parser("quote")
+    p.add_argument("--sport", default="nba", choices=list(content.SPORTS))
+    p.add_argument("--quote", default="", help="real quote text; omitted = look for one in the ESPN wire")
+    p.add_argument("--who", default="", help="who said it, e.g. 'Ja Morant on Nikola Jokic'")
+    p.add_argument("--art", default="")
+    p.add_argument("--accent", type=int, default=3, help="how many closing words get the wave")
+    p.set_defaults(fn=cmd_quote)
     args = ap.parse_args()
     args.fn(args)
 

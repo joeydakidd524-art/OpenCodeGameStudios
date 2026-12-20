@@ -143,9 +143,14 @@ mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
 Broadcast-style graphics from real data - the "Bleacher Report / ESPN" look:
 
 ```bash
-python3 poster.py score --sport nba          # hero final + rest of the slate
-python3 poster.py breaking --sport nba --art art.jpg   # giant stacked headline
+python3 poster.py score --sport nba            # hero final + rest of the slate
+python3 poster.py breaking --sport nba         # giant stacked headline
+python3 poster.py quote --sport nba --quote "..." --who "Ja Morant on Nikola Jokic"
 ```
+
+`quote` never invents words: pass a real quote, or it searches the ESPN wire
+text for a quoted line and attributes it to ESPN. The closing words take the
+wave gradient (`--accent N` controls how many).
 
 - `score`: hero image panel, team badges, huge scores, FINAL chip with the
   margin, a gradient ribbon with the winner, and the rest of the day's finals.

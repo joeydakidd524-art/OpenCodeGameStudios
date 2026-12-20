@@ -92,6 +92,9 @@ def games_of(data):
                 "home": c.get("homeAway") == "home",
                 "score": c.get("score"),
                 "winner": bool(c.get("winner")),
+                "color": team.get("color") or "",
+                "altColor": team.get("alternateColor") or "",
+                "logo": team.get("logo") or "",
             })
         if len(sides) < 2:
             continue
