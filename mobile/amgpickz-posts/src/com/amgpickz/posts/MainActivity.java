@@ -57,7 +57,26 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true);
         s.setLoadWithOverviewMode(true);
         s.setSupportZoom(false);
-        web.setWebViewClient(new WebViewClient());
+        web.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView v, android.webkit.WebResourceRequest r) {
+                return handleFileNav(r.getUrl());
+            }
+
+            @SuppressWarnings("deprecation")
+            @Override public boolean shouldOverrideUrlLoading(WebView v, String url) {
+                return handleFileNav(Uri.parse(url));
+            }
+
+            @Override public void onPageFinished(WebView v, String url) {
+                // Safety net for the WebView viewport: if the page was laid out at
+                // physical-pixel width (everything ~3x too large), scale it back.
+                if (url != null && url.startsWith("file://")) {
+                    v.evaluateJavascript("(function(){try{if(window.innerWidth>700){"
+                            + "document.documentElement.style.zoom=(1/window.devicePixelRatio);}"
+                            + "}catch(e){}})()", null);
+                }
+            }
+        });
         web.addJavascriptInterface(new Bridge(), "AndroidPosts");
         web.setDownloadListener(new DownloadListener() {
             @Override public void onDownloadStart(String url, String userAgent, String disposition,
@@ -159,6 +178,33 @@ public class MainActivity extends Activity {
             ClipboardManager cm = (ClipboardManager) getSystemService(CLIPBOARD_SERVICE);
             cm.setPrimaryClip(ClipData.newPlainText("AMGPICKZ caption", text));
         } catch (Exception ignored) { }
+    }
+
+    /** Keeps raw card files from opening in the WebView - taps run the useful action. */
+    private boolean handleFileNav(Uri u) {
+        String path = u == null || u.getPath() == null ? "" : u.getPath();
+        String name = path.substring(path.lastIndexOf('/') + 1);
+        if (path.endsWith(".jpg") || path.endsWith(".jpeg")) {
+            doPost(name, captionFor(name));
+            return true;
+        }
+        if (path.endsWith(".txt")) {
+            toast("Open the card and use Copy caption");
+            return true;
+        }
+        return false;
+    }
+
+    /** The caption text that sits next to a card image. */
+    private String captionFor(String name) {
+        try {
+            String base = name.replaceAll("\\.jpe?g$", "");
+            File cap = new File(CARDS_DIR, base + ".txt");
+            if (cap.isFile()) {
+                return new String(java.nio.file.Files.readAllBytes(cap.toPath()), "UTF-8").trim();
+            }
+        } catch (Exception ignored) { }
+        return "";
     }
 
     /** Post flow: caption on the clipboard, image alone into the share sheet. */

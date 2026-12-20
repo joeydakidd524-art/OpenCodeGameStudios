@@ -414,6 +414,24 @@ const copyText = async (text) => {
   return ok;
 };
 document.addEventListener('click', async (ev) => {
+  // In the AMGPICKZ Posts app the links are handled natively instead of
+  // navigating to the raw file (a WebView would show the JPG oversized).
+  if (window.AndroidPosts) {
+    const shot = ev.target.closest('a.shot');
+    if (shot) {
+      ev.preventDefault();
+      const card = shot.closest('article');
+      const cap = card.querySelector('pre.cap');
+      window.AndroidPosts.post(shot.getAttribute('href') || '', cap ? cap.textContent : '');
+      return;
+    }
+    const save = ev.target.closest('a.save');
+    if (save) {
+      ev.preventDefault();
+      window.AndroidPosts.save(save.getAttribute('download') || save.getAttribute('href') || '');
+      return;
+    }
+  }
   // tapping the post text selects it, so the system Copy menu works even
   // where the clipboard API is blocked (local files, in-app viewers)
   const pre = ev.target.closest('pre.cap');
