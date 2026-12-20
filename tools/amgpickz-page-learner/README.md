@@ -250,15 +250,15 @@ limits) happy.
 ## Ephemeral drafts (ephemeral.py)
 
 Every file the bots write - the day's draft file, card images and captions,
-their `/sdcard` mirrors - expires 8 minutes after the bot's last write if you
-never used it. The check runs at the start of each bot run (the 8-minute
-autopost tick, `postbot.py tick`, `breaking.py make`, ...), so no extra
+their `/sdcard` mirrors - expires 1 hour after the bot's last write if you
+never used it. The check runs at the start of each bot run (the autopost
+tick, `postbot.py tick`, `breaking.py make`, ...), so no extra
 daemon is needed:
 
 - you edited the file (or its mirror) since the bot wrote it -> kept for good
 - the bot wrote again before the deadline -> the window restarts, there is
   fresh content you have not seen
-- nothing touched it for 8 minutes -> the file and its mirror are deleted
+- nothing touched it for 60 minutes -> the file and its mirror are deleted
 
 Reading or copying a file does not change it on Android (access times are
 usually disabled), so a read-only glance cannot be detected - edit or move
