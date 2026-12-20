@@ -126,7 +126,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
     }
 
-    /** Post flow: caption on the clipboard, image into the share sheet. */
+    /** Post flow: caption on the clipboard, image alone into the share sheet. */
     private void doPost(String name, String text) {
         copyText(text);
         File f = new File(CARDS_DIR, name == null ? "" : name);
@@ -138,10 +138,13 @@ public class MainActivity extends Activity {
         Intent i = new Intent(Intent.ACTION_SEND);
         i.setType("image/jpeg");
         i.putExtra(Intent.EXTRA_STREAM, uri);
-        if (text != null && !text.isEmpty()) i.putExtra(Intent.EXTRA_TEXT, text);
+        // Facebook drops the picture when EXTRA_TEXT rides along with an image,
+        // so share the image alone - the caption is already on the clipboard.
+        i.setClipData(ClipData.newRawUri("card", uri));
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
-            startActivity(Intent.createChooser(i, "Post to"));
+            startActivity(Intent.createChooser(i, "Post the image"));
+            toast("Caption copied - paste it in the post");
         } catch (Exception e) {
             toast("No app can share this image");
         }
