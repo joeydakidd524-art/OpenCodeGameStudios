@@ -1,8 +1,8 @@
 {
-  "build": 309,
-  "version": "2.35",
+  "build": 310,
+  "version": "2.36",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 309: splash holds for 2s instead of 6.5s - faster first impression for visitors arriving from Facebook.",
-  "sha256": "9a03b6be06b7520683c6944dd90837ef3a0c661c2f0cc73968ec4996d07a8404",
-  "sig": "uTXbvqpZgJfSQFrz5dTNZdjCn20+3FOcoZ9TuyZWwdHxhEz7hSNNux3GjQ7JdzVqWS9tDN3UDZPAru5Tj4ti2w=="
+  "notes": "Build 310: Play tab is now Pop the LeBron - pop rising head-balloons for combo points, avoid the referee bombs, best score saved.",
+  "sha256": "",
+  "sig": ""
 }

@@ -2491,7 +2491,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 309; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 310; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -11514,48 +11514,174 @@ function loadScriptOnce(src){
 let _phaserGame = null, _phaserLoading = null;
 function stopPlayGame(){ try{ if (_phaserGame) _phaserGame.loop.sleep(); }catch(e){} }
 function createPlayScene(){
+  /* Pop the LeBron: LeBron-head balloons float up and you tap to pop them
+     (Fruit-Ninja feel without the slice - slice mode can come later).
+     Bombs cost points and kill the combo. */
   return class PlayScene extends Phaser.Scene {
     constructor(){ super("play"); }
+    preload(){
+      this._headUrl = "";
+      try{ this._headUrl = headshotForName("LeBron James") || ""; }catch(e){}
+      if (!this._headUrl){
+        /* Another sport tab may be open - look through every loaded roster. */
+        try{
+          const want = normName("LeBron James");
+          for (const sp in rosterBySport){
+            const ros = rosterBySport[sp] || {};
+            const hit = Object.values(ros).find(x => x && normName(x.name) === want && x.headshot);
+            if (hit){ this._headUrl = hit.headshot; break; }
+          }
+        }catch(e){}
+      }
+      if (this._headUrl && !this.textures.exists("lebron")) this.load.image("lebron", this._headUrl);
+    }
+    /* Circular head texture, cropped on the CPU. Phaser 4's setMask does not
+       work in WebGL, and a canvas texture works on every renderer. ESPN's CDN
+       sends CORS headers, so the canvas is not tainted. */
+    headTexture(){
+      if (this.textures.exists("lebron_round")) return "lebron_round";
+      const size = 128;
+      let c = null, ctx = null;
+      try{ c = document.createElement("canvas"); c.width = size; c.height = size; ctx = c.getContext("2d"); }catch(e){}
+      if (!ctx) return this.textures.exists("lebron") ? "lebron" : null;
+      ctx.save();
+      ctx.beginPath(); ctx.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2); ctx.closePath(); ctx.clip();
+      let src = null;
+      try{ if (this.textures.exists("lebron")) src = this.textures.get("lebron").getSourceImage(); }catch(e){}
+      const iw = src ? (src.width || src.naturalWidth || 0) : 0, ih = src ? (src.height || src.naturalHeight || 0) : 0;
+      if (src && iw && ih){
+        const s = Math.max(size / iw, size / ih);
+        ctx.drawImage(src, (size - iw * s) / 2, (size - ih * s) / 2, iw * s, ih * s);
+      } else {
+        /* No headshot (offline or not on the board): a cartoon baller head. */
+        ctx.fillStyle = "#f2c9a0"; ctx.fillRect(0, 0, size, size);
+        ctx.fillStyle = "#2b1d12"; ctx.beginPath(); ctx.ellipse(64, 30, 46, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#111827"; ctx.beginPath(); ctx.arc(48, 60, 5, 0, Math.PI * 2); ctx.arc(80, 60, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 5; ctx.strokeStyle = "#111827"; ctx.beginPath(); ctx.arc(64, 72, 20, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+      }
+      ctx.restore();
+      try{ this.textures.addCanvas("lebron_round", c); }catch(e){}
+      if (this.textures.exists("lebron_round")) return "lebron_round";
+      return this.textures.exists("lebron") ? "lebron" : null;
+    }
     create(){
-      this.score = 0; this.timeLeft = 30; this.over = false;
-      try{ this.best = Number(localStorage.getItem("pb_tap_best") || 0) || 0; }catch(e){ this.best = 0; }
+      this.balloons = [];
+      this.score = 0; this.combo = 0; this.lastPop = -99999; this.timeLeft = 30; this.over = false;
+      try{ this.best = Number(localStorage.getItem("pb_pop_lebron_best") || 0) || 0; }catch(e){ this.best = 0; }
+      this._headTex = this.headTexture();
       this.hud = this.add.text(14, 12, "", { fontFamily: "system-ui, sans-serif", fontSize: "15px", fontWeight: "700", color: "#e8f6ff" }).setDepth(10);
+      this.comboTxt = this.add.text(this.scale.width / 2, 46, "", { fontFamily: "system-ui, sans-serif", fontSize: "20px", fontWeight: "900", color: "#a5f3fc" }).setOrigin(0.5).setDepth(10);
       this.updateHud();
-      this.target = this.add.circle(this.scale.width / 2, this.scale.height / 2, 26, 0x22d3ee).setStrokeStyle(4, 0x818cf8).setDepth(5);
-      this.target.setInteractive(new Phaser.Geom.Circle(26, 26, 30), Phaser.Geom.Circle.Contains);
-      this.target.on("pointerdown", () => this.hitTarget());
+      this.spawnEvent = this.time.addEvent({ delay: 640, loop: true, callback: () => this.spawn() });
       this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => {
         if (this.over) return;
         this.timeLeft--;
         if (this.timeLeft <= 0) this.endRound(); else this.updateHud();
       }});
-      this.scale.on("resize", this.layout, this);
-      this.events.once("shutdown", () => { this.scale.off("resize", this.layout, this); });
+      this.spawn(); this.spawn(); this.spawn();
+      this.scale.on("resize", this.onResize, this);
+      this.events.once("shutdown", () => {
+        this.scale.off("resize", this.onResize, this);
+        this.balloons.slice().forEach(b => this.destroyBalloon(b));
+      });
+    }
+    onResize(gs){
+      if (this.msg) this.msg.setPosition(gs.width / 2, gs.height / 2);
+      if (this.comboTxt) this.comboTxt.setPosition(gs.width / 2, 46);
+      this.balloons.forEach(b => { b.x = Phaser.Math.Clamp(b.x, b.r + 8, Math.max(b.r + 9, gs.width - b.r - 8)); });
     }
     updateHud(){
-      this.hud.setText("TAP THE TARGETS   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s   ·   best " + this.best);
+      this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s   ·   best " + this.best);
     }
-    hitTarget(){
+    spawn(){
+      if (this.over || this.balloons.length > 7) return;
+      const w = this.scale.width, h = this.scale.height;
+      const bomb = this.balloons.length > 2 && Math.random() < 0.16;
+      const r = Phaser.Math.Between(26, 33);
+      const x = Phaser.Math.Between(r + 10, Math.max(r + 11, w - r - 10));
+      const y = h + r + 16;
+      const speed = Phaser.Math.Between(70, 110) + (30 - Math.max(0, this.timeLeft)) * 2.4;
+      let head, ring;
+      if (bomb){
+        head = this.add.text(x, y, "🚨", { fontSize: Math.round(r * 1.7) + "px" }).setOrigin(0.5);
+        ring = this.add.circle(x, y, r).setStrokeStyle(3, 0xfb7185, 0.95);
+      } else {
+        head = this.add.image(x, y, this._headTex || "__WHITE").setDisplaySize(r * 2, r * 2);
+        ring = this.add.circle(x, y, r).setStrokeStyle(3, 0x22d3ee, 0.9);
+      }
+      head.setInteractive({ useHandCursor: true });
+      const b = { head, ring, x, y, r, speed, phase: Math.random() * 1000, bomb, dead: false };
+      head.on("pointerdown", () => this.pop(b));
+      this.balloons.push(b);
+    }
+    update(time, delta){
       if (this.over) return;
-      this.score++;
-      if (this.score > this.best) this.best = this.score;
-      this.updateHud();
-      this.target.setPosition(this.randX(), this.randY());
-      this.tweens.add({ targets: this.target, scale: { from: 1.3, to: 1 }, duration: 150, ease: "Quad.Out" });
+      const dt = Math.min(64, delta) / 1000;
+      for (const b of this.balloons.slice()){
+        b.y -= b.speed * dt;
+        b.x += Math.sin((time + b.phase) / 420) * 26 * dt;
+        b.head.setPosition(b.x, b.y);
+        b.ring.setPosition(b.x, b.y);
+        if (b.y < -b.r - 30) this.removeBalloon(b);
+      }
     }
-    randX(){ return Phaser.Math.Between(40, Math.max(41, this.scale.width - 40)); }
-    randY(){ return Phaser.Math.Between(70, Math.max(71, this.scale.height - 40)); }
-    layout(gs){
-      const w = gs.width, h = gs.height;
-      if (this.msg) this.msg.setPosition(w / 2, h / 2);
-      if (this.target && !this.over) this.target.setPosition(Phaser.Math.Clamp(this.target.x, 40, Math.max(41, w - 40)), Phaser.Math.Clamp(this.target.y, 70, Math.max(71, h - 40)));
+    pop(b){
+      if (this.over || b.dead) return;
+      if (b.bomb){ this.popBomb(b); return; }
+      const now = this.time.now;
+      this.combo = (now - this.lastPop < 1100) ? Math.min(9, this.combo + 1) : 1;
+      this.lastPop = now;
+      this.score += 10 * this.combo;
+      if (this.combo > 1){
+        this.tweens.killTweensOf(this.comboTxt);
+        this.comboTxt.setText("x" + this.combo + (this.combo >= 5 ? " 🔥" : "")).setAlpha(1);
+        this.tweens.add({ targets: this.comboTxt, alpha: 0, duration: 650, delay: 250 });
+      }
+      this.burst(b.x, b.y, 0x67e8f9);
+      this.removeBalloon(b);
+      this.updateHud();
+      try{ amgpickzHaptic(8); }catch(e){}
+    }
+    popBomb(b){
+      this.combo = 0; this.lastPop = -99999;
+      this.score = Math.max(0, this.score - 25);
+      try{ this.cameras.main.flash(180, 120, 10, 30); this.cameras.main.shake(140, 0.006); }catch(e){}
+      this.tweens.killTweensOf(this.comboTxt);
+      this.comboTxt.setText("BOOM -25").setAlpha(1);
+      this.tweens.add({ targets: this.comboTxt, alpha: 0, duration: 700, delay: 200 });
+      this.burst(b.x, b.y, 0xfb7185);
+      this.removeBalloon(b);
+      this.updateHud();
+      try{ amgpickzHaptic(30); }catch(e){}
+    }
+    burst(x, y, color){
+      for (let i = 0; i < 14; i++){
+        const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 70;
+        const s = this.add.circle(x, y, 2 + Math.random() * 3, color).setDepth(8);
+        this.tweens.add({ targets: s, x: x + Math.cos(a) * d, y: y + Math.sin(a) * d, alpha: 0, scale: 0, duration: 320 + Math.random() * 260, ease: "Quad.Out", onComplete: () => s.destroy() });
+      }
+      const ring = this.add.circle(x, y, 10).setStrokeStyle(3, color, 1).setDepth(8);
+      this.tweens.add({ targets: ring, scale: 4, alpha: 0, duration: 320, ease: "Cubic.Out", onComplete: () => ring.destroy() });
+    }
+    removeBalloon(b){
+      const i = this.balloons.indexOf(b);
+      if (i >= 0) this.balloons.splice(i, 1);
+      this.destroyBalloon(b);
+    }
+    destroyBalloon(b){
+      b.dead = true;
+      try{ if (b.head) b.head.destroy(); }catch(e){}
+      try{ if (b.ring) b.ring.destroy(); }catch(e){}
     }
     endRound(){
       this.over = true;
+      if (this.score > this.best){
+        this.best = this.score;
+        try{ localStorage.setItem("pb_pop_lebron_best", String(this.best)); }catch(e){}
+      }
       try{ this.timer.remove(); }catch(e){}
-      try{ localStorage.setItem("pb_tap_best", String(this.best)); }catch(e){}
-      this.target.disableInteractive();
-      this.target.setVisible(false);
+      try{ this.spawnEvent.remove(); }catch(e){}
+      this.balloons.slice().forEach(b => this.removeBalloon(b));
       this.msg = this.add.text(this.scale.width / 2, this.scale.height / 2, "TIME!\nScore " + this.score + " · Best " + this.best + "\n\nTap to play again", { align: "center", fontFamily: "system-ui, sans-serif", fontSize: "20px", color: "#e8f6ff", lineSpacing: 8 }).setOrigin(0.5).setDepth(20);
       this.updateHud();
       this.input.once("pointerdown", () => this.scene.restart());
