@@ -21,6 +21,18 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 DRAFTS = HERE / "drafts"
 STATE = HERE / "data" / "bot_state.json"
+EXPORT = Path("/sdcard/Download/amgpickz-drafts")
+
+
+def export(path):
+    """Mirror the day's drafts into shared storage so any file manager finds them."""
+    try:
+        EXPORT.mkdir(parents=True, exist_ok=True)
+        target = EXPORT / path.name
+        target.write_bytes(path.read_bytes())
+        return str(target)
+    except Exception:
+        return ""
 
 import content  # noqa: E402  (same folder)
 
@@ -164,12 +176,13 @@ def main():
         print("\n".join(f.name for f in files) if files else "(no drafts yet)")
         return
 
-    path = DRAFTS / (day + ".md")
+    path = DRAFTS / (day + ".md")          # the queue inbox (append-only)
     if args.cmd == "show":
         if not path.exists():
             sys.exit(f"no draft for {day} - run 'postbot.py today' first")
         print(path.read_text(encoding="utf-8"))
         return
+    digest_path = DRAFTS / ("digest-" + day + ".md")
 
     sports = ORDER if args.sports == "all" else [s.strip() for s in args.sports.split(",") if s.strip() in content.SPORTS]
     if not sports:
@@ -190,6 +203,8 @@ def main():
                 st.setdefault("done", []).append(it[0])
         save_state(st)
         print(f"queued {len(picked)} posts -> {path}")
+        if export(path):
+            print(f"mirrored -> {EXPORT / path.name}")
         return
 
     if args.cmd == "tick":
@@ -209,6 +224,7 @@ def main():
             save_state(st)
         print(text)
         if not args.dry_run:
+            export(path)
             print(f"\nSaved: {path}  ({len(items) - 1} items still queued)")
         return
 
@@ -221,9 +237,11 @@ def main():
     if not sections:
         lines += ["(No games or headlines today.)", ""]
     body = "\n".join(lines)
-    path.write_text(body, encoding="utf-8")
+    digest_path.write_text(body, encoding="utf-8")
     print(body)
-    print(f"\nSaved: {path}")
+    print(f"\nSaved: {digest_path}")
+    if export(digest_path):
+        print(f"Mirrored: {EXPORT / digest_path.name}")
 
 
 if __name__ == "__main__":

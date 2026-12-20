@@ -92,7 +92,7 @@ back to ESPN - no article text or highlight video is copied.
 ## Post bot (postbot.py)
 
 ```bash
-python3 postbot.py today        # every draft for today -> drafts/<date>.md
+python3 postbot.py today        # every draft for today -> drafts/digest-<date>.md
 python3 postbot.py tick         # one new emoji-led post with its link/stat
 python3 postbot.py tick --dry-run
 ```
