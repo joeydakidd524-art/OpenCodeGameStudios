@@ -521,6 +521,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   h1 .dot{-webkit-text-fill-color:#22d3ee;color:#22d3ee;text-shadow:0 0 14px #22d3ee}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .hud-pill{flex:0 0 auto;background:rgba(13,20,42,.85);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#67e8f9}
+  .install-chip{display:flex;align-items:center;gap:9px;margin:10px 16px 0;padding:9px 12px;border-radius:14px;border:1px solid rgba(103,210,255,.28);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:var(--txt);font-size:12.5px;line-height:1.35}
+  .install-chip.hidden{display:none!important}
+  .install-chip .ic-txt{flex:1;min-width:0}
+  .install-chip .ic-go{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;color:#04121c;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+  .install-chip .ic-x{flex:0 0 auto;border:0;background:none;color:#8ea6c8;padding:2px 6px;font-size:15px}
   .card{background:linear-gradient(160deg,rgba(21,30,60,.82),rgba(7,10,24,.88));border:1px solid var(--line);border-radius:20px;box-shadow:var(--glow)}
   .tab{background:linear-gradient(180deg,var(--tint,transparent),rgba(9,12,28,.92));border:1.5px solid var(--line2)}
   .tab.on{background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#a78bfa);border-color:transparent;color:#04121c;box-shadow:0 0 20px rgba(34,211,238,.5)}
@@ -1958,6 +1963,11 @@ try{
 <header>
   <h1><span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
 </header>
+<div id="installChip" class="install-chip hidden" role="note">
+  <span class="ic-txt" id="installChipTxt"></span>
+  <button type="button" class="ic-go" id="installChipGo">Install</button>
+  <button type="button" class="ic-x" id="installChipX" aria-label="Dismiss">✕</button>
+</div>
 <div id="cardToast" class="toast" role="alert"><span class="close">&times;</span><span id="toastMessage"></span></div>
 <div id="nativeUpd" class="hidden">
   <div id="nativeUpdTitle" style="font-weight:900">A new AMGPICKZ update is ready</div>
@@ -14271,6 +14281,61 @@ try{ loadSport(false); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && 
     setSeasonEnabled(!on);
     updateProfileSummaries();
   });
+})();
+</script>
+<script>
+/* Full-screen install helper: links opened inside Facebook/Instagram show
+   that app's browser bars - only an installed PWA opens without them. */
+(function(){
+  var DISMISS = "pb_install_dismiss_v1";
+  var chip = document.getElementById("installChip");
+  var txt = document.getElementById("installChipTxt");
+  var go = document.getElementById("installChipGo");
+  var x = document.getElementById("installChipX");
+  if (!chip || !txt || !go) return;
+  var mode = "";
+  var deferred = null;
+  function dismissed(){ try{ return localStorage.getItem(DISMISS) === "1"; }catch(e){ return false; } }
+  function standalone(){ try{ return !!(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || !!window.navigator.standalone; }catch(e){ return false; } }
+  function show(m){
+    mode = m;
+    txt.textContent = m === "install"
+      ? "Get the full-screen AMGPICKZ app - no browser bars."
+      : "For the full-screen app: open this in Chrome, then Add to Home screen.";
+    go.textContent = m === "install" ? "Install" : "Copy link";
+    chip.classList.remove("hidden");
+  }
+  window.addEventListener("beforeinstallprompt", function(e){
+    e.preventDefault();
+    deferred = e;
+    if (!dismissed() && !standalone() && chip.classList.contains("hidden")) show("install");
+  });
+  window.addEventListener("appinstalled", function(){ chip.classList.add("hidden"); });
+  go.addEventListener("click", async function(){
+    if (mode === "install" && deferred){
+      try{ deferred.prompt(); await deferred.userChoice; }catch(e){}
+      deferred = null;
+      chip.classList.add("hidden");
+      return;
+    }
+    var url = location.href;
+    try{ await navigator.clipboard.writeText(url); }
+    catch(e){
+      var ta = document.createElement("textarea");
+      ta.value = url; document.body.appendChild(ta); ta.select();
+      try{ document.execCommand("copy"); }catch(e2){}
+      ta.remove();
+    }
+    go.textContent = "Copied ✓";
+  });
+  x.addEventListener("click", function(){
+    chip.classList.add("hidden");
+    try{ localStorage.setItem(DISMISS, "1"); }catch(e){}
+  });
+  var ua = navigator.userAgent || "";
+  if (/(FBAN|FBAV|FB_IAB|Instagram|Messenger)/i.test(ua) && !standalone() && !dismissed()){
+    setTimeout(function(){ if (chip.classList.contains("hidden") && !dismissed()) show("browser"); }, 1500);
+  }
 })();
 </script>
 
