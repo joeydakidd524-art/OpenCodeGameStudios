@@ -24,6 +24,12 @@ import postcard as pc
 W, H = 1080, 1350
 OUT = Path(__file__).resolve().parent / "drafts" / "cards"
 EXPORT = Path("/sdcard/Download/amgpickz-drafts/cards")
+ART = Path(__file__).resolve().parent / "assets" / "art"
+
+
+def sport_art(sport):
+    p = ART / (sport + ".jpg")
+    return str(p) if p.exists() else ""
 
 
 def save(im, name):
@@ -56,6 +62,35 @@ def base(w=W, h=H, art=None):
         im = Image.alpha_composite(im.convert("RGBA"), ov)
         return im
     return im.convert("RGBA")
+
+
+def hero_panel(im, sport, box, art=None):
+    """Photo-style panel: generated art when available, sport line-art otherwise."""
+    x0, y0, x1, y1 = box
+    w, h = x1 - x0, y1 - y0
+    if art:
+        hero = Image.open(art).convert("RGB")
+        hero = hero.crop((0, 0, hero.width, int(hero.height * .93)))  # drop generator watermark
+        scale = max(w / hero.width, h / hero.height)
+        hero = hero.resize((int(hero.width * scale) + 1, int(hero.height * scale) + 1), Image.LANCZOS)
+        left, top = (hero.width - w) // 2, (hero.height - h) // 2
+        panel = hero.crop((left, top, left + w, top + h))
+    else:
+        full = pc.obsidian(W, H)
+        pc.draw_motif(full, sport)
+        panel = full.convert("RGB").crop(box)
+    # darken the top so the kicker stays readable over the image
+    grad = Image.new("L", (1, h))
+    for y in range(h):
+        grad.putpixel((0, y), int(220 * max(0.0, 1 - y / (h * .55)) ** 1.4))
+    ov = Image.new("RGBA", (w, h), (4, 5, 13, 255))
+    ov.putalpha(grad.resize((w, h)))
+    panel = Image.alpha_composite(panel.convert("RGBA"), ov)
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, w - 1, h - 1], radius=30, fill=255)
+    im.paste(panel, (x0, y0), mask)
+    d = ImageDraw.Draw(im)
+    d.rounded_rectangle([x0, y0, x1 - 1, y1 - 1], radius=30, outline=pc.wave_color(.5) + (90,), width=2)
 
 
 def kicker(im, text, sub=""):
@@ -124,6 +159,8 @@ def cmd_score(args):
     finals.sort(key=lambda g: abs(int(g["sides"][0]["score"] or 0) - int(g["sides"][1]["score"] or 0)))
     hero = finals[max(0, min(args.game, len(finals) - 1))]
     im = base()
+    art = args.art or sport_art(args.sport)
+    hero_panel(im, args.sport, (60, 60, W - 60, 560), art)
     kicker(im, "AMGPICKZ SCOREBOARD", content.SPORTS[args.sport][0])
     a, b = hero["sides"][0], hero["sides"][1]
     try:
@@ -131,38 +168,35 @@ def cmd_score(args):
     except Exception:
         sa, sb = 0, 0
     aw, bw = sa >= sb, sb >= sa
-    ROW = 430
-    abbr_badge(im, a["abbr"], 100, ROW, r=56, winner=aw)
-    abbr_badge(im, b["abbr"], W - 100, ROW, r=56, winner=bw)
+    ROW = 700
+    abbr_badge(im, a["abbr"], 100, ROW, r=48, winner=aw)
+    abbr_badge(im, b["abbr"], W - 100, ROW, r=48, winner=bw)
     d0 = ImageDraw.Draw(im)
-    fsz = 176
+    fsz = 150
     f0 = pc.font(pc.ORB, fsz, 900)
     wa = d0.textlength(str(sa), font=f0)
     wb = d0.textlength(str(sb), font=f0)
-    big_number(im, sa, 182 + wa / 2, ROW, size=fsz, winner=aw)
-    big_number(im, sb, W - 182 - wb / 2, ROW, size=fsz, winner=bw)
+    big_number(im, sa, 168 + wa / 2, ROW, size=fsz, winner=aw)
+    big_number(im, sb, W - 168 - wb / 2, ROW, size=fsz, winner=bw)
     # final chip under the numbers
     d = ImageDraw.Draw(im)
-    chip = Image.new("RGBA", (250, 86), (0, 0, 0, 0))
+    chip = Image.new("RGBA", (240, 72), (0, 0, 0, 0))
     cd = ImageDraw.Draw(chip)
-    cd.rounded_rectangle([0, 0, 249, 85], radius=22, fill=(8, 12, 26, 210), outline=pc.wave_color(.5) + (130,), width=2)
-    lf = pc.font(pc.RAJ_B, 40)
+    cd.rounded_rectangle([0, 0, 239, 71], radius=20, fill=(8, 12, 26, 210), outline=pc.wave_color(.5) + (130,), width=2)
+    lf = pc.font(pc.RAJ_B, 36)
     label = f"FINAL · by {abs(sa - sb)}"
-    cd.text(((250 - cd.textlength(label, font=lf)) / 2, 17), label, font=lf, fill=pc.TXT)
-    im.alpha_composite(chip, (int(W / 2 - 125), 585))
+    cd.text(((240 - cd.textlength(label, font=lf)) / 2, 13), label, font=lf, fill=pc.TXT)
+    im.alpha_composite(chip, (int(W / 2 - 120), 810))
     win = a["abbr"] if aw else b["abbr"]
-    ribbon(im, f"{win} TAKES IT {max(sa, sb)}-{min(sa, sb)}", 690)
+    ribbon(im, f"{win} TAKES IT {max(sa, sb)}-{min(sa, sb)}", 905, h=86)
     # the rest of the slate
-    y = 830
-    rest = [g for g in finals if g is not hero][:4]
-    if rest:
-        d.text((60, y), "AROUND THE BOARD", font=pc.font(pc.ORB, 20, 700), fill=pc.wave_color(.4) + (255,))
-        y += 46
-        for g in rest:
-            x, z = g["sides"][0], g["sides"][1]
-            row = f"{x['abbr']} {x['score']}   ·   {z['abbr']} {z['score']}"
-            d.text((60, y), row, font=pc.font(pc.RAJ_B, 38), fill=(190, 210, 235))
-            y += 52
+    y = 1030
+    rest = [g for g in finals if g is not hero][:3]
+    for g in rest:
+        x, z = g["sides"][0], g["sides"][1]
+        row = f"{x['abbr']} {x['score']}   ·   {z['abbr']} {z['score']}"
+        d.text((60, y), row, font=pc.font(pc.RAJ_B, 36), fill=(190, 210, 235))
+        y += 48
     brand(im)
     return save(im, f"{args.sport}-score-{datetime.now().strftime('%H%M')}.jpg")
 
@@ -174,7 +208,7 @@ def cmd_breaking(args):
     if not arts:
         sys.exit(f"no ESPN wire stories for {content.SPORTS[args.sport][0]} right now")
     art = arts[max(0, min(args.index, len(arts) - 1))]
-    im = base(art=args.art or None)
+    im = base(art=args.art or sport_art(args.sport) or None)
     kicker(im, "AMGPICKZ WIRE", content.SPORTS[args.sport][0])
     hl = art["headline"].rstrip(" .")
     d = ImageDraw.Draw(im)
@@ -233,6 +267,7 @@ def main():
     p = sub.add_parser("score")
     p.add_argument("--sport", default="nba", choices=list(content.SPORTS))
     p.add_argument("--game", type=int, default=0)
+    p.add_argument("--art", default="")
     p.set_defaults(fn=cmd_score)
     p = sub.add_parser("breaking")
     p.add_argument("--sport", default="nba", choices=list(content.SPORTS))

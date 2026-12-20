@@ -147,13 +147,16 @@ python3 poster.py score --sport nba          # hero final + rest of the slate
 python3 poster.py breaking --sport nba --art art.jpg   # giant stacked headline
 ```
 
-- `score`: team badges, huge scores, FINAL chip with the margin, a gradient
-  ribbon with the winner, and the rest of the day's finals underneath.
+- `score`: hero image panel, team badges, huge scores, FINAL chip with the
+  margin, a gradient ribbon with the winner, and the rest of the day's finals.
 - `breaking`: BREAKING ribbon, auto-fitted stacked headline (last lines in the
-  wave gradient), optional generated art, engagement strip.
+  wave gradient), engagement strip.
 
-All numbers come from the ESPN scoreboard and all headlines from the ESPN wire.
-Output mirrors to `/sdcard/Download/amgpickz-drafts/cards/`.
+Art comes from `assets/art/<sport>.jpg` automatically (generated with
+`tools/gen_image.py`; the sport line-art is used when a file is missing), or
+pass `--art` for a specific image. All numbers come from the ESPN scoreboard
+and all headlines from the ESPN wire. Output mirrors to
+`/sdcard/Download/amgpickz-drafts/cards/`.
 
 ## Keeping it updated
 
