@@ -12,8 +12,15 @@ AMGPICKZ BREAKING card with a caption and an engagement question.
 ```bash
 python3 breaking.py list  --hours 6            # fresh stories with their photo source
 python3 breaking.py make  --hours 2            # newest unseen story -> card + caption
+python3 breaking.py auto  --hours 2            # gap-aware: urgent ESPN news jumps the queue
 python3 breaking.py watch --hours 1            # every unseen fresh story (bounded)
 ```
+
+`auto` is what the automation runs: it writes one card at most every `--gap`
+minutes (default 10), but a serious ESPN breaking story (injury, firing,
+death, no-hitter, blockbuster trade ...) is posted immediately instead,
+with a `--cooldown` (default 5 minutes) between urgent cards. Only stories
+from the last `--urgent-hours` (default 45 minutes) can count as urgent.
 
 Cards and captions land in `drafts/cards/` and are exported to
 `/sdcard/Download/amgpickz-drafts/cards/` (open `index.html` there for the

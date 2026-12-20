@@ -149,6 +149,28 @@ JUNK_RE = re.compile(
     re.I,
 )
 
+# Serious breaking news: death, major injury, firing, suspension, historic
+# moments, blockbuster moves. These jump the regular posting gap.
+URGENT_RE = re.compile(
+    r"\bbreaking\b(?!\s+down)|just in|"
+    r"\bdies?\b|\bdead\b|passed away|killed|"
+    r"torn \w+|achilles|season-ending|out for the season|major surgery|"
+    r"hospitalized|in critical condition|"
+    r"\b(fire|fires|fired)\b\s+(?!\d)|resigns?\b|steps down|suspended|arrested|"
+    r"no-hitter|perfect game|walk-off|buzzer[- ]beater|"
+    r"blockbuster|record[- ]breaking|"
+    r"\btraded? to\b|won'?t return|ruled out for",
+    re.I,
+)
+
+
+def is_urgent(a):
+    """A serious ESPN breaking story - the override for the posting gap."""
+    src = (a.get("source") or "").strip()
+    if src and src.upper() != "ESPN":
+        return False
+    return bool(URGENT_RE.search(a.get("headline") or ""))
+
 
 def fresh(sports, hours, source="all"):
     cutoff = datetime.now(timezone.utc).timestamp() - hours * 3600
@@ -584,6 +606,33 @@ def cmd_list(args):
         print(f"    photo: {credit or 'sport art'} · {a['url']}")
 
 
+def make_card(story, st, text_only=False):
+    """Render one story into a card + caption, export it and mark it seen."""
+    story["question"] = question_for(story.get("hook") or story.get("headline") or "", st)
+    stamp = datetime.now().strftime("%H%M%S")
+    base = OUT / f"{story['sport']}-news-{stamp}"
+    cap = caption_for(story)
+    if text_only:               # headline + our read, no card image
+        cap_path = write_caption(base.with_suffix(".jpg"), cap)
+        ephemeral.track(cap_path, EXPORT / cap_path.name)
+        line = f"Text post: {cap_path}"
+    else:
+        photo, credit = story_photo(story)
+        out = base.with_suffix(".jpg")
+        compose(story, photo, out)
+        cap_path = write_caption(out, cap)
+        ephemeral.track(out, EXPORT / out.name)
+        ephemeral.track(cap_path, EXPORT / cap_path.name)
+        line = f"Poster: {out}\nPhoto: {credit or 'sport art'}"
+    st.setdefault("seen", []).append(story["url"])
+    st["last_card"] = datetime.now(timezone.utc).timestamp()
+    save_state(st)
+    update_gallery()
+    print(cap)
+    print(f"\n{line}")
+    return cap_path
+
+
 def cmd_make(args):
     ephemeral.expire()          # files the bots made and you never used
     st = load_state()
@@ -598,27 +647,38 @@ def cmd_make(args):
         story = items[min(args.index, len(items) - 1)]
     if getattr(args, "hook", ""):
         story = {**story, "hook": args.hook}
-    story["question"] = question_for(story.get("hook") or story.get("headline") or "", st)
-    stamp = datetime.now().strftime("%H%M%S")
-    base = OUT / f"{story['sport']}-news-{stamp}"
-    cap = caption_for(story)
-    if args.text_only:          # headline + our read, no card image
-        cap_path = write_caption(base.with_suffix(".jpg"), cap)
-        ephemeral.track(cap_path, EXPORT / cap_path.name)
-        line = f"Text post: {cap_path}"
-    else:
-        photo, credit = story_photo(story)
-        out = base.with_suffix(".jpg")
-        compose(story, photo, out)
-        cap_path = write_caption(out, cap)
-        ephemeral.track(out, EXPORT / out.name)
-        ephemeral.track(cap_path, EXPORT / cap_path.name)
-        line = f"Poster: {out}\nPhoto: {credit or 'sport art'}"
-    st.setdefault("seen", []).append(story["url"])
-    save_state(st)
-    update_gallery()
-    print(cap)
-    print(f"\n{line}")
+    make_card(story, st, args.text_only)
+
+
+def cmd_auto(args):
+    """Automation entry: serious ESPN breaking news first, else one card every --gap minutes."""
+    ephemeral.expire()
+    st = load_state()
+    seen = set(st.get("seen") or [])
+    now = datetime.now(timezone.utc).timestamp()
+    last_card = float(st.get("last_card") or 0)
+    last_urgent = float(st.get("last_urgent") or 0)
+
+    items = fresh(list(content.SPORTS), args.hours)
+    urgent_cut = now - args.urgent_hours * 3600
+    urgent = [a for a in items
+              if a["url"] not in seen and a["ts"] >= urgent_cut and is_urgent(a)]
+    if urgent and now - last_urgent >= args.cooldown * 60:
+        story = urgent[0]
+        st["last_urgent"] = now
+        make_card(story, st, args.text_only)
+        print("urgent:", story["headline"])
+        return
+    if now - last_card < args.gap * 60:
+        wait = int((args.gap * 60 - (now - last_card)) / 60) + 1
+        print(f"next card in ~{wait} min (nothing urgent)")
+        return
+    cands = [a for a in items if a["url"] not in seen]
+    if not cands:
+        print("nothing fresh")
+        return
+    with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
+    make_card((with_img or cands)[0], st, args.text_only)
 
 
 def cmd_watch(args):
@@ -653,7 +713,7 @@ def cmd_watch(args):
 def main():
     ap = argparse.ArgumentParser(description="AMGPICKZ Breaking")
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for name, fn in (("list", cmd_list), ("make", cmd_make), ("watch", cmd_watch)):
+    for name, fn in (("list", cmd_list), ("make", cmd_make), ("watch", cmd_watch), ("auto", cmd_auto)):
         p = sub.add_parser(name)
         p.add_argument("--sport", default="all", choices=["all"] + list(content.SPORTS))
         p.add_argument("--hours", type=float, default=3)
@@ -663,6 +723,10 @@ def main():
                        help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
+        p.add_argument("--gap", type=float, default=10, help="auto: minutes between regular cards")
+        p.add_argument("--cooldown", type=float, default=5, help="auto: minutes between urgent cards")
+        p.add_argument("--urgent-hours", type=float, default=0.75,
+                       help="auto: only stories this fresh can count as urgent")
         p.set_defaults(fn=fn)
     args = ap.parse_args()
     args.fn(args)
