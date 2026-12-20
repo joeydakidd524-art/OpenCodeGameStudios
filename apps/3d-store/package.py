@@ -62,10 +62,11 @@ def check(folder):
 
 
 def listing(meta, models):
+    price = f"${float(meta['price']):g}" if isinstance(meta.get("price"), (int, float)) else "$" + str(meta.get("price"))
     lines = [
         "# " + str(meta["title"]),
         "",
-        "- Price: $" + str(meta["price"]),
+        "- Price: " + price,
         "- Category: " + str(meta["category"]),
         "- Formats: " + ", ".join(sorted({m.suffix[1:].upper() for m in models})),
         "- License: " + str(meta["license"]),

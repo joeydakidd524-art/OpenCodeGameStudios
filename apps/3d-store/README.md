@@ -25,6 +25,18 @@ An empty store sells nothing. The first goal is 3 finished products in one
 lane, each with: model file(s), 3-5 preview renders, a written description,
 and a license. Use `products/sample-cube/` as the folder template.
 
+An AI-generated mesh becomes a product with:
+
+```bash
+python3 intake.py ~/storage/downloads/dragon.glb --title "Crystal Dragon" \
+    --price 9 --preview ~/storage/downloads/dragon-render.jpg --tags dragon,fantasy
+```
+
+That creates `products/<slug>/`, writes `meta.json`, and adds the product to
+`catalog.json`. Before selling AI output, check the generator's commercial
+terms: free tiers often carry CC BY or non-commercial limits, paid plans
+usually grant private commercial use.
+
 ### 3. Package every product the same way
 
 `package.py` validates a product folder and builds the delivery zip:
@@ -87,6 +99,7 @@ description too - buyers ask.
 ```text
 apps/3d-store/
 ├── catalog.json          # every product: metadata + buy URL
+├── intake.py             # AI model + preview -> product folder + catalog entry
 ├── build.py              # catalog.json -> static storefront
 ├── package.py            # validate a product folder -> delivery zip
 ├── licenses/             # personal + commercial license text
