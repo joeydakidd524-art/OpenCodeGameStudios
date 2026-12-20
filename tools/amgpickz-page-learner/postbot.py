@@ -148,10 +148,11 @@ def collect(sports, wire_limit=3):
 
 def main():
     ap = argparse.ArgumentParser(description="AMGPICKZ Post Bot")
-    ap.add_argument("cmd", nargs="?", default="today", choices=["today", "tick", "list", "show"])
+    ap.add_argument("cmd", nargs="?", default="today", choices=["today", "tick", "batch", "list", "show"])
     ap.add_argument("--sports", default="all", help="comma list (nba,nfl,...) or all")
     ap.add_argument("--date", default="", help="draft date for show, default today")
     ap.add_argument("--wire-limit", type=int, default=3)
+    ap.add_argument("--count", type=int, default=0, help="for batch: how many to queue (0 = all)")
     ap.add_argument("--dry-run", action="store_true", help="for tick: show the next post without saving it")
     args = ap.parse_args()
 
@@ -173,6 +174,23 @@ def main():
     sports = ORDER if args.sports == "all" else [s.strip() for s in args.sports.split(",") if s.strip() in content.SPORTS]
     if not sports:
         sys.exit("no known sport in --sports")
+
+    if args.cmd == "batch":
+        st = load_state(day)
+        done = set(st.get("done") or [])
+        items = interleave([it for it in queue_items(sports) if it[0] not in done], sports)
+        picked = items[:args.count] if args.count > 0 else items
+        if not picked:
+            print("queue already full - no new ESPN content")
+            return
+        stamp = datetime.now().astimezone().strftime("%-I:%M %p")
+        with path.open("a", encoding="utf-8") as f:
+            for it in picked:
+                f.write(f"## {stamp} · {content.SPORTS[it[1]][0]} · {it[2]}\n\n{decorate(it)}\n\n---\n\n")
+                st.setdefault("done", []).append(it[0])
+        save_state(st)
+        print(f"queued {len(picked)} posts -> {path}")
+        return
 
     if args.cmd == "tick":
         st = load_state(day)
