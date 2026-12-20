@@ -21,6 +21,9 @@ minutes (default 10), but a serious ESPN breaking story (injury, firing,
 death, no-hitter, blockbuster trade ...) is posted immediately instead,
 with a `--cooldown` (default 5 minutes) between urgent cards. Only stories
 from the last `--urgent-hours` (default 45 minutes) can count as urgent.
+Regular slots rotate through content types - breaking news, ESPN wire
+headlines, tonight's slate, finals recaps and engagement polls - skipping
+any type that has nothing to say right now.
 
 Cards and captions land in `drafts/cards/` and are exported to
 `/sdcard/Download/amgpickz-drafts/cards/` (open `index.html` there for the
@@ -46,6 +49,16 @@ python3 learner.py import-csv insights.csv
 python3 learner.py learn     # rebuild the model
 python3 learner.py report    # what is working, with sample sizes
 python3 learner.py next      # recommended next post
+```
+
+Every card you share from the AMGPICKZ Posts app is appended to
+`Download/amgpickz-drafts/posted.log`. Bring those in and fill their numbers
+from the Facebook app (View insights):
+
+```bash
+python3 learner.py import-posted          # shared cards -> pending posts
+python3 learner.py pending               # which ones still need numbers
+python3 learner.py log --card <name> --reach 400 --reactions 5 --comments 2 --shares 1
 ```
 
 Automatic insight pulls (`learner.py pull`) need a Facebook page token saved

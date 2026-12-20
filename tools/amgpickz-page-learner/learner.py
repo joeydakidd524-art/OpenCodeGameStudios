@@ -38,6 +38,9 @@ DATA = ROOT / "data"
 POSTS = DATA / "posts.jsonl"
 MODEL = DATA / "model.json"
 CONFIG = ROOT / "config.json"
+# The posts app appends shared cards to posted.log here:
+DRAFTS = Path("/sdcard/Download/amgpickz-drafts")
+CARD_DIRS = [DRAFTS / "cards", ROOT / "drafts" / "cards"]
 TOKEN_ENV = "AMGPICKZ_FB_TOKEN"
 TOKEN_FILE = Path.home() / ".amgpickz" / "fb_token"
 
@@ -358,7 +361,8 @@ def shrink(stat, prior_mean, prior_var, k):
 
 
 def learn_model(posts, cfg):
-    rewards = [(log_reward(reward_of(p, cfg)), p) for p in posts.values() if p.get("id")]
+    rewards = [(log_reward(reward_of(p, cfg)), p) for p in posts.values()
+               if p.get("id") and not p.get("pending")]
     if len(rewards) < 2:
         return None
     vals = [r for r, _ in rewards]
@@ -549,17 +553,34 @@ def cmd_next(args):
         print(json.dumps({"pick": pick, "topics": [t for _, t in topics[:5]]}, indent=2))
 
 
+def card_caption(name):
+    """The caption of a draft card: the pending post record first, then the .txt next to it."""
+    base = re.sub(r"\.jpe?g$", "", name or "")
+    rec = read_posts().get(name)
+    if rec and rec.get("message"):
+        return rec["message"]
+    for d in CARD_DIRS:
+        cap = d / (base + ".txt")
+        if cap.is_file():
+            try:
+                return cap.read_text(encoding="utf-8").strip()
+            except Exception:
+                continue
+    return ""
+
+
 def cmd_log(args):
     """Record one post by hand - no developer account, no token."""
     cfg = load_config()
     posts = read_posts()
     ts = time.time()
     ptime = args.time or datetime.now().astimezone().strftime("%Y-%m-%dT%H:%M:%S%z")
-    pid = args.id or ("manual-%d" % time.time_ns())
+    pid = args.id or args.card or ("manual-%d" % time.time_ns())
     rec = posts.get(pid) or {"id": pid, "first_seen": ts}
+    rec.pop("pending", None)
     rec.update({
         "created_time": ptime,
-        "message": args.message or "",
+        "message": (card_caption(args.card) if args.card else "") or args.message or "",
         "attachments": {"data": [{"media_type": args.media}]} if args.media else {},
         "reactions": args.reactions,
         "comments": args.comments,
@@ -622,6 +643,47 @@ def cmd_import_csv(args):
             n += 1
     write_posts(posts)
     print(f"imported {n} rows, stored {len(posts)} posts -> {POSTS}")
+
+
+def cmd_import_posted(args):
+    """Pull cards shared from the posts app (posted.log) in as pending posts."""
+    log = DRAFTS / "posted.log"
+    if not log.is_file():
+        print(f"no posted log at {log} - share a card from the AMGPICKZ Posts app first")
+        return
+    posts = read_posts()
+    added = 0
+    for line in log.read_text(encoding="utf-8").splitlines():
+        try:
+            e = json.loads(line)
+        except Exception:
+            continue
+        pid = str(e.get("name") or "")
+        if not pid or pid in posts:
+            continue
+        ts = float(e.get("ts") or time.time())
+        posts[pid] = {
+            "id": pid,
+            "first_seen": time.time(),
+            "created_time": datetime.fromtimestamp(ts).astimezone().strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "message": e.get("caption") or card_caption(pid),
+            "attachments": {"data": [{"media_type": "photo"}]},
+            "pending": True,
+        }
+        added += 1
+    write_posts(posts)
+    print(f"imported {added} shared card(s) as pending")
+    print("fill in the numbers with: learner.py log --card <name> --reach ... --reactions ... --comments ... --shares ...")
+
+
+def cmd_pending(args):
+    pend = [p for p in read_posts().values() if p.get("pending")]
+    if not pend:
+        print("nothing pending")
+        return
+    for p in pend:
+        first = (p.get("message") or "").splitlines()
+        print(f"{p['id']}  {p.get('created_time', '')}  {(first[0] if first else '')[:70]}")
 
 
 def cmd_selftest(args):
@@ -692,6 +754,7 @@ def main():
 
     p = sub.add_parser("log", help="record one post by hand (no developer account needed)")
     p.add_argument("--message", default="")
+    p.add_argument("--card", default="", help="draft card file name - the caption is read from it")
     p.add_argument("--media", choices=["photo", "video", "album", "link", "text"], default="photo")
     p.add_argument("--reach", type=float, default=0)
     p.add_argument("--reactions", type=int, default=0)
@@ -706,6 +769,12 @@ def main():
     p = sub.add_parser("import-csv", help="ingest a Page Insights CSV export")
     p.add_argument("path")
     p.set_defaults(fn=cmd_import_csv)
+
+    p = sub.add_parser("import-posted", help="cards shared from the posts app -> pending posts")
+    p.set_defaults(fn=cmd_import_posted)
+
+    p = sub.add_parser("pending", help="posts still waiting for their numbers")
+    p.set_defaults(fn=cmd_pending)
 
     p = sub.add_parser("selftest", help="prove the learner on synthetic data")
     p.set_defaults(fn=cmd_selftest)

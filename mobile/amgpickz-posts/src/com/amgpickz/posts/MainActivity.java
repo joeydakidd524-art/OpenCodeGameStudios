@@ -226,9 +226,25 @@ public class MainActivity extends Activity {
         try {
             startActivity(Intent.createChooser(i, "Post the image"));
             toast("Caption copied - paste it in the post");
+            logPosted(f.getName(), text);
         } catch (Exception e) {
             toast("No app can share this image");
         }
+    }
+
+    /** Appends a shared card to posted.log - learner.py import-posted reads it. */
+    private void logPosted(String name, String text) {
+        try {
+            File dir = new File(CARDS_DIR).getParentFile();
+            if (dir == null) return;
+            String cap = text == null ? "" : text.replace("\\", "\\\\")
+                    .replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "");
+            String line = "{\"ts\":" + (System.currentTimeMillis() / 1000)
+                    + ",\"name\":\"" + name.replace("\"", "") + "\",\"caption\":\"" + cap + "\"}\n";
+            try (FileOutputStream out = new FileOutputStream(new File(dir, "posted.log"), true)) {
+                out.write(line.getBytes("UTF-8"));
+            }
+        } catch (Exception ignored) { }
     }
 
     private void saveToDownloads(File src, String name) {

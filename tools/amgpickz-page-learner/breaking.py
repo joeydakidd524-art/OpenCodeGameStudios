@@ -145,7 +145,8 @@ def parse_pub(s):
 
 JUNK_RE = re.compile(
     r"promo code|best bets?|\bodds\b|\bpicks\b|\bbets?\b|prediction|parlay|betting|"
-    r"\bbonus\b|dfs |daily fantasy|fantasy|how to bet|line movement|sportsbook",
+    r"\bbonus\b|dfs |daily fantasy|fantasy|how to bet|line movement|sportsbook|"
+    r"\brumou?rs?\b|power rankings|mock draft|trade talk",
     re.I,
 )
 
@@ -172,10 +173,28 @@ def is_urgent(a):
     return bool(URGENT_RE.search(a.get("headline") or ""))
 
 
+_STOP = set("""the a an of to in on for with and or at by from is are was were be been
+as its it this that after before over under vs his her their he she they you your
+about into than then now just new next last""".split())
+
+
+def _sig(text):
+    """Significant words of a headline - the fingerprint for near-duplicate stories."""
+    return {w for w in re.findall(r"[a-z0-9']+", (text or "").lower())
+            if w not in _STOP and len(w) > 2}
+
+
+def _same_event(a, b):
+    """True when two headlines are probably the same story from different wires."""
+    if not a or not b:
+        return False
+    return len(a & b) / max(1, min(len(a), len(b))) >= 0.6
+
+
 def fresh(sports, hours, source="all"):
     cutoff = datetime.now(timezone.utc).timestamp() - hours * 3600
     specific = len(sports) < len(content.SPORTS)
-    out, seen = [], set()
+    out, seen, sigs = [], set(), []
 
     def take(a, sport):
         dt = parse_pub(a.get("published"))
@@ -186,10 +205,14 @@ def fresh(sports, hours, source="all"):
             return
         if JUNK_RE.search(headline + " " + (a.get("url") or "")):
             return
+        sig = _sig(headline)
+        if any(_same_event(sig, s) for s in sigs):
+            return
         # sports first: a story with no sport and no sports angle is world news
         if not sport and not content.sports_related((a.get("headline") or "") + " " + (a.get("description") or "")):
             return
         seen.add(a["url"])
+        sigs.append(sig)
         out.append({**a, "sport": sport or "sports", "ts": dt.timestamp()})
 
     if source in ("all", "espn"):
@@ -353,6 +376,24 @@ def compose(story, photo, out):
     return out
 
 
+TAG_STOP = set("""the a an and or but if of to in on for with at by from as is are was were be its
+it this that after before over under vs win wins won lose loses lost beat beats edge edges top tops
+new next last best first report sources source breaking update live final finals tonight today
+tomorrow sunday monday tuesday wednesday thursday friday saturday coach head star former
+nba nfl mlb nhl wnba ncaa ncaab ncaaf ufc espn cbs yahoo sports week day game games
+""".split())
+
+
+def topic_tags(text, sport):
+    """Up to two proper nouns from the headline for extra hashtags (#Bills, #BuckyIrving)."""
+    tags = []
+    for w in re.findall(r"\b[A-Z][a-zA-Z]{3,}\b", text or ""):
+        if w.lower() in TAG_STOP or w in tags:
+            continue
+        tags.append(w)
+    return tags[:2]
+
+
 def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
     sp = spin.story(story)
@@ -369,7 +410,7 @@ def caption_for(story):
     # readers who need the rest of the story.
     if story.get("url"):
         lines += [f"Full story: {story['url']}", ""]
-    lines += [f"#AMGPICKZ #{tag}"]
+    lines += [f"#AMGPICKZ #{tag}" + "".join(" #" + t for t in topic_tags(sp["title"], story["sport"]))]
     return "\n".join(lines)
 
 
@@ -651,6 +692,7 @@ def make_card(story, st, text_only=False):
         ephemeral.track(cap_path, EXPORT / cap_path.name)
         line = f"Poster: {out}\nPhoto: {credit or 'sport art'}"
     st.setdefault("seen", []).append(story["url"])
+    st["recentHeads"] = ((st.get("recentHeads") or []) + [story.get("headline") or ""])[-80:]
     st["last_card"] = datetime.now(timezone.utc).timestamp()
     save_state(st)
     update_gallery()
@@ -676,6 +718,75 @@ def cmd_make(args):
     make_card(story, st, args.text_only)
 
 
+MIX_ORDER = ["breaking", "wire", "slate", "finals", "poll"]
+
+
+def _mix_sport(st):
+    order = list(content.SPORTS)
+    i = int(st.get("mixSport") or 0) % len(order)
+    st["mixSport"] = i + 1
+    return order[i]
+
+
+def poll_text(sport, data):
+    """An engagement poll from tonight's games - text only, no card needed."""
+    tag, emoji, _ = content.SPORTS[sport]
+    games = [g for g in content.games_of(data) if g["state"] in ("pre", "in")]
+    if not games:
+        return ""
+    lines = [f"{emoji} {tag} - who you got?", ""]
+    for g in games[:3]:
+        away = next((x for x in g["sides"] if not x["home"]), g["sides"][0])
+        home = next((x for x in g["sides"] if x["home"]), g["sides"][1])
+        when = "LIVE" if g["state"] == "in" else content.local_time(g["date"])
+        lines.append(f"{away['name']} @ {home['name']} · {when}")
+    lines += ["", "Drop your picks 👇", "", content.hashtags(sport)]
+    return "\n".join(lines)
+
+
+def write_text_draft(text, st, sport="nba"):
+    """A caption-only post (no card image) - the gallery lists it the same way."""
+    stamp = datetime.now().strftime("%H%M%S")
+    cap_path = write_caption(OUT / f"{sport}-mix-{stamp}.jpg", text)
+    ephemeral.track(cap_path, EXPORT / cap_path.name)
+    st["last_card"] = datetime.now(timezone.utc).timestamp()
+    save_state(st)
+    update_gallery()
+    print(text)
+    print(f"\nText post: {cap_path}")
+    return cap_path
+
+
+def draft_mix(kind, items, st, args):
+    """One regular slot: the next type in the rotation; False when it has no content."""
+    if kind == "breaking":
+        seen = set(st.get("seen") or [])
+        recent = [_sig(h) for h in (st.get("recentHeads") or [])]
+        cands = [a for a in items if a["url"] not in seen
+                 and not any(_same_event(_sig(a["headline"]), r) for r in recent)]
+        if not cands:
+            return False
+        with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
+        make_card((with_img or cands)[0], st, args.text_only)
+        return True
+    sport = _mix_sport(st)
+    try:
+        if kind == "wire":
+            text = content.draft_wire(sport, content.news(sport, 6))
+        elif kind == "slate":
+            text = content.draft_slate(sport, content.scoreboard(sport))
+        elif kind == "finals":
+            text = content.draft_recap(sport, content.scoreboard(sport))
+        else:  # poll
+            text = poll_text(sport, content.scoreboard(sport))
+    except Exception:
+        return False
+    if not text:
+        return False
+    write_text_draft(text, st, sport)
+    return True
+
+
 def cmd_auto(args):
     """Automation entry: serious ESPN breaking news first, else one card every --gap minutes."""
     ephemeral.expire()
@@ -690,7 +801,8 @@ def cmd_auto(args):
     urgent = [a for a in items
               if a["url"] not in seen and a["ts"] >= urgent_cut and is_urgent(a)]
     if urgent and now - last_urgent >= args.cooldown * 60:
-        story = urgent[0]
+        with_img = [a for a in urgent if a.get("image") and "stitcher" not in a["image"]]
+        story = (with_img or urgent)[0]
         st["last_urgent"] = now
         make_card(story, st, args.text_only)
         print("urgent:", story["headline"])
@@ -699,12 +811,13 @@ def cmd_auto(args):
         wait = int((args.gap * 60 - (now - last_card)) / 60) + 1
         print(f"next card in ~{wait} min (nothing urgent)")
         return
-    cands = [a for a in items if a["url"] not in seen]
-    if not cands:
-        print("nothing fresh")
-        return
-    with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
-    make_card((with_img or cands)[0], st, args.text_only)
+    idx = int(st.get("mixIndex") or 0)
+    for k in range(len(MIX_ORDER)):
+        if draft_mix(MIX_ORDER[(idx + k) % len(MIX_ORDER)], items, st, args):
+            st["mixIndex"] = (idx + k + 1) % len(MIX_ORDER)
+            save_state(st)
+            return
+    print("nothing fresh")
 
 
 def cmd_watch(args):
