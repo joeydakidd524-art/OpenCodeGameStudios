@@ -13,16 +13,116 @@ account and API access, which this setup deliberately does not use - so the
 bot prepares the posts and you upload them from the Facebook app.
 """
 import argparse
+import json
 import sys
 from datetime import datetime
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DRAFTS = HERE / "drafts"
+STATE = HERE / "data" / "bot_state.json"
 
 import content  # noqa: E402  (same folder)
 
 ORDER = ["nba", "nfl", "mlb", "nhl", "wnba", "ncaab", "ncaaf", "ufc"]
+APP_URL = "https://joeydakidd524-art.github.io/OpenCodeGameStudios/"
+TOPIC_EMOJI = [
+    ("trade", "🔁"), ("injur", "🚑"), ("record", "🏆"), ("career", "🚀"),
+    ("season-high", "🚀"), ("sign", "✍️"), ("waive", "✂️"), ("coach", "🧠"),
+    ("draft", "📋"), ("playoff", "🎯"), ("buzzer", "🚨"), ("clutch", "🥶"),
+    ("comeback", "🔄"), ("overtime", "⏱️"), ("upset", "😱"), ("blowout", "💥"),
+    ("history", "📜"), ("streak", "🔥"), ("mvp", "👑"), ("all-star", "⭐"),
+    ("suspend", "🟥"), ("win", "✅"), ("beat", "✅"), ("loss", "❌"),
+]
+
+
+def topic_emoji(text):
+    return next((e for k, e in TOPIC_EMOJI if k in (text or "").lower()), "")
+
+
+def load_state(day):
+    try:
+        st = json.loads(STATE.read_text(encoding="utf-8"))
+    except Exception:
+        st = {}
+    if st.get("date") != day:
+        st = {"date": day, "done": []}
+    return st
+
+
+def save_state(st):
+    STATE.parent.mkdir(parents=True, exist_ok=True)
+    st["done"] = st.get("done", [])[-600:]
+    STATE.write_text(json.dumps(st, indent=1), encoding="utf-8")
+
+
+def queue_items(sports, wire_limit=8):
+    """Every postable item today, as (key, sport, kind, text)."""
+    items = []
+    for sport in sports:
+        tag = content.SPORTS[sport][0]
+        try:
+            data = content.scoreboard(sport)
+        except Exception:
+            data = {"events": []}
+        games = content.games_of(data)
+        for g in games:
+            sides = g["sides"]
+            away = next((x for x in sides if not x["home"]), sides[0])
+            home = next((x for x in sides if x["home"]), sides[1])
+            if g["state"] == "post":
+                try:
+                    sa, sh = int(away["score"]), int(home["score"])
+                    margin, total = abs(sa - sh), sa + sh
+                    stat = f"📊 margin {margin} · combined {total}"
+                except Exception:
+                    stat = ""
+                text = (f"🏁 {tag} FINAL\n{away['abbr']} {away['score']} · {home['abbr']} {home['score']}\n"
+                        f"{stat}\n#AMGPICKZ #{tag}")
+                items.append((f"{sport}|final|{g['id'] or away['abbr'] + home['abbr']}", sport, "final", text))
+            elif g["state"] == "pre":
+                when = content.local_time(g["date"])
+                text = (f"⏰ {tag} TONIGHT · {when}\n{away['abbr']} @ {home['abbr']}\n"
+                        f"📎 boards + medians: {APP_URL}\n#AMGPICKZ #{tag}")
+                items.append((f"{sport}|slate|{g['id'] or away['abbr'] + home['abbr']}", sport, "slate", text))
+        try:
+            arts = content.news(sport, wire_limit)
+        except Exception:
+            arts = []
+        for a in arts:
+            hl = a["headline"]
+            text = (f"📰 {tag} WIRE\n{hl}\n📎 {a['url']}\n#AMGPICKZ #{tag}")
+            items.append((f"{sport}|wire|{a['url']}", sport, "wire", text))
+    return items
+
+
+def decorate(item):
+    """Add a topical emoji (trade, injury, record...) after the leading emoji."""
+    key, sport, kind, text = item
+    te = topic_emoji(text)
+    if not te:
+        return text
+    first, sep, rest = text.partition("\n")
+    head, _, tail = first.partition(" ")
+    return head + te + ((" " + tail) if tail else "") + sep + rest
+
+
+def interleave(items, sports):
+    """Round-robin across sports so the feed never repeats one league."""
+    by_sport = {}
+    for it in items:
+        by_sport.setdefault(it[1], []).append(it)
+    kind_rank = {"wire": 0, "final": 1, "slate": 2}
+    for s in by_sport:
+        by_sport[s].sort(key=lambda it: kind_rank.get(it[2], 9))
+    out = []
+    rounds = max((len(v) for v in by_sport.values()), default=0)
+    for i in range(rounds):
+        for s in sports:
+            lst = by_sport.get(s) or []
+            if i < len(lst):
+                out.append(lst[i])
+    return out
 
 
 def collect(sports, wire_limit=3):
@@ -48,10 +148,11 @@ def collect(sports, wire_limit=3):
 
 def main():
     ap = argparse.ArgumentParser(description="AMGPICKZ Post Bot")
-    ap.add_argument("cmd", nargs="?", default="today", choices=["today", "list", "show"])
+    ap.add_argument("cmd", nargs="?", default="today", choices=["today", "tick", "list", "show"])
     ap.add_argument("--sports", default="all", help="comma list (nba,nfl,...) or all")
     ap.add_argument("--date", default="", help="draft date for show, default today")
     ap.add_argument("--wire-limit", type=int, default=3)
+    ap.add_argument("--dry-run", action="store_true", help="for tick: show the next post without saving it")
     args = ap.parse_args()
 
     DRAFTS.mkdir(parents=True, exist_ok=True)
@@ -72,6 +173,26 @@ def main():
     sports = ORDER if args.sports == "all" else [s.strip() for s in args.sports.split(",") if s.strip() in content.SPORTS]
     if not sports:
         sys.exit("no known sport in --sports")
+
+    if args.cmd == "tick":
+        st = load_state(day)
+        done = set(st.get("done") or [])
+        items = interleave([it for it in queue_items(sports) if it[0] not in done], sports)
+        if not items:
+            print("queue empty - no new ESPN content since the last post")
+            return
+        item = items[0]
+        text = decorate(item)
+        if not args.dry_run:
+            stamp = datetime.now().astimezone().strftime("%-I:%M %p")
+            with path.open("a", encoding="utf-8") as f:
+                f.write(f"## {stamp} · {content.SPORTS[item[1]][0]} · {item[2]}\n\n{text}\n\n---\n\n")
+            st.setdefault("done", []).append(item[0])
+            save_state(st)
+        print(text)
+        if not args.dry_run:
+            print(f"\nSaved: {path}  ({len(items) - 1} items still queued)")
+        return
 
     stamp = datetime.now().astimezone().strftime("%A, %B %-d %Y · %-I:%M %p")
     sections = collect(sports, args.wire_limit)

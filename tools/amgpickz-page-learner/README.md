@@ -89,6 +89,19 @@ python3 content.py all                  # slate across every sport
 Scores and facts are free to post; headlines are quoted briefly with a link
 back to ESPN - no article text or highlight video is copied.
 
+## Post bot (postbot.py)
+
+```bash
+python3 postbot.py today        # every draft for today -> drafts/<date>.md
+python3 postbot.py tick         # one new emoji-led post with its link/stat
+python3 postbot.py tick --dry-run
+```
+
+`tick` never repeats an item: a per-day state file (`data/bot_state.json`)
+remembers what was already drafted, and items rotate across sports
+(wire headline + ESPN link, finals with margin/total, tonight's slate).
+An automation runs `tick` every 7 minutes and appends to the day's file.
+
 ## Keeping it updated
 
 Run `pull && learn` on a schedule (daily is plenty). Insights are aggregated
