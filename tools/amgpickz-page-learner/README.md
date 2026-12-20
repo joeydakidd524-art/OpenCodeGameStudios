@@ -187,6 +187,14 @@ opinion-driving question; the caption adds the source and link. Google
 Images is deliberately not used: it blocks automation and its results are
 not free to reuse.
 
+Every card also lands in `/sdcard/Download/amgpickz-drafts/cards/` next to
+its `.txt` caption, and `index.html` there is a gallery of the newest cards:
+each one shows the image, its headline and description, and has **Save
+image** (tap the image too), **Share** and **Copy caption** buttons - so a
+post can go out from the phone in one pass without hunting for the file.
+Pin the gallery to the home screen and refresh it by running any `make` /
+`watch` command again.
+
 ## Auto poster (autopost.py)
 
 Posts to the page on a timer, one item per tick - app updates first, then
