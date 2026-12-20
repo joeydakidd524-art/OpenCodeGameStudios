@@ -1293,6 +1293,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bubble-claim .st.lost{color:#f87171}
   .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
+  .oracle-learn-line{margin-top:7px;font-size:10.5px;font-weight:700;color:#a5b4fc;opacity:.85;letter-spacing:.02em}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
   .oracle-home-peek:active{transform:scale(.995);border-color:rgba(34,211,238,.5)}
   .oracle-new-lenses{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:4px auto 10px;padding:0 4px}
@@ -5058,6 +5059,7 @@ async function openPlayerDetail(name, oppCtx){
     }
     const _disp = vals;
     const _M = medianOf(_disp);
+    const _avg = _disp.length ? _disp.reduce((s, v) => s + Number(v), 0) / _disp.length : 0;
     let _ov = 0, _un = 0, _pu = 0;
     for (const v of _disp){ if (v > _M) _ov++; else if (v < _M) _un++; else _pu++; }
     const _maxV = Math.max(..._disp.map(Number).filter(isFinite), 0);
@@ -5071,7 +5073,7 @@ async function openPlayerDetail(name, oppCtx){
       const cls = v > _M ? "over" : v < _M ? "under" : "push";
       return `<i class="${cls}" style="height:${h}px;animation-delay:${vi * 35}ms"></i>`;
     }).join("")}</span>` : "";
-    return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
+    return `<div class="pd-stat-head"><span class="pd-stat-name">${esc(mm.label)}</span><span class="pd-median">median ${esc(String(_M))} · avg ${esc(fmtMed(_avg))}</span>${_spark}<span class="pd-rec"><span class="pd-rec-o">${_ov}↑</span><span class="pd-rec-u">${_un}↓</span><span class="pd-rec-p">${_pu}=</span></span>${emTag}</div><div class="pd-values">${_bubbles}</div>`;
   }).join("") : `<div class="pd-empty-card"><div class="pd-empty-title">${ng ? "No meetings vs " + esc(ng.opp) + " yet" : "No upcoming opponent on the board"}</div><div class="small" style="line-height:1.5;opacity:.7">${base && (base.vsOppAvg != null || base.l5avg != null) ? "Board read · median " + fmtMed(base.vsOppAvg) + " · last 5 " + fmtMed(base.l5avg) + (base.injury ? " · " + (base.injury.cls === "out" ? "OUT" : "GTD") : "") : "Open the Stats board for more on this player - meetings fill in as games are played."}</div></div>`;
   body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
   /* Correct a short stored window with the player's full career log - just the
@@ -7776,6 +7778,8 @@ function renderOracleHome(){
   const el = document.getElementById("oracleHome");
   if (!el) return;
   const tr = oracleTrust();
+  const bestRead = tr.n ? oracleBestRead() : null;
+  const readLabel = { due: "trending", streak: "win streak", mismatch: "line mismatch" };
   const players = bubblePlayers();
   window.__bubblePlayers = players;
   const claims = loadBubbleClaims().slice(0, 4);
@@ -7796,6 +7800,7 @@ function renderOracleHome(){
     }).join("") || `<div class="small" style="grid-column:1/-1;line-height:1.5;opacity:.7">Open a board on the Stats tab and the live bubbles appear here.</div>`}</div>
     ${claims.length ? `<div class="profile-sec-title" style="margin-top:16px">🫧 Your claims</div>${claims.map(cl => `<div class="bubble-claim"><span>${esc(cl.player)} · need ${esc(String(cl.target))}${cl.actual != null ? " · got " + esc(String(cl.actual)) : ""}</span><span class="st ${esc(cl.status)}">${cl.status === "pending" ? "waiting" : cl.status === "won" ? "won" : "lost"}</span></div>`).join("")}` : ""}
     <div class="oracle-home-trust"><b>${tr.n ? tr.pct + "%" : "🔮"}</b><span>${tr.n ? tr.n + " calls graded" : "no calls graded yet"}</span></div>
+    ${tr.n ? `<div class="oracle-learn-line">🧠 calls said ${tr.avgConf}% · hit ${tr.pct}%${bestRead ? ` · best read: ${esc(readLabel[bestRead.kind] || bestRead.kind)} ${bestRead.pct}%` : ""}</div>` : ""}
   </div>`;
 }
 function renderOracleTrend(){
@@ -7808,6 +7813,14 @@ function renderOracleTrend(){
     <div class="reading-stack">${readings.map(readingCardHTML).join("") || `<div class="small" style="opacity:.75">Load a board to generate readings.</div>`}</div>`;
 }
 function fmtMed(v){ const n = Number(v); return isFinite(n) ? (n % 1 ? n.toFixed(1) : String(n)) : "–"; }
+
+/* The one stat to use when an answer needs a single number (radar, team
+   strength, hot list). Aggregates must never mix markets - a rebounds median
+   and a points median are not comparable. */
+function primaryMarket(cfg){
+  const ms = (cfg && cfg.markets) || [];
+  return ms.find(m => !m.binary && !m.parts) || ms[0] || null;
+}
 
 /* --- Oracle: proactive insights + ask --- */
 const ORACLE_STOP = new Set(["another","player","players","who","will","win","wins","tonight","hot","injury","injured","injuries","median","medians","best","worst","game","games","the","his","her","and","what","about","compare","with","over","under","more","less","show","give","find","that","this","from","have","has","does","did"]);
@@ -7863,8 +7876,11 @@ function oraclePlayerReport(name, mk, lower){
   return lines;
 }
 function oracleWinnerLines(){
+  const cfg0 = SPORTS[cur] || {};
+  const pm0 = primaryMarket(cfg0);
   const teams = new Map();
   rowsCache.forEach(r => {
+    if (pm0 && r.market !== pm0.key) return;
     if (!r.team || r.vsOppAvg == null) return;
     const t = teams.get(r.team) || { sum: 0, n: 0 };
     t.sum += r.vsOppAvg; t.n++;
@@ -7881,11 +7897,11 @@ function oracleWinnerLines(){
   matchups.forEach(pair => { const av = strength(pair[0]), bv = strength(pair[1]); if (av != null && bv != null){ out.push({ a: pair[0], b: pair[1], av: av, bv: bv }); oracleLearn("teams", pair[0]); oracleLearn("teams", pair[1]); } });
   if (!out.length){
     const top = [...teams.entries()].map(x => ({ t: x[0], v: x[1].sum / x[1].n })).sort((p, q) => q.v - p.v).slice(0, 5);
-    return top.length ? ["🏆 No matchups on the board yet - strongest teams by median right now:"].concat(top.map((x, i) => "#" + (i + 1) + " " + x.t + " · " + fmtMed(x.v)))
+    return top.length ? ["🏆 No matchups on the board yet - strongest teams by " + (pm0 ? pm0.label.toLowerCase() + " " : "") + "median right now:"].concat(top.map((x, i) => "#" + (i + 1) + " " + x.t + " · " + fmtMed(x.v)))
       : ["Load a board on the Stats tab and I can break down tonight's games."];
   }
   out.sort((p, q) => Math.abs(q.av - q.bv) - Math.abs(p.av - p.bv));
-  return ["🏆 Tonight's leans from median strength:"].concat(out.slice(0, 5).map(x => {
+  return ["🏆 Tonight's leans from " + (pm0 ? pm0.label.toLowerCase() + " " : "") + "median strength:"].concat(out.slice(0, 5).map(x => {
     const fav = x.av >= x.bv ? x.a : x.b, dog = fav === x.a ? x.b : x.a;
     return "• " + fav + " over " + dog + " · +" + fmtMed(Math.abs(x.av - x.bv)) + " median edge";
   }));
@@ -7922,9 +7938,12 @@ function oracleAnswer(q){
     rowsCache.forEach(r => { const k = normName(r.name); if (!seenN.has(k) && k && lower.includes(k)){ seenN.add(k); names.push(r.name); } });
     if (names.length >= 2){
       const a = names[0], b = names[1];
-      const ra = rowsCache.find(r => r.name === a) || {}, rb = rowsCache.find(r => r.name === b) || {};
+      /* Same market for both players - never A's rebounds vs B's points. */
+      const cm = oracleMarketMatch(lower, cfg) || primaryMarket(cfg);
+      const rowFor = n => (cm ? rowsCache.find(r => r.name === n && r.market === cm.key) : null) || {};
+      const ra = rowFor(a), rb = rowFor(b);
       _oracleCtx.lastPlayer = a;
-      return ["⚖️ " + a + " vs " + b,
+      return ["⚖️ " + a + " vs " + b + (cm ? " · " + cm.label : "") + " (same stat for both)",
         "• median: " + fmtMed(ra.vsOppAvg) + " vs " + fmtMed(rb.vsOppAvg),
         "• last 5 avg: " + fmtMed(ra.l5avg) + " vs " + fmtMed(rb.l5avg),
         "• meetings: " + (ra.vsOppN || 0) + " vs " + (rb.vsOppN || 0)];
@@ -7942,7 +7961,8 @@ function oracleAnswer(q){
       : ["No injuries reported on the board right now."];
   }
   if (/hot|form|streak/.test(lower)){
-    const byId = new Map(rowsCache.map(r => [r.id, r]));
+    const hm = primaryMarket(cfg);
+    const byId = new Map(rowsCache.filter(r => !hm || r.market === hm.key).map(r => [r.id, r]));
     const scored = [...byId.values()].map(r => {
       const st = String(r.careerStreak || "").trim().split(/\s+/).filter(Boolean);
       let run = 0;
@@ -7950,13 +7970,14 @@ function oracleAnswer(q){
       const ratio = (r.l5avg != null && r.vsOppAvg) ? r.l5avg / r.vsOppAvg : 0;
       return { r: r, score: run * 2 + ratio };
     }).filter(x => x.score > 0).sort((a, b) => b.score - a.score).slice(0, 5);
-    return scored.length ? ["🔥 Running hot right now:"].concat(scored.map((x, i) => "#" + (i + 1) + " " + x.r.name + " · last 5 " + fmtMed(x.r.l5avg) + " vs median " + fmtMed(x.r.vsOppAvg)))
+    return scored.length ? ["🔥 Running hot right now" + (hm ? " · " + hm.label : "") + ":"].concat(scored.map((x, i) => "#" + (i + 1) + " " + x.r.name + " · last 5 " + fmtMed(x.r.l5avg) + " vs median " + fmtMed(x.r.vsOppAvg)))
       : ["No form data loaded for this sport yet - try Reload live data on the Stats board."];
   }
   if (/median|edge|best|matchup/.test(lower)){
-    const pool2 = mk ? rowsCache.filter(r => r.market === mk.key) : rowsCache;
-    const top = pool2.filter(r => r.vsOppAvg != null).sort((a, b) => b.vsOppAvg - a.vsOppAvg).slice(0, 5);
-    return top.length ? ["🎯 Highest vs-opponent medians" + (mk ? " · " + mk.label : "") + ":"].concat(top.map(r => "• " + r.name + " · " + (r.marketLabel || "") + " " + fmtMed(r.vsOppAvg) + " (" + r.vsOppN + " meetings)")) : ["No meetings loaded yet - try Reload live data."];
+    const em = mk || primaryMarket(cfg);
+    if (!em) return ["No markets loaded for " + (cfg.label || cur) + " yet."];
+    const top = rowsCache.filter(r => r.market === em.key && r.vsOppAvg != null).sort((a, b) => b.vsOppAvg - a.vsOppAvg).slice(0, 5);
+    return top.length ? ["🎯 Highest vs-opponent medians · " + em.label + ":"].concat(top.map(r => "• " + r.name + " · " + fmtMed(r.vsOppAvg) + " (" + r.vsOppN + " meetings)")) : ["No meetings loaded yet - try Reload live data."];
   }
   if (/trade/.test(lower)){
     const pend = pendingTradesIn();
@@ -8383,8 +8404,7 @@ function radarProjectionEntries(){
      median 1, last-5 avg 7.6) and made players look misrepresented. */
   const best = new Map();
   const cfg = SPORTS[cur];
-  const mkts = (cfg && cfg.markets) || [];
-  const primary = mkts.find(mm => !mm.binary && !mm.parts) || mkts[0] || null;
+  const primary = primaryMarket(cfg);
   const primaryKey = primary ? primary.key : null;
   rowsCache.forEach(r => {
     if (primaryKey && r.market !== primaryKey) return;
@@ -8914,12 +8934,69 @@ function logOracleCall(rec){
   const calls = loadOracleCalls();
   const key = [rec.sport || cur, rec.player, rec.market, rec.line, rec.dir || "over"].join("|");
   if (calls.some(x => x.key === key && x.status === "open")) return false;
+  /* Snapshot the context the call was made in - this is the training data
+     the Oracle learns from once the game is graded. */
+  const row = (rowsCache || []).find(r => r.market === rec.market && normName(r.name) === normName(rec.player)
+    && (!rec.sport || rec.sport === cur)) || null;
+  const conf = Math.round(Number(rec.conf) || 50);
+  const features = {
+    kind: rec.kind || "",
+    vsAvg: row && row.vsOppAvg != null ? row.vsOppAvg : null,
+    vsN: row ? (row.vsOppN || 0) : 0,
+    l5: row && row.l5avg != null ? row.l5avg : null,
+    book: row ? ((row.bestBook && row.bestBook.line != null) ? row.bestBook.line : row.bookNextLine) : null,
+    injury: row && row.injury ? (row.injury.cls || "") : "",
+    team: row ? (row.team || "") : "",
+    opp: row && row.nextGame ? (row.nextGame.opp || "") : "",
+    gameDate: row && row.nextGame ? (row.nextGame.date || "") : ""
+  };
   calls.unshift({ key: key, id: "oc" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), ts: Date.now(), status: "open",
     sport: rec.sport || cur, player: rec.player, market: rec.market, label: rec.label || "", line: Number(rec.line),
-    dir: rec.dir === "under" ? "under" : "over", conf: Math.round(Number(rec.conf) || 50) });
+    dir: rec.dir === "under" ? "under" : "over", conf: conf, confCal: oracleCalibratedConf(conf), features: features });
   saveOracleCalls(calls);
   amgpickzHaptic(12);
   return true;
+}
+/* --- Learned calibration -------------------------------------------------
+   The Oracle used to trust its own heuristic confidence forever. Now every
+   graded call is evidence: the hit rate per confidence bucket (shrunk toward
+   the overall rate so 2 lucky calls cannot fake certainty) turns a raw
+   heuristic into a calibrated probability. Local to this device. */
+function oracleCalibration(){
+  const graded = loadOracleCalls().filter(c => c && (c.status === "hit" || c.status === "miss"));
+  const n = graded.length;
+  const hits = graded.filter(c => c.status === "hit").length;
+  const PRIOR_N = 8;
+  const base = (hits + PRIOR_N * 0.5) / (n + PRIOR_N);
+  const bucketOf = c => Math.max(0, Math.min(9, Math.floor((Number(c.conf) || 50) / 10)));
+  const buckets = {}, byMarket = {}, byKind = {};
+  const add = (map, k, hit) => { const x = map[k] = map[k] || { h: 0, n: 0 }; x.n++; if (hit) x.h++; };
+  graded.forEach(c => {
+    add(buckets, bucketOf(c), c.status === "hit");
+    if (c.market) add(byMarket, c.market, c.status === "hit");
+    const kind = (c.features && c.features.kind) || c.kind || "";
+    if (kind) add(byKind, kind, c.status === "hit");
+  });
+  const avgConf = n ? graded.reduce((tt, c) => tt + (Number(c.conf) || 50), 0) / n : 0;
+  return { n: n, hits: hits, base: base, buckets: buckets, byMarket: byMarket, byKind: byKind, avgConf: avgConf };
+}
+function oracleCalibratedConf(conf){
+  const raw = Math.max(0, Math.min(100, Math.round(Number(conf) || 50)));
+  let cal = null;
+  try{ cal = oracleCalibration(); }catch(e){ return raw; }
+  if (!cal || !cal.n) return raw;
+  const b = Math.max(0, Math.min(9, Math.floor(raw / 10)));
+  const x = cal.buckets[b] || { h: 0, n: 0 };
+  const K = 8;
+  const p = (x.h + K * cal.base) / (x.n + K);
+  const w = Math.min(1, x.n / 5);           // cold start keeps the heuristic
+  return Math.round(((1 - w) * (raw / 100) + w * p) * 100);
+}
+function oracleBestRead(){
+  const cal = oracleCalibration();
+  const rows = Object.keys(cal.byKind).map(k => ({ kind: k, n: cal.byKind[k].n, pct: Math.round(cal.byKind[k].h / cal.byKind[k].n * 100) }))
+    .filter(x => x.n >= 3).sort((a, b) => b.pct - a.pct);
+  return rows[0] || null;
 }
 function settleOracleCalls(){
   /* Grade open calls against the player's next stored game (this sport only). */
@@ -8932,19 +9009,27 @@ function settleOracleCalls(){
     const cfg = SPORTS[c.sport] || null;
     const mk = cfg && (cfg.markets || []).find(m => m.key === c.market);
     let best = null;
+    /* Grade the game the call was made for, not just any game in the window:
+       the reading snapshots the opponent and tip-off, so match those first. */
+    const wantT = c.features && c.features.gameDate ? new Date(c.features.gameDate).getTime() : null;
+    const wantOpp = c.features && c.features.opp ? normName(c.features.opp) : "";
     try{
       for (const g of (gamesCache || [])){
         const t = new Date(g.date || 0).getTime();
-        if (!(t > c.ts) || t > now || t - c.ts > 10 * 86400000) continue;
+        if (!isFinite(t) || t > now) continue;
+        if (t < c.ts - 3 * 86400000 || t - c.ts > 10 * 86400000) continue;
+        if (wantT && Math.abs(t - wantT) > 3 * 86400000) continue;
+        if (wantOpp && g.opp && normName(g.opp) !== wantOpp) continue;
         const pl = (g.players || []).find(pp => normName(pp.name) === normName(c.player));
         if (!pl) continue;
         const v = mk ? mk.get(pl.stats) : (pl.stats || {})[c.market];
         if (v == null) continue;
-        if (!best || t < best.t) best = { t: t, v: Number(v) };
+        const dist = wantT ? Math.abs(t - wantT) : Math.abs(t - c.ts);
+        if (!best || dist < best.dist) best = { t: t, v: Number(v), dist: dist, opp: g.opp || "" };
       }
     }catch(e){}
     if (best){
-      c.actual = best.v; c.settledTs = now;
+      c.actual = best.v; c.settledTs = now; c.gradedOpp = best.opp; c.gradedDate = new Date(best.t).toISOString().slice(0, 10);
       if (best.v === c.line) c.status = "void";
       else c.status = ((c.dir === "over") ? (best.v > c.line) : (best.v < c.line)) ? "hit" : "miss";
       changed = true;
@@ -8989,9 +9074,11 @@ window.__congoReward = function(key){
   }
 };
 function oracleTrust(){
-  const graded = loadOracleCalls().filter(c => c.status === "hit" || c.status === "miss");
-  if (!graded.length) return { pct: 0, n: 0 };
-  return { pct: Math.round(graded.filter(c => c.status === "hit").length / graded.length * 100), n: graded.length };
+  const cal = oracleCalibration();
+  if (!cal.n) return { pct: 0, n: 0, avgConf: 0, gap: 0 };
+  const pct = Math.round(cal.hits / cal.n * 100);
+  const avgConf = Math.round(cal.avgConf);
+  return { pct: pct, n: cal.n, avgConf: avgConf, gap: pct - avgConf };
 }
 function oracleReadings(){
   const byId = new Map();
@@ -9021,6 +9108,9 @@ function oracleReadings(){
         sub: "book " + book + " vs median " + fmtMed(r.medianLine), chips: ["book " + book, "median " + fmtMed(r.medianLine), (r.bestBook && r.bestBook.label) || "books"] });
     }
   });
+  /* Learned calibration: rank by the hit rate the Oracle has actually shown
+     at this confidence level, not by the raw heuristic. */
+  out.forEach(x => { x.confRaw = x.conf; x.conf = oracleCalibratedConf(x.conf); });
   const seen = new Set();
   return out.sort((a,b) => b.conf - a.conf).filter(x => { const k = x.player + "|" + x.kind; if (seen.has(k)) return false; seen.add(k); return true; }).slice(0, 3);
 }
