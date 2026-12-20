@@ -1,0 +1,10 @@
+{
+  "slug": "sample-cube",
+  "title": "Sample Cube",
+  "price": 5,
+  "category": "3d-print",
+  "description": "A 20 mm calibration cube in plain STL. Prints clean at 0.2 mm layers, no supports. Copy this folder as the template for a real product: drop in the model, previews and metadata, then run package.py.",
+  "formats": ["STL"],
+  "tags": ["calibration", "beginner"],
+  "license": "personal"
+}

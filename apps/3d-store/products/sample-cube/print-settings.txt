@@ -1,0 +1,11 @@
+SAMPLE CUBE - print notes
+
+Size: 20 x 20 x 20 mm
+Layer height: 0.2 mm
+Walls: 2
+Infill: 15%
+Supports: none
+Print time: ~25 min on a typical FDM printer
+
+This is the template product. Replace this file, the STL and the preview
+with a real model and keep the same folder shape.

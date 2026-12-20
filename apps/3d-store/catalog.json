@@ -1,0 +1,31 @@
+{
+  "brand": "Your 3D Studio",
+  "tagline": "Original 3D files for printers, makers and game developers.",
+  "url": "https://your-name.github.io/3d-store",
+  "products": [
+    {
+      "slug": "sample-cube",
+      "title": "Sample Cube",
+      "price": 5,
+      "category": "3d-print",
+      "description": "A 20 mm calibration cube in plain STL. Prints clean at 0.2 mm layers, no supports. This is the folder template: copy it, drop in your model, previews and metadata, then run package.py.",
+      "formats": ["STL"],
+      "tags": ["calibration", "beginner"],
+      "license": "personal",
+      "preview": "products/sample-cube/preview.jpg",
+      "buy_url": ""
+    },
+    {
+      "slug": "sample-kit",
+      "title": "Sample Blender Kit",
+      "price": 19,
+      "category": "blender-kit",
+      "description": "Placeholder for a source-scene product: a .blend file with a clean outliner, named materials and a README explaining every object. Replace the files and metadata with the real kit.",
+      "formats": ["BLEND"],
+      "tags": ["blender", "kit"],
+      "license": "commercial",
+      "preview": "",
+      "buy_url": ""
+    }
+  ]
+}
