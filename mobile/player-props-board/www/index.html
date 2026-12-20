@@ -7822,7 +7822,7 @@ function renderOracleBookHome(){
     <div class="book-note">Tap a book to open it inside AMGPICKZ and sign in there. AMGPICKZ never sees your password or account details.</div>
     ${gated ? `<button type="button" class="act" style="width:100%;margin-top:12px" data-book-agegate="1">Confirm you are 18+ to open sportsbooks</button>` : ""}
     <div class="conn-summary${connCount ? " on" : ""}">${connCount ? "✅ Connected · " + connCount + " sportsbook" + (connCount > 1 ? "s" : "") + " signed in on this device" : "No sportsbook connected yet - open a book and sign in; the session stays saved here."}</div>
-    <div class="book-grid">${ORACLE_BOOKS.map(([key, label, url]) => `<button type="button" class="book-tile${connFor(url) ? " conn" : ""}" data-book-open="${esc(url)}" data-book-name="${esc(label)}"><img src="book-${esc(key)}.png" alt="" loading="lazy" onerror="this.remove()"><span>${esc(label)}</span></button>`).join("")}</div>
+    <div class="book-grid">${ORACLE_BOOKS.map(([key, label, url]) => `<button type="button" class="book-tile${connFor(url) ? " conn" : ""}" data-book-open="${esc(url)}" data-book-name="${esc(label)}" data-book-key="${esc(key)}"><img src="book-${esc(key)}.png" alt="" loading="lazy" onerror="this.remove()"><span>${esc(label)}</span></button>`).join("")}</div>
     <div class="profile-sec-title" style="margin-top:18px">🔗 Connected accounts</div>
     <div class="conn-list">
       <div class="conn-row"><span class="conn-ico">📊</span><div class="conn-main"><b>Odds data</b><span>${oddsSaved ? "your Odds API key is saved on this device" : "no key saved - live lines use the built-in source"}</span></div><span class="conn-dot${oddsSaved ? " on" : ""}"></span></div>
@@ -9315,7 +9315,16 @@ try{
     if (bo){
       if (!ageOk()){ showAgeGate(); return; }
       const bu = bo.dataset.bookOpen;
-      if (bu){ try{ openInAppBrowser(bu); }catch(e){ try{ window.open(bu, "_blank"); }catch(e2){} } }
+      // Book mode keeps the sign-in inside AMGPICKZ: the session and cookies
+      // stay in our WebView, deep links to the book's app are swallowed, and
+      // the toolbar says "← AMGPICKZ" instead of the Live Wire browser.
+      if (bu){
+        const bn = bo.dataset.bookName || "Sportsbook", bk = bo.dataset.bookKey || "";
+        try{
+          if (window.CongoNative && window.CongoNative.openBook){ window.CongoNative.openBook(bu, bn, bk, ""); return; }
+        }catch(err){}
+        try{ openInAppBrowser(bu); }catch(e){ try{ window.open(bu, "_blank"); }catch(e2){} }
+      }
       return;
     }
     if (t.closest("[data-oracle-search]")){ oracleSearchJump(((document.getElementById("oracleSearchInp") || {}).value || "")); return; }

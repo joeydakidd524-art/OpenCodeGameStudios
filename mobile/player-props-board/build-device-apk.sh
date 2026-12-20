@@ -213,6 +213,16 @@ public class MainActivity extends Activity {
                     }catch(Exception ignored2){}
                 }
             }
+            @android.webkit.JavascriptInterface public String siteCookieState(String url){
+                /* Whether this device still has cookies for a site - the best
+                   cross-origin signal that a sportsbook session is saved. */
+                try{
+                    String host = android.net.Uri.parse(String.valueOf(url)).getHost();
+                    if (host == null) return "";
+                    String c = android.webkit.CookieManager.getInstance().getCookie("https://" + host + "/");
+                    return (c == null || c.isEmpty()) ? "" : "1";
+                }catch(Exception e){ return ""; }
+            }
             @android.webkit.JavascriptInterface public void openBook(String url, String title, String bookId, String dashboard){
                 if (url == null || !url.startsWith("https://")) return;
                 try{
