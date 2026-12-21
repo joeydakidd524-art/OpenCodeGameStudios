@@ -99,7 +99,7 @@
   .badge.edge { background: rgba(163, 230, 53, .12); background: color-mix(in srgb, var(--lime) 12%, transparent); color: var(--lime); border: 1px solid rgba(163, 230, 53, .35); border-color: color-mix(in srgb, var(--lime) 35%, transparent); }
   .badge.manual { background: rgba(34, 211, 238, .1); background: color-mix(in srgb, var(--cyan) 10%, transparent); color: var(--cyan); border: 1px solid rgba(34, 211, 238, .3); border-color: color-mix(in srgb, var(--cyan) 30%, transparent); }
   .badge.noline { background: rgba(130, 148, 184, .1); color: var(--muted); border: 1px solid var(--line); }
-  .teamRow { display: grid; grid-template-columns: 1fr 62px 62px 54px; gap: 6px; align-items: center;
+  .teamRow { display: grid; grid-template-columns: 1fr 54px 54px 54px 56px; gap: 5px; align-items: center;
     padding: 7px 6px; border-radius: 10px; font-size: 13px; }
   .teamRow + .teamRow { margin-top: 2px; }
   .teamRow.pick { background: rgba(163, 230, 53, .07); background: color-mix(in srgb, var(--lime) 7%, transparent); border: 1px solid rgba(163, 230, 53, .25); border-color: color-mix(in srgb, var(--lime) 25%, transparent); }
@@ -108,7 +108,7 @@
   .teamRow .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
   .teamRow .edgeVal { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; }
   .edgePos { color: var(--lime); } .edgeNeg { color: var(--muted); }
-  .colHead { display: grid; grid-template-columns: 1fr 62px 62px 54px; gap: 6px; padding: 0 6px 4px;
+  .colHead { display: grid; grid-template-columns: 1fr 54px 54px 54px 56px; gap: 5px; padding: 0 6px 4px;
     color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
   .colHead span:not(:first-child) { text-align: right; }
   .lineEditor { margin-top: 8px; display: none; gap: 6px; align-items: center; }
@@ -118,6 +118,12 @@
   .lineEditor button { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
     background: var(--panel-2); border: 1px solid var(--line); color: var(--cyan); }
   .lineEditor button.clear { color: var(--red); }
+  .bookNote { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: var(--panel-2);
+    border: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.55; }
+  .bookNote b { color: var(--text); }
+  .historyActions { margin-top: 8px; }
+  .historyActions button { padding: 5px 10px; border-radius: 8px; font-size: 11px;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--red); }
   .editorToggle { margin-top: 6px; color: var(--muted); font-size: 11px; text-decoration: underline; }
   .modelBlock { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
   .modelBlock h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; }
@@ -180,6 +186,7 @@
 </header>
 <nav class="tabs">
   <button data-tab="board" class="active">Board</button>
+  <button data-tab="lines">My Lines</button>
   <button data-tab="model">Model</button>
 </nav>
 
@@ -190,6 +197,11 @@
     <span id="modelMeta"></span>
   </div>
   <div id="games"></div>
+</main>
+
+<main id="linesView" hidden>
+  <div class="status" id="linesStatus">Saved book lines and their value vs the sharp market.</div>
+  <div id="linesList"></div>
 </main>
 
 <main id="modelView" hidden>
@@ -228,7 +240,7 @@
 "use strict";
 const {
   featureVector, predictHome, explainHome, sigmoid, dayNumber, restDays,
-  americanToDecimal, decimalToAmerican, devigTwoWay, evaluate,
+  americanToDecimal, decimalToAmerican, devigTwoWay, evaluate, bookComparison,
 } = window.NBAEdgeCore;
 
 // ---------------------------------------------------------------------------
@@ -325,6 +337,22 @@ function loadManualLines() {
 }
 function saveManualLines(lines) {
   try { localStorage.setItem(LINES_KEY, JSON.stringify(lines)); } catch (e) {}
+}
+
+// Every saved book line is also appended to a history log (kept after Clear)
+// so the My Lines tab can show what was entered and what it was worth.
+const HISTORY_KEY = "nbaEdge.lineHistory.v1";
+function loadHistory() {
+  try { return JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (e) { return []; }
+}
+function saveHistory(entries) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(entries)); } catch (e) {}
+}
+let lineHistory = loadHistory();
+function upsertHistory(entry) {
+  lineHistory = lineHistory.filter((e) => e.eventId !== entry.eventId);
+  lineHistory.unshift(entry);
+  saveHistory(lineHistory);
 }
 
 // ---------------------------------------------------------------------------
@@ -441,33 +469,58 @@ function renderGame(game) {
   const modelPHome = predictHome(snapshot, feats);
   const odds = oddsCache[game.id];
   const manual = manualLines[game.id];
-  const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
-  const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
+  const sharpHomeMl = odds ? odds.homeMl : null;
+  const sharpAwayMl = odds ? odds.awayMl : null;
+  const homeMl = manual ? manual.home : sharpHomeMl;
+  const awayMl = manual ? manual.away : sharpAwayMl;
+  // Model vs the line you can actually bet.
   const evalRes = evaluate(modelPHome, homeMl, awayMl);
   const hasLine = !!(evalRes);
-  const bestSide = hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
+  // Your book's price vs the sharp fair line: the market-based value signal.
+  const bookCmp = manual ? bookComparison(sharpHomeMl, sharpAwayMl, manual.home, manual.away) : null;
+  const bestSide = bookCmp
+    ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
+    : hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
   const homePick = bestSide === "home", awayPick = bestSide === "away";
 
-  const row = (team, ml, marketProb, modelProb, edge, isPick) => `
+  const row = (side, team, ml, sharpProb, modelProb, isPick) => {
+    let last = "", lastClass = "edgeVal edgeNeg";
+    if (bookCmp) {
+      const ev = bookCmp.sides.find((s) => s.side === side).ev;
+      last = (ev >= 0 ? "+" : "") + pct(ev);
+      lastClass = "edgeVal " + (ev > 0 || isPick ? "edgePos" : "edgeNeg");
+    } else if (hasLine) {
+      const edge = modelProb - sharpProb;
+      last = (edge >= 0 ? "+" : "") + pct(edge);
+      lastClass = edgeClass(edge, isPick);
+    }
+    return `
     <div class="teamRow ${isPick ? "pick" : ""}" ${isPick && hasLine ? `data-explain="${game.id}"` : ""}>
       <div class="name">${team}</div>
       <div class="ml">${ml != null ? fmtAmerican(ml) : "&ndash;"}</div>
-      <div class="pct">${hasLine ? pct(marketProb) : "&ndash;"}</div>
-      <div class="${edgeClass(edge, isPick)}">${hasLine ? (edge >= 0 ? "+" : "") + pct(edge) : ""}</div>
+      <div class="pct">${sharpProb != null ? pct(sharpProb) : "&ndash;"}</div>
+      <div class="pct">${pct(modelProb)}</div>
+      <div class="${lastClass}">${last}</div>
     </div>`;
+  };
 
-  const homeModelP = modelPHome, awayModelP = 1 - modelPHome;
-  const homeMarket = hasLine ? evalRes.marketHome : null;
-  const awayMarket = hasLine ? evalRes.marketAway : null;
-  const homeEdge = hasLine ? homeModelP - homeMarket : 0;
-  const awayEdge = hasLine ? awayModelP - awayMarket : 0;
+  const sharpHome = bookCmp ? bookCmp.sharpHome : hasLine ? evalRes.marketHome : null;
+  const sharpAway = bookCmp ? bookCmp.sharpAway : hasLine ? evalRes.marketAway : null;
 
   const badge = manual
     ? `<span class="badge manual">${manual.label || "Manual"}</span>`
     : odds ? `<span class="badge noline">${odds.provider}</span>`
     : `<span class="badge noline">No line</span>`;
   const edgeBadge = bestSide
-    ? `<button class="badge edge" data-explain="${game.id}">Edge ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
+    ? `<button class="badge edge" data-explain="${game.id}">${bookCmp ? "Value" : "Edge"} ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
+
+  const bookNote = bookCmp ? `
+    <div class="bookNote">
+      Sharp ${odds.provider}: <b>${game.home} ${fmtAmerican(sharpHomeMl)}</b> / <b>${game.away} ${fmtAmerican(sharpAwayMl)}</b><br>
+      ${manual.label || "Book"}: <b>${game.home} ${fmtAmerican(manual.home)}</b> / <b>${game.away} ${fmtAmerican(manual.away)}</b> &middot;
+      EV ${game.home} <span class="${bookCmp.sides[0].ev > 0 ? "edgePos" : "edgeNeg"}">${(bookCmp.sides[0].ev * 100).toFixed(1)}%</span>
+      / ${game.away} <span class="${bookCmp.sides[1].ev > 0 ? "edgePos" : "edgeNeg"}">${(bookCmp.sides[1].ev * 100).toFixed(1)}%</span>
+    </div>` : "";
 
   return `
   <div class="card ${game.completed ? "final" : ""} ${openExplains.has(game.id) ? "explainOpen" : ""}" data-id="${game.id}">
@@ -478,9 +531,10 @@ function renderGame(game) {
       </div>
       <div class="meta">${badge} ${edgeBadge}</div>
     </div>
-    <div class="colHead"><span>Team</span><span>Line</span><span>Market</span><span>Edge</span></div>
-    ${row(game.home, homeMl, homeMarket, homeModelP, homeEdge, homePick)}
-    ${row(game.away, awayMl, awayMarket, awayModelP, awayEdge, awayPick)}
+    <div class="colHead"><span>Team</span><span>Line</span><span>Sharp</span><span>Model</span><span>${bookCmp ? "EV" : "Edge"}</span></div>
+    ${row("home", game.home, homeMl, sharpHome, modelPHome, homePick)}
+    ${row("away", game.away, awayMl, sharpAway, 1 - modelPHome, awayPick)}
+    ${bookNote}
     ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
     <div class="lineEditor" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
@@ -499,13 +553,21 @@ function render() {
     const p = predictHome(snapshot, featureVector(snapshot, g));
     const odds = oddsCache[g.id];
     const manual = manualLines[g.id];
-    const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
-    const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
-    const e = evaluate(p, homeMl, awayMl);
-    return { game: g, maxEdge: e ? e.best.edge : -Infinity };
+    let score = -Infinity;
+    if (manual && odds) {
+      // With your book's line entered, rank by value vs the sharp fair line.
+      const cmp = bookComparison(odds.homeMl, odds.awayMl, manual.home, manual.away);
+      score = cmp ? cmp.best.ev : -Infinity;
+    } else {
+      const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
+      const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
+      const e = evaluate(p, homeMl, awayMl);
+      score = e ? e.best.edge : -Infinity;
+    }
+    return { game: g, score };
   });
-  models.sort((a, b) => (b.maxEdge - a.maxEdge) || a.game.tipoff.localeCompare(b.game.tipoff));
-  const visible = els.edgesOnly.checked ? models.filter((m) => m.maxEdge >= 0.02) : models;
+  models.sort((a, b) => (b.score - a.score) || a.game.tipoff.localeCompare(b.game.tipoff));
+  const visible = els.edgesOnly.checked ? models.filter((m) => m.score >= 0.02) : models;
   els.games.innerHTML = visible.map((m) => renderGame(m.game)).join("") ||
     `<div class="status">No games with an edge right now.</div>`;
 }
@@ -617,6 +679,21 @@ els.games.addEventListener("click", (event) => {
     if (h && a) {
       manualLines[save] = { home: h, away: a, label };
       saveManualLines(manualLines);
+      const game = board.find((g) => g.id === save);
+      const odds = oddsCache[save];
+      const cmp = odds ? bookComparison(odds.homeMl, odds.awayMl, h, a) : null;
+      upsertHistory({
+        eventId: save,
+        savedAt: new Date().toISOString(),
+        game: game ? `${game.away} @ ${game.home}` : save,
+        label,
+        home: h,
+        away: a,
+        sharpHome: odds ? odds.homeMl : null,
+        sharpAway: odds ? odds.awayMl : null,
+        evHome: cmp ? cmp.sides[0].ev : null,
+        evAway: cmp ? cmp.sides[1].ev : null,
+      });
       render();
     }
   }
@@ -632,7 +709,52 @@ document.querySelectorAll("nav.tabs button").forEach((btn) => {
     const tab = btn.getAttribute("data-tab");
     document.getElementById("boardView").hidden = tab !== "board";
     document.getElementById("modelView").hidden = tab !== "model";
+    document.getElementById("linesView").hidden = tab !== "lines";
+    if (tab === "lines") renderLinesView();
   });
+});
+
+// ---------------------------------------------------------------------------
+// My Lines: every saved book line with the sharp reference captured at save.
+// ---------------------------------------------------------------------------
+function fmtMl(v) { return v == null ? "&ndash;" : fmtAmerican(v); }
+function fmtEv(v) {
+  if (v == null) return "&ndash;";
+  return `<span class="${v > 0 ? "edgePos" : "edgeNeg"}">${(v * 100).toFixed(1)}%</span>`;
+}
+
+function renderLinesView() {
+  const el = document.getElementById("linesList");
+  const status = document.getElementById("linesStatus");
+  if (!lineHistory.length) {
+    status.textContent = "Saved book lines and their value vs the sharp market.";
+    el.innerHTML = `<div class="modelBlock"><p>No saved lines yet. Enter your book&rsquo;s lines on any game in the Board tab and they will be tracked here.</p></div>`;
+    return;
+  }
+  const evs = lineHistory.flatMap((e) => [e.evHome, e.evAway].filter((v) => v != null));
+  const best = evs.length ? Math.max(...evs) : null;
+  status.innerHTML = `${lineHistory.length} saved line${lineHistory.length === 1 ? "" : "s"}` +
+    (best != null ? ` &middot; best EV ${fmtEv(best)}` : "");
+  el.innerHTML = lineHistory.map((e) => `
+    <div class="modelBlock">
+      <div class="matchup">${e.game}</div>
+      <div class="meta">${e.label} &middot; saved ${new Date(e.savedAt).toLocaleString([], { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" })}</div>
+      <table class="metrics">
+        <tr><th>Side</th><th class="num">Book</th><th class="num">Sharp</th><th class="num">EV</th></tr>
+        <tr><td>Home</td><td class="num">${fmtMl(e.home)}</td><td class="num">${fmtMl(e.sharpHome)}</td><td class="num">${fmtEv(e.evHome)}</td></tr>
+        <tr><td>Away</td><td class="num">${fmtMl(e.away)}</td><td class="num">${fmtMl(e.sharpAway)}</td><td class="num">${fmtEv(e.evAway)}</td></tr>
+      </table>
+      <div class="historyActions"><button data-del-history="${e.eventId}">Remove</button></div>
+    </div>`).join("");
+}
+
+document.getElementById("linesList").addEventListener("click", (event) => {
+  const btn = event.target instanceof Element ? event.target.closest("[data-del-history]") : null;
+  if (!btn) return;
+  const id = btn.getAttribute("data-del-history");
+  lineHistory = lineHistory.filter((e) => e.eventId !== id);
+  saveHistory(lineHistory);
+  renderLinesView();
 });
 
 // ---------------------------------------------------------------------------

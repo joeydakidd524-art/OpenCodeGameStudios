@@ -109,9 +109,30 @@
     return { sides, best, marketHome: mHome, marketAway: mAway };
   }
 
+  // Compare a book's two-way price against a sharp reference market.
+  // The sharp fair probabilities are the benchmark; a book side is +EV when
+  // its price pays more than that fair probability implies.
+  function bookComparison(sharpHomeMl, sharpAwayMl, bookHomeMl, bookAwayMl) {
+    if (sharpHomeMl == null || sharpAwayMl == null || bookHomeMl == null || bookAwayMl == null) {
+      return null;
+    }
+    const [sharpHome, sharpAway] = devigTwoWay(
+      1 / americanToDecimal(sharpHomeMl), 1 / americanToDecimal(sharpAwayMl)
+    );
+    const sides = [
+      { side: "home", sharpProb: sharpHome, price: americanToDecimal(bookHomeMl) },
+      { side: "away", sharpProb: sharpAway, price: americanToDecimal(bookAwayMl) },
+    ].map((s) => Object.assign({}, s, {
+      bookImplied: 1 / s.price,
+      ev: s.sharpProb * (s.price - 1) - (1 - s.sharpProb),
+    }));
+    const best = sides.reduce((a, b) => (b.ev > a.ev ? b : a));
+    return { sides, best, sharpHome, sharpAway };
+  }
+
   return {
     MAX_REST, DEFAULT_REST, sigmoid, dayNumber, restDays, h2hDiff,
     featureVector, predictHome, explainHome, americanToDecimal, decimalToAmerican,
-    devigTwoWay, evaluate,
+    devigTwoWay, evaluate, bookComparison,
   };
 });
