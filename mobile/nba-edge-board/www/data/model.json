@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-21T19:24:30+00:00",
+ "generated": "2026-12-21T19:30:03+00:00",
  "features": [
   "elo_diff",
   "net_diff",
@@ -1189,6 +1189,2018 @@
    "WORLD|STRIPES": 0,
    "POR|LON": 1,
    "LON|POR": 0
+  },
+  "players": {
+   "BOS": [
+    {
+     "name": "Jayson Tatum",
+     "share": 0.149
+    },
+    {
+     "name": "Derrick White",
+     "share": 0.1312
+    },
+    {
+     "name": "Paul George",
+     "share": 0.1263
+    },
+    {
+     "name": "Payton Pritchard",
+     "share": 0.1229
+    },
+    {
+     "name": "Neemias Queta",
+     "share": 0.0974
+    },
+    {
+     "name": "Sam Hauser",
+     "share": 0.0885
+    },
+    {
+     "name": "Baylor Scheierman",
+     "share": 0.0884
+    },
+    {
+     "name": "Mitchell Robinson",
+     "share": 0.0835
+    },
+    {
+     "name": "Devin Carter",
+     "share": 0.078
+    },
+    {
+     "name": "Hugo Gonzalez",
+     "share": 0.0664
+    },
+    {
+     "name": "Jordan Walsh",
+     "share": 0.0657
+    },
+    {
+     "name": "Luka Garza",
+     "share": 0.06
+    },
+    {
+     "name": "Mike Conley",
+     "share": 0.0578
+    },
+    {
+     "name": "Dalano Banton",
+     "share": 0.0547
+    }
+   ],
+   "SA": [
+    {
+     "name": "Stephon Castle",
+     "share": 0.1364
+    },
+    {
+     "name": "Victor Wembanyama",
+     "share": 0.1364
+    },
+    {
+     "name": "Devin Vassell",
+     "share": 0.1333
+    },
+    {
+     "name": "Julian Champagnie",
+     "share": 0.1234
+    },
+    {
+     "name": "Dylan Harper",
+     "share": 0.1227
+    },
+    {
+     "name": "De'Aaron Fox",
+     "share": 0.1216
+    },
+    {
+     "name": "Tobias Harris",
+     "share": 0.1181
+    },
+    {
+     "name": "Keldon Johnson",
+     "share": 0.0914
+    },
+    {
+     "name": "Carter Bryant",
+     "share": 0.0847
+    },
+    {
+     "name": "Taelon Peter",
+     "share": 0.0709
+    },
+    {
+     "name": "Harrison Barnes",
+     "share": 0.0598
+    },
+    {
+     "name": "Luke Kornet",
+     "share": 0.0583
+    },
+    {
+     "name": "Jordan McLaughlin",
+     "share": 0.0467
+    },
+    {
+     "name": "Tarris Reed Jr.",
+     "share": 0.0336
+    }
+   ],
+   "POR": [
+    {
+     "name": "Deni Avdija",
+     "share": 0.1406
+    },
+    {
+     "name": "Toumani Camara",
+     "share": 0.1404
+    },
+    {
+     "name": "Ja Morant",
+     "share": 0.127
+    },
+    {
+     "name": "Damian Lillard",
+     "share": 0.1265
+    },
+    {
+     "name": "Jrue Holiday",
+     "share": 0.123
+    },
+    {
+     "name": "Donovan Clingan",
+     "share": 0.1188
+    },
+    {
+     "name": "Scoot Henderson",
+     "share": 0.1095
+    },
+    {
+     "name": "Sidy Cissoko",
+     "share": 0.1022
+    },
+    {
+     "name": "Shaedon Sharpe",
+     "share": 0.0875
+    },
+    {
+     "name": "Robert Williams III",
+     "share": 0.0699
+    },
+    {
+     "name": "Jayson Kent",
+     "share": 0.0611
+    },
+    {
+     "name": "Vit Krejci",
+     "share": 0.0506
+    },
+    {
+     "name": "Micah Potter",
+     "share": 0.0438
+    },
+    {
+     "name": "Chris Youngblood",
+     "share": 0.0353
+    }
+   ],
+   "PHI": [
+    {
+     "name": "VJ Edgecombe",
+     "share": 0.1445
+    },
+    {
+     "name": "Tyrese Maxey",
+     "share": 0.1418
+    },
+    {
+     "name": "LeBron James",
+     "share": 0.1375
+    },
+    {
+     "name": "Joel Embiid",
+     "share": 0.1314
+    },
+    {
+     "name": "Jaylen Brown",
+     "share": 0.1286
+    },
+    {
+     "name": "Dean Wade",
+     "share": 0.1053
+    },
+    {
+     "name": "Kentavious Caldwell-Pope",
+     "share": 0.1006
+    },
+    {
+     "name": "Ricky Council IV",
+     "share": 0.0944
+    },
+    {
+     "name": "Jeff Dowtin Jr.",
+     "share": 0.0897
+    },
+    {
+     "name": "Anfernee Simons",
+     "share": 0.0889
+    },
+    {
+     "name": "Jalen Hood-Schifino",
+     "share": 0.081
+    },
+    {
+     "name": "Rayan Rupert",
+     "share": 0.0782
+    },
+    {
+     "name": "Marcus Bagley",
+     "share": 0.0744
+    },
+    {
+     "name": "Dominick Barlow",
+     "share": 0.0722
+    }
+   ],
+   "CHA": [
+    {
+     "name": "Naz Reid",
+     "share": 0.141
+    },
+    {
+     "name": "Brandon Miller",
+     "share": 0.1279
+    },
+    {
+     "name": "Grayson Allen",
+     "share": 0.1225
+    },
+    {
+     "name": "Moussa Diabate",
+     "share": 0.12
+    },
+    {
+     "name": "Kon Knueppel",
+     "share": 0.1165
+    },
+    {
+     "name": "Coby White",
+     "share": 0.1142
+    },
+    {
+     "name": "Spencer Dinwiddie",
+     "share": 0.1011
+    },
+    {
+     "name": "Dennis Schroder",
+     "share": 0.0864
+    },
+    {
+     "name": "Grant Williams",
+     "share": 0.0842
+    },
+    {
+     "name": "Royce O'Neale",
+     "share": 0.0817
+    },
+    {
+     "name": "Damion Baugh",
+     "share": 0.0793
+    },
+    {
+     "name": "Ryan Kalkbrenner",
+     "share": 0.0735
+    },
+    {
+     "name": "Sion James",
+     "share": 0.0712
+    },
+    {
+     "name": "Christian Anderson",
+     "share": 0.0688
+    }
+   ],
+   "CHI": [
+    {
+     "name": "Josh Giddey",
+     "share": 0.1181
+    },
+    {
+     "name": "Norman Powell",
+     "share": 0.1167
+    },
+    {
+     "name": "Matas Buzelis",
+     "share": 0.1159
+    },
+    {
+     "name": "Isaac Okoro",
+     "share": 0.1117
+    },
+    {
+     "name": "Jalen Smith",
+     "share": 0.1055
+    },
+    {
+     "name": "Guerschon Yabusele",
+     "share": 0.0965
+    },
+    {
+     "name": "Caleb Wilson",
+     "share": 0.0953
+    },
+    {
+     "name": "Rob Dillingham",
+     "share": 0.0938
+    },
+    {
+     "name": "Nic Claxton",
+     "share": 0.0897
+    },
+    {
+     "name": "Jaden Ivey",
+     "share": 0.0891
+    },
+    {
+     "name": "Tre Jones",
+     "share": 0.0868
+    },
+    {
+     "name": "Patrick Williams",
+     "share": 0.0847
+    },
+    {
+     "name": "Buddy Hield",
+     "share": 0.081
+    },
+    {
+     "name": "Talen Horton-Tucker",
+     "share": 0.0667
+    }
+   ],
+   "LAL": [
+    {
+     "name": "Austin Reaves",
+     "share": 0.1516
+    },
+    {
+     "name": "Luka Doncic",
+     "share": 0.1498
+    },
+    {
+     "name": "Walker Kessler",
+     "share": 0.1357
+    },
+    {
+     "name": "Quentin Grimes",
+     "share": 0.1284
+    },
+    {
+     "name": "Jake LaRavia",
+     "share": 0.1154
+    },
+    {
+     "name": "Matisse Thybulle",
+     "share": 0.0904
+    },
+    {
+     "name": "Ziaire Williams",
+     "share": 0.09
+    },
+    {
+     "name": "Sandro Mamukelashvili",
+     "share": 0.0768
+    },
+    {
+     "name": "Collin Sexton",
+     "share": 0.0735
+    },
+    {
+     "name": "Cam Reddish",
+     "share": 0.0631
+    },
+    {
+     "name": "Cole Swider",
+     "share": 0.0493
+    },
+    {
+     "name": "Markieff Morris",
+     "share": 0.0471
+    },
+    {
+     "name": "Shake Milton",
+     "share": 0.0455
+    },
+    {
+     "name": "Kevon Looney",
+     "share": 0.0441
+    }
+   ],
+   "HAPOEL": [
+    {
+     "name": "Dmytro Skapintsev",
+     "share": 0.0128
+    },
+    {
+     "name": "Josiah-Jordan James",
+     "share": 0.0124
+    },
+    {
+     "name": "Anthony Lamb",
+     "share": 0.012
+    },
+    {
+     "name": "Yovel Zoosman",
+     "share": 0.01
+    },
+    {
+     "name": "Austin Wiley",
+     "share": 0.01
+    },
+    {
+     "name": "Khadeen Carrington",
+     "share": 0.01
+    },
+    {
+     "name": "Jared Harper",
+     "share": 0.0095
+    },
+    {
+     "name": "Nimrod Levi",
+     "share": 0.0091
+    },
+    {
+     "name": "Justin Smith",
+     "share": 0.0087
+    },
+    {
+     "name": "Roy Paretsky",
+     "share": 0.0079
+    },
+    {
+     "name": "Roi Huber",
+     "share": 0.0075
+    }
+   ],
+   "DEN": [
+    {
+     "name": "Jamal Murray",
+     "share": 0.1483
+    },
+    {
+     "name": "Nikola Jokic",
+     "share": 0.148
+    },
+    {
+     "name": "Christian Braun",
+     "share": 0.1325
+    },
+    {
+     "name": "Rui Hachimura",
+     "share": 0.1227
+    },
+    {
+     "name": "Cameron Johnson",
+     "share": 0.1133
+    },
+    {
+     "name": "Aaron Gordon",
+     "share": 0.1112
+    },
+    {
+     "name": "Derrick Jones Jr.",
+     "share": 0.1088
+    },
+    {
+     "name": "Lonnie Walker IV",
+     "share": 0.09
+    },
+    {
+     "name": "Kris Dunn",
+     "share": 0.0856
+    },
+    {
+     "name": "DeMar DeRozan",
+     "share": 0.0854
+    },
+    {
+     "name": "Kessler Edwards",
+     "share": 0.0791
+    },
+    {
+     "name": "Spencer Jones",
+     "share": 0.0782
+    },
+    {
+     "name": "Trevon Brazile",
+     "share": 0.0743
+    },
+    {
+     "name": "Julian Strawther",
+     "share": 0.0711
+    }
+   ],
+   "NO": [
+    {
+     "name": "Zion Williamson",
+     "share": 0.1422
+    },
+    {
+     "name": "Michael Porter Jr.",
+     "share": 0.1375
+    },
+    {
+     "name": "Jeremiah Fears",
+     "share": 0.1283
+    },
+    {
+     "name": "Jalen Green",
+     "share": 0.1195
+    },
+    {
+     "name": "Saddiq Bey",
+     "share": 0.1101
+    },
+    {
+     "name": "Herbert Jones",
+     "share": 0.0963
+    },
+    {
+     "name": "Derik Queen",
+     "share": 0.0891
+    },
+    {
+     "name": "Keion Brooks Jr.",
+     "share": 0.0871
+    },
+    {
+     "name": "Yves Missi",
+     "share": 0.0821
+    },
+    {
+     "name": "Daniel Theis",
+     "share": 0.0743
+    },
+    {
+     "name": "Bryce McGowens",
+     "share": 0.0715
+    },
+    {
+     "name": "Bennedict Mathurin",
+     "share": 0.0657
+    },
+    {
+     "name": "Trendon Watford",
+     "share": 0.0634
+    },
+    {
+     "name": "Karlo Matkovic",
+     "share": 0.0589
+    }
+   ],
+   "ORL": [
+    {
+     "name": "Desmond Bane",
+     "share": 0.1406
+    },
+    {
+     "name": "Franz Wagner",
+     "share": 0.1389
+    },
+    {
+     "name": "Paolo Banchero",
+     "share": 0.1338
+    },
+    {
+     "name": "Wendell Carter Jr.",
+     "share": 0.1263
+    },
+    {
+     "name": "Anthony Black",
+     "share": 0.1252
+    },
+    {
+     "name": "Tristan da Silva",
+     "share": 0.1239
+    },
+    {
+     "name": "Jalen Suggs",
+     "share": 0.1209
+    },
+    {
+     "name": "Goga Bitadze",
+     "share": 0.0959
+    },
+    {
+     "name": "Kevin Porter Jr.",
+     "share": 0.0956
+    },
+    {
+     "name": "Cory Joseph",
+     "share": 0.0874
+    },
+    {
+     "name": "Nikola Vucevic",
+     "share": 0.0716
+    },
+    {
+     "name": "Jevon Carter",
+     "share": 0.0546
+    },
+    {
+     "name": "Trevelin Queen",
+     "share": 0.0488
+    },
+    {
+     "name": "Malaki Branham",
+     "share": 0.0462
+    }
+   ],
+   "SAC": [
+    {
+     "name": "Darius Acuff Jr.",
+     "share": 0.1452
+    },
+    {
+     "name": "De'Andre Hunter",
+     "share": 0.144
+    },
+    {
+     "name": "Zach LaVine",
+     "share": 0.1297
+    },
+    {
+     "name": "Keegan Murray",
+     "share": 0.1246
+    },
+    {
+     "name": "Domantas Sabonis",
+     "share": 0.1243
+    },
+    {
+     "name": "Russell Westbrook",
+     "share": 0.1183
+    },
+    {
+     "name": "Precious Achiuwa",
+     "share": 0.1016
+    },
+    {
+     "name": "DaQuan Jeffries",
+     "share": 0.0929
+    },
+    {
+     "name": "Maxime Raynaud",
+     "share": 0.092
+    },
+    {
+     "name": "Killian Hayes",
+     "share": 0.0758
+    },
+    {
+     "name": "Doug McDermott",
+     "share": 0.074
+    },
+    {
+     "name": "Elfrid Payton",
+     "share": 0.0712
+    },
+    {
+     "name": "Leaky Black",
+     "share": 0.0669
+    },
+    {
+     "name": "Emanuel Sharp",
+     "share": 0.0669
+    }
+   ],
+   "LAC": [
+    {
+     "name": "Darius Garland",
+     "share": 0.1291
+    },
+    {
+     "name": "Brandon Ingram",
+     "share": 0.1226
+    },
+    {
+     "name": "Max Strus",
+     "share": 0.1055
+    },
+    {
+     "name": "Bradley Beal",
+     "share": 0.1028
+    },
+    {
+     "name": "Jordan Miller",
+     "share": 0.1003
+    },
+    {
+     "name": "Brook Lopez",
+     "share": 0.0993
+    },
+    {
+     "name": "Keaton Wagler",
+     "share": 0.0844
+    },
+    {
+     "name": "Kobe Sanders",
+     "share": 0.0765
+    },
+    {
+     "name": "Chris Paul",
+     "share": 0.0673
+    },
+    {
+     "name": "Isaiah Jackson",
+     "share": 0.059
+    },
+    {
+     "name": "Gradey Dick",
+     "share": 0.0576
+    },
+    {
+     "name": "Yanic Konan Niederhauser",
+     "share": 0.0576
+    },
+    {
+     "name": "Nicolas Batum",
+     "share": 0.0521
+    },
+    {
+     "name": "Baba Miller",
+     "share": 0.051
+    }
+   ],
+   "MIA": [
+    {
+     "name": "Davion Mitchell",
+     "share": 0.1434
+    },
+    {
+     "name": "Bam Adebayo",
+     "share": 0.1396
+    },
+    {
+     "name": "Giannis Antetokounmpo",
+     "share": 0.1329
+    },
+    {
+     "name": "Pelle Larsson",
+     "share": 0.1139
+    },
+    {
+     "name": "Klay Thompson",
+     "share": 0.103
+    },
+    {
+     "name": "Bez Mbeng",
+     "share": 0.0997
+    },
+    {
+     "name": "Andrew Wiggins",
+     "share": 0.0919
+    },
+    {
+     "name": "Ryan Conwell",
+     "share": 0.0905
+    },
+    {
+     "name": "Terry Rozier",
+     "share": 0.0795
+    },
+    {
+     "name": "Bobby Portis",
+     "share": 0.0722
+    },
+    {
+     "name": "Alec Burks",
+     "share": 0.072
+    },
+    {
+     "name": "Nikola Jovic",
+     "share": 0.0668
+    },
+    {
+     "name": "Tim Hardaway Jr.",
+     "share": 0.0617
+    },
+    {
+     "name": "Myron Gardner",
+     "share": 0.0525
+    }
+   ],
+   "UTAH": [
+    {
+     "name": "Keyonte George",
+     "share": 0.1402
+    },
+    {
+     "name": "Ace Bailey",
+     "share": 0.1279
+    },
+    {
+     "name": "Lauri Markkanen",
+     "share": 0.1227
+    },
+    {
+     "name": "Darryn Peterson",
+     "share": 0.1195
+    },
+    {
+     "name": "John Konchar",
+     "share": 0.1163
+    },
+    {
+     "name": "Brice Sensabaugh",
+     "share": 0.098
+    },
+    {
+     "name": "Jusuf Nurkic",
+     "share": 0.0963
+    },
+    {
+     "name": "Jaren Jackson Jr.",
+     "share": 0.0956
+    },
+    {
+     "name": "Jaxson Hayes",
+     "share": 0.092
+    },
+    {
+     "name": "Svi Mykhailiuk",
+     "share": 0.0908
+    },
+    {
+     "name": "Josh Green",
+     "share": 0.0791
+    },
+    {
+     "name": "Vince Williams Jr.",
+     "share": 0.0747
+    },
+    {
+     "name": "Isaiah Collier",
+     "share": 0.0694
+    },
+    {
+     "name": "Blake Hinson",
+     "share": 0.0667
+    }
+   ],
+   "NZL": [
+    {
+     "name": "Parker Jackson-Cartwright",
+     "share": 0.0278
+    },
+    {
+     "name": "Matthew Mooney",
+     "share": 0.0269
+    },
+    {
+     "name": "Max Darling",
+     "share": 0.0266
+    },
+    {
+     "name": "Mojave King",
+     "share": 0.0258
+    },
+    {
+     "name": "Sam Mennenga",
+     "share": 0.0252
+    },
+    {
+     "name": "Freddie Gillespie",
+     "share": 0.0251
+    },
+    {
+     "name": "Grant Anticevich",
+     "share": 0.021
+    },
+    {
+     "name": "Jonah Bolden",
+     "share": 0.0194
+    },
+    {
+     "name": "Mitch McCarron",
+     "share": 0.0183
+    },
+    {
+     "name": "Sean Bairstow",
+     "share": 0.016
+    },
+    {
+     "name": "Jordan Floyd",
+     "share": 0.0082
+    },
+    {
+     "name": "Alex McNaught",
+     "share": 0.0067
+    },
+    {
+     "name": "Kaia Isaac",
+     "share": 0.0053
+    },
+    {
+     "name": "Dane Pineau",
+     "share": 0.005
+    }
+   ],
+   "MEM": [
+    {
+     "name": "Cedric Coward",
+     "share": 0.1255
+    },
+    {
+     "name": "Cam Spencer",
+     "share": 0.1206
+    },
+    {
+     "name": "Ty Jerome",
+     "share": 0.1133
+    },
+    {
+     "name": "Cameron Boozer",
+     "share": 0.1063
+    },
+    {
+     "name": "Jaylen Wells",
+     "share": 0.1015
+    },
+    {
+     "name": "Kris Murray",
+     "share": 0.0992
+    },
+    {
+     "name": "Zach Edey",
+     "share": 0.0896
+    },
+    {
+     "name": "Jerami Grant",
+     "share": 0.0875
+    },
+    {
+     "name": "Dariq Whitehead",
+     "share": 0.0873
+    },
+    {
+     "name": "Isaiah Stewart",
+     "share": 0.0792
+    },
+    {
+     "name": "Taylor Hendricks",
+     "share": 0.078
+    },
+    {
+     "name": "Adama Bal",
+     "share": 0.0741
+    },
+    {
+     "name": "Lucas Williamson",
+     "share": 0.0738
+    },
+    {
+     "name": "Toby Okani",
+     "share": 0.0718
+    }
+   ],
+   "DET": [
+    {
+     "name": "Cade Cunningham",
+     "share": 0.1439
+    },
+    {
+     "name": "Daniss Jenkins",
+     "share": 0.1347
+    },
+    {
+     "name": "Ausar Thompson",
+     "share": 0.1258
+    },
+    {
+     "name": "Duncan Robinson",
+     "share": 0.1223
+    },
+    {
+     "name": "Malik Beasley",
+     "share": 0.115
+    },
+    {
+     "name": "Kevin Huerter",
+     "share": 0.1129
+    },
+    {
+     "name": "John Collins",
+     "share": 0.11
+    },
+    {
+     "name": "Isaiah Joe",
+     "share": 0.1097
+    },
+    {
+     "name": "Jalen Duren",
+     "share": 0.1021
+    },
+    {
+     "name": "Paul Reed",
+     "share": 0.0927
+    },
+    {
+     "name": "Colby Jones",
+     "share": 0.0817
+    },
+    {
+     "name": "Taurean Prince",
+     "share": 0.0737
+    },
+    {
+     "name": "Ronald Holland II",
+     "share": 0.0705
+    },
+    {
+     "name": "Javonte Green",
+     "share": 0.0664
+    }
+   ],
+   "NY": [
+    {
+     "name": "Jalen Brunson",
+     "share": 0.1495
+    },
+    {
+     "name": "OG Anunoby",
+     "share": 0.1369
+    },
+    {
+     "name": "Karl-Anthony Towns",
+     "share": 0.1356
+    },
+    {
+     "name": "Mikal Bridges",
+     "share": 0.1353
+    },
+    {
+     "name": "Josh Hart",
+     "share": 0.1302
+    },
+    {
+     "name": "Landry Shamet",
+     "share": 0.1221
+    },
+    {
+     "name": "Bruce Brown",
+     "share": 0.0785
+    },
+    {
+     "name": "Miles McBride",
+     "share": 0.0756
+    },
+    {
+     "name": "Malcolm Brogdon",
+     "share": 0.073
+    },
+    {
+     "name": "Ochai Agbaji",
+     "share": 0.0593
+    },
+    {
+     "name": "Andre Drummond",
+     "share": 0.0557
+    },
+    {
+     "name": "Tyler Kolek",
+     "share": 0.0502
+    },
+    {
+     "name": "Mohamed Diawara",
+     "share": 0.0499
+    },
+    {
+     "name": "Tosan Evbuomwan",
+     "share": 0.0497
+    }
+   ],
+   "MIN": [
+    {
+     "name": "Ayo Dosunmu",
+     "share": 0.1456
+    },
+    {
+     "name": "Jaden McDaniels",
+     "share": 0.1453
+    },
+    {
+     "name": "Jonathan Kuminga",
+     "share": 0.1354
+    },
+    {
+     "name": "Rudy Gobert",
+     "share": 0.1284
+    },
+    {
+     "name": "Anthony Edwards",
+     "share": 0.1282
+    },
+    {
+     "name": "LaMelo Ball",
+     "share": 0.126
+    },
+    {
+     "name": "Terrence Shannon Jr.",
+     "share": 0.1073
+    },
+    {
+     "name": "Donte DiVincenzo",
+     "share": 0.1063
+    },
+    {
+     "name": "Trey Lyles",
+     "share": 0.0926
+    },
+    {
+     "name": "Bones Hyland",
+     "share": 0.0896
+    },
+    {
+     "name": "KJ Martin",
+     "share": 0.0771
+    },
+    {
+     "name": "Joan Beringer",
+     "share": 0.0741
+    },
+    {
+     "name": "Jaylen Clark",
+     "share": 0.0592
+    },
+    {
+     "name": "Zyon Pullin",
+     "share": 0.0522
+    }
+   ],
+   "BKN": [
+    {
+     "name": "Julius Randle",
+     "share": 0.1438
+    },
+    {
+     "name": "Trey Murphy III",
+     "share": 0.1348
+    },
+    {
+     "name": "Day'Ron Sharpe",
+     "share": 0.1118
+    },
+    {
+     "name": "Keon Johnson",
+     "share": 0.1102
+    },
+    {
+     "name": "Mikel Brown Jr.",
+     "share": 0.1101
+    },
+    {
+     "name": "Danny Wolf",
+     "share": 0.0988
+    },
+    {
+     "name": "Noah Clowney",
+     "share": 0.0976
+    },
+    {
+     "name": "Nolan Traore",
+     "share": 0.0926
+    },
+    {
+     "name": "Egor Demin",
+     "share": 0.0916
+    },
+    {
+     "name": "Tyson Etienne",
+     "share": 0.0898
+    },
+    {
+     "name": "Jordan Poole",
+     "share": 0.081
+    },
+    {
+     "name": "Ben Saraf",
+     "share": 0.0796
+    },
+    {
+     "name": "E.J. Liddell",
+     "share": 0.0781
+    },
+    {
+     "name": "Keon Ellis",
+     "share": 0.0709
+    }
+   ],
+   "MEL": [
+    {
+     "name": "Jesse Edwards",
+     "share": 0.0198
+    },
+    {
+     "name": "Milton Doyle",
+     "share": 0.0158
+    },
+    {
+     "name": "Finn Delaney",
+     "share": 0.0116
+    },
+    {
+     "name": "Dash Daniels",
+     "share": 0.0112
+    },
+    {
+     "name": "Tyson Walker",
+     "share": 0.01
+    },
+    {
+     "name": "Tanner Krebs",
+     "share": 0.0083
+    },
+    {
+     "name": "Fabijan Krslovic",
+     "share": 0.0079
+    },
+    {
+     "name": "Kyle Bowen",
+     "share": 0.0066
+    },
+    {
+     "name": "Tom Wilson",
+     "share": 0.0066
+    },
+    {
+     "name": "Shea Ili",
+     "share": 0.005
+    },
+    {
+     "name": "Tom Koppens",
+     "share": 0.0021
+    },
+    {
+     "name": "Nicholas Tata",
+     "share": 0.0017
+    },
+    {
+     "name": "Campbell Blogg",
+     "share": 0.0017
+    },
+    {
+     "name": "Malith Machar",
+     "share": 0.0008
+    }
+   ],
+   "ATL": [
+    {
+     "name": "Dyson Daniels",
+     "share": 0.1371
+    },
+    {
+     "name": "Nickeil Alexander-Walker",
+     "share": 0.1347
+    },
+    {
+     "name": "Jalen Johnson",
+     "share": 0.1313
+    },
+    {
+     "name": "Onyeka Okongwu",
+     "share": 0.127
+    },
+    {
+     "name": "Kingston Flemings",
+     "share": 0.1153
+    },
+    {
+     "name": "CJ McCollum",
+     "share": 0.1106
+    },
+    {
+     "name": "Luguentz Dort",
+     "share": 0.1091
+    },
+    {
+     "name": "Aaron Wiggins",
+     "share": 0.1027
+    },
+    {
+     "name": "Corey Kispert",
+     "share": 0.0794
+    },
+    {
+     "name": "Jalen Wilson",
+     "share": 0.0711
+    },
+    {
+     "name": "Zuby Ejiofor",
+     "share": 0.0667
+    },
+    {
+     "name": "Jock Landale",
+     "share": 0.0662
+    },
+    {
+     "name": "Asa Newell",
+     "share": 0.0533
+    },
+    {
+     "name": "Mouhamed Gueye",
+     "share": 0.0476
+    }
+   ],
+   "DAL": [
+    {
+     "name": "Cooper Flagg",
+     "share": 0.1489
+    },
+    {
+     "name": "Kyrie Irving",
+     "share": 0.1284
+    },
+    {
+     "name": "P.J. Washington",
+     "share": 0.1231
+    },
+    {
+     "name": "Daniel Gafford",
+     "share": 0.1052
+    },
+    {
+     "name": "Zaccharie Risacher",
+     "share": 0.1004
+    },
+    {
+     "name": "Caleb Martin",
+     "share": 0.0989
+    },
+    {
+     "name": "Naji Marshall",
+     "share": 0.0931
+    },
+    {
+     "name": "Santi Aldama",
+     "share": 0.0851
+    },
+    {
+     "name": "Morez Johnson Jr.",
+     "share": 0.0801
+    },
+    {
+     "name": "Dereck Lively II",
+     "share": 0.0737
+    },
+    {
+     "name": "D'Angelo Russell",
+     "share": 0.0704
+    },
+    {
+     "name": "Kai Jones",
+     "share": 0.0696
+    },
+    {
+     "name": "Walter Clayton Jr.",
+     "share": 0.0665
+    },
+    {
+     "name": "John Poulakidas",
+     "share": 0.065
+    }
+   ],
+   "LON": [
+    {
+     "name": "Maxwell Lewis",
+     "share": 0.0657
+    },
+    {
+     "name": "Joel Scott",
+     "share": 0.0108
+    },
+    {
+     "name": "Landrius Horton",
+     "share": 0.0104
+    },
+    {
+     "name": "Mo Soluade",
+     "share": 0.01
+    },
+    {
+     "name": "Devante Adams",
+     "share": 0.01
+    },
+    {
+     "name": "Ethan Price",
+     "share": 0.0096
+    },
+    {
+     "name": "Deane Williams",
+     "share": 0.0087
+    },
+    {
+     "name": "Keenan Evans",
+     "share": 0.0083
+    },
+    {
+     "name": "Thomas Kennedy",
+     "share": 0.0083
+    },
+    {
+     "name": "Tarik Phillip",
+     "share": 0.0075
+    },
+    {
+     "name": "Joshua O'Garro",
+     "share": 0.0046
+    },
+    {
+     "name": "Emilis Zibuda",
+     "share": 0.0025
+    }
+   ],
+   "GS": [
+    {
+     "name": "Brandin Podziemski",
+     "share": 0.1382
+    },
+    {
+     "name": "Yaxel Lendeborg",
+     "share": 0.1277
+    },
+    {
+     "name": "Jimmy Butler III",
+     "share": 0.1252
+    },
+    {
+     "name": "Moses Moody",
+     "share": 0.1181
+    },
+    {
+     "name": "Stephen Curry",
+     "share": 0.1164
+    },
+    {
+     "name": "Draymond Green",
+     "share": 0.1082
+    },
+    {
+     "name": "De'Anthony Melton",
+     "share": 0.0994
+    },
+    {
+     "name": "Kristaps Porzingis",
+     "share": 0.0979
+    },
+    {
+     "name": "Gui Santos",
+     "share": 0.0926
+    },
+    {
+     "name": "Charles Bassey",
+     "share": 0.0853
+    },
+    {
+     "name": "Tyler Burton",
+     "share": 0.0725
+    },
+    {
+     "name": "Georges Niang",
+     "share": 0.072
+    },
+    {
+     "name": "Will Richard",
+     "share": 0.0716
+    },
+    {
+     "name": "Nate Williams",
+     "share": 0.071
+    }
+   ],
+   "TOR": [
+    {
+     "name": "Scottie Barnes",
+     "share": 0.1438
+    },
+    {
+     "name": "RJ Barrett",
+     "share": 0.139
+    },
+    {
+     "name": "Immanuel Quickley",
+     "share": 0.1338
+    },
+    {
+     "name": "Ja'Kobe Walter",
+     "share": 0.1314
+    },
+    {
+     "name": "Kawhi Leonard",
+     "share": 0.122
+    },
+    {
+     "name": "Jakob Poeltl",
+     "share": 0.11
+    },
+    {
+     "name": "Collin Murray-Boyles",
+     "share": 0.1024
+    },
+    {
+     "name": "Jamal Shead",
+     "share": 0.0989
+    },
+    {
+     "name": "Allen Graves",
+     "share": 0.093
+    },
+    {
+     "name": "Jamison Battle",
+     "share": 0.0889
+    },
+    {
+     "name": "Alijah Martin",
+     "share": 0.059
+    },
+    {
+     "name": "Jared Rhoden",
+     "share": 0.0552
+    },
+    {
+     "name": "Malachi Smith",
+     "share": 0.0545
+    },
+    {
+     "name": "A.J. Lawson",
+     "share": 0.037
+    }
+   ],
+   "WSH": [
+    {
+     "name": "Anthony Davis",
+     "share": 0.144
+    },
+    {
+     "name": "Trae Young",
+     "share": 0.138
+    },
+    {
+     "name": "Kyshawn George",
+     "share": 0.1371
+    },
+    {
+     "name": "AJ Dybantsa",
+     "share": 0.137
+    },
+    {
+     "name": "Alex Sarr",
+     "share": 0.1082
+    },
+    {
+     "name": "Jamir Watkins",
+     "share": 0.1062
+    },
+    {
+     "name": "Bilal Coulibaly",
+     "share": 0.0903
+    },
+    {
+     "name": "Sharife Cooper",
+     "share": 0.0801
+    },
+    {
+     "name": "Justin Champagnie",
+     "share": 0.0798
+    },
+    {
+     "name": "Will Riley",
+     "share": 0.074
+    },
+    {
+     "name": "Tre Johnson",
+     "share": 0.0711
+    },
+    {
+     "name": "Richaun Holmes",
+     "share": 0.0687
+    },
+    {
+     "name": "Tristan Vukcevic",
+     "share": 0.0674
+    },
+    {
+     "name": "Jaylen Martin",
+     "share": 0.0662
+    }
+   ],
+   "PHX": [
+    {
+     "name": "Devin Booker",
+     "share": 0.1485
+    },
+    {
+     "name": "Miles Bridges",
+     "share": 0.1236
+    },
+    {
+     "name": "Dillon Brooks",
+     "share": 0.1176
+    },
+    {
+     "name": "Dejounte Murray",
+     "share": 0.1114
+    },
+    {
+     "name": "Collin Gillespie",
+     "share": 0.1101
+    },
+    {
+     "name": "Jared Butler",
+     "share": 0.1023
+    },
+    {
+     "name": "Kennedy Chandler",
+     "share": 0.0932
+    },
+    {
+     "name": "Oso Ighodaro",
+     "share": 0.0928
+    },
+    {
+     "name": "Mark Williams",
+     "share": 0.0924
+    },
+    {
+     "name": "Jordan Goodwin",
+     "share": 0.0897
+    },
+    {
+     "name": "Khaman Maluach",
+     "share": 0.0892
+    },
+    {
+     "name": "Luke Kennard",
+     "share": 0.0736
+    },
+    {
+     "name": "Ryan Dunn",
+     "share": 0.0718
+    },
+    {
+     "name": "Vasilije Micic",
+     "share": 0.0622
+    }
+   ],
+   "IND": [
+    {
+     "name": "Andrew Nembhard",
+     "share": 0.1338
+    },
+    {
+     "name": "Pascal Siakam",
+     "share": 0.1288
+    },
+    {
+     "name": "Aaron Nesmith",
+     "share": 0.1254
+    },
+    {
+     "name": "Kelly Oubre Jr.",
+     "share": 0.1145
+    },
+    {
+     "name": "Ivica Zubac",
+     "share": 0.1128
+    },
+    {
+     "name": "Tyrese Haliburton",
+     "share": 0.1095
+    },
+    {
+     "name": "Ethan Thompson",
+     "share": 0.1051
+    },
+    {
+     "name": "Quenton Jackson",
+     "share": 0.0838
+    },
+    {
+     "name": "Obi Toppin",
+     "share": 0.0823
+    },
+    {
+     "name": "Johnny Furphy",
+     "share": 0.0802
+    },
+    {
+     "name": "Ben Sheppard",
+     "share": 0.0793
+    },
+    {
+     "name": "T.J. McConnell",
+     "share": 0.0665
+    },
+    {
+     "name": "Jalen Slawson",
+     "share": 0.0646
+    },
+    {
+     "name": "Cody Martin",
+     "share": 0.0628
+    }
+   ],
+   "CLE": [
+    {
+     "name": "Donovan Mitchell",
+     "share": 0.1438
+    },
+    {
+     "name": "James Harden",
+     "share": 0.1421
+    },
+    {
+     "name": "Evan Mobley",
+     "share": 0.1339
+    },
+    {
+     "name": "Jarrett Allen",
+     "share": 0.1184
+    },
+    {
+     "name": "Peyton Watson",
+     "share": 0.1095
+    },
+    {
+     "name": "Sam Merrill",
+     "share": 0.1039
+    },
+    {
+     "name": "Jaylon Tyson",
+     "share": 0.0854
+    },
+    {
+     "name": "Meleek Thomas",
+     "share": 0.0831
+    },
+    {
+     "name": "Lonzo Ball",
+     "share": 0.0742
+    },
+    {
+     "name": "Tyrese Proctor",
+     "share": 0.0684
+    },
+    {
+     "name": "Mario Hezonja",
+     "share": 0.0581
+    },
+    {
+     "name": "Thomas Bryant",
+     "share": 0.0573
+    },
+    {
+     "name": "Craig Porter Jr.",
+     "share": 0.0532
+    },
+    {
+     "name": "Tristan Thompson",
+     "share": 0.0415
+    }
+   ],
+   "MIL": [
+    {
+     "name": "Tyler Herro",
+     "share": 0.1314
+    },
+    {
+     "name": "Jaime Jaquez Jr.",
+     "share": 0.1156
+    },
+    {
+     "name": "Kyle Kuzma",
+     "share": 0.1138
+    },
+    {
+     "name": "Kel'el Ware",
+     "share": 0.1132
+    },
+    {
+     "name": "Ryan Rollins",
+     "share": 0.1121
+    },
+    {
+     "name": "Brayden Burries",
+     "share": 0.1086
+    },
+    {
+     "name": "Myles Turner",
+     "share": 0.104
+    },
+    {
+     "name": "Pete Nance",
+     "share": 0.0868
+    },
+    {
+     "name": "Ousmane Dieng",
+     "share": 0.0844
+    },
+    {
+     "name": "Nate Ament",
+     "share": 0.0799
+    },
+    {
+     "name": "Kam Jones",
+     "share": 0.0716
+    },
+    {
+     "name": "AJ Green",
+     "share": 0.0705
+    },
+    {
+     "name": "Gary Trent Jr.",
+     "share": 0.0687
+    },
+    {
+     "name": "Cormac Ryan",
+     "share": 0.0669
+    }
+   ],
+   "HOU": [
+    {
+     "name": "Kevin Durant",
+     "share": 0.1377
+    },
+    {
+     "name": "Alperen Sengun",
+     "share": 0.1373
+    },
+    {
+     "name": "Amen Thompson",
+     "share": 0.1344
+    },
+    {
+     "name": "Fred VanVleet",
+     "share": 0.1245
+    },
+    {
+     "name": "Jabari Smith Jr.",
+     "share": 0.1221
+    },
+    {
+     "name": "Tari Eason",
+     "share": 0.1019
+    },
+    {
+     "name": "Marcus Smart",
+     "share": 0.097
+    },
+    {
+     "name": "Reed Sheppard",
+     "share": 0.082
+    },
+    {
+     "name": "Steven Adams",
+     "share": 0.0683
+    },
+    {
+     "name": "Aaron Holiday",
+     "share": 0.0552
+    },
+    {
+     "name": "Bogdan Bogdanovic",
+     "share": 0.0465
+    },
+    {
+     "name": "Clint Capela",
+     "share": 0.0462
+    },
+    {
+     "name": "Oscar Tshiebwe",
+     "share": 0.0416
+    },
+    {
+     "name": "Julian Phillips",
+     "share": 0.0309
+    }
+   ],
+   "GUA": [
+    {
+     "name": "Frank Kaminsky",
+     "share": 0.0403
+    },
+    {
+     "name": "Victor Oladipo",
+     "share": 0.0316
+    },
+    {
+     "name": "Tim Frazier",
+     "share": 0.0248
+    },
+    {
+     "name": "Guan Ziyu",
+     "share": 0.0234
+    },
+    {
+     "name": "Chen Guohao",
+     "share": 0.0224
+    },
+    {
+     "name": "Justin Holiday",
+     "share": 0.0219
+    },
+    {
+     "name": "Deonte Burton",
+     "share": 0.0207
+    },
+    {
+     "name": "George King",
+     "share": 0.0204
+    },
+    {
+     "name": "Li Xiangbo",
+     "share": 0.0198
+    },
+    {
+     "name": "Pang Yanjun",
+     "share": 0.0195
+    },
+    {
+     "name": "Liu Yancheng",
+     "share": 0.0182
+    },
+    {
+     "name": "Liu Yanthenz",
+     "share": 0.0071
+    },
+    {
+     "name": "Zhang Wenjie",
+     "share": 0.0053
+    },
+    {
+     "name": "Zhang Huafei",
+     "share": 0.0048
+    }
+   ],
+   "OKC": [
+    {
+     "name": "Shai Gilgeous-Alexander",
+     "share": 0.1448
+    },
+    {
+     "name": "Chet Holmgren",
+     "share": 0.1225
+    },
+    {
+     "name": "Jared McCain",
+     "share": 0.1221
+    },
+    {
+     "name": "Ajay Mitchell",
+     "share": 0.1201
+    },
+    {
+     "name": "Isaiah Hartenstein",
+     "share": 0.1162
+    },
+    {
+     "name": "Jalen Williams",
+     "share": 0.1057
+    },
+    {
+     "name": "Kenrich Williams",
+     "share": 0.1025
+    },
+    {
+     "name": "Aday Mara",
+     "share": 0.1013
+    },
+    {
+     "name": "Alex Caruso",
+     "share": 0.0921
+    },
+    {
+     "name": "Bennett Stirtz",
+     "share": 0.0906
+    },
+    {
+     "name": "Cason Wallace",
+     "share": 0.0902
+    },
+    {
+     "name": "Jaylin Williams",
+     "share": 0.0726
+    },
+    {
+     "name": "Micah Peavy",
+     "share": 0.0689
+    },
+    {
+     "name": "Nique Clifford",
+     "share": 0.0587
+    }
+   ]
   }
  },
  "home_advantage_elo": 100.0,

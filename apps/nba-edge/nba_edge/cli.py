@@ -103,7 +103,11 @@ def cmd_export(args: argparse.Namespace) -> int:
         return 1
     config = BacktestConfig(min_edge=args.min_edge)
     payload = export_model_json(
-        games, Path(args.out), config=config, include_backtest=not args.no_backtest
+        games,
+        Path(args.out),
+        config=config,
+        include_backtest=not args.no_backtest,
+        players=load_players(PLAYERS_CSV),
     )
     teams = len(payload["state"]["elo"])
     print(f"Exported model for {teams} teams ({len(games)} games) to {args.out}")

@@ -79,5 +79,41 @@ class LineupFeatureTests(unittest.TestCase):
         )
 
 
+class PlayerShareTests(unittest.TestCase):
+    def test_groups_by_team_sorted_by_share(self):
+        from nba_edge.export import player_shares
+
+        games = pd.DataFrame(
+            [{"event_id": "e1", "date": "2025-01-01"}, {"event_id": "e2", "date": "2025-01-03"}]
+        )
+        players = pd.DataFrame(
+            [
+                {"event_id": e, "team": "BOS", "player_id": "1", "player_name": "Big Man", "minutes": m}
+                for e, m in (("e1", 36), ("e2", 36))
+            ]
+            + [
+                {"event_id": e, "team": "BOS", "player_id": "2", "player_name": "Small Guard", "minutes": m}
+                for e, m in (("e1", 12), ("e2", 12))
+            ]
+        )
+        result = player_shares(players, games)
+        self.assertIn("BOS", result)
+        self.assertEqual(result["BOS"][0]["name"], "Big Man")
+        self.assertGreater(result["BOS"][0]["share"], result["BOS"][1]["share"])
+
+    def test_limit_trims_roster(self):
+        from nba_edge.export import player_shares
+
+        games = pd.DataFrame([{"event_id": "e1", "date": "2025-01-01"}])
+        players = pd.DataFrame(
+            [
+                {"event_id": "e1", "team": "BOS", "player_id": str(i), "player_name": f"P{i}", "minutes": 10}
+                for i in range(20)
+            ]
+        )
+        result = player_shares(players, games, limit=12)
+        self.assertEqual(len(result["BOS"]), 12)
+
+
 if __name__ == "__main__":
     unittest.main()

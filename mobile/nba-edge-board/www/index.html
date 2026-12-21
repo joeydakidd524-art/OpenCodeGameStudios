@@ -146,6 +146,12 @@
   .injuries b { color: var(--amber); }
   .moveNote { margin-top: 6px; color: var(--muted); font-size: 11px; }
   .moveNote b { color: var(--text); }
+  .lineups { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: var(--panel-2);
+    border: 1px dashed var(--line); color: var(--muted); font-size: 11px; line-height: 1.6; }
+  .lineupHead { font-size: 9px; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 3px; }
+  .lineupRow b { color: var(--text); }
+  .lineupRow .qTag { color: var(--amber); font-size: 9px; font-weight: 800; margin-left: 2px; }
+  .lineupRow .benchTag { font-size: 10px; }
   .cardActions { display: flex; gap: 14px; margin-top: 6px; }
   .betForm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
   .betForm input { background: var(--panel-2); color: var(--text); min-width: 0;
@@ -790,6 +796,34 @@ function renderGame(game) {
   const injuriesHtml = injHome.length || injAway.length
     ? `<div class="injuries">${injuryLine(game.home, injHome)}${injuryLine(game.away, injAway)}</div>` : "";
 
+  // Expected starters: recent minutes share per player (exported by the
+  // engine), minus whoever the live injury report lists as OUT.
+  const lineupHtml = (() => {
+    const rosters = snapshot.state.players;
+    if (!rosters || !Object.keys(rosters).length) return "";
+    const teamBlock = (teamFull, teamAbbr) => {
+      const roster = rosters[teamAbbr];
+      if (!roster || !roster.length) return "";
+      const inj = injuriesFor(teamFull);
+      const outNames = new Set(inj.filter((i) => i.out).map((i) => i.name.toLowerCase()));
+      const qNames = new Set(inj.filter((i) => !i.out).map((i) => i.name.toLowerCase()));
+      const available = roster.filter((pl) => !outNames.has(pl.name.toLowerCase()));
+      if (!available.length) return "";
+      const starters = available.slice(0, 5);
+      const bench = available.length - starters.length;
+      const chip = (pl) => {
+        const last = pl.name.split(" ").slice(-1)[0];
+        const q = qNames.has(pl.name.toLowerCase()) ? '<span class="qTag">Q</span>' : "";
+        return `${last}${q}`;
+      };
+      return `<div class="lineupRow"><b>${teamAbbr}</b> ${starters.map(chip).join(" &middot; ")}${bench > 0 ? ` <span class="benchTag">+${bench} bench</span>` : ""}</div>`;
+    };
+    const rows = teamBlock(game.homeFull, game.home) + teamBlock(game.awayFull, game.away);
+    return rows
+      ? `<div class="lineups"><div class="lineupHead">Expected starters &middot; recent minutes, OUT players excluded</div>${rows}</div>`
+      : "";
+  })();
+
   const move = odds ? movementFor(game.id, odds) : null;
   const moveHtml = move
     ? `<div class="moveNote">Line move since open: <b>${game.home}</b> ${move.homeDelta >= 0 ? "+" : ""}${(move.homeDelta * 100).toFixed(1)} pts (${fmtAmerican(move.openHome)} &rarr; ${fmtAmerican(odds.homeMl)})</div>`
@@ -832,6 +866,7 @@ function renderGame(game) {
     ${isManualBook && !manual ? `<div class="moveNote">${selectedBook} has no automatic lines &mdash; enter them below to compare against the sharp line.</div>` : ""}
     ${moveHtml}
     ${injuriesHtml}
+    ${lineupHtml}
     ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
     <div class="lineEditor ${isManualBook ? "open" : ""}" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">

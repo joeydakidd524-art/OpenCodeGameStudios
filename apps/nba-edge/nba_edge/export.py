@@ -78,11 +78,44 @@ def fit_final(
     return model, builder
 
 
+def player_shares(
+    players: pd.DataFrame, games: pd.DataFrame, alpha: float = 0.10, limit: int = 14
+) -> dict[str, list[dict]]:
+    """Latest minutes-share EMA per player, grouped by (last) team.
+
+    The app combines this with live injury reports to project a team's
+    expected starters and bench for tonight.
+    """
+    from .model.lineup import MinutesShareEMA
+
+    merged = players.merge(games[["event_id", "date"]], on="event_id", how="left")
+    merged = merged.sort_values(["date", "event_id"])
+    totals = merged.groupby(["event_id", "team"])["minutes"].transform("sum")
+    merged["share"] = merged["minutes"] / totals.replace(0, pd.NA)
+    ema = MinutesShareEMA(alpha=alpha)
+    names: dict[str, str] = {}
+    for row in merged.itertuples(index=False):
+        if pd.isna(row.share):
+            continue
+        ema.update(row.player_id, row.team, float(row.share))
+        names[row.player_id] = row.player_name
+    by_team: dict[str, list[dict]] = {}
+    for player_id, team in ema.last_team.items():
+        by_team.setdefault(team, []).append(
+            {"name": names.get(player_id, player_id), "share": round(max(0.0, ema.get(player_id)), 4)}
+        )
+    for team in by_team:
+        by_team[team].sort(key=lambda p: -p["share"])
+        del by_team[team][limit:]
+    return by_team
+
+
 def snapshot(
     games: pd.DataFrame,
     backtest: dict | None = None,
     calibration: tuple[float, float] | None = None,
     config: BacktestConfig | None = None,
+    players: pd.DataFrame | None = None,
 ) -> dict:
     """Full JSON-serializable snapshot consumed by the mobile app."""
     model, builder = fit_final(games, config)
@@ -108,6 +141,11 @@ def snapshot(
             "win_pct": dict(builder.win_pct.values),
             "last_date": {team: day.isoformat() for team, day in builder.last_date.items()},
             "h2h": h2h,
+            "players": (
+                player_shares(players, games)
+                if players is not None and not players.empty
+                else {}
+            ),
         },
         "home_advantage_elo": float(builder.elo.home_advantage),
         "backtest": backtest or {},
@@ -119,6 +157,7 @@ def export_model_json(
     out_path: Path,
     config: BacktestConfig | None = None,
     include_backtest: bool = True,
+    players: pd.DataFrame | None = None,
 ) -> dict:
     """Write the snapshot to ``out_path``; returns it."""
     config = config or BacktestConfig(calibrate=True)
@@ -128,7 +167,7 @@ def export_model_json(
         result = run_backtest(games, config)
         backtest_summary = summarize(result)
         calibration = result.calibration
-    payload = snapshot(games, backtest_summary, calibration, config)
+    payload = snapshot(games, backtest_summary, calibration, config, players)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8")
     return payload

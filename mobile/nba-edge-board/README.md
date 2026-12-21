@@ -34,6 +34,10 @@ probability, de-vigged market probability and edge per side in the WebView.
   stored on-device and the board reloads as soon as it is saved.
 - Injury reports for both teams are listed on each card (OUT / Q), and the
   sharp line's move since it first opened is shown when it changed today.
+- **Expected starters** for each team are projected from recent minutes shares
+  (exported by the engine from player boxscores) with OUT players excluded and
+  Q players flagged - the earliest reliable read on tonight's lineups, since
+  official starting fives only drop shortly before tipoff.
 - The **Bets** tab logs real bets (prefilled from a card via **Log a bet**),
   settles them W/L/P and tracks record, profit and ROI. Settled bets also show
   **CLV** (your price vs the last sharp line seen) and the summary averages it -
