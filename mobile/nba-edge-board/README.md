@@ -24,6 +24,10 @@ probability, de-vigged market probability and edge per side in the WebView.
   probability and edge per team; the better side is highlighted.
 - The **Line** column is the best available price across every book ESPN
   returns; **Sharp** is the consensus fair probability (average de-vig).
+- The book dropdown in the controls re-prices the whole board with one
+  bookmaker's odds (every book present in the feed is listed - ESPN currently
+  returns DraftKings and ESPN BET for NBA moneylines - and the choice is
+  remembered). Books outside the feed go through **Enter your book's lines**.
 - Injury reports for both teams are listed on each card (OUT / Q), and the
   sharp line's move since it first opened is shown when it changed today.
 - The **Bets** tab logs real bets (prefilled from a card via **Log a bet**),

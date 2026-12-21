@@ -88,6 +88,8 @@
   .controls { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; font-size: 12px; color: var(--muted); }
   .controls label { display: flex; align-items: center; gap: 6px; }
   .controls input[type=checkbox] { accent-color: var(--cyan); }
+  .bookSelect { background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 11px; max-width: 150px; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 12px; margin-bottom: 10px; }
   .card.final { opacity: .62; }
@@ -212,6 +214,7 @@
   <div class="status" id="status">Loading model&hellip;</div>
   <div class="controls">
     <label><input type="checkbox" id="edgesOnly"> Edges only</label>
+    <select id="bookSelect" class="bookSelect" aria-label="Sportsbook"></select>
     <span id="modelMeta"></span>
   </div>
   <div id="games"></div>
@@ -471,6 +474,32 @@ function loadBoardCache() {
   try { return JSON.parse(localStorage.getItem(BOARD_CACHE_KEY) || "null"); } catch (e) { return null; }
 }
 
+// The book selector lists every bookmaker present in today's odds feed.
+// (ESPN currently returns only DraftKings and ESPN BET for NBA moneylines;
+// more appear automatically if the feed gains them. Use "Enter your book's
+// lines" for books outside the feed, e.g. BallyBet.)
+function allBookNames() {
+  const names = new Set();
+  for (const id in oddsCache) {
+    const odds = oddsCache[id];
+    if (!odds || !odds.books) continue;
+    for (const b of odds.books) {
+      if (!/live odds/i.test(b.name)) names.add(b.name);
+    }
+  }
+  return [...names].sort();
+}
+function renderBookSelect() {
+  const sel = document.getElementById("bookSelect");
+  if (!sel) return;
+  const names = allBookNames();
+  if (selectedBook && !names.includes(selectedBook)) names.push(selectedBook);
+  sel.innerHTML = [`<option value="">Best price (all books)</option>`]
+    .concat(names.sort().map((n) => `<option value="${n}">${n}</option>`))
+    .join("");
+  sel.value = selectedBook;
+}
+
 // Bets placed for real, tracked for P/L.
 const BETS_KEY = "nbaEdge.bets.v1";
 function loadBets() { try { return JSON.parse(localStorage.getItem(BETS_KEY) || "[]"); } catch (e) { return []; } }
@@ -493,6 +522,8 @@ let snapshot = null;
 let board = [];
 let oddsCache = {};
 let manualLines = loadManualLines();
+const BOOK_KEY = "nbaEdge.selectedBook.v1";
+let selectedBook = (() => { try { return localStorage.getItem(BOOK_KEY) || ""; } catch (e) { return ""; } })();
 const openExplains = new Set();
 
 const FEATURE_LABELS = {
@@ -597,14 +628,23 @@ function renderGame(game) {
   const fair = consensus ? { home: consensus.home, away: consensus.away } : null;
   const bestHome = odds && odds.best ? odds.best.home : null;
   const bestAway = odds && odds.best ? odds.best.away : null;
-  // The price you can actually get: your book's line, else the best across books.
-  const homeMl = manual ? manual.home : bestHome ? bestHome.ml : sharpHomeMl;
-  const awayMl = manual ? manual.away : bestAway ? bestAway.ml : sharpAwayMl;
+  // A book explicitly chosen in the selector (its price becomes the line).
+  const bookOdds = selectedBook && odds && odds.books
+    ? odds.books.find((b) => b.name === selectedBook) : null;
+  // The price on offer: your typed line, else the chosen book, else the best.
+  const homeMl = manual ? manual.home : bookOdds ? bookOdds.homeMl : bestHome ? bestHome.ml : sharpHomeMl;
+  const awayMl = manual ? manual.away : bookOdds ? bookOdds.awayMl : bestAway ? bestAway.ml : sharpAwayMl;
   // Model vs the price on offer.
   const evalRes = evaluate(modelPHome, homeMl, awayMl);
   const hasLine = !!(evalRes);
-  // Your book's price vs the sharp fair line: the market-based value signal.
-  const bookCmp = manual ? bookComparison(sharpHomeMl, sharpAwayMl, manual.home, manual.away, fair) : null;
+  // The book you can bet at (typed or selected), compared to the sharp fair line.
+  const bookSource = manual
+    ? { name: manual.label || "Manual", home: manual.home, away: manual.away }
+    : bookOdds ? { name: bookOdds.name, home: bookOdds.homeMl, away: bookOdds.awayMl } : null;
+  const bookCmp = bookSource
+    ? bookComparison(sharpHomeMl, sharpAwayMl, bookSource.home, bookSource.away, fair) : null;
+  const notOffered = selectedBook && !bookOdds && !manual
+    ? `<div class="moveNote">${selectedBook} has no line for this game &mdash; showing best available.</div>` : "";
   const bestSide = bookCmp
     ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
     : hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
@@ -654,9 +694,9 @@ function renderGame(game) {
     ? `<div class="moveNote">Line move since open: <b>${game.home}</b> ${move.homeDelta >= 0 ? "+" : ""}${(move.homeDelta * 100).toFixed(1)} pts (${fmtAmerican(move.openHome)} &rarr; ${fmtAmerican(odds.homeMl)})</div>`
     : "";
 
-  const badge = manual
-    ? `<span class="badge manual">${manual.label || "Manual"}</span>`
-    : odds ? `<span class="badge noline">${odds.provider}</span>`
+  const badge = bookSource
+    ? `<span class="badge manual">${bookSource.name}</span>`
+    : odds ? `<span class="badge noline">Best price</span>`
     : `<span class="badge noline">No line</span>`;
   const edgeBadge = bestSide
     ? `<button class="badge edge" data-explain="${game.id}">${bookCmp ? "Value" : "Edge"} ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
@@ -665,7 +705,7 @@ function renderGame(game) {
   const bookNote = bookCmp ? `
     <div class="bookNote">
       Sharp${consensus ? " (consensus of " + consensus.books + " books)" : " " + (odds ? odds.provider : "")}: <b>${game.home} ${fmtAmerican(sharpHomeMl)}</b> / <b>${game.away} ${fmtAmerican(sharpAwayMl)}</b><br>
-      ${manual.label || "Book"}: <b>${game.home} ${fmtAmerican(manual.home)}</b> / <b>${game.away} ${fmtAmerican(manual.away)}</b> &middot;
+      ${bookSource.name}: <b>${game.home} ${fmtAmerican(bookSource.home)}</b> / <b>${game.away} ${fmtAmerican(bookSource.away)}</b> &middot;
       EV ${game.home} ${evSpan(bookCmp.sides[0].ev)} / ${game.away} ${evSpan(bookCmp.sides[1].ev)}
     </div>`
     : odds ? `
@@ -687,6 +727,7 @@ function renderGame(game) {
     ${row("home", game.home, homeMl, sharpHome, modelPHome, homePick)}
     ${row("away", game.away, awayMl, sharpAway, 1 - modelPHome, awayPick)}
     ${bookNote}
+    ${notOffered}
     ${moveHtml}
     ${injuriesHtml}
     ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
@@ -711,13 +752,19 @@ function render() {
     const odds = oddsCache[g.id];
     const manual = manualLines[g.id];
     let score = -Infinity;
-    if (manual && odds) {
-      // With your book's line entered, rank by value vs the sharp fair line.
-      const cmp = bookComparison(odds.homeMl, odds.awayMl, manual.home, manual.away);
+    const bookOdds = selectedBook && odds && odds.books
+      ? odds.books.find((b) => b.name === selectedBook) : null;
+    const chosen = manual
+      ? { home: manual.home, away: manual.away }
+      : bookOdds ? { home: bookOdds.homeMl, away: bookOdds.awayMl } : null;
+    if (chosen && odds) {
+      // With your book's line known, rank by value vs the sharp fair line.
+      const fair = odds.consensus ? { home: odds.consensus.home, away: odds.consensus.away } : null;
+      const cmp = bookComparison(odds.homeMl, odds.awayMl, chosen.home, chosen.away, fair);
       score = cmp ? cmp.best.ev : -Infinity;
     } else {
-      const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
-      const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
+      const homeMl = manual ? manual.home : odds && odds.best && odds.best.home ? odds.best.home.ml : odds ? odds.homeMl : null;
+      const awayMl = manual ? manual.away : odds && odds.best && odds.best.away ? odds.best.away.ml : odds ? odds.awayMl : null;
       const e = evaluate(p, homeMl, awayMl);
       score = e ? e.best.edge : -Infinity;
     }
@@ -742,6 +789,7 @@ async function loadBoard() {
       board = cached.board || [];
       oddsCache = cached.odds || {};
       els.status.innerHTML = `<span class="err">Offline</span> &middot; cached board from ${new Date(cached.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      renderBookSelect();
       render();
       return;
     }
@@ -757,6 +805,7 @@ async function loadBoard() {
   });
   saveMoves(lineMoves);
   saveBoardCache();
+  renderBookSelect();
   const withOdds = board.filter((g) => oddsCache[g.id] || manualLines[g.id]).length;
   els.status.innerHTML = board.length
     ? `${board.length} games today &middot; ${withOdds} with lines &middot; updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
@@ -822,6 +871,11 @@ async function boot() {
 }
 
 document.getElementById("refreshBtn").addEventListener("click", loadBoard);
+document.getElementById("bookSelect").addEventListener("change", (event) => {
+  selectedBook = event.target.value;
+  try { localStorage.setItem(BOOK_KEY, selectedBook); } catch (e) {}
+  render();
+});
 els.edgesOnly.addEventListener("change", render);
 els.games.addEventListener("click", (event) => {
   const target = event.target;
