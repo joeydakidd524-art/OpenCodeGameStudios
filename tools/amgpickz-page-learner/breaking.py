@@ -286,6 +286,43 @@ def story_photo(story):
     return "", ""
 
 
+def fit_photo(img, w, h, focus=0.35):
+    """Fit a photo in a w×h panel without an extreme zoom-crop.
+
+    Landscape photos fill the panel with a top-biased crop (faces sit above
+    the middle); portrait and square photos keep the whole subject over a
+    blurred, darkened copy of themselves instead of a zoomed fragment.
+    """
+    img = img.convert("RGB")
+    src_ar, box_ar = img.width / img.height, w / h
+    if src_ar >= box_ar * 0.85:
+        scale = max(w / img.width, h / img.height)
+        big = img.resize((max(w, round(img.width * scale)), max(h, round(img.height * scale))), Image.LANCZOS)
+        left = (big.width - w) // 2
+        top = round((big.height - h) * focus)
+        out = big.crop((left, top, left + w, top + h))
+    else:
+        scale = max(w / img.width, h / img.height)
+        back = img.resize((max(w, round(img.width * scale)), max(h, round(img.height * scale))), Image.LANCZOS)
+        left, top = (back.width - w) // 2, (back.height - h) // 2
+        back = back.crop((left, top, left + w, top + h)).filter(ImageFilter.GaussianBlur(30))
+        back = Image.blend(back, Image.new("RGB", (w, h), (4, 5, 13)), 0.6)
+        scale = min(w / img.width, h / img.height)
+        fg = img.resize((max(1, round(img.width * scale)), max(1, round(img.height * scale))), Image.LANCZOS)
+        # feather the sides so the photo melts into its own blurred backdrop
+        fade = max(1, min(28, fg.width // 6))
+        mask = Image.new("L", (fg.width, fg.height), 255)
+        md = ImageDraw.Draw(mask)
+        for i in range(fade):
+            v = int(255 * i / fade)
+            md.line([(i, 0), (i, fg.height)], fill=v)
+            md.line([(fg.width - 1 - i, 0), (fg.width - 1 - i, fg.height)], fill=v)
+        back.paste(fg, ((w - fg.width) // 2, (h - fg.height) // 2), mask)
+        out = back
+    # upscaled wire photos go soft - bring the edges back a little
+    return out.filter(ImageFilter.UnsharpMask(radius=2, percent=70, threshold=3))
+
+
 def panel(im, box, src):
     """Rounded photo panel; transparent headshots get a designed backdrop."""
     x0, y0, x1, y1 = box
@@ -307,10 +344,7 @@ def panel(im, box, src):
     else:
         img = img.convert("RGB")
         img = img.crop((0, 0, img.width, int(img.height * .93)))
-        scale = max(w / img.width, h / img.height)
-        img = img.resize((int(img.width * scale) + 1, int(img.height * scale) + 1), Image.LANCZOS)
-        left, top = (img.width - w) // 2, (img.height - h) // 2
-        panel_img = img.crop((left, top, left + w, top + h)).convert("RGBA")
+        panel_img = fit_photo(img, w, h).convert("RGBA")
     # top gradient for the kicker
     grad = Image.new("L", (1, h))
     for y in range(h):
