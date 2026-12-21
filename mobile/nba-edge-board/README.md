@@ -22,6 +22,13 @@ probability, de-vigged market probability and edge per side in the WebView.
 
 - Each game card shows the moneyline, fair market probability, model
   probability and edge per team; the better side is highlighted.
+- The **Line** column is the best available price across every book ESPN
+  returns; **Sharp** is the consensus fair probability (average de-vig).
+- Injury reports for both teams are listed on each card (OUT / Q), and the
+  sharp line's move since it first opened is shown when it changed today.
+- The **Bets** tab logs real bets (prefilled from a card via **Log a bet**),
+  settles them W/L/P and tracks record, profit and ROI.
+- The last loaded board is cached on-device and shown when offline.
 - Tap the **EDGE** badge (or the highlighted team row) to expand the edge
   breakdown: the model vs no-vig market probability, and each model factor
   (Elo, net rating, win rate, rest, back-to-back, head-to-head) with the team
