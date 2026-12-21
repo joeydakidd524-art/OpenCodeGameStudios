@@ -63,16 +63,19 @@
   }
 
   // Same linear predictor as predictHome, split per feature so the board can
-  // explain a pick. sigmoid(eta) always equals predictHome(snapshot, features):
-  // this only exposes the additive log-odds contributions, it never changes them.
+  // explain a pick. The optional Platt calibration is folded into every term,
+  // so sigmoid(eta) always equals predictHome(snapshot, features): this only
+  // exposes the additive log-odds contributions, it never changes them.
   function explainHome(snapshot, features) {
     const m = snapshot.model;
+    const cal = m.calibration || { a: 1, b: 0 };
     const parts = snapshot.features.map((name, i) => {
       const z = (features[name] - m.mean[i]) / (m.std[i] || 1);
-      return { name, value: features[name], z, contribution: z * m.coef[i] };
+      return { name, value: features[name], z, contribution: cal.a * z * m.coef[i] };
     });
-    const eta = m.intercept + parts.reduce((sum, p) => sum + p.contribution, 0);
-    return { intercept: m.intercept, eta, probHome: sigmoid(eta), parts };
+    const base = cal.a * m.intercept + cal.b;
+    const eta = base + parts.reduce((sum, p) => sum + p.contribution, 0);
+    return { intercept: base, eta, probHome: sigmoid(eta), parts };
   }
 
   function americanToDecimal(a) {
