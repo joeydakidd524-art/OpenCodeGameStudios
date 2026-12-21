@@ -740,7 +740,9 @@ function renderGame(game) {
     : bookOdds ? { name: bookOdds.name, home: bookOdds.homeMl, away: bookOdds.awayMl } : null;
   const bookCmp = bookSource
     ? bookComparison(sharpHomeMl, sharpAwayMl, bookSource.home, bookSource.away, fair) : null;
-  const notOffered = selectedBook && !bookOdds && !manual && allBookNames().includes(selectedBook)
+  const feedBooks = allBookNames();
+  const isManualBook = !!selectedBook && !feedBooks.includes(selectedBook);
+  const notOffered = selectedBook && !bookOdds && !manual && feedBooks.includes(selectedBook)
     ? `<div class="moveNote">${selectedBook} has no line for this game &mdash; showing best available.</div>` : "";
   const bestSide = bookCmp
     ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
@@ -825,10 +827,11 @@ function renderGame(game) {
     ${row("away", game.away, awayMl, sharpAway, 1 - modelPHome, awayPick)}
     ${bookNote}
     ${notOffered}
+    ${isManualBook && !manual ? `<div class="moveNote">${selectedBook} has no automatic lines &mdash; enter them below to compare against the sharp line.</div>` : ""}
     ${moveHtml}
     ${injuriesHtml}
     ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
-    <div class="lineEditor" id="editor-${game.id}">
+    <div class="lineEditor ${isManualBook ? "open" : ""}" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
       <input type="number" inputmode="numeric" placeholder="Away ML" id="a-${game.id}" value="${awayMl != null ? Math.round(awayMl) : ""}">
       <input type="text" placeholder="Book" id="b-${game.id}" value="${manual ? (manual.label || "") : selectedBook}" style="width:110px">
