@@ -5,6 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#05070d">
 <title>NBA Edge</title>
+<script>
+  // Apply the saved theme before first paint to avoid a flash.
+  try {
+    var savedTheme = localStorage.getItem("nbaEdge.theme.v1");
+    if (savedTheme) document.documentElement.dataset.theme = savedTheme;
+  } catch (e) {}
+</script>
 <style>
   :root {
     --bg: #05070d;
@@ -17,12 +24,54 @@
     --lime: #a3e635;
     --red: #fb7185;
     --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .45);
+    --backdrop: rgba(0, 0, 0, .55);
+  }
+
+  /* Preset themes: each palette redefines the same variables, so every
+     component adapts without per-component overrides. */
+  :root[data-theme="oled"] {
+    --bg: #000000; --panel: #0b0b0d; --panel-2: #151518; --line: #26262b;
+    --text: #f2f2f5; --muted: #8b8b95; --cyan: #38bdf8; --lime: #a3e635;
+    --red: #fb7185; --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .6); --backdrop: rgba(0, 0, 0, .6);
+  }
+  :root[data-theme="sky"] {
+    --bg: #e9f4ff; --panel: #ffffff; --panel-2: #dcecfb; --line: #c2d9ee;
+    --text: #0b2438; --muted: #4a7295; --cyan: #0369a1; --lime: #15803d;
+    --red: #dc2626; --amber: #b45309;
+    --shadow: 0 10px 24px rgba(11, 36, 56, .14); --backdrop: rgba(11, 36, 56, .32);
+  }
+  :root[data-theme="daylight"] {
+    --bg: #f5f6f8; --panel: #ffffff; --panel-2: #eef0f4; --line: #dbe0e8;
+    --text: #111827; --muted: #5b6577; --cyan: #2563eb; --lime: #15803d;
+    --red: #dc2626; --amber: #b45309;
+    --shadow: 0 10px 24px rgba(17, 24, 39, .12); --backdrop: rgba(17, 24, 39, .28);
+  }
+  :root[data-theme="emerald"] {
+    --bg: #04100b; --panel: #0a1c14; --panel-2: #0f2a1e; --line: #1d3d2d;
+    --text: #e6f6ec; --muted: #86b7a0; --cyan: #34d399; --lime: #a3e635;
+    --red: #fb7185; --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5); --backdrop: rgba(2, 12, 8, .6);
+  }
+  :root[data-theme="court"] {
+    --bg: #0d0805; --panel: #1a110b; --panel-2: #241810; --line: #3a2a1c;
+    --text: #fdeee0; --muted: #c0a183; --cyan: #fb923c; --lime: #a3e635;
+    --red: #f87171; --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5); --backdrop: rgba(10, 6, 3, .6);
+  }
+  :root[data-theme="grape"] {
+    --bg: #0a0613; --panel: #140d26; --panel-2: #1d1333; --line: #2f2150;
+    --text: #f0e9ff; --muted: #a99bcd; --cyan: #a78bfa; --lime: #4ade80;
+    --red: #fb7185; --amber: #fbbf24;
+    --shadow: 0 10px 30px rgba(0, 0, 0, .5); --backdrop: rgba(6, 3, 14, .6);
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: var(--bg); color: var(--text);
     font-family: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; }
+  body { transition: background-color .18s ease, color .18s ease; }
   header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
-    padding: 14px 14px 10px; background: linear-gradient(180deg, #05070d 82%, transparent); }
+    padding: 14px 14px 10px; background: linear-gradient(180deg, var(--bg) 82%, transparent); }
   .brand { font-weight: 800; letter-spacing: .12em; font-size: 15px; }
   .brand span { color: var(--cyan); }
   .dateLabel { color: var(--muted); font-size: 12px; flex: 1; }
@@ -47,13 +96,13 @@
   .meta { color: var(--muted); font-size: 11px; text-align: right; }
   .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
     letter-spacing: .04em; text-transform: uppercase; }
-  .badge.edge { background: rgba(163, 230, 53, .12); color: var(--lime); border: 1px solid rgba(163, 230, 53, .35); }
-  .badge.manual { background: rgba(34, 211, 238, .1); color: var(--cyan); border: 1px solid rgba(34, 211, 238, .3); }
+  .badge.edge { background: rgba(163, 230, 53, .12); background: color-mix(in srgb, var(--lime) 12%, transparent); color: var(--lime); border: 1px solid rgba(163, 230, 53, .35); border-color: color-mix(in srgb, var(--lime) 35%, transparent); }
+  .badge.manual { background: rgba(34, 211, 238, .1); background: color-mix(in srgb, var(--cyan) 10%, transparent); color: var(--cyan); border: 1px solid rgba(34, 211, 238, .3); border-color: color-mix(in srgb, var(--cyan) 30%, transparent); }
   .badge.noline { background: rgba(130, 148, 184, .1); color: var(--muted); border: 1px solid var(--line); }
   .teamRow { display: grid; grid-template-columns: 1fr 62px 62px 54px; gap: 6px; align-items: center;
     padding: 7px 6px; border-radius: 10px; font-size: 13px; }
   .teamRow + .teamRow { margin-top: 2px; }
-  .teamRow.pick { background: rgba(163, 230, 53, .07); border: 1px solid rgba(163, 230, 53, .25); }
+  .teamRow.pick { background: rgba(163, 230, 53, .07); background: color-mix(in srgb, var(--lime) 7%, transparent); border: 1px solid rgba(163, 230, 53, .25); border-color: color-mix(in srgb, var(--lime) 25%, transparent); }
   .teamRow .name { font-weight: 650; }
   .teamRow .ml { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
   .teamRow .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
@@ -80,7 +129,7 @@
   .badge.edge { cursor: pointer; }
   .chev { display: inline-block; transition: transform .15s; }
   .card.explainOpen .chev { transform: rotate(180deg); }
-  .card.explainOpen .badge.edge { background: rgba(163, 230, 53, .22); }
+  .card.explainOpen .badge.edge { background: rgba(163, 230, 53, .22); background: color-mix(in srgb, var(--lime) 22%, transparent); }
   .teamRow.pick[data-explain] { cursor: pointer; }
   .explain { display: none; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
   .explain.open { display: block; }
@@ -99,12 +148,34 @@
   .explainNote { color: var(--muted); font-size: 10px; line-height: 1.5; margin-top: 8px;
     border-top: 1px dashed var(--line); padding-top: 6px; }
   .footer { color: var(--muted); font-size: 10px; text-align: center; padding: 14px 0 6px; line-height: 1.6; }
+  /* ---- Theme picker sheet ---------------------------------------------- */
+  .sheet { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; }
+  .sheet.hidden { display: none; }
+  .sheetBackdrop { position: absolute; inset: 0; background: var(--backdrop); }
+  .sheetPanel { position: relative; width: 100%; background: var(--panel); border-top: 1px solid var(--line);
+    border-radius: 18px 18px 0 0; padding: 14px 14px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -12px 40px var(--shadow); animation: sheetUp .18s ease-out; }
+  @keyframes sheetUp { from { transform: translateY(16px); opacity: .4; } to { transform: none; opacity: 1; } }
+  .sheetHead { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .sheetHead h3 { margin: 0; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; }
+  .sheetClose { width: 30px; height: 30px; border-radius: 999px; background: var(--panel-2);
+    border: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+  .themeGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px; }
+  .themeCard { text-align: left; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--panel-2); padding: 8px; display: flex; flex-direction: column; gap: 7px;
+    color: var(--text); font: inherit; }
+  .themeCard[aria-pressed="true"] { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+  .themeSwatch { height: 34px; border-radius: 8px; display: flex; overflow: hidden; border: 1px solid var(--line); }
+  .themeSwatch i { flex: 1; }
+  .themeName { font-size: 12px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .themeName .check { color: var(--cyan); font-weight: 800; }
 </style>
 </head>
 <body>
 <header>
   <div class="brand">NBA <span>EDGE</span></div>
   <div class="dateLabel" id="dateLabel"></div>
+  <button class="iconBtn" id="themeBtn" title="Theme" aria-label="Choose theme">&#9680;</button>
   <button class="iconBtn" id="refreshBtn" title="Refresh">&#8635;</button>
 </header>
 <nav class="tabs">
@@ -139,6 +210,17 @@
   </div>
   <div class="footer" id="footerMeta"></div>
 </main>
+
+<div id="themeSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Choose theme">
+  <div class="sheetBackdrop" data-close-theme></div>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <h3>Theme</h3>
+      <button class="sheetClose" id="themeClose" aria-label="Close">&times;</button>
+    </div>
+    <div class="themeGrid" id="themeGrid"></div>
+  </div>
+</div>
 
 <script src="data/model.js"></script>
 <script src="core.js"></script>
@@ -552,6 +634,59 @@ document.querySelectorAll("nav.tabs button").forEach((btn) => {
     document.getElementById("modelView").hidden = tab !== "model";
   });
 });
+
+// ---------------------------------------------------------------------------
+// Themes: preset palettes applied via data-theme on <html>, saved on-device.
+// ---------------------------------------------------------------------------
+const THEME_KEY = "nbaEdge.theme.v1";
+const THEMES = [
+  { id: "midnight", name: "Midnight", meta: "#05070d", swatch: ["#05070d", "#0c1220", "#22d3ee", "#a3e635"] },
+  { id: "oled", name: "OLED Black", meta: "#000000", swatch: ["#000000", "#0b0b0d", "#38bdf8", "#a3e635"] },
+  { id: "sky", name: "Sky Blue", meta: "#e9f4ff", swatch: ["#e9f4ff", "#ffffff", "#0369a1", "#15803d"] },
+  { id: "daylight", name: "Daylight", meta: "#f5f6f8", swatch: ["#f5f6f8", "#ffffff", "#2563eb", "#15803d"] },
+  { id: "emerald", name: "Emerald", meta: "#04100b", swatch: ["#04100b", "#0a1c14", "#34d399", "#a3e635"] },
+  { id: "court", name: "Court", meta: "#0d0805", swatch: ["#0d0805", "#1a110b", "#fb923c", "#fbbf24"] },
+  { id: "grape", name: "Grape", meta: "#0a0613", swatch: ["#0a0613", "#140d26", "#a78bfa", "#4ade80"] },
+];
+let activeTheme = (() => {
+  try { return localStorage.getItem(THEME_KEY) || "midnight"; } catch (e) { return "midnight"; }
+})();
+
+function applyTheme(id, persist) {
+  const theme = THEMES.find((t) => t.id === id) || THEMES[0];
+  activeTheme = theme.id;
+  document.documentElement.dataset.theme = theme.id;
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute("content", theme.meta);
+  if (persist) { try { localStorage.setItem(THEME_KEY, theme.id); } catch (e) {} }
+  renderThemeGrid();
+}
+
+function renderThemeGrid() {
+  const grid = document.getElementById("themeGrid");
+  grid.innerHTML = THEMES.map((t) => `
+    <button type="button" class="themeCard" data-theme-id="${t.id}" aria-pressed="${t.id === activeTheme}">
+      <span class="themeSwatch">${t.swatch.map((c) => `<i style="background:${c}"></i>`).join("")}</span>
+      <span class="themeName">${t.name}${t.id === activeTheme ? '<span class="check">&check;</span>' : ""}</span>
+    </button>`).join("");
+}
+
+const themeSheet = document.getElementById("themeSheet");
+function openThemeSheet() { themeSheet.classList.remove("hidden"); }
+function closeThemeSheet() { themeSheet.classList.add("hidden"); }
+
+document.getElementById("themeBtn").addEventListener("click", openThemeSheet);
+document.getElementById("themeClose").addEventListener("click", closeThemeSheet);
+themeSheet.querySelector(".sheetBackdrop").addEventListener("click", closeThemeSheet);
+document.getElementById("themeGrid").addEventListener("click", (event) => {
+  const card = event.target instanceof Element ? event.target.closest("[data-theme-id]") : null;
+  if (card) applyTheme(card.getAttribute("data-theme-id"), true);
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeThemeSheet();
+});
+
+applyTheme(activeTheme, false);
 
 boot();
 </script>

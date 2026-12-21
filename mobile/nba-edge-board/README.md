@@ -29,6 +29,9 @@ probability, de-vigged market probability and edge per side in the WebView.
 - Tap **Enter your book's lines** to type in your own prices (e.g. BallyBet).
   Saved lines override the ESPN line for that game and persist on-device.
 - **Edges only** filters to games with a 2%+ edge on either side.
+- The **◐** button in the header opens the theme picker: seven palettes
+  (Midnight, OLED Black, Sky Blue, Daylight, Emerald, Court, Grape), saved
+  on-device and applied before first paint.
 - The **Model** tab shows the walk-forward backtest against closing lines.
 
 ## Build the APK on this device
