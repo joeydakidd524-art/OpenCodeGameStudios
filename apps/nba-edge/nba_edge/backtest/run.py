@@ -32,6 +32,16 @@ class BacktestConfig:
     flat_stake: float = 10.0
     starting_bankroll: float = 1000.0
     devig: str = "multiplicative"
+    elo_k: float = 28.0
+    elo_home_advantage: float = 100.0
+    ema_alpha: float = 0.12
+    margin_cap: float | None = 18.0
+    l2: float = 2.0
+    calibrate: bool = True
+    calibration_window: int = 1500
+    calibration_min: int = 200
+    eval_start: str | None = None  # ISO date; only score games on/after this day
+    eval_end: str | None = None  # ISO date; only score games on/before this day
 
 
 @dataclass
@@ -43,6 +53,36 @@ class BacktestResult:
     bets: pd.DataFrame
     bankroll_path: list[float] = field(default_factory=list)
     config: BacktestConfig = field(default_factory=BacktestConfig)
+    calibration: tuple[float, float] | None = None
+
+
+def fit_platt(etas: list[float] | np.ndarray, outcomes: list[int] | np.ndarray) -> tuple[float, float]:
+    """Fit a 1D logistic calibration ``p = sigmoid(a * eta + b)`` by Newton steps.
+
+    Returns the identity ``(1, 0)`` when the sample has a single class.
+    """
+    x = np.asarray(etas, dtype=float)
+    y = np.asarray(outcomes, dtype=float)
+    if len(y) == 0 or y.min() == y.max():
+        return 1.0, 0.0
+    a, b = 1.0, 0.0
+    l2 = 1e-3
+    for _ in range(50):
+        p = 1.0 / (1.0 + np.exp(-np.clip(a * x + b, -30, 30)))
+        w = np.clip(p * (1.0 - p), 1e-9, None)
+        grad = np.array([np.sum((y - p) * x) - l2 * a, np.sum(y - p)])
+        hess = np.array(
+            [[np.sum(w * x * x) + l2, np.sum(w * x)], [np.sum(w * x), np.sum(w)]]
+        )
+        try:
+            step = np.linalg.solve(hess, grad)
+        except np.linalg.LinAlgError:
+            break
+        a += float(step[0])
+        b += float(step[1])
+        if float(np.max(np.abs(step))) < 1e-9:
+            break
+    return a, b
 
 
 def records_from_frame(frame: pd.DataFrame) -> list[GameRecord]:
@@ -87,18 +127,30 @@ def _max_drawdown(path: list[float]) -> float:
     return float(worst)
 
 
+def _sigmoid(z: float) -> float:
+    return float(1.0 / (1.0 + np.exp(-max(-30.0, min(30.0, z)))))
+
+
 def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> BacktestResult:
     """Run a chronological walk-forward backtest over the games table."""
     config = config or BacktestConfig()
     records = records_from_frame(games)
 
-    builder = FeatureBuilder()
+    builder = FeatureBuilder(
+        elo_k=config.elo_k,
+        elo_home_advantage=config.elo_home_advantage,
+        ema_alpha=config.ema_alpha,
+        margin_cap=config.margin_cap,
+    )
     train_X: list[list[float]] = []
     train_y: list[int] = []
     predictions: list[dict] = []
     bets: list[dict] = []
     bankroll = config.starting_bankroll
     bankroll_path = [bankroll]
+    platt: tuple[float, float] | None = None
+    oof_eta: list[float] = []
+    oof_y: list[int] = []
 
     model: LogisticModel | None = None
     next_refit = dt.date.min
@@ -106,9 +158,18 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
     for game in records:
         day = dt.date.fromisoformat(game.date)
         features = builder.features_for(game)
+        row = np.array([[features[n] for n in FEATURE_NAMES]])
+        in_eval = (
+            (config.eval_start is None or day >= dt.date.fromisoformat(config.eval_start))
+            and (config.eval_end is None or day <= dt.date.fromisoformat(config.eval_end))
+        )
 
-        if model is not None and game.home_ml is not None and game.away_ml is not None:
-            p_home = float(model.predict_proba(np.array([[features[n] for n in FEATURE_NAMES]]))[0])
+        if in_eval and model is not None and game.home_ml is not None and game.away_ml is not None:
+            eta = float(model.decision_function(row)[0])
+            p_raw = _sigmoid(eta)
+            p_home = p_raw
+            if config.calibrate and platt is not None:
+                p_home = _sigmoid(platt[0] * eta + platt[1])
             home_dec = american_to_decimal(game.home_ml)
             away_dec = american_to_decimal(game.away_ml)
             fair_home, fair_away = market_fair_probs(home_dec, away_dec, config.devig)
@@ -121,12 +182,15 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
                     "away": game.away,
                     "home_win": game.home_win,
                     "model_p_home": p_home,
+                    "model_p_home_raw": p_raw,
                     "market_p_home": fair_home,
                     "market_p_away": fair_away,
                     "home_ml": game.home_ml,
                     "away_ml": game.away_ml,
                 }
             )
+            oof_eta.append(eta)
+            oof_y.append(game.home_win)
 
             opportunity = evaluate_moneyline(
                 p_home, home_dec, away_dec, min_edge=config.min_edge, devig=config.devig
@@ -172,8 +236,11 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
         train_y.append(game.home_win)
 
         if len(train_y) >= config.min_train_games and day >= next_refit:
-            model = LogisticModel(l2=1.0).fit(np.array(train_X), np.array(train_y))
+            model = LogisticModel(l2=config.l2).fit(np.array(train_X), np.array(train_y))
             next_refit = day + dt.timedelta(days=config.refit_every_days)
+            if config.calibrate and len(oof_y) >= config.calibration_min:
+                window = slice(-config.calibration_window, None)
+                platt = fit_platt(oof_eta[window], oof_y[window])
 
     return BacktestResult(
         games=games,
@@ -181,6 +248,7 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
         bets=pd.DataFrame(bets),
         bankroll_path=bankroll_path,
         config=config,
+        calibration=platt,
     )
 
 
@@ -205,6 +273,13 @@ def summarize(result: BacktestResult) -> dict:
             "market_accuracy": float(np.mean((market_p > 0.5) == (y == 1))),
         }
     )
+    if "model_p_home_raw" in preds:
+        raw_p = preds["model_p_home_raw"].to_numpy(dtype=float)
+        summary["raw_log_loss"] = _log_loss(y, raw_p)
+        summary["raw_brier"] = _brier(y, raw_p)
+    if result.calibration is not None:
+        summary["calibration_a"] = result.calibration[0]
+        summary["calibration_b"] = result.calibration[1]
 
     bets = result.bets
     if bets.empty:
@@ -266,6 +341,11 @@ def format_report(result: BacktestResult) -> str:
         "|---|---|---|---|",
         f"| log loss | {summary['model_log_loss']:.4f} | {summary['market_log_loss']:.4f} | "
         f"{'model' if summary['model_log_loss'] < summary['market_log_loss'] else 'market'} |",
+        *(
+            [f"| log loss (uncalibrated) | {summary['raw_log_loss']:.4f} | - | - |"]
+            if "raw_log_loss" in summary
+            else []
+        ),
         f"| Brier | {summary['model_brier']:.4f} | {summary['market_brier']:.4f} | "
         f"{'model' if summary['model_brier'] < summary['market_brier'] else 'market'} |",
         f"| accuracy | {summary['model_accuracy']:.3f} | {summary['market_accuracy']:.3f} | |",

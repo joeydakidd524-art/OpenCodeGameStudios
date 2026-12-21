@@ -58,7 +58,21 @@
       const z = (features[name] - m.mean[i]) / (m.std[i] || 1);
       eta += z * m.coef[i];
     });
+    if (m.calibration) eta = m.calibration.a * eta + m.calibration.b;
     return sigmoid(eta);
+  }
+
+  // Same linear predictor as predictHome, split per feature so the board can
+  // explain a pick. sigmoid(eta) always equals predictHome(snapshot, features):
+  // this only exposes the additive log-odds contributions, it never changes them.
+  function explainHome(snapshot, features) {
+    const m = snapshot.model;
+    const parts = snapshot.features.map((name, i) => {
+      const z = (features[name] - m.mean[i]) / (m.std[i] || 1);
+      return { name, value: features[name], z, contribution: z * m.coef[i] };
+    });
+    const eta = m.intercept + parts.reduce((sum, p) => sum + p.contribution, 0);
+    return { intercept: m.intercept, eta, probHome: sigmoid(eta), parts };
   }
 
   function americanToDecimal(a) {
@@ -94,7 +108,7 @@
 
   return {
     MAX_REST, DEFAULT_REST, sigmoid, dayNumber, restDays, h2hDiff,
-    featureVector, predictHome, americanToDecimal, decimalToAmerican,
+    featureVector, predictHome, explainHome, americanToDecimal, decimalToAmerican,
     devigTwoWay, evaluate,
   };
 });

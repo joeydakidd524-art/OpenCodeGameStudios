@@ -46,13 +46,25 @@ const expected = JSON.parse(
 fs.unlinkSync(tmp);
 
 let worst = 0;
+let worstExplain = 0;
 games.forEach((game, i) => {
   const features = core.featureVector(snapshot, game);
   for (const name of snapshot.features) {
     worst = Math.max(worst, Math.abs(features[name] - expected[i].features[name]));
   }
   worst = Math.max(worst, Math.abs(core.predictHome(snapshot, features) - expected[i].p_home));
+  // The per-feature explanation must recombine to the same probability.
+  const ex = core.explainHome(snapshot, features);
+  const etaSum = ex.intercept + ex.parts.reduce((s, p) => s + p.contribution, 0);
+  worstExplain = Math.max(worstExplain,
+    Math.abs(etaSum - ex.eta),
+    Math.abs(ex.probHome - core.predictHome(snapshot, features)));
 });
+
+if (worstExplain > 1e-12) {
+  console.error(`FAIL: explanation does not recombine, max error = ${worstExplain}`);
+  process.exit(1);
+}
 
 if (worst > 1e-9) {
   console.error(`FAIL: max |js - python| = ${worst} over ${games.length} games`);

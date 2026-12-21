@@ -22,6 +22,10 @@ probability, de-vigged market probability and edge per side in the WebView.
 
 - Each game card shows the moneyline, fair market probability, model
   probability and edge per team; the better side is highlighted.
+- Tap the **EDGE** badge (or the highlighted team row) to expand the edge
+  breakdown: the model vs no-vig market probability, and each model factor
+  (Elo, net rating, win rate, rest, back-to-back, head-to-head) with the team
+  numbers behind it and how much it moves that side's win probability.
 - Tap **Enter your book's lines** to type in your own prices (e.g. BallyBet).
   Saved lines override the ESPN line for that game and persist on-device.
 - **Edges only** filters to games with a 2%+ edge on either side.

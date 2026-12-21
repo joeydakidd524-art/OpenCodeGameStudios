@@ -103,6 +103,22 @@ class NoLookaheadTests(unittest.TestCase):
         self.assertEqual(features["rest_home"], 1.0)
         self.assertEqual(features["b2b_home"], 1.0)
 
+    def test_margin_cap_limits_rating_swing(self):
+        capped = FeatureBuilder(margin_cap=10.0)
+        uncapped = FeatureBuilder()
+        blowout = make_game(home_score=140, away_score=90)
+        for builder in (capped, uncapped):
+            builder.features_for(blowout)
+            builder.update(blowout)
+        self.assertLess(capped.net.get("BOS"), uncapped.net.get("BOS"))
+        self.assertAlmostEqual(capped.net.get("BOS"), 0.06 * (10.0 - 2.5))
+
+    def test_custom_elo_params_change_predictions(self):
+        default = FeatureBuilder().features_for(make_game())
+        custom = FeatureBuilder(elo_home_advantage=0.0, elo_k=40.0).features_for(make_game())
+        self.assertEqual(default["elo_diff"], 100.0)
+        self.assertEqual(custom["elo_diff"], 0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

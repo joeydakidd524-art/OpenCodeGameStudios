@@ -32,10 +32,17 @@ _MAX_REST = 7
 class FeatureBuilder:
     """Streaming feature state over games in chronological order."""
 
-    def __init__(self) -> None:
-        self.elo = EloRatings()
-        self.net = ExponentialForm(alpha=0.06)
-        self.win_pct = ExponentialForm(alpha=0.06)
+    def __init__(
+        self,
+        elo_k: float = 20.0,
+        elo_home_advantage: float = 100.0,
+        ema_alpha: float = 0.06,
+        margin_cap: float | None = None,
+    ) -> None:
+        self.elo = EloRatings(k=elo_k, home_advantage=elo_home_advantage)
+        self.net = ExponentialForm(alpha=ema_alpha)
+        self.win_pct = ExponentialForm(alpha=ema_alpha)
+        self.margin_cap = margin_cap
         self.last_date: dict[str, dt.date] = {}
         self.recent: dict[str, deque[int]] = defaultdict(lambda: deque(maxlen=_RECENT_RESULTS))
         self.h2h: dict[tuple[str, str], int] = defaultdict(int)
@@ -78,6 +85,8 @@ class FeatureBuilder:
         """Fold a finished game into the state. Call only after features_for."""
         day = self._date(game)
         margin = game.home_score - game.away_score
+        if self.margin_cap is not None:
+            margin = max(-self.margin_cap, min(self.margin_cap, margin))
         self.elo.update(game.home, game.away, game.home_score, game.away_score)
         self.net.update(game.home, margin - HOME_COURT_POINTS)
         self.net.update(game.away, -margin + HOME_COURT_POINTS)

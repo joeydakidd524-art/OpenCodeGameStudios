@@ -62,9 +62,13 @@ class LogisticModel:
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         """Probability of the positive class for each row of ``X``."""
+        eta = self.decision_function(X)
+        return 1.0 / (1.0 + np.exp(-np.clip(eta, -30, 30)))
+
+    def decision_function(self, X: np.ndarray) -> np.ndarray:
+        """Raw log-odds (eta) for each row of ``X``."""
         if self.coef_ is None or self.mean_ is None or self.std_ is None:
             raise RuntimeError("Model is not fitted")
         X = np.atleast_2d(np.asarray(X, dtype=float))
         Z = (X - self.mean_) / self.std_
-        eta = self.intercept_ + Z @ self.coef_
-        return 1.0 / (1.0 + np.exp(-np.clip(eta, -30, 30)))
+        return self.intercept_ + Z @ self.coef_

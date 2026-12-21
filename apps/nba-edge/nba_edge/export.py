@@ -52,13 +52,21 @@ def model_from_snapshot(snapshot: dict) -> LogisticModel:
     return model
 
 
-def fit_final(games: pd.DataFrame) -> tuple[LogisticModel, FeatureBuilder]:
+def fit_final(
+    games: pd.DataFrame, config: BacktestConfig | None = None
+) -> tuple[LogisticModel, FeatureBuilder]:
     """Replay all games and fit one model on the complete history.
 
     State and weights reflect everything known up to and including the last
     stored game, which is what the app needs to price *upcoming* games.
     """
-    builder = FeatureBuilder()
+    config = config or BacktestConfig()
+    builder = FeatureBuilder(
+        elo_k=config.elo_k,
+        elo_home_advantage=config.elo_home_advantage,
+        ema_alpha=config.ema_alpha,
+        margin_cap=config.margin_cap,
+    )
     rows: list[list[float]] = []
     outcomes: list[int] = []
     for game in records_from_frame(games):
@@ -66,13 +74,18 @@ def fit_final(games: pd.DataFrame) -> tuple[LogisticModel, FeatureBuilder]:
         rows.append([features[name] for name in FEATURE_NAMES])
         outcomes.append(game.home_win)
         builder.update(game)
-    model = LogisticModel(l2=1.0).fit(np.array(rows), np.array(outcomes))
+    model = LogisticModel(l2=config.l2).fit(np.array(rows), np.array(outcomes))
     return model, builder
 
 
-def snapshot(games: pd.DataFrame, backtest: dict | None = None) -> dict:
+def snapshot(
+    games: pd.DataFrame,
+    backtest: dict | None = None,
+    calibration: tuple[float, float] | None = None,
+    config: BacktestConfig | None = None,
+) -> dict:
     """Full JSON-serializable snapshot consumed by the mobile app."""
-    model, builder = fit_final(games)
+    model, builder = fit_final(games, config)
     assert model.coef_ is not None and model.mean_ is not None and model.std_ is not None
     h2h = {f"{home}|{away}": int(wins) for (home, away), wins in builder.h2h.items()}
     return {
@@ -83,6 +96,11 @@ def snapshot(games: pd.DataFrame, backtest: dict | None = None) -> dict:
             "std": [float(v) for v in model.std_],
             "coef": [float(v) for v in model.coef_],
             "intercept": float(model.intercept_),
+            "calibration": (
+                {"a": float(calibration[0]), "b": float(calibration[1])}
+                if calibration is not None
+                else None
+            ),
         },
         "state": {
             "elo": {team: float(r) for team, r in builder.elo.ratings.items()},
@@ -103,11 +121,14 @@ def export_model_json(
     include_backtest: bool = True,
 ) -> dict:
     """Write the snapshot to ``out_path``; returns it."""
+    config = config or BacktestConfig(calibrate=True)
     backtest_summary: dict = {}
+    calibration: tuple[float, float] | None = None
     if include_backtest:
-        result = run_backtest(games, config or BacktestConfig())
+        result = run_backtest(games, config)
         backtest_summary = summarize(result)
-    payload = snapshot(games, backtest_summary)
+        calibration = result.calibration
+    payload = snapshot(games, backtest_summary, calibration, config)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(payload, indent=1), encoding="utf-8")
     return payload

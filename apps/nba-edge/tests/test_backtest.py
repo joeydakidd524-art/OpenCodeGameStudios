@@ -4,7 +4,7 @@ import unittest
 
 import numpy as np
 
-from nba_edge.backtest.run import BacktestConfig, run_backtest, summarize
+from nba_edge.backtest.run import BacktestConfig, fit_platt, run_backtest, summarize
 from nba_edge.ingest.store import COLUMNS
 import pandas as pd
 
@@ -71,6 +71,26 @@ class BacktestTests(unittest.TestCase):
         result = run_backtest(synthetic_games(rounds=2), BacktestConfig(min_train_games=300))
         self.assertTrue(result.predictions.empty)
         self.assertEqual(summarize(result)["n_games"], 0)
+
+    def test_calibration_produces_params_and_raw_column(self):
+        config = BacktestConfig(
+            min_train_games=20, refit_every_days=3, calibrate=True, calibration_min=10
+        )
+        result = run_backtest(synthetic_games(), config)
+        self.assertIsNotNone(result.calibration)
+        self.assertIn("model_p_home_raw", result.predictions)
+        summary = summarize(result)
+        self.assertIn("raw_log_loss", summary)
+        self.assertIn("calibration_a", summary)
+
+    def test_fit_platt_recovers_shrinkage(self):
+        rng = np.random.default_rng(11)
+        eta = rng.normal(0.0, 2.0, 4000)
+        true_p = 1.0 / (1.0 + np.exp(-0.5 * eta))
+        y = (rng.random(4000) < true_p).astype(int)
+        a, b = fit_platt(eta, y)
+        self.assertAlmostEqual(a, 0.5, delta=0.2)
+        self.assertLess(abs(b), 0.3)
 
 
 if __name__ == "__main__":

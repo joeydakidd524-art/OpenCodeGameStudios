@@ -77,6 +77,27 @@
   table.metrics th, table.metrics td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
   table.metrics td.num, table.metrics th.num { text-align: right; font-variant-numeric: tabular-nums; }
   .worse { color: var(--red); } .better { color: var(--lime); }
+  .badge.edge { cursor: pointer; }
+  .chev { display: inline-block; transition: transform .15s; }
+  .card.explainOpen .chev { transform: rotate(180deg); }
+  .card.explainOpen .badge.edge { background: rgba(163, 230, 53, .22); }
+  .teamRow.pick[data-explain] { cursor: pointer; }
+  .explain { display: none; margin-top: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .explain.open { display: block; }
+  .explainHead { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .marketLine { color: var(--muted); font-size: 11px; line-height: 1.5; margin-bottom: 8px;
+    font-variant-numeric: tabular-nums; }
+  .driver { margin: 7px 0; }
+  .driverTop { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .driverTop .dLabel { font-weight: 600; }
+  .driverTop .dVal { font-variant-numeric: tabular-nums; font-weight: 700; }
+  .driverDetail { color: var(--muted); font-size: 11px; margin-top: 1px; }
+  .bar { height: 4px; border-radius: 2px; background: var(--panel-2); margin-top: 3px; overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 2px; }
+  .bar i.pos { background: var(--lime); }
+  .bar i.neg { background: var(--red); opacity: .7; }
+  .explainNote { color: var(--muted); font-size: 10px; line-height: 1.5; margin-top: 8px;
+    border-top: 1px dashed var(--line); padding-top: 6px; }
   .footer { color: var(--muted); font-size: 10px; text-align: center; padding: 14px 0 6px; line-height: 1.6; }
 </style>
 </head>
@@ -124,7 +145,8 @@
 <script>
 "use strict";
 const {
-  featureVector, predictHome, americanToDecimal, decimalToAmerican, devigTwoWay, evaluate,
+  featureVector, predictHome, explainHome, sigmoid, dayNumber, restDays,
+  americanToDecimal, decimalToAmerican, devigTwoWay, evaluate,
 } = window.NBAEdgeCore;
 
 // ---------------------------------------------------------------------------
@@ -239,12 +261,97 @@ let snapshot = null;
 let board = [];
 let oddsCache = {};
 let manualLines = loadManualLines();
+const openExplains = new Set();
+
+const FEATURE_LABELS = {
+  elo_diff: "Elo rating",
+  net_diff: "Net rating",
+  win_pct_diff: "Win rate",
+  rest_home: "Rest days",
+  rest_away: "Rest days",
+  b2b_home: "Back-to-back",
+  b2b_away: "Back-to-back",
+  h2h_diff: "Head-to-head",
+};
 
 function pct(p) { return (p * 100).toFixed(1) + "%"; }
 
 function edgeClass(edge, isPick) {
   if (isPick) return "edgeVal edgePos";
   return "edgeVal " + (edge > 0 ? "edgePos" : "edgeNeg");
+}
+
+// "Why this side has an edge" panel: the model's log-odds split per feature,
+// each shown as the probability swing from that factor being league-average.
+function explainBlock(game, feats, modelPHome, evalRes, side, homeMl, awayMl) {
+  const ex = explainHome(snapshot, feats);
+  const st = snapshot.state;
+  const pickTeam = side === "home" ? game.home : game.away;
+  const otherTeam = side === "home" ? game.away : game.home;
+  const pPick = side === "home" ? modelPHome : 1 - modelPHome;
+  const marketPick = side === "home" ? evalRes.marketHome : evalRes.marketAway;
+  const pickMl = side === "home" ? homeMl : awayMl;
+  const etaPick = side === "home" ? ex.eta : -ex.eta;
+
+  const elo = (t) => (t in st.elo ? st.elo[t] : 1500);
+  const net = (t) => (t in st.net ? st.net[t] : 0);
+  const wp = (t) => (t in st.win_pct ? st.win_pct[t] : 0);
+  const day = dayNumber(game.date);
+  const rest = (t) => restDays(st, t, day);
+  const hw = st.h2h[game.home + "|" + game.away] || 0;
+  const aw = st.h2h[game.away + "|" + game.home] || 0;
+
+  const detail = (name, value) => {
+    switch (name) {
+      case "elo_diff":
+        return `${game.home} ${Math.round(elo(game.home))} vs ${game.away} ${Math.round(elo(game.away))} &middot; home court +${Math.round(snapshot.home_advantage_elo)}`;
+      case "net_diff":
+        return `${game.home} ${net(game.home).toFixed(1)} vs ${game.away} ${net(game.away).toFixed(1)} (point margin per game)`;
+      case "win_pct_diff":
+        return `${game.home} ${Math.round(wp(game.home) * 100)}% vs ${game.away} ${Math.round(wp(game.away) * 100)}% this season`;
+      case "rest_home": {
+        const r = rest(game.home);
+        return `${r} day${r === 1 ? "" : "s"} since ${game.home} last played`;
+      }
+      case "rest_away": {
+        const r = rest(game.away);
+        return `${r} day${r === 1 ? "" : "s"} since ${game.away} last played`;
+      }
+      case "b2b_home":
+        return value ? `${game.home} played yesterday` : `${game.home} is not on a back-to-back`;
+      case "b2b_away":
+        return value ? `${game.away} played yesterday` : `${game.away} is not on a back-to-back`;
+      case "h2h_diff":
+        return hw + aw === 0 ? "No meetings on record"
+          : `Meetings on record: ${game.home} ${hw} &ndash; ${aw} ${game.away}`;
+      default:
+        return "";
+    }
+  };
+
+  const drivers = ex.parts.map((part) => {
+    const c = side === "home" ? part.contribution : -part.contribution;
+    const swing = sigmoid(etaPick) - sigmoid(etaPick - c);
+    return { name: part.name, value: part.value, swing };
+  }).sort((a, b) => Math.abs(b.swing) - Math.abs(a.swing));
+  const maxSwing = drivers.length ? Math.abs(drivers[0].swing) : 0;
+
+  return `
+  <div class="explain ${openExplains.has(game.id) ? "open" : ""}" id="explain-${game.id}">
+    <div class="explainHead">Why ${pickTeam} has ${pPick - marketPick >= 0 ? "+" : ""}${((pPick - marketPick) * 100).toFixed(1)}% edge</div>
+    <div class="marketLine">Model ${pct(pPick)} to win &middot; no-vig market ${pct(marketPick)} at ${fmtAmerican(pickMl)}<br>
+      vs ${otherTeam}: model ${pct(1 - pPick)} &middot; market ${pct(1 - marketPick)}</div>
+    ${drivers.map((d) => `
+      <div class="driver">
+        <div class="driverTop">
+          <span class="dLabel">${FEATURE_LABELS[d.name] || d.name}</span>
+          <span class="dVal ${d.swing >= 0 ? "edgePos" : "edgeNeg"}">${d.swing >= 0 ? "+" : ""}${(d.swing * 100).toFixed(1)} pts</span>
+        </div>
+        <div class="driverDetail">${detail(d.name, d.value)}</div>
+        <div class="bar"><i class="${d.swing >= 0 ? "pos" : "neg"}" style="width:${maxSwing ? Math.max(4, Math.abs(d.swing) / maxSwing * 100) : 0}%"></i></div>
+      </div>`).join("")}
+    <div class="explainNote">Each bar is how much ${pickTeam}&rsquo;s model win probability would move if that one factor were league-average, all else equal. Edge = model probability &minus; the book&rsquo;s no-vig probability, so both sides are compared on the same footing. The factors explain the model&rsquo;s number; they do not add up to the edge exactly.</div>
+  </div>`;
 }
 
 function renderGame(game) {
@@ -260,7 +367,7 @@ function renderGame(game) {
   const homePick = bestSide === "home", awayPick = bestSide === "away";
 
   const row = (team, ml, marketProb, modelProb, edge, isPick) => `
-    <div class="teamRow ${isPick ? "pick" : ""}">
+    <div class="teamRow ${isPick ? "pick" : ""}" ${isPick && hasLine ? `data-explain="${game.id}"` : ""}>
       <div class="name">${team}</div>
       <div class="ml">${ml != null ? fmtAmerican(ml) : "&ndash;"}</div>
       <div class="pct">${hasLine ? pct(marketProb) : "&ndash;"}</div>
@@ -278,10 +385,10 @@ function renderGame(game) {
     : odds ? `<span class="badge noline">${odds.provider}</span>`
     : `<span class="badge noline">No line</span>`;
   const edgeBadge = bestSide
-    ? `<span class="badge edge">Edge ${bestSide.toUpperCase()}</span>` : "";
+    ? `<button class="badge edge" data-explain="${game.id}">Edge ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
 
   return `
-  <div class="card ${game.completed ? "final" : ""}" data-id="${game.id}">
+  <div class="card ${game.completed ? "final" : ""} ${openExplains.has(game.id) ? "explainOpen" : ""}" data-id="${game.id}">
     <div class="cardTop">
       <div>
         <div class="matchup">${game.away} @ ${game.home}</div>
@@ -292,6 +399,7 @@ function renderGame(game) {
     <div class="colHead"><span>Team</span><span>Line</span><span>Market</span><span>Edge</span></div>
     ${row(game.home, homeMl, homeMarket, homeModelP, homeEdge, homePick)}
     ${row(game.away, awayMl, awayMarket, awayModelP, awayEdge, awayPick)}
+    ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
     <div class="lineEditor" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
       <input type="number" inputmode="numeric" placeholder="Away ML" id="a-${game.id}" value="${awayMl != null ? Math.round(awayMl) : ""}">
@@ -405,9 +513,20 @@ els.edgesOnly.addEventListener("change", render);
 els.games.addEventListener("click", (event) => {
   const target = event.target;
   if (!(target instanceof HTMLElement)) return;
+  const explainEl = target.closest("[data-explain]");
+  const explain = explainEl && explainEl.getAttribute("data-explain");
   const toggle = target.getAttribute("data-toggle");
   const save = target.getAttribute("data-save");
   const clear = target.getAttribute("data-clear");
+  if (explain) {
+    const panel = document.getElementById("explain-" + explain);
+    if (panel) {
+      const open = panel.classList.toggle("open");
+      if (open) openExplains.add(explain); else openExplains.delete(explain);
+      const card = panel.closest(".card");
+      if (card) card.classList.toggle("explainOpen", open);
+    }
+  }
   if (toggle) document.getElementById("editor-" + toggle).classList.toggle("open");
   if (save) {
     const h = Number(document.getElementById("h-" + save).value);

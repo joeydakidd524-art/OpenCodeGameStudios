@@ -45,7 +45,11 @@ def main(games_path: str, model_path: str) -> None:
             details=None,
         )
         features = builder.features_for(game)
-        p_home = float(model.predict_proba(np.array([[features[n] for n in FEATURE_NAMES]]))[0])
+        eta = float(model.decision_function(np.array([[features[n] for n in FEATURE_NAMES]]))[0])
+        calibration = snapshot["model"].get("calibration")
+        if calibration:
+            eta = calibration["a"] * eta + calibration["b"]
+        p_home = 1.0 / (1.0 + np.exp(-max(-30.0, min(30.0, eta))))
         results.append({"features": features, "p_home": p_home})
     print(json.dumps(results))
 

@@ -34,6 +34,23 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_tune(args: argparse.Namespace) -> int:
+    games = load_games(GAMES_CSV)
+    if games.empty:
+        print("No games stored yet. Run `python -m nba_edge fetch ...` first.")
+        return 1
+    from .tuning import sweep
+
+    base = BacktestConfig(
+        min_train_games=args.min_train,
+        eval_start=args.start.isoformat() if args.start else None,
+        eval_end=args.end.isoformat() if args.end else None,
+    )
+    results = sweep(games, base=base)
+    print(results.head(args.top).to_string(index=False))
+    return 0
+
+
 def cmd_export(args: argparse.Namespace) -> int:
     games = load_games(GAMES_CSV)
     if games.empty:
@@ -59,10 +76,6 @@ def cmd_backtest(args: argparse.Namespace) -> int:
     if games.empty:
         print("No games stored yet. Run `python -m nba_edge fetch --start ... --end ...` first.")
         return 1
-    if args.start:
-        games = games[games["date"] >= args.start.isoformat()]
-    if args.end:
-        games = games[games["date"] <= args.end.isoformat()]
     config = BacktestConfig(
         min_edge=args.min_edge,
         stake_mode=args.stake,
@@ -71,6 +84,9 @@ def cmd_backtest(args: argparse.Namespace) -> int:
         starting_bankroll=args.bankroll,
         devig=args.devig,
         min_train_games=args.min_train,
+        calibrate=not args.no_calibrate,
+        eval_start=args.start.isoformat() if args.start else None,
+        eval_end=args.end.isoformat() if args.end else None,
     )
     result = run_backtest(games, config)
     print(format_report(result))
@@ -99,6 +115,7 @@ def build_parser() -> argparse.ArgumentParser:
     back.add_argument("--devig", default="multiplicative",
                       choices=["multiplicative", "additive", "power", "shin"])
     back.add_argument("--min-train", type=int, default=300)
+    back.add_argument("--no-calibrate", action="store_true", help="disable Platt calibration")
     back.set_defaults(func=cmd_backtest)
 
     export = sub.add_parser("export", help="write the model snapshot JSON for the mobile app")
@@ -106,6 +123,13 @@ def build_parser() -> argparse.ArgumentParser:
     export.add_argument("--min-edge", type=float, default=0.03)
     export.add_argument("--no-backtest", action="store_true", help="skip embedding backtest metrics")
     export.set_defaults(func=cmd_export)
+
+    tune = sub.add_parser("tune", help="grid-search feature/model hyperparameters by log loss")
+    tune.add_argument("--start", type=_date, default=None)
+    tune.add_argument("--end", type=_date, default=None)
+    tune.add_argument("--min-train", type=int, default=300)
+    tune.add_argument("--top", type=int, default=10)
+    tune.set_defaults(func=cmd_tune)
     return parser
 
 
