@@ -35,7 +35,9 @@ probability, de-vigged market probability and edge per side in the WebView.
 - Injury reports for both teams are listed on each card (OUT / Q), and the
   sharp line's move since it first opened is shown when it changed today.
 - The **Bets** tab logs real bets (prefilled from a card via **Log a bet**),
-  settles them W/L/P and tracks record, profit and ROI.
+  settles them W/L/P and tracks record, profit and ROI. Settled bets also show
+  **CLV** (your price vs the last sharp line seen) and the summary averages it -
+  beating the closing line is the leading indicator of long-term profit.
 - The last loaded board is cached on-device and shown when offline.
 - Tap the **EDGE** badge (or the highlighted team row) to expand the edge
   breakdown: the model vs no-vig market probability, and each model factor

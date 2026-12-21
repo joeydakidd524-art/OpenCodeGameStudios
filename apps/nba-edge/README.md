@@ -53,6 +53,9 @@ python3 -m nba_edge tune --start 2025-10-01 --end 2026-06-30
 # Export the model snapshot used by the Android board
 python3 -m nba_edge export --out ../../mobile/nba-edge-board/www/data/model.json
 
+# Record today's injuries and lines (run daily; scheduled every 3h in this project)
+python3 -m nba_edge snapshot
+
 # Tests
 python3 -m unittest discover -s tests -t .
 ```

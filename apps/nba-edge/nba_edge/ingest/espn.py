@@ -53,9 +53,12 @@ def _iter_days(start: dt.date, end: dt.date) -> list[dt.date]:
     return [start + dt.timedelta(days=i) for i in range((end - start).days + 1)]
 
 
-def _parse_event(event: dict) -> dict | None:
+def _parse_event(event: dict, completed_only: bool = True) -> dict | None:
     comp = (event.get("competitions") or [None])[0]
-    if not comp or not event.get("status", {}).get("type", {}).get("completed"):
+    if not comp:
+        return None
+    completed = bool(event.get("status", {}).get("type", {}).get("completed"))
+    if completed_only and not completed:
         return None
     competitors = comp.get("competitors") or []
     if len(competitors) != 2:
@@ -71,8 +74,9 @@ def _parse_event(event: dict) -> dict | None:
             "date": str(event.get("date", ""))[:10],
             "home": home["team"]["abbreviation"],
             "away": away["team"]["abbreviation"],
-            "home_score": int(home["score"]),
-            "away_score": int(away["score"]),
+            "home_score": int(home.get("score") or 0),
+            "away_score": int(away.get("score") or 0),
+            "completed": completed,
         }
     except (KeyError, TypeError, ValueError):
         return None
@@ -105,18 +109,23 @@ def fetch_games(
     end: dt.date,
     include_odds: bool = True,
     workers: int = 8,
+    completed_only: bool = True,
+    cache: bool = True,
 ) -> list[GameRecord]:
-    """Fetch every completed game in ``[start, end]`` with closing moneylines.
+    """Fetch games in ``[start, end]`` with closing moneylines.
 
+    With ``completed_only`` false, scheduled and in-progress games are
+    included too (used by the forward snapshot collector). With ``cache``
+    false the responses are always refetched (snapshots want fresh lines).
     Odds requests run in parallel; all responses are cached on disk by the
-    client, so repeated runs are cheap.
+    client otherwise, so repeated runs are cheap.
     """
     raw: list[dict] = []
     for day in _iter_days(start, end):
         url = f"{SITE_BASE}/scoreboard?dates={day:%Y%m%d}"
-        payload = client.get_json(url)
+        payload = client.get_json(url, cache=cache)
         for event in payload.get("events") or []:
-            parsed = _parse_event(event)
+            parsed = _parse_event(event, completed_only=completed_only)
             if parsed is not None:
                 raw.append(parsed)
 
@@ -127,7 +136,7 @@ def fetch_games(
                 f"/competitions/{game['competition_id']}/odds"
             )
             try:
-                payload = client.get_json(url, allow_404=True)
+                payload = client.get_json(url, allow_404=True, cache=cache)
             except (urllib.error.HTTPError, RuntimeError):
                 payload = None
             return _extract_moneyline(payload or {})

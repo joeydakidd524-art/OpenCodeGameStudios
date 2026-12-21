@@ -602,6 +602,8 @@ const BETS_KEY = "nbaEdge.bets.v1";
 function loadBets() { try { return JSON.parse(localStorage.getItem(BETS_KEY) || "[]"); } catch (e) { return []; } }
 function saveBets() { try { localStorage.setItem(BETS_KEY, JSON.stringify(bets)); } catch (e) {} }
 let bets = loadBets();
+// Extra context carried from a card's "Log a bet" into the form (for CLV).
+let betContext = null;
 
 // ---------------------------------------------------------------------------
 // Rendering
@@ -1033,6 +1035,7 @@ els.games.addEventListener("click", (event) => {
       document.getElementById("betGame").value = `${game.away} @ ${game.home}`;
       document.getElementById("betTeam").value = side === "home" ? game.home : game.away;
       document.getElementById("betPrice").value = Math.round(side === "home" ? homeMl : awayMl) || "";
+      betContext = { eventId: game.id, side };
       switchTab("bets");
     }
   }
@@ -1136,10 +1139,35 @@ document.getElementById("linesList").addEventListener("click", (event) => {
 // ---------------------------------------------------------------------------
 // Bets: real stakes, settled results and P/L.
 // ---------------------------------------------------------------------------
-function addBet({ game, team, price, stake }) {
-  bets.unshift({ id: "b" + Date.now(), ts: new Date().toISOString(), game, team, price, stake, result: "pending", profit: 0 });
+function addBet({ game, team, price, stake, side, eventId }) {
+  const odds = eventId ? oddsCache[eventId] : null;
+  bets.unshift({
+    id: "b" + Date.now(), ts: new Date().toISOString(), game, team,
+    side: side || null, eventId: eventId || null,
+    betHome: odds ? odds.homeMl : null, betAway: odds ? odds.awayMl : null,
+    price, stake, result: "pending", profit: 0,
+  });
   saveBets();
   renderBets();
+}
+
+// Closing-line value: compare the price you got with the last sharp line seen
+// for that game (lineMoves keeps the full day's history per event).
+function closingLineFor(eventId) {
+  const entry = lineMoves[eventId];
+  if (!entry || !entry.points || !entry.points.length) return null;
+  const last = entry.points[entry.points.length - 1];
+  return { home: last.h, away: last.a };
+}
+function clvFor(bet) {
+  if (!bet.eventId || !bet.side || !bet.price) return null;
+  const close = closingLineFor(bet.eventId);
+  if (!close) return null;
+  const closeMl = bet.side === "home" ? close.home : close.away;
+  if (closeMl == null) return null;
+  const betDec = americanToDecimal(bet.price);
+  const closeDec = americanToDecimal(closeMl);
+  return { closeMl, clv: closeDec / betDec - 1, beat: betDec > closeDec };
 }
 
 function settleBet(id, result) {
@@ -1168,29 +1196,37 @@ function renderBets() {
   const pushes = settled.filter((b) => b.result === "push").length;
   const staked = settled.reduce((s, b) => s + b.stake, 0);
   const profit = settled.reduce((s, b) => s + b.profit, 0);
+  const withClv = settled.map(clvFor).filter(Boolean);
+  const avgClv = withClv.length ? withClv.reduce((s, c) => s + c.clv, 0) / withClv.length : null;
+  const beatClose = withClv.filter((c) => c.beat).length;
   summary.innerHTML = `
     <table class="metrics">
       <tr><td>Record</td><td class="num">${won}-${lost}${pushes ? "-" + pushes : ""}</td></tr>
       <tr><td>Staked (settled)</td><td class="num">${staked.toFixed(0)}</td></tr>
       <tr><td>Profit</td><td class="num ${profit >= 0 ? "better" : "worse"}">${profit >= 0 ? "+" : ""}${profit.toFixed(2)}</td></tr>
       <tr><td>ROI</td><td class="num ${profit >= 0 ? "better" : "worse"}">${staked ? ((profit / staked) * 100).toFixed(1) + "%" : "&ndash;"}</td></tr>
+      <tr><td>Avg CLV</td><td class="num ${avgClv != null && avgClv >= 0 ? "better" : "worse"}">${avgClv != null ? (avgClv * 100).toFixed(1) + "%" : "&ndash;"}</td></tr>
+      <tr><td>Beat close</td><td class="num">${withClv.length ? beatClose + "/" + withClv.length : "&ndash;"}</td></tr>
       <tr><td>Open bets</td><td class="num">${pending.length}</td></tr>
     </table>`;
   if (!bets.length) {
     list.innerHTML = `<div class="modelBlock"><p>No bets logged yet. Tap <b>Log a bet</b> on any game or fill the form above.</p></div>`;
     return;
   }
-  list.innerHTML = bets.map((b) => `
+  list.innerHTML = bets.map((b) => {
+    const clv = b.result !== "pending" ? clvFor(b) : null;
+    return `
     <div class="modelBlock">
       <div class="matchup">${b.game} &middot; ${b.team} ${fmtMl(b.price)}</div>
-      <div class="meta">stake ${b.stake} &middot; ${b.result}${b.result !== "pending" ? " &middot; " + (b.profit >= 0 ? "+" : "") + b.profit.toFixed(2) : ""}</div>
+      <div class="meta">stake ${b.stake} &middot; ${b.result}${b.result !== "pending" ? " &middot; " + (b.profit >= 0 ? "+" : "") + b.profit.toFixed(2) : ""}${clv ? ` &middot; close ${fmtMl(clv.closeMl)} &middot; <span class="${clv.clv >= 0 ? "edgePos" : "edgeNeg"}">CLV ${(clv.clv * 100).toFixed(1)}%</span>` : ""}</div>
       <div class="betActions">
         <button class="won" data-settle="${b.id}:won">Won</button>
         <button class="lost" data-settle="${b.id}:lost">Lost</button>
         <button data-settle="${b.id}:push">Push</button>
         <button class="del" data-del-bet="${b.id}">Remove</button>
       </div>
-    </div>`).join("");
+    </div>`;
+  }).join("");
 }
 
 document.getElementById("betForm").addEventListener("submit", (event) => {
@@ -1200,7 +1236,12 @@ document.getElementById("betForm").addEventListener("submit", (event) => {
   const price = Number(document.getElementById("betPrice").value);
   const stake = Number(document.getElementById("betStake").value);
   if (!game || !team || !price || !stake) return;
-  addBet({ game, team, price, stake });
+  addBet({
+    game, team, price, stake,
+    side: betContext ? betContext.side : null,
+    eventId: betContext ? betContext.eventId : null,
+  });
+  betContext = null;
   event.target.reset();
 });
 

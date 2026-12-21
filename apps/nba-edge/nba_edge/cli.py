@@ -68,6 +68,17 @@ def cmd_fetch_players(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_snapshot(args: argparse.Namespace) -> int:
+    from .snapshot import append_snapshot, take_snapshot
+
+    client = HttpClient(CACHE_DIR)
+    day = args.date or dt.date.today()
+    lines, injuries = take_snapshot(client, day, days_ahead=args.days_ahead)
+    n_lines, n_injuries = append_snapshot(lines, injuries)
+    print(f"Snapshot {day}: {n_lines} line rows, {n_injuries} injury rows")
+    return 0
+
+
 def cmd_tune(args: argparse.Namespace) -> int:
     games = load_games(GAMES_CSV)
     if games.empty:
@@ -171,6 +182,11 @@ def build_parser() -> argparse.ArgumentParser:
     players.add_argument("--workers", type=int, default=10)
     players.add_argument("--limit", type=int, default=None)
     players.set_defaults(func=cmd_fetch_players)
+
+    snap = sub.add_parser("snapshot", help="record today's injuries and lines (run daily)")
+    snap.add_argument("--date", type=_date, default=None)
+    snap.add_argument("--days-ahead", type=int, default=2)
+    snap.set_defaults(func=cmd_snapshot)
     return parser
 
 
