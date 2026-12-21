@@ -38,14 +38,16 @@ class HttpClient:
         digest = hashlib.sha256(url.encode("utf-8")).hexdigest()
         return self.cache_dir / f"{digest}.json"
 
-    def get_json(self, url: str, allow_404: bool = False) -> dict | None:
+    def get_json(self, url: str, allow_404: bool = False, cache: bool = True) -> dict | None:
         """Fetch ``url`` as JSON, returning a cached copy when available.
 
         When ``allow_404`` is set, a 404 response yields ``None`` instead of
         raising, which callers use for optional resources such as per-game odds.
+        When ``cache`` is false the response is neither read from nor written
+        to the disk cache (used for large payloads we only extract fields from).
         """
         path = self._cache_path(url)
-        if path.exists():
+        if cache and path.exists():
             try:
                 return json.loads(path.read_text(encoding="utf-8"))
             except json.JSONDecodeError:
@@ -57,10 +59,11 @@ class HttpClient:
                 request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
                 with urllib.request.urlopen(request, timeout=self.timeout) as response:
                     payload = json.loads(response.read().decode("utf-8"))
-                with self._lock:
-                    tmp = path.with_suffix(".tmp")
-                    tmp.write_text(json.dumps(payload), encoding="utf-8")
-                    tmp.replace(path)
+                if cache:
+                    with self._lock:
+                        tmp = path.with_suffix(".tmp")
+                        tmp.write_text(json.dumps(payload), encoding="utf-8")
+                        tmp.replace(path)
                 return payload
             except urllib.error.HTTPError as exc:
                 if exc.code == 404 and allow_404:

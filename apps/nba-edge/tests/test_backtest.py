@@ -92,6 +92,16 @@ class BacktestTests(unittest.TestCase):
         self.assertAlmostEqual(a, 0.5, delta=0.2)
         self.assertLess(abs(b), 0.3)
 
+    def test_extra_features_are_accepted(self):
+        games = synthetic_games()
+        extra = pd.DataFrame({"event_id": games["event_id"], "lineup_diff": 0.0})
+        result = run_backtest(
+            games,
+            BacktestConfig(min_train_games=20, refit_every_days=3),
+            extra_features=extra,
+        )
+        self.assertFalse(result.predictions.empty)
+
 
 if __name__ == "__main__":
     unittest.main()

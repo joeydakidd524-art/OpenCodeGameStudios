@@ -21,6 +21,42 @@ COLUMNS = [
     "details",
 ]
 
+PLAYER_COLUMNS = [
+    "event_id",
+    "team",
+    "player_id",
+    "player_name",
+    "minutes",
+    "plus_minus",
+    "points",
+]
+
+
+def load_players(path: Path) -> pd.DataFrame:
+    """Load the player boxscore table, returning an empty frame when missing."""
+    if not path.exists():
+        return pd.DataFrame(columns=PLAYER_COLUMNS)
+    frame = pd.read_csv(path, dtype={"event_id": str, "player_id": str, "team": str})
+    return frame[PLAYER_COLUMNS]
+
+
+def merge_players(existing: pd.DataFrame, fresh: pd.DataFrame) -> pd.DataFrame:
+    """Merge player rows, keeping the newest row per (event, player)."""
+    if existing.empty:
+        merged = fresh
+    elif fresh.empty:
+        merged = existing
+    else:
+        merged = pd.concat([existing, fresh], ignore_index=True)
+        merged = merged.drop_duplicates(subset=["event_id", "player_id"], keep="last")
+    return merged.reset_index(drop=True)
+
+
+def save_players(path: Path, frame: pd.DataFrame) -> None:
+    """Write the player table to disk."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    frame.to_csv(path, index=False)
+
 
 def load_games(path: Path) -> pd.DataFrame:
     """Load the games table, returning an empty frame when missing."""

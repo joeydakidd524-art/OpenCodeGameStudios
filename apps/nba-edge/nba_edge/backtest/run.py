@@ -131,10 +131,25 @@ def _sigmoid(z: float) -> float:
     return float(1.0 / (1.0 + np.exp(-max(-30.0, min(30.0, z)))))
 
 
-def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> BacktestResult:
-    """Run a chronological walk-forward backtest over the games table."""
+def run_backtest(
+    games: pd.DataFrame,
+    config: BacktestConfig | None = None,
+    extra_features: pd.DataFrame | None = None,
+) -> BacktestResult:
+    """Run a chronological walk-forward backtest over the games table.
+
+    ``extra_features`` optionally adds precomputed walk-forward columns
+    (keyed by event_id) to the logistic feature vector, e.g. lineup strength.
+    """
     config = config or BacktestConfig()
     records = records_from_frame(games)
+
+    extra_cols: list[str] = []
+    extra_lookup: dict[str, dict[str, float]] = {}
+    if extra_features is not None and not extra_features.empty:
+        extra_cols = [c for c in extra_features.columns if c != "event_id"]
+        extra_lookup = extra_features.set_index("event_id")[extra_cols].to_dict("index")
+    feature_names = FEATURE_NAMES + extra_cols
 
     builder = FeatureBuilder(
         elo_k=config.elo_k,
@@ -158,7 +173,11 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
     for game in records:
         day = dt.date.fromisoformat(game.date)
         features = builder.features_for(game)
-        row = np.array([[features[n] for n in FEATURE_NAMES]])
+        if extra_cols:
+            values = extra_lookup.get(game.event_id, {})
+            for name in extra_cols:
+                features[name] = float(values.get(name, 0.0))
+        row = np.array([[features[n] for n in feature_names]])
         in_eval = (
             (config.eval_start is None or day >= dt.date.fromisoformat(config.eval_start))
             and (config.eval_end is None or day <= dt.date.fromisoformat(config.eval_end))
@@ -232,7 +251,7 @@ def run_backtest(games: pd.DataFrame, config: BacktestConfig | None = None) -> B
 
         # Fold the game into feature state only after predicting it.
         builder.update(game)
-        train_X.append([features[n] for n in FEATURE_NAMES])
+        train_X.append([features[n] for n in feature_names])
         train_y.append(game.home_win)
 
         if len(train_y) >= config.min_train_games and day >= next_refit:

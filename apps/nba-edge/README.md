@@ -36,9 +36,22 @@ cd apps/nba-edge
 # Download games + closing moneylines (idempotent; cached)
 python3 -m nba_edge fetch --start 2024-10-01 --end 2025-06-30 --workers 8
 
+# Download per-player boxscores (needed for the lineup-aware model)
+python3 -m nba_edge fetch-players --workers 10
+
+# Does lineup strength add information over team ratings?
+python3 scripts/lineup_experiment.py --ridge 50 --refit 300
+
 # Backtest: model vs closing market + betting simulation
 python3 -m nba_edge backtest --start 2024-10-01 --end 2025-06-30 \
   --min-edge 0.03 --stake kelly --fraction 0.25 --devig multiplicative
+
+# Grid-search hyperparameters by walk-forward log loss (scored on the window,
+# trained on all prior history)
+python3 -m nba_edge tune --start 2025-10-01 --end 2026-06-30
+
+# Export the model snapshot used by the Android board
+python3 -m nba_edge export --out ../../mobile/nba-edge-board/www/data/model.json
 
 # Tests
 python3 -m unittest discover -s tests -t .
@@ -63,3 +76,13 @@ Only `numpy` and `pandas` are required (both preinstalled in this environment).
 - No injury, lineup or travel adjustments in v1 (rest and back-to-back only).
 - The market line is a strong baseline; beating it consistently is genuinely hard.
 - Betting involves risk of loss. This is a research tool, not financial advice.
+
+## Findings
+
+- Tuning Elo/EMA/margin-cap and adding Platt calibration improved validation log
+  loss from ~0.622 to ~0.609 (market ~0.577).
+- Player lineup strength (ridge APM on minutes shares, 72k player-games) did
+  **not** improve walk-forward log loss over team ratings alone (0.6196 baseline
+  vs 0.6200-0.6203 across ridge/EMA settings). Game-granularity APM is noisy and
+  team margin already captures much of roster quality; the missing signal is
+  availability (injuries), which needs forward-recorded snapshots to validate.

@@ -8,11 +8,19 @@ import datetime as dt
 from pathlib import Path
 
 from .backtest.run import BacktestConfig, format_report, run_backtest
-from .config import CACHE_DIR, GAMES_CSV
+from .config import CACHE_DIR, GAMES_CSV, PLAYERS_CSV
 from .export import export_model_json
 from .http import HttpClient
 from .ingest.espn import fetch_games
-from .ingest.store import load_games, merge_games, save_games
+from .ingest.players import fetch_player_stats, players_frame
+from .ingest.store import (
+    load_games,
+    load_players,
+    merge_games,
+    merge_players,
+    save_games,
+    save_players,
+)
 
 
 def _date(text: str) -> dt.date:
@@ -31,6 +39,32 @@ def cmd_fetch(args: argparse.Namespace) -> int:
     with_odds = int(merged["home_ml"].notna().sum()) if not merged.empty else 0
     print(f"Fetched {len(games)} games · table now {len(merged)} games ({with_odds} with moneylines)")
     print(f"Stored at {GAMES_CSV}")
+    return 0
+
+
+def cmd_fetch_players(args: argparse.Namespace) -> int:
+    games = load_games(GAMES_CSV)
+    if games.empty:
+        print("No games stored yet. Run `python -m nba_edge fetch ...` first.")
+        return 1
+    if args.start:
+        games = games[games["date"] >= args.start.isoformat()]
+    if args.end:
+        games = games[games["date"] <= args.end.isoformat()]
+    existing = load_players(PLAYERS_CSV)
+    done = set(existing["event_id"]) if not existing.empty else set()
+    pending = [eid for eid in games["event_id"] if eid not in done]
+    if args.limit:
+        pending = pending[: args.limit]
+    print(f"Fetching player boxscores for {len(pending)} games ({len(done)} already stored)")
+    if not pending:
+        return 0
+    client = HttpClient(CACHE_DIR)
+    rows = fetch_player_stats(client, pending, workers=args.workers)
+    merged = merge_players(existing, players_frame(rows))
+    save_players(PLAYERS_CSV, merged)
+    print(f"Parsed {len(rows)} player rows · table now {len(merged)} rows")
+    print(f"Stored at {PLAYERS_CSV}")
     return 0
 
 
@@ -130,6 +164,13 @@ def build_parser() -> argparse.ArgumentParser:
     tune.add_argument("--min-train", type=int, default=300)
     tune.add_argument("--top", type=int, default=10)
     tune.set_defaults(func=cmd_tune)
+
+    players = sub.add_parser("fetch-players", help="download per-player boxscores")
+    players.add_argument("--start", type=_date, default=None)
+    players.add_argument("--end", type=_date, default=None)
+    players.add_argument("--workers", type=int, default=10)
+    players.add_argument("--limit", type=int, default=None)
+    players.set_defaults(func=cmd_fetch_players)
     return parser
 
 
