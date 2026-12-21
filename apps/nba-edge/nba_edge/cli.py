@@ -1,0 +1,114 @@
+"""Command line interface: ``python -m nba_edge {fetch,backtest}``."""
+
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+
+from pathlib import Path
+
+from .backtest.run import BacktestConfig, format_report, run_backtest
+from .config import CACHE_DIR, GAMES_CSV
+from .export import export_model_json
+from .http import HttpClient
+from .ingest.espn import fetch_games
+from .ingest.store import load_games, merge_games, save_games
+
+
+def _date(text: str) -> dt.date:
+    return dt.date.fromisoformat(text)
+
+
+def cmd_fetch(args: argparse.Namespace) -> int:
+    client = HttpClient(CACHE_DIR)
+    print(f"Fetching NBA games {args.start} → {args.end} (odds: {not args.no_odds})")
+    games = fetch_games(
+        client, args.start, args.end, include_odds=not args.no_odds, workers=args.workers
+    )
+    existing = load_games(GAMES_CSV)
+    merged = merge_games(existing, [g.to_row() for g in games])
+    save_games(GAMES_CSV, merged)
+    with_odds = int(merged["home_ml"].notna().sum()) if not merged.empty else 0
+    print(f"Fetched {len(games)} games · table now {len(merged)} games ({with_odds} with moneylines)")
+    print(f"Stored at {GAMES_CSV}")
+    return 0
+
+
+def cmd_export(args: argparse.Namespace) -> int:
+    games = load_games(GAMES_CSV)
+    if games.empty:
+        print("No games stored yet. Run `python -m nba_edge fetch ...` first.")
+        return 1
+    config = BacktestConfig(min_edge=args.min_edge)
+    payload = export_model_json(
+        games, Path(args.out), config=config, include_backtest=not args.no_backtest
+    )
+    teams = len(payload["state"]["elo"])
+    print(f"Exported model for {teams} teams ({len(games)} games) to {args.out}")
+    if payload["backtest"]:
+        bt = payload["backtest"]
+        print(
+            f"Included backtest: model log loss {bt.get('model_log_loss', float('nan')):.4f} "
+            f"vs market {bt.get('market_log_loss', float('nan')):.4f}"
+        )
+    return 0
+
+
+def cmd_backtest(args: argparse.Namespace) -> int:
+    games = load_games(GAMES_CSV)
+    if games.empty:
+        print("No games stored yet. Run `python -m nba_edge fetch --start ... --end ...` first.")
+        return 1
+    if args.start:
+        games = games[games["date"] >= args.start.isoformat()]
+    if args.end:
+        games = games[games["date"] <= args.end.isoformat()]
+    config = BacktestConfig(
+        min_edge=args.min_edge,
+        stake_mode=args.stake,
+        kelly_fraction=args.fraction,
+        flat_stake=args.flat_stake,
+        starting_bankroll=args.bankroll,
+        devig=args.devig,
+        min_train_games=args.min_train,
+    )
+    result = run_backtest(games, config)
+    print(format_report(result))
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(prog="nba_edge", description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    fetch = sub.add_parser("fetch", help="download games, scores and closing moneylines")
+    fetch.add_argument("--start", type=_date, required=True)
+    fetch.add_argument("--end", type=_date, required=True)
+    fetch.add_argument("--workers", type=int, default=8)
+    fetch.add_argument("--no-odds", action="store_true", help="skip per-game moneyline requests")
+    fetch.set_defaults(func=cmd_fetch)
+
+    back = sub.add_parser("backtest", help="walk-forward backtest against closing lines")
+    back.add_argument("--start", type=_date, default=None)
+    back.add_argument("--end", type=_date, default=None)
+    back.add_argument("--min-edge", type=float, default=0.03)
+    back.add_argument("--stake", choices=["flat", "kelly"], default="flat")
+    back.add_argument("--fraction", type=float, default=0.25, help="Kelly fraction of bankroll")
+    back.add_argument("--flat-stake", type=float, default=10.0)
+    back.add_argument("--bankroll", type=float, default=1000.0)
+    back.add_argument("--devig", default="multiplicative",
+                      choices=["multiplicative", "additive", "power", "shin"])
+    back.add_argument("--min-train", type=int, default=300)
+    back.set_defaults(func=cmd_backtest)
+
+    export = sub.add_parser("export", help="write the model snapshot JSON for the mobile app")
+    export.add_argument("--out", required=True)
+    export.add_argument("--min-edge", type=float, default=0.03)
+    export.add_argument("--no-backtest", action="store_true", help="skip embedding backtest metrics")
+    export.set_defaults(func=cmd_export)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    return args.func(args)

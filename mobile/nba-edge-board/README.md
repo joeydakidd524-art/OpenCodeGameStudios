@@ -1,0 +1,52 @@
+# NBA Edge board (Android / web)
+
+Mobile board for the `apps/nba-edge` moneyline model. The heavy lifting lives in
+`www/`: it loads a model snapshot exported by the Python engine, pulls today's
+NBA games and moneylines live from free ESPN endpoints, and computes model
+probability, de-vigged market probability and edge per side in the WebView.
+
+## Structure
+
+- `www/index.html` - the whole app (board, model tab, manual line entry)
+- `www/core.js` - inference core; must mirror the Python model exactly
+  (`tests/parity.test.js` checks JS vs Python to 1e-9 over 300 games)
+- `www/data/model.json` - exported snapshot (weights, scaler, team state,
+  backtest metrics); regenerate with:
+  `cd apps/nba-edge && python3 -m nba_edge export --out ../../mobile/nba-edge-board/www/data/model.json`
+- `android-src/` - minimal WebView `MainActivity`
+- `res/` - manifest resources (theme, launcher icon)
+- `build-device-apk.sh` - builds a sideloadable debug APK on this device
+- `capacitor.config.json`, `package.json` - Play-ready Capacitor wrapper
+
+## Using the board
+
+- Each game card shows the moneyline, fair market probability, model
+  probability and edge per team; the better side is highlighted.
+- Tap **Enter your book's lines** to type in your own prices (e.g. BallyBet).
+  Saved lines override the ESPN line for that game and persist on-device.
+- **Edges only** filters to games with a 2%+ edge on either side.
+- The **Model** tab shows the walk-forward backtest against closing lines.
+
+## Build the APK on this device
+
+```bash
+cd mobile/nba-edge-board
+./build-device-apk.sh          # -> build-local/NBAEdge-debug.apk
+```
+
+Needs `ANDROID_JAR` (defaults to `$HOME/android-sdk/platforms/android-36/android.jar`)
+and Termux `aapt2 d8 zipalign apksigner javac keytool`.
+
+## Tests
+
+```bash
+node tests/parity.test.js       # JS inference vs Python, 300 games
+```
+
+## Honest limitations
+
+- The backtest shows the model currently loses to the closing market on log
+  loss; edges are leads to research, not guaranteed profit.
+- Model state is as fresh as the last export; regenerate after games finish.
+- Sideload APK only - Play submission needs a desktop Gradle/Capacitor build.
+- Betting involves risk of loss.

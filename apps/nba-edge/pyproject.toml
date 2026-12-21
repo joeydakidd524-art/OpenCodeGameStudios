@@ -1,0 +1,9 @@
+[project]
+name = "nba-edge"
+version = "0.1.0"
+description = "NBA moneyline edge finder: free ESPN data ingest, walk-forward rating model, market de-vig comparison and backtest"
+requires-python = ">=3.11"
+dependencies = ["numpy", "pandas"]
+
+[tool.setuptools.packages.find]
+include = ["nba_edge*"]

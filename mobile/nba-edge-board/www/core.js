@@ -1,0 +1,100 @@
+/* NBA Edge inference core.
+ *
+ * Must mirror apps/nba-edge/nba_edge/model/features.py, moneyline.py and
+ * market/odds.py exactly. tests/parity.test.js checks the numbers against the
+ * Python implementation. Works in the browser (window.NBAEdgeCore) and Node.
+ */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+  else root.NBAEdgeCore = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const MAX_REST = 7, DEFAULT_REST = 3;
+
+  function sigmoid(z) { return 1 / (1 + Math.exp(-z)); }
+
+  function dayNumber(isoDate) {
+    const p = String(isoDate).slice(0, 10).split("-").map(Number);
+    return Math.floor(Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1) / 86400000);
+  }
+
+  function restDays(state, team, gameDay) {
+    const last = state.last_date[team];
+    if (!last) return DEFAULT_REST;
+    const days = gameDay - dayNumber(last);
+    return Math.min(Math.max(days, 0), MAX_REST);
+  }
+
+  function h2hDiff(state, home, away) {
+    const hw = state.h2h[home + "|" + away] || 0;
+    const aw = state.h2h[away + "|" + home] || 0;
+    const total = hw + aw;
+    return total === 0 ? 0 : (hw - aw) / total;
+  }
+
+  function featureVector(snapshot, game) {
+    const st = snapshot.state, day = dayNumber(game.date);
+    const elo = (t) => (t in st.elo ? st.elo[t] : 1500);
+    const net = (t) => (t in st.net ? st.net[t] : 0);
+    const wp = (t) => (t in st.win_pct ? st.win_pct[t] : 0);
+    const rh = restDays(st, game.home, day), ra = restDays(st, game.away, day);
+    return {
+      elo_diff: elo(game.home) - elo(game.away) + snapshot.home_advantage_elo,
+      net_diff: net(game.home) - net(game.away),
+      win_pct_diff: wp(game.home) - wp(game.away),
+      rest_home: rh,
+      rest_away: ra,
+      b2b_home: rh <= 1 ? 1 : 0,
+      b2b_away: ra <= 1 ? 1 : 0,
+      h2h_diff: h2hDiff(st, game.home, game.away),
+    };
+  }
+
+  function predictHome(snapshot, features) {
+    const m = snapshot.model;
+    let eta = m.intercept;
+    snapshot.features.forEach((name, i) => {
+      const z = (features[name] - m.mean[i]) / (m.std[i] || 1);
+      eta += z * m.coef[i];
+    });
+    return sigmoid(eta);
+  }
+
+  function americanToDecimal(a) {
+    const v = Number(a);
+    return v > 0 ? 1 + v / 100 : 1 + 100 / -v;
+  }
+
+  function decimalToAmerican(d) {
+    return d >= 2 ? (d - 1) * 100 : -100 / (d - 1);
+  }
+
+  function devigTwoWay(pHome, pAway) {
+    const total = pHome + pAway;
+    return [pHome / total, pAway / total];
+  }
+
+  function evaluate(modelPHome, homeMl, awayMl) {
+    if (homeMl == null || awayMl == null) return null;
+    const homeDec = americanToDecimal(homeMl), awayDec = americanToDecimal(awayMl);
+    const [mHome, mAway] = devigTwoWay(1 / homeDec, 1 / awayDec);
+    const p = Math.min(Math.max(modelPHome, 1e-6), 1 - 1e-6);
+    const sides = [
+      { side: "home", modelProb: p, marketProb: mHome, price: homeDec },
+      { side: "away", modelProb: 1 - p, marketProb: mAway, price: awayDec },
+    ].map((s) => Object.assign({}, s, {
+      edge: s.modelProb - s.marketProb,
+      ev: s.modelProb * (s.price - 1) - (1 - s.modelProb),
+      kelly: Math.max(0, (s.modelProb * s.price - 1) / (s.price - 1)),
+    }));
+    const best = sides.reduce((a, b) => (b.edge > a.edge ? b : a));
+    return { sides, best, marketHome: mHome, marketAway: mAway };
+  }
+
+  return {
+    MAX_REST, DEFAULT_REST, sigmoid, dayNumber, restDays, h2hDiff,
+    featureVector, predictHome, americanToDecimal, decimalToAmerican,
+    devigTwoWay, evaluate,
+  };
+});

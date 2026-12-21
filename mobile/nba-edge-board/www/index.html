@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070d">
+<title>NBA Edge</title>
+<style>
+  :root {
+    --bg: #05070d;
+    --panel: #0c1220;
+    --panel-2: #101a2e;
+    --line: #1c2940;
+    --text: #e8eefc;
+    --muted: #8294b8;
+    --cyan: #22d3ee;
+    --lime: #a3e635;
+    --red: #fb7185;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; }
+  header { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px;
+    padding: 14px 14px 10px; background: linear-gradient(180deg, #05070d 82%, transparent); }
+  .brand { font-weight: 800; letter-spacing: .12em; font-size: 15px; }
+  .brand span { color: var(--cyan); }
+  .dateLabel { color: var(--muted); font-size: 12px; flex: 1; }
+  button { font: inherit; color: inherit; background: none; border: 0; }
+  .iconBtn { width: 34px; height: 34px; border-radius: 10px; background: var(--panel-2);
+    border: 1px solid var(--line); color: var(--cyan); font-size: 17px; }
+  nav.tabs { display: flex; gap: 8px; padding: 0 14px 10px; }
+  nav.tabs button { padding: 7px 14px; border-radius: 999px; color: var(--muted);
+    font-size: 13px; font-weight: 600; border: 1px solid transparent; }
+  nav.tabs button.active { color: var(--text); background: var(--panel-2); border-color: var(--line); }
+  main { padding: 0 14px 40px; }
+  .status { color: var(--muted); font-size: 12px; padding: 6px 0 10px; line-height: 1.5; }
+  .status .err { color: var(--red); }
+  .controls { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; font-size: 12px; color: var(--muted); }
+  .controls label { display: flex; align-items: center; gap: 6px; }
+  .controls input[type=checkbox] { accent-color: var(--cyan); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+    padding: 12px; margin-bottom: 10px; }
+  .card.final { opacity: .62; }
+  .cardTop { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; margin-bottom: 8px; }
+  .matchup { font-weight: 700; font-size: 14px; }
+  .meta { color: var(--muted); font-size: 11px; text-align: right; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 700;
+    letter-spacing: .04em; text-transform: uppercase; }
+  .badge.edge { background: rgba(163, 230, 53, .12); color: var(--lime); border: 1px solid rgba(163, 230, 53, .35); }
+  .badge.manual { background: rgba(34, 211, 238, .1); color: var(--cyan); border: 1px solid rgba(34, 211, 238, .3); }
+  .badge.noline { background: rgba(130, 148, 184, .1); color: var(--muted); border: 1px solid var(--line); }
+  .teamRow { display: grid; grid-template-columns: 1fr 62px 62px 54px; gap: 6px; align-items: center;
+    padding: 7px 6px; border-radius: 10px; font-size: 13px; }
+  .teamRow + .teamRow { margin-top: 2px; }
+  .teamRow.pick { background: rgba(163, 230, 53, .07); border: 1px solid rgba(163, 230, 53, .25); }
+  .teamRow .name { font-weight: 650; }
+  .teamRow .ml { text-align: right; font-variant-numeric: tabular-nums; color: var(--text); }
+  .teamRow .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: 12px; }
+  .teamRow .edgeVal { text-align: right; font-variant-numeric: tabular-nums; font-size: 12px; font-weight: 700; }
+  .edgePos { color: var(--lime); } .edgeNeg { color: var(--muted); }
+  .colHead { display: grid; grid-template-columns: 1fr 62px 62px 54px; gap: 6px; padding: 0 6px 4px;
+    color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: .06em; }
+  .colHead span:not(:first-child) { text-align: right; }
+  .lineEditor { margin-top: 8px; display: none; gap: 6px; align-items: center; }
+  .lineEditor.open { display: flex; flex-wrap: wrap; }
+  .lineEditor input { width: 70px; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; font: inherit; font-size: 12px; }
+  .lineEditor button { padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--cyan); }
+  .lineEditor button.clear { color: var(--red); }
+  .editorToggle { margin-top: 6px; color: var(--muted); font-size: 11px; text-decoration: underline; }
+  .modelBlock { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .modelBlock h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; }
+  .modelBlock p { color: var(--muted); font-size: 12px; line-height: 1.6; margin: 6px 0; }
+  table.metrics { width: 100%; border-collapse: collapse; font-size: 12px; }
+  table.metrics th, table.metrics td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+  table.metrics td.num, table.metrics th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .worse { color: var(--red); } .better { color: var(--lime); }
+  .footer { color: var(--muted); font-size: 10px; text-align: center; padding: 14px 0 6px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">NBA <span>EDGE</span></div>
+  <div class="dateLabel" id="dateLabel"></div>
+  <button class="iconBtn" id="refreshBtn" title="Refresh">&#8635;</button>
+</header>
+<nav class="tabs">
+  <button data-tab="board" class="active">Board</button>
+  <button data-tab="model">Model</button>
+</nav>
+
+<main id="boardView">
+  <div class="status" id="status">Loading model&hellip;</div>
+  <div class="controls">
+    <label><input type="checkbox" id="edgesOnly"> Edges only</label>
+    <span id="modelMeta"></span>
+  </div>
+  <div id="games"></div>
+</main>
+
+<main id="modelView" hidden>
+  <div class="modelBlock" id="backtestBlock">
+    <h2>BACKTEST VS CLOSING MARKET</h2>
+    <div id="backtestBody">Run the Python exporter to embed backtest metrics.</div>
+  </div>
+  <div class="modelBlock">
+    <h2>HOW THE PROBABILITY IS BUILT</h2>
+    <p><b>1. Team strength</b> &mdash; margin-of-victory Elo ratings and an exponential net-rating / win-rate average, updated after every game.</p>
+    <p><b>2. Logistic model</b> &mdash; the difference features (Elo, net rating, win rate, rest days, back-to-back flags, head-to-head) are standardized and combined with weights trained on 3,000+ games.</p>
+    <p><b>3. Market fair line</b> &mdash; both moneylines are converted to implied probabilities and the vig is removed (multiplicative method), so model and market are compared on equal footing.</p>
+    <p><b>4. Edge</b> &mdash; model probability minus fair market probability, per side. Positive edge and positive expected value at the real price marks a play.</p>
+  </div>
+  <div class="modelBlock">
+    <h2>HONEST LIMITS</h2>
+    <p>Closing lines are the sharpest number in sports; the backtest above shows where this model stands against them. Treat edges as questions to investigate, not certainties. No model guarantees profit, and betting carries real risk of loss.</p>
+  </div>
+  <div class="footer" id="footerMeta"></div>
+</main>
+
+<script src="data/model.js"></script>
+<script src="core.js"></script>
+<script>
+"use strict";
+const {
+  featureVector, predictHome, americanToDecimal, decimalToAmerican, devigTwoWay, evaluate,
+} = window.NBAEdgeCore;
+
+// ---------------------------------------------------------------------------
+// Odds presentation helpers
+// ---------------------------------------------------------------------------
+function fmtAmerican(a) {
+  const v = Math.round(Number(a));
+  return v > 0 ? "+" + v : String(v);
+}
+
+// ---------------------------------------------------------------------------
+// Data access: free ESPN endpoints (same ones the Python ingest uses).
+// ---------------------------------------------------------------------------
+const SITE = "https://site.api.espn.com/apis/site/v2/sports/basketball/nba";
+const CORE = "https://sports.core.api.espn.com/v2/sports/basketball/leagues/nba";
+
+async function fetchJson(url) {
+  const res = await fetch(url, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  return res.json();
+}
+
+function todayParam() {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
+async function fetchBoard() {
+  const data = await fetchJson(`${SITE}/scoreboard?dates=${todayParam()}`);
+  return (data.events || []).map((e) => {
+    const c = (e.competitions || [])[0] || {};
+    const comp = c.competitors || [];
+    const home = comp.find((t) => t.homeAway === "home") || {};
+    const away = comp.find((t) => t.homeAway === "away") || {};
+    return {
+      id: String(e.id),
+      compId: String(c.id || e.id),
+      date: String(e.date || "").slice(0, 10),
+      tipoff: e.date,
+      home: (home.team || {}).abbreviation || "?",
+      away: (away.team || {}).abbreviation || "?",
+      homeName: (home.team || {}).shortDisplayName || "",
+      awayName: (away.team || {}).shortDisplayName || "",
+      completed: !!(e.status && e.status.type && e.status.type.completed),
+      statusText: (e.status && e.status.type && e.status.type.shortDetail) || "",
+    };
+  });
+}
+
+function extractOdds(payload) {
+  const items = (payload && payload.items) || [];
+  let chosen = null;
+  for (const it of items) {
+    const h = it.homeTeamOdds && it.homeTeamOdds.moneyLine;
+    const a = it.awayTeamOdds && it.awayTeamOdds.moneyLine;
+    if (h == null || a == null) continue;
+    const provider = (it.provider && it.provider.name) || "?";
+    if (!chosen || provider === "DraftKings") {
+      chosen = { homeMl: Number(h), awayMl: Number(a), provider, details: it.details || "" };
+    }
+    if (provider === "DraftKings") break;
+  }
+  return chosen;
+}
+
+async function fetchOdds(game) {
+  try {
+    const payload = await fetchJson(`${CORE}/events/${game.id}/competitions/${game.compId}/odds`);
+    const odds = extractOdds(payload);
+    if (odds) return odds;
+  } catch (err) { /* fall through to summary */ }
+  try {
+    const summary = await fetchJson(`${SITE}/summary?event=${game.id}`);
+    const pc = (summary.pickcenter || [])[0];
+    if (pc) {
+      const h = pc.homeTeamOdds && pc.homeTeamOdds.moneyLine;
+      const a = pc.awayTeamOdds && pc.awayTeamOdds.moneyLine;
+      if (h != null && a != null) {
+        return { homeMl: Number(h), awayMl: Number(a),
+          provider: (pc.provider && pc.provider.name) || "?", details: pc.details || "" };
+      }
+    }
+  } catch (err) { /* no odds available */ }
+  return null;
+}
+
+// ---------------------------------------------------------------------------
+// Manual lines (e.g. BallyBet prices typed in by the user), stored on-device.
+// ---------------------------------------------------------------------------
+const LINES_KEY = "nbaEdge.manualLines.v1";
+function loadManualLines() {
+  try { return JSON.parse(localStorage.getItem(LINES_KEY) || "{}"); } catch (e) { return {}; }
+}
+function saveManualLines(lines) {
+  try { localStorage.setItem(LINES_KEY, JSON.stringify(lines)); } catch (e) {}
+}
+
+// ---------------------------------------------------------------------------
+// Rendering
+// ---------------------------------------------------------------------------
+const els = {
+  status: document.getElementById("status"),
+  games: document.getElementById("games"),
+  dateLabel: document.getElementById("dateLabel"),
+  modelMeta: document.getElementById("modelMeta"),
+  edgesOnly: document.getElementById("edgesOnly"),
+  backtestBody: document.getElementById("backtestBody"),
+  footerMeta: document.getElementById("footerMeta"),
+};
+let snapshot = null;
+let board = [];
+let oddsCache = {};
+let manualLines = loadManualLines();
+
+function pct(p) { return (p * 100).toFixed(1) + "%"; }
+
+function edgeClass(edge, isPick) {
+  if (isPick) return "edgeVal edgePos";
+  return "edgeVal " + (edge > 0 ? "edgePos" : "edgeNeg");
+}
+
+function renderGame(game) {
+  const feats = featureVector(snapshot, game);
+  const modelPHome = predictHome(snapshot, feats);
+  const odds = oddsCache[game.id];
+  const manual = manualLines[game.id];
+  const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
+  const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
+  const evalRes = evaluate(modelPHome, homeMl, awayMl);
+  const hasLine = !!(evalRes);
+  const bestSide = hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
+  const homePick = bestSide === "home", awayPick = bestSide === "away";
+
+  const row = (team, ml, marketProb, modelProb, edge, isPick) => `
+    <div class="teamRow ${isPick ? "pick" : ""}">
+      <div class="name">${team}</div>
+      <div class="ml">${ml != null ? fmtAmerican(ml) : "&ndash;"}</div>
+      <div class="pct">${hasLine ? pct(marketProb) : "&ndash;"}</div>
+      <div class="${edgeClass(edge, isPick)}">${hasLine ? (edge >= 0 ? "+" : "") + pct(edge) : ""}</div>
+    </div>`;
+
+  const homeModelP = modelPHome, awayModelP = 1 - modelPHome;
+  const homeMarket = hasLine ? evalRes.marketHome : null;
+  const awayMarket = hasLine ? evalRes.marketAway : null;
+  const homeEdge = hasLine ? homeModelP - homeMarket : 0;
+  const awayEdge = hasLine ? awayModelP - awayMarket : 0;
+
+  const badge = manual
+    ? `<span class="badge manual">${manual.label || "Manual"}</span>`
+    : odds ? `<span class="badge noline">${odds.provider}</span>`
+    : `<span class="badge noline">No line</span>`;
+  const edgeBadge = bestSide
+    ? `<span class="badge edge">Edge ${bestSide.toUpperCase()}</span>` : "";
+
+  return `
+  <div class="card ${game.completed ? "final" : ""}" data-id="${game.id}">
+    <div class="cardTop">
+      <div>
+        <div class="matchup">${game.away} @ ${game.home}</div>
+        <div class="meta">${game.completed ? "Final " + game.statusText : new Date(game.tipoff).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</div>
+      </div>
+      <div class="meta">${badge} ${edgeBadge}</div>
+    </div>
+    <div class="colHead"><span>Team</span><span>Line</span><span>Market</span><span>Edge</span></div>
+    ${row(game.home, homeMl, homeMarket, homeModelP, homeEdge, homePick)}
+    ${row(game.away, awayMl, awayMarket, awayModelP, awayEdge, awayPick)}
+    <div class="lineEditor" id="editor-${game.id}">
+      <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
+      <input type="number" inputmode="numeric" placeholder="Away ML" id="a-${game.id}" value="${awayMl != null ? Math.round(awayMl) : ""}">
+      <input type="text" placeholder="Book (BallyBet)" id="b-${game.id}" value="${manual ? (manual.label || "") : ""}" style="width:110px">
+      <button data-save="${game.id}">Save</button>
+      <button class="clear" data-clear="${game.id}">Clear</button>
+    </div>
+    <button class="editorToggle" data-toggle="${game.id}">Enter your book&rsquo;s lines</button>
+  </div>`;
+}
+
+function render() {
+  if (!snapshot) return;
+  const models = board.map((g) => {
+    const p = predictHome(snapshot, featureVector(snapshot, g));
+    const odds = oddsCache[g.id];
+    const manual = manualLines[g.id];
+    const homeMl = manual ? manual.home : odds ? odds.homeMl : null;
+    const awayMl = manual ? manual.away : odds ? odds.awayMl : null;
+    const e = evaluate(p, homeMl, awayMl);
+    return { game: g, maxEdge: e ? e.best.edge : -Infinity };
+  });
+  models.sort((a, b) => (b.maxEdge - a.maxEdge) || a.game.tipoff.localeCompare(b.game.tipoff));
+  const visible = els.edgesOnly.checked ? models.filter((m) => m.maxEdge >= 0.02) : models;
+  els.games.innerHTML = visible.map((m) => renderGame(m.game)).join("") ||
+    `<div class="status">No games with an edge right now.</div>`;
+}
+
+// ---------------------------------------------------------------------------
+// Wiring
+// ---------------------------------------------------------------------------
+async function loadBoard() {
+  els.status.innerHTML = "Fetching today&rsquo;s games&hellip;";
+  try {
+    board = await fetchBoard();
+  } catch (err) {
+    els.status.innerHTML = `<span class="err">Could not reach ESPN (${err.message}).</span> Showing model only.`;
+    board = [];
+  }
+  const oddsResults = await Promise.allSettled(board.map(fetchOdds));
+  board.forEach((g, i) => {
+    const r = oddsResults[i];
+    oddsCache[g.id] = r.status === "fulfilled" ? r.value : null;
+  });
+  const withOdds = board.filter((g) => oddsCache[g.id] || manualLines[g.id]).length;
+  els.status.innerHTML = board.length
+    ? `${board.length} games today &middot; ${withOdds} with lines`
+    : "No NBA games today.";
+  render();
+}
+
+function renderBacktest() {
+  const bt = snapshot.backtest || {};
+  if (!bt.n_games) {
+    els.backtestBody.innerHTML = "No embedded metrics. Re-run the exporter.";
+    return;
+  }
+  const row = (label, m, k) => {
+    const better = m < k;
+    return `<tr><td>${label}</td>
+      <td class="num ${better ? "better" : "worse"}">${m.toFixed(4)}</td>
+      <td class="num ${better ? "worse" : "better"}">${k.toFixed(4)}</td>
+      <td class="num">${better ? "model" : "market"}</td></tr>`;
+  };
+  const betRows = bt.n_bets
+    ? `<tr><td>Simulated bets</td><td class="num">${bt.n_bets}</td><td colspan="2"></td></tr>
+       <tr><td>ROI</td><td class="num ${bt.roi > 0 ? "better" : "worse"}">${(bt.roi * 100).toFixed(1)}%</td><td colspan="2"></td></tr>
+       <tr><td>Hit rate</td><td class="num">${(bt.hit_rate * 100).toFixed(1)}%</td><td colspan="2"></td></tr>`
+    : "";
+  els.backtestBody.innerHTML = `
+    <table class="metrics">
+      <tr><th>Metric</th><th class="num">Model</th><th class="num">Market</th><th class="num">Better</th></tr>
+      ${row("Log loss", bt.model_log_loss, bt.market_log_loss)}
+      ${row("Brier", bt.model_brier, bt.market_brier)}
+      <tr><td>Accuracy</td><td class="num">${(bt.model_accuracy * 100).toFixed(1)}%</td>
+          <td class="num">${(bt.market_accuracy * 100).toFixed(1)}%</td><td></td></tr>
+      ${betRows}
+    </table>
+    <p>${bt.n_games} games evaluated walk-forward against closing lines. A model that cannot beat the
+    market on log loss has no proven moneyline edge &mdash; that is the honest bar.</p>`;
+  if (bt.n_bets) {
+    els.backtestBody.querySelector("table").insertAdjacentHTML("afterend",
+      `<p>Betting simulation staked ${Math.round(bt.staked)} units and finished at
+       ${Math.round(bt.final_bankroll)} from a 1,000 starting bankroll.</p>`);
+  }
+}
+
+function renderModelMeta() {
+  const gen = snapshot.generated ? new Date(snapshot.generated) : null;
+  els.modelMeta.textContent = gen ? "Model " + gen.toLocaleDateString() : "";
+  els.footerMeta.textContent = `Model exported ${snapshot.generated || "?"} · ${Object.keys(snapshot.state.elo).length} teams · NBA Edge v0.1`;
+}
+
+async function boot() {
+  els.dateLabel.textContent = new Date().toLocaleDateString([], { month: "short", day: "numeric", year: "numeric" });
+  try {
+    // In the APK the model is embedded as data/model.js (fetch of local files
+    // is blocked on file:// origins); the JSON fetch covers the dev/server case.
+    snapshot = window.NBA_EDGE_MODEL || (await fetchJson("./data/model.json"));
+  } catch (err) {
+    els.status.innerHTML = `<span class="err">Could not load the model snapshot.</span>`;
+    return;
+  }
+  renderModelMeta();
+  renderBacktest();
+  await loadBoard();
+}
+
+document.getElementById("refreshBtn").addEventListener("click", loadBoard);
+els.edgesOnly.addEventListener("change", render);
+els.games.addEventListener("click", (event) => {
+  const target = event.target;
+  if (!(target instanceof HTMLElement)) return;
+  const toggle = target.getAttribute("data-toggle");
+  const save = target.getAttribute("data-save");
+  const clear = target.getAttribute("data-clear");
+  if (toggle) document.getElementById("editor-" + toggle).classList.toggle("open");
+  if (save) {
+    const h = Number(document.getElementById("h-" + save).value);
+    const a = Number(document.getElementById("a-" + save).value);
+    const label = document.getElementById("b-" + save).value.trim() || "Manual";
+    if (h && a) {
+      manualLines[save] = { home: h, away: a, label };
+      saveManualLines(manualLines);
+      render();
+    }
+  }
+  if (clear) {
+    delete manualLines[clear];
+    saveManualLines(manualLines);
+    render();
+  }
+});
+document.querySelectorAll("nav.tabs button").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b === btn));
+    const tab = btn.getAttribute("data-tab");
+    document.getElementById("boardView").hidden = tab !== "board";
+    document.getElementById("modelView").hidden = tab !== "model";
+  });
+});
+
+boot();
+</script>
+</body>
+</html>
