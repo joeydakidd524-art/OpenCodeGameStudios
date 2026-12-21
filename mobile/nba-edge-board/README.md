@@ -44,6 +44,21 @@ cd mobile/nba-edge-board
 Needs `ANDROID_JAR` (defaults to `$HOME/android-sdk/platforms/android-36/android.jar`)
 and Termux `aapt2 d8 zipalign apksigner javac keytool`.
 
+## Automatic updates
+
+`update-device-apk.sh` keeps the sideloaded app in sync with the sources:
+
+- rebuilds only when `www/`, `android-src/`, `res/` or `build-device-apk.sh`
+  changed (fingerprints kept in `build-local/`),
+- skips files touched in the last 20 seconds (still being written), checks that
+  the inline app script parses, and runs the parity test before building,
+- installs the APK over adb when a device is connected (`adb install -r`) and
+  logs everything to `build-local/update.log`.
+
+The `NBA Edge app auto-update` automation runs it every 5 minutes. Installs need
+wireless debugging to be connected; without it the APK is still rebuilt and the
+install is retried on a later run.
+
 ## Tests
 
 ```bash
