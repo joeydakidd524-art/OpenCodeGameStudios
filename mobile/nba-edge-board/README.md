@@ -53,7 +53,14 @@ probability, de-vigged market probability and edge per side in the WebView.
   side, and the board ranks games by that value.
 - Saved lines are tracked in the **My Lines** tab together with the sharp
   reference captured at save time (entries survive clearing a line).
-- **Edges only** filters to games with a 2%+ signal on either side.
+- **Market win odds are the headline number** (the fair probability from the
+  sharp consensus); the model probability is deliberately secondary.
+- An **edge badge** appears only when the model disagrees with the market by
+  2-8% - larger disagreements are labeled **model outliers** instead, because
+  that is where the model has proven least calibrated. Tapping either opens the
+  factor breakdown.
+- **Edges only** filters to games with a 2%+ signal on either side (and caps
+  model-mode at 8%).
 - The **◐** button in the header opens the theme picker: seven palettes
   (Midnight, OLED Black, Sky Blue, Daylight, Emerald, Court, Grape), saved
   on-device and applied before first paint.

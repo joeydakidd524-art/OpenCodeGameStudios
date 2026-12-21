@@ -144,6 +144,10 @@
   .injuries { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: rgba(251, 191, 36, .06);
     border: 1px solid rgba(251, 191, 36, .25); color: var(--muted); font-size: 11px; line-height: 1.55; }
   .injuries b { color: var(--amber); }
+  .winOdds { font-size: 11px; color: var(--muted); margin-top: 3px; }
+  .winOdds b { color: var(--text); }
+  .sharpPct { color: var(--text); font-weight: 600; }
+  .modelPct { opacity: .72; }
   .moveNote { margin-top: 6px; color: var(--muted); font-size: 11px; }
   .moveNote b { color: var(--text); }
   .lineups { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: var(--panel-2);
@@ -752,9 +756,21 @@ function renderGame(game) {
   const isManualBook = !!selectedBook && !feedBooks.includes(selectedBook);
   const notOffered = selectedBook && !bookOdds && !manual && feedBooks.includes(selectedBook)
     ? `<div class="moveNote">${selectedBook} has no line for this game &mdash; showing best available.</div>` : "";
-  const bestSide = bookCmp
-    ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
-    : hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
+  // Edge policy: the model's probability is only trustworthy near the market.
+  // Badge an edge between 2% and 8%; bigger disagreements are the model's
+  // worst-calibrated cases and are labeled as outliers, not picks.
+  const EDGE_MIN = 0.02, EDGE_MAX = 0.08;
+  let bestSide = null, outlierEdge = null;
+  if (bookCmp) {
+    bestSide = bookCmp.best.ev >= EDGE_MIN ? bookCmp.best.side : null;
+  } else if (hasLine) {
+    const candidate = evalRes.best;
+    if (candidate.ev > 0 && candidate.edge >= EDGE_MIN && candidate.edge <= EDGE_MAX) {
+      bestSide = candidate.side;
+    } else if (candidate.edge > EDGE_MAX) {
+      outlierEdge = candidate.edge;
+    }
+  }
   const homePick = bestSide === "home", awayPick = bestSide === "away";
 
   const row = (side, team, ml, sharpProb, modelProb, isPick) => {
@@ -772,8 +788,8 @@ function renderGame(game) {
     <div class="teamRow ${isPick ? "pick" : ""}" ${isPick && hasLine ? `data-explain="${game.id}"` : ""}>
       <div class="name">${team}</div>
       <div class="ml">${ml != null ? fmtAmerican(ml) : "&ndash;"}</div>
-      <div class="pct">${sharpProb != null ? pct(sharpProb) : "&ndash;"}</div>
-      <div class="pct">${pct(modelProb)}</div>
+      <div class="pct sharpPct">${sharpProb != null ? pct(sharpProb) : "&ndash;"}</div>
+      <div class="pct modelPct">${pct(modelProb)}</div>
       <div class="${lastClass}">${last}</div>
     </div>`;
   };
@@ -834,7 +850,10 @@ function renderGame(game) {
     : odds ? `<span class="badge noline">Best price</span>`
     : `<span class="badge noline">No line</span>`;
   const edgeBadge = bestSide
-    ? `<button class="badge edge" data-explain="${game.id}">${bookCmp ? "Value" : "Edge"} ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
+    ? `<button class="badge edge" data-explain="${game.id}">${bookCmp ? "Value" : "Edge"} ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>`
+    : outlierEdge != null
+      ? `<button class="badge noline" data-explain="${game.id}">Model outlier ${(outlierEdge * 100).toFixed(1)}%</button>`
+      : "";
 
   const evSpan = (ev) => `<span class="${ev > 0 ? "edgePos" : "edgeNeg"}">${(ev * 100).toFixed(1)}%</span>`;
   const bookNote = bookCmp ? `
@@ -855,6 +874,7 @@ function renderGame(game) {
       <div>
         <div class="matchup">${game.away} @ ${game.home}</div>
         <div class="meta">${game.completed ? "Final " + game.statusText : new Date(game.tipoff).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" })}</div>
+        ${sharpHome != null ? `<div class="winOdds">Market win odds: <b>${game.home} ${pct(sharpHome)}</b> &middot; <b>${game.away} ${pct(sharpAway)}</b></div>` : ""}
       </div>
       <div class="meta">${badge} ${edgeBadge}</div>
     </div>
@@ -867,7 +887,7 @@ function renderGame(game) {
     ${moveHtml}
     ${injuriesHtml}
     ${lineupHtml}
-    ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
+    ${hasLine && (bestSide || outlierEdge != null) ? explainBlock(game, feats, modelPHome, evalRes, bestSide || evalRes.best.side, homeMl, awayMl) : ""}
     <div class="lineEditor ${isManualBook ? "open" : ""}" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
       <input type="number" inputmode="numeric" placeholder="Away ML" id="a-${game.id}" value="${awayMl != null ? Math.round(awayMl) : ""}">
@@ -905,10 +925,12 @@ function render() {
       const e = evaluate(p, homeMl, awayMl);
       score = e ? e.best.edge : -Infinity;
     }
-    return { game: g, score };
+    return { game: g, score, bookMode: !!chosen };
   });
   models.sort((a, b) => (b.score - a.score) || a.game.tipoff.localeCompare(b.game.tipoff));
-  const visible = els.edgesOnly.checked ? models.filter((m) => m.score >= 0.02) : models;
+  const visible = els.edgesOnly.checked
+    ? models.filter((m) => (m.bookMode ? m.score >= 0.02 : m.score >= 0.02 && m.score <= 0.08))
+    : models;
   els.games.innerHTML = visible.map((m) => renderGame(m.game)).join("") ||
     `<div class="status">No games with an edge right now.</div>`;
 }
