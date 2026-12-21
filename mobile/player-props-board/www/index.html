@@ -11592,15 +11592,15 @@ function createPlayScene(){
     big:    { r: [36, 44], speed: 0.6, pts: 3, color: 0xa78bfa },
     zigzag: { r: [24, 30], speed: 1.1, pts: 2, color: 0x38bdf8 },
     golden: { r: [25, 31], speed: 1.2, pts: 5, color: 0xfbbf24 },
-    ice:    { r: [26, 32], speed: 0.9, pts: 2, color: 0x93c5fd },
+    ice:    { r: [28, 34], speed: 0.9, pts: 2, color: 0x93c5fd },
     bomb:   { r: [24, 30], speed: 1.0, pts: 0, color: 0xfb7185 }
   };
   /* Speed levels: how fast the heads rise. Cycled from the HUD, remembered. */
   const PLAY_SPEEDS = [
     { key: "chill",  label: "🐢 Chill",  mul: 0.75 },
-    { key: "normal", label: "▶️ Normal", mul: 1 },
-    { key: "fast",   label: "⚡ Fast",   mul: 1.35 },
-    { key: "turbo",  label: "🔥 Turbo",  mul: 1.8 }
+    { key: "normal", label: "▶️ Normal", mul: 1.15 },
+    { key: "fast",   label: "⚡ Fast",   mul: 1.5 },
+    { key: "turbo",  label: "🔥 Turbo",  mul: 1.9 }
   ];
   /* Pop the LeBron: LeBron-head balloons float up and you tap to pop them
      (Fruit-Ninja feel without the slice - slice mode can come later).
@@ -11732,7 +11732,7 @@ function createPlayScene(){
       this.tierTxt = this.add.text(this.scale.width / 2, this.scale.height / 2, "", { fontFamily: "system-ui, sans-serif", fontSize: "30px", fontWeight: "900", color: "#a5f3fc", align: "center" }).setOrigin(0.5).setDepth(19).setAlpha(0);
       this.updateStatus();
       this.updateHud();
-      this.spawnEvent = this.time.addEvent({ delay: 900, loop: true, callback: () => this.spawn() });
+      this.spawnEvent = this.time.addEvent({ delay: 820, loop: true, callback: () => this.spawn() });
       this.timer = this.time.addEvent({ delay: 1000, loop: true, callback: () => {
         if (this.over) return;
         this.timeLeft--;
@@ -11757,7 +11757,8 @@ function createPlayScene(){
       this.balloons.forEach(b => { b.x = Phaser.Math.Clamp(b.x, b.r + 8, Math.max(b.r + 9, gs.width - b.r - 8)); });
     }
     updateHud(){
-      this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s");
+      const slow = this.time.now < this.slowUntil ? "  ❄" : "";
+      this.hud.setText("POP THE LEBRON   " + this.score + " pts   ·   " + Math.max(0, this.timeLeft) + "s" + slow);
     }
     updateStatus(){
       if (this.statusTxt) this.statusTxt.setText("❤️".repeat(Math.max(0, this.lives)) + "  ·  wave " + this.wave + (this.boss ? "  ·  👑 boss" : ""));
@@ -11765,7 +11766,7 @@ function createPlayScene(){
     setWave(w){
       this.wave = w;
       try{ this.spawnEvent.remove(); }catch(e){}
-      this.spawnEvent = this.time.addEvent({ delay: Math.max(420, 900 - (w - 1) * 170), loop: true, callback: () => this.spawn() });
+      this.spawnEvent = this.time.addEvent({ delay: Math.max(380, 820 - (w - 1) * 160), loop: true, callback: () => this.spawn() });
       this.updateStatus();
     }
     updateModeBtn(){
@@ -11783,13 +11784,17 @@ function createPlayScene(){
       const r = Phaser.Math.Between(spec.r[0], spec.r[1]);
       const x = Phaser.Math.Between(r + 10, Math.max(r + 11, w - r - 10));
       const y = h + r + 16;
-      const speed = (Phaser.Math.Between(70, 110) + (30 - Math.max(0, this.timeLeft)) * 2.4) * spec.speed * this.speedMul;
+      const speed = (Phaser.Math.Between(85, 125) + (30 - Math.max(0, this.timeLeft)) * 2.8) * spec.speed * this.speedMul;
       let head, ring;
       if (kind === "bomb"){
         head = this._brooksTex
           ? this.add.image(x, y, this._brooksTex).setDisplaySize(r * 2, r * 2)
           : this.add.text(x, y, "😠", { fontSize: Math.round(r * 1.7) + "px" }).setOrigin(0.5);
         ring = this.add.circle(x, y, r).setStrokeStyle(3, 0xef4444, 0.95);
+      } else if (kind === "ice"){
+        /* A frosted ice circle: pop it for a few seconds of slow motion. */
+        ring = this.add.circle(x, y, r, 0xbfdbfe, 0.35).setStrokeStyle(4, 0x93c5fd, 0.95);
+        head = this.add.text(x, y, "❄️", { fontSize: Math.round(r * 1.25) + "px" }).setOrigin(0.5);
       } else {
         head = this.add.image(x, y, this._headTex || "__WHITE").setDisplaySize(r * 2, r * 2);
         if (kind === "golden"){ try{ head.setTint(0xffe066); }catch(e){} }
@@ -11804,10 +11809,10 @@ function createPlayScene(){
     }
     pickKind(){
       const wts = this.wave >= 3
-        ? [["normal", 32], ["fast", 16], ["zigzag", 12], ["big", 8], ["golden", 7], ["ice", 5], ["bomb", 20]]
+        ? [["normal", 30], ["fast", 16], ["zigzag", 12], ["big", 8], ["golden", 7], ["ice", 7], ["bomb", 20]]
         : this.wave === 2
-          ? [["normal", 44], ["fast", 14], ["zigzag", 10], ["big", 7], ["golden", 6], ["ice", 4], ["bomb", 15]]
-          : [["normal", 62], ["fast", 10], ["zigzag", 8], ["golden", 5], ["bomb", 15]];
+          ? [["normal", 40], ["fast", 14], ["zigzag", 10], ["big", 7], ["golden", 6], ["ice", 8], ["bomb", 15]]
+          : [["normal", 58], ["fast", 10], ["zigzag", 8], ["golden", 5], ["ice", 6], ["bomb", 13]];
       let total = 0; wts.forEach(x => total += x[1]);
       let n = Math.random() * total;
       for (const pair of wts){ n -= pair[1]; if (n <= 0) return pair[0]; }
@@ -11848,7 +11853,7 @@ function createPlayScene(){
         this.comboTxt.setText("x" + this.combo).setAlpha(1);
         this.tweens.add({ targets: this.comboTxt, alpha: 0, duration: 650, delay: 250 });
       }
-      if (b.kind === "ice"){ this.slowUntil = now + 2500; this.tone(240, 0.3, "sine", 0.2); }
+      if (b.kind === "ice"){ this.slowUntil = now + 3200; this.tone(240, 0.3, "sine", 0.2); try{ this.cameras.main.flash(160, 40, 90, 160); }catch(e){} this.updateHud(); }
       this.checkTier();
       this.burst(b.x, b.y, spec.color);
       this.removeBalloon(b);
