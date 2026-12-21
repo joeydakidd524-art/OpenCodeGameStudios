@@ -27,8 +27,12 @@ probability, de-vigged market probability and edge per side in the WebView.
   (Elo, net rating, win rate, rest, back-to-back, head-to-head) with the team
   numbers behind it and how much it moves that side's win probability.
 - Tap **Enter your book's lines** to type in your own prices (e.g. BallyBet).
-  Saved lines override the ESPN line for that game and persist on-device.
-- **Edges only** filters to games with a 2%+ edge on either side.
+  The sharp line stays visible: the EV column then compares your book's price
+  against the sharp fair probability, the book note shows both prices side by
+  side, and the board ranks games by that value.
+- Saved lines are tracked in the **My Lines** tab together with the sharp
+  reference captured at save time (entries survive clearing a line).
+- **Edges only** filters to games with a 2%+ signal on either side.
 - The **◐** button in the header opens the theme picker: seven palettes
   (Midnight, OLED Black, Sky Blue, Daylight, Emerald, Court, Grape), saved
   on-device and applied before first paint.
@@ -63,6 +67,7 @@ install is retried on a later run.
 
 ```bash
 node tests/parity.test.js       # JS inference vs Python, 300 games
+node tests/core.test.js         # de-vig, EV, book-vs-sharp comparison
 ```
 
 ## Honest limitations
