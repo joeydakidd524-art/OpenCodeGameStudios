@@ -233,6 +233,17 @@ public class MainActivity extends BridgeActivity {
                     try { AdMobManager.showRewarded(MainActivity.this, unitId, rewardKey, getBridge().getWebView()); } catch (Exception ignored) {}
                 }
                 @android.webkit.JavascriptInterface
+                public String siteCookieState(String url) {
+                    /* Whether this device still has cookies for a site - the best
+                       cross-origin signal that a sportsbook session is saved. */
+                    try {
+                        String host = android.net.Uri.parse(String.valueOf(url)).getHost();
+                        if (host == null) return "";
+                        String c = android.webkit.CookieManager.getInstance().getCookie("https://" + host + "/");
+                        return (c == null || c.isEmpty()) ? "" : "1";
+                    } catch (Exception e) { return ""; }
+                }
+                @android.webkit.JavascriptInterface
                 public void openPlayStore() {
                     try {
                         String pkg = getPackageName();

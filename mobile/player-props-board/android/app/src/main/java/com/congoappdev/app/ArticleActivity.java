@@ -481,6 +481,7 @@ public class ArticleActivity extends Activity {
                 if (checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
                         || checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED) {
                     callback.invoke(origin, true, false);
+                    if (!deviceLocationOn()) promptLocationSettings();
                 } else {
                     final String o = origin;
                     final android.webkit.GeolocationPermissions.Callback cb = callback;
@@ -752,7 +753,55 @@ public class ArticleActivity extends Activity {
             try{ pendingGeoCallback.invoke(pendingGeoOrigin, granted, false); }catch(Exception ignored){}
             pendingGeoCallback = null;
             pendingGeoOrigin = null;
+            if (!granted){
+                if (shouldShowRequestPermissionRationale(android.Manifest.permission.ACCESS_FINE_LOCATION)) showToastLine("Location is needed for the sportsbook to confirm your state");
+                else promptAppLocationPermission();
+            } else if (!deviceLocationOn()) promptLocationSettings();
         }
+    }
+
+    private void showToastLine(String line){
+        try{ android.widget.Toast.makeText(this, line, android.widget.Toast.LENGTH_LONG).show(); }catch(Exception ignored){}
+    }
+
+    /** True when the device has any location provider enabled. */
+    private boolean deviceLocationOn() {
+        try {
+            android.location.LocationManager lm = (android.location.LocationManager) getSystemService(LOCATION_SERVICE);
+            if (lm == null) return true;
+            boolean gps = false, net = false;
+            try { gps = lm.isProviderEnabled(android.location.LocationManager.GPS_PROVIDER); } catch (Exception ignored) {}
+            try { net = lm.isProviderEnabled(android.location.LocationManager.NETWORK_PROVIDER); } catch (Exception ignored) {}
+            return gps || net;
+        } catch (Exception ignored) { return true; }
+    }
+
+    private void promptLocationSettings() {
+        try {
+            new android.app.AlertDialog.Builder(ArticleActivity.this)
+                .setTitle("Turn on location")
+                .setMessage("The sportsbook needs your location to confirm you are in a legal betting state. Turn on device location, then try again.")
+                .setPositiveButton("Open settings", (d, w) -> { try{ startActivity(new android.content.Intent(android.provider.Settings.ACTION_LOCATION_SOURCE_SETTINGS)); }catch(Exception ignored){} })
+                .setNegativeButton("Not now", null)
+                .show();
+        } catch (Exception ignored) {}
+    }
+
+    private void promptAppLocationPermission() {
+        try {
+            new android.app.AlertDialog.Builder(ArticleActivity.this)
+                .setTitle("Location permission is off")
+                .setMessage("Allow location for CONGO in Settings so the sportsbook can confirm your state. Nothing is stored.")
+                .setPositiveButton("Open settings", (d, w) -> {
+                    try{
+                        android.content.Intent i = new android.content.Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS);
+                        i.setData(android.net.Uri.parse("package:" + getPackageName()));
+                        startActivity(i);
+                    }catch(Exception ignored){}
+                })
+                .setNegativeButton("Not now", null)
+                .show();
+        } catch (Exception ignored) {}
     }
 
     @Override public void onBackPressed() {
