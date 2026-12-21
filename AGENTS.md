@@ -27,7 +27,7 @@ Each agent owns a specific domain, enforcing separation of concerns and quality.
 ├── .codex/                      # Codex target (agents, MCP config)
 ├── .githooks/                   # Tracked git hooks (commit-msg, pre-commit)
 ├── .agents/                     # Canonical content (harness-agnostic)
-│   ├── agents/                  # 52 agent definitions
+│   ├── agents/                  # 53 agent definitions
 │   ├── skills/                  # 78 skill workflows
 │   ├── commands/                # 78 slash commands
 │   ├── rules/                   # 11 path-scoped coding standards
@@ -290,7 +290,7 @@ Before merging to `development`, the CI must pass:
 ## Notes
 
 This is a port of [Claude Code Game Studios](https://github.com/Donchitos/Claude-Code-Game-Studios)
-to OpenCode. The 78 skills are in `.agents/skills/`, the 52 agents are in
+to OpenCode. The 78 skills are in `.agents/skills/`, the 53 agents are in
 `.agents/agents/`, and the 12 original bash hooks are implemented as a
 TypeScript plugin in `.opencode/plugins/ccgs-hooks.ts`.
 

@@ -6,7 +6,7 @@
 ├── opencode.json                # OpenCode V2 config (plugins, MCP, permissions)
 ├── .githooks/                   # Tracked commit-msg and pre-commit hooks
 ├── .agents/                     # Canonical content (harness-agnostic)
-│   ├── agents/                  # 52 agent definitions
+│   ├── agents/                  # 53 agent definitions
 │   ├── skills/                  # 78 skill workflows
 │   ├── commands/                # 78 slash commands
 │   ├── rules/                   # 11 path-scoped coding standards
