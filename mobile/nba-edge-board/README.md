@@ -50,7 +50,19 @@ and Termux `aapt2 d8 zipalign apksigner javac keytool`.
 
 ## Automatic updates
 
-`update-device-apk.sh` keeps the sideloaded app in sync with the sources:
+Two paths:
+
+### Push-driven (preferred)
+
+`.github/workflows/build-nba-edge-apk.yml` runs on every push to `main` that
+touches `mobile/nba-edge-board/**`, `apps/nba-edge/**` or the workflow itself.
+It builds the sideload APK from the pushed sources and publishes it as a
+GitHub Release (`nba-edge-apk-<run number>`). Obtainium on the phone watches
+the repo and installs/updates the app from the releases.
+
+### Local (adb)
+
+`update-device-apk.sh` keeps the sideloaded app in sync with the local sources:
 
 - rebuilds only when `www/`, `android-src/`, `res/` or `build-device-apk.sh`
   changed (fingerprints kept in `build-local/`),
