@@ -111,14 +111,16 @@
 
   // Compare a book's two-way price against a sharp reference market.
   // The sharp fair probabilities are the benchmark; a book side is +EV when
-  // its price pays more than that fair probability implies.
-  function bookComparison(sharpHomeMl, sharpAwayMl, bookHomeMl, bookAwayMl) {
+  // its price pays more than that fair probability implies. Pass `fair`
+  // ({home, away}) to override the de-vig of the given sharp pair, e.g. with
+  // a multi-book consensus.
+  function bookComparison(sharpHomeMl, sharpAwayMl, bookHomeMl, bookAwayMl, fair) {
     if (sharpHomeMl == null || sharpAwayMl == null || bookHomeMl == null || bookAwayMl == null) {
       return null;
     }
-    const [sharpHome, sharpAway] = devigTwoWay(
-      1 / americanToDecimal(sharpHomeMl), 1 / americanToDecimal(sharpAwayMl)
-    );
+    const [sharpHome, sharpAway] = fair
+      ? [fair.home, fair.away]
+      : devigTwoWay(1 / americanToDecimal(sharpHomeMl), 1 / americanToDecimal(sharpAwayMl));
     const sides = [
       { side: "home", sharpProb: sharpHome, price: americanToDecimal(bookHomeMl) },
       { side: "away", sharpProb: sharpAway, price: americanToDecimal(bookAwayMl) },
@@ -130,9 +132,37 @@
     return { sides, best, sharpHome, sharpAway };
   }
 
+  // books: [{name, homeMl, awayMl}] from ESPN's multi-provider odds payload.
+  // Best available price per side = the one with the highest decimal payout.
+  function bestPrices(books) {
+    if (!books || !books.length) return null;
+    const bySide = (key) => books.reduce((best, b) => {
+      const ml = b[key];
+      if (ml == null) return best;
+      if (!best || americanToDecimal(ml) > americanToDecimal(best.ml)) return { ml, book: b.name };
+      return best;
+    }, null);
+    const home = bySide("homeMl"), away = bySide("awayMl");
+    return home || away ? { home, away } : null;
+  }
+
+  // Average de-vigged probability across books: a steadier sharp reference
+  // than any single book's line.
+  function consensusFair(books) {
+    const fairs = (books || [])
+      .filter((b) => b.homeMl != null && b.awayMl != null)
+      .map((b) => devigTwoWay(1 / americanToDecimal(b.homeMl), 1 / americanToDecimal(b.awayMl)));
+    if (!fairs.length) return null;
+    return {
+      home: fairs.reduce((s, f) => s + f[0], 0) / fairs.length,
+      away: fairs.reduce((s, f) => s + f[1], 0) / fairs.length,
+      books: fairs.length,
+    };
+  }
+
   return {
     MAX_REST, DEFAULT_REST, sigmoid, dayNumber, restDays, h2hDiff,
     featureVector, predictHome, explainHome, americanToDecimal, decimalToAmerican,
-    devigTwoWay, evaluate, bookComparison,
+    devigTwoWay, evaluate, bookComparison, bestPrices, consensusFair,
   };
 });

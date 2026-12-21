@@ -124,6 +124,22 @@
   .historyActions { margin-top: 8px; }
   .historyActions button { padding: 5px 10px; border-radius: 8px; font-size: 11px;
     background: var(--panel-2); border: 1px solid var(--line); color: var(--red); }
+  .injuries { margin-top: 8px; padding: 7px 8px; border-radius: 10px; background: rgba(251, 191, 36, .06);
+    border: 1px solid rgba(251, 191, 36, .25); color: var(--muted); font-size: 11px; line-height: 1.55; }
+  .injuries b { color: var(--amber); }
+  .moveNote { margin-top: 6px; color: var(--muted); font-size: 11px; }
+  .moveNote b { color: var(--text); }
+  .cardActions { display: flex; gap: 14px; margin-top: 6px; }
+  .betForm { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .betForm input { background: var(--panel-2); color: var(--text); min-width: 0;
+    border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font: inherit; font-size: 12px; }
+  .betForm button { padding: 7px 12px; border-radius: 8px; font-size: 12px; font-weight: 700;
+    background: var(--panel-2); border: 1px solid var(--cyan); color: var(--cyan); }
+  .betActions { display: flex; gap: 6px; margin-top: 8px; }
+  .betActions button { padding: 5px 10px; border-radius: 8px; font-size: 11px; font-weight: 700;
+    background: var(--panel-2); border: 1px solid var(--line); color: var(--text); }
+  .betActions button.won { color: var(--lime); } .betActions button.lost { color: var(--red); }
+  .betActions button.del { color: var(--muted); }
   .editorToggle { margin-top: 6px; color: var(--muted); font-size: 11px; text-decoration: underline; }
   .modelBlock { background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin-bottom: 10px; }
   .modelBlock h2 { margin: 0 0 8px; font-size: 14px; letter-spacing: .04em; }
@@ -187,7 +203,9 @@
 <nav class="tabs">
   <button data-tab="board" class="active">Board</button>
   <button data-tab="lines">My Lines</button>
+  <button data-tab="bets">Bets</button>
   <button data-tab="model">Model</button>
+  <button data-tab="books" class="iconBtn" title="Sports Books" aria-label="Choose sports book">⚡</button>
 </nav>
 
 <main id="boardView">
@@ -202,6 +220,24 @@
 <main id="linesView" hidden>
   <div class="status" id="linesStatus">Saved book lines and their value vs the sharp market.</div>
   <div id="linesList"></div>
+</main>
+
+<main id="betsView" hidden>
+  <div class="modelBlock">
+    <h2>LOG A BET</h2>
+    <form id="betForm" class="betForm">
+      <input id="betGame" placeholder="Game (PHX @ MIN)" style="flex:2">
+      <input id="betTeam" placeholder="Team (MIN)" style="flex:1">
+      <input id="betPrice" type="number" inputmode="numeric" placeholder="Price" style="flex:1">
+      <input id="betStake" type="number" inputmode="decimal" placeholder="Stake" style="flex:1">
+      <button type="submit">Add</button>
+    </form>
+  </div>
+  <div class="modelBlock">
+    <h2>RESULTS</h2>
+    <div id="betSummary"></div>
+  </div>
+  <div id="betsList"></div>
 </main>
 
 <main id="modelView" hidden>
@@ -241,11 +277,8 @@
 const {
   featureVector, predictHome, explainHome, sigmoid, dayNumber, restDays,
   americanToDecimal, decimalToAmerican, devigTwoWay, evaluate, bookComparison,
+  bestPrices, consensusFair,
 } = window.NBAEdgeCore;
-
-// ---------------------------------------------------------------------------
-// Odds presentation helpers
-// ---------------------------------------------------------------------------
 function fmtAmerican(a) {
   const v = Math.round(Number(a));
   return v > 0 ? "+" + v : String(v);
@@ -285,33 +318,52 @@ async function fetchBoard() {
       away: (away.team || {}).abbreviation || "?",
       homeName: (home.team || {}).shortDisplayName || "",
       awayName: (away.team || {}).shortDisplayName || "",
+      homeFull: (home.team || {}).displayName || "",
+      awayFull: (away.team || {}).displayName || "",
       completed: !!(e.status && e.status.type && e.status.type.completed),
       statusText: (e.status && e.status.type && e.status.type.shortDetail) || "",
     };
   });
 }
 
-function extractOdds(payload) {
+function extractBooks(payload) {
   const items = (payload && payload.items) || [];
-  let chosen = null;
+  const books = [];
   for (const it of items) {
     const h = it.homeTeamOdds && it.homeTeamOdds.moneyLine;
     const a = it.awayTeamOdds && it.awayTeamOdds.moneyLine;
     if (h == null || a == null) continue;
-    const provider = (it.provider && it.provider.name) || "?";
-    if (!chosen || provider === "DraftKings") {
-      chosen = { homeMl: Number(h), awayMl: Number(a), provider, details: it.details || "" };
-    }
-    if (provider === "DraftKings") break;
+    books.push({
+      name: (it.provider && it.provider.name) || "?",
+      homeMl: Number(h),
+      awayMl: Number(a),
+      details: it.details || "",
+    });
   }
-  return chosen;
+  return books;
+}
+
+// Summarize all books: a primary line (DraftKings preferred, for continuity),
+// the best available price per side, and the consensus fair probabilities.
+function oddsSummary(books) {
+  if (!books.length) return null;
+  const primary = books.find((b) => b.name === "DraftKings") || books[0];
+  return {
+    homeMl: primary.homeMl,
+    awayMl: primary.awayMl,
+    provider: primary.name,
+    details: primary.details,
+    books,
+    best: bestPrices(books),
+    consensus: consensusFair(books),
+  };
 }
 
 async function fetchOdds(game) {
   try {
     const payload = await fetchJson(`${CORE}/events/${game.id}/competitions/${game.compId}/odds`);
-    const odds = extractOdds(payload);
-    if (odds) return odds;
+    const summary = oddsSummary(extractBooks(payload));
+    if (summary) return summary;
   } catch (err) { /* fall through to summary */ }
   try {
     const summary = await fetchJson(`${SITE}/summary?event=${game.id}`);
@@ -320,8 +372,7 @@ async function fetchOdds(game) {
       const h = pc.homeTeamOdds && pc.homeTeamOdds.moneyLine;
       const a = pc.awayTeamOdds && pc.awayTeamOdds.moneyLine;
       if (h != null && a != null) {
-        return { homeMl: Number(h), awayMl: Number(a),
-          provider: (pc.provider && pc.provider.name) || "?", details: pc.details || "" };
+        return oddsSummary([{ name: (pc.provider && pc.provider.name) || "?", homeMl: Number(h), awayMl: Number(a), details: pc.details || "" }]);
       }
     }
   } catch (err) { /* no odds available */ }
@@ -354,6 +405,77 @@ function upsertHistory(entry) {
   lineHistory.unshift(entry);
   saveHistory(lineHistory);
 }
+
+// ---------------------------------------------------------------------------
+// Injuries (ESPN feed), sharp line movement, offline board cache and bets.
+// ---------------------------------------------------------------------------
+let injuryMap = {};
+function injuryKey(fullName) {
+  return String(fullName || "").trim().split(" ").slice(-1)[0].toLowerCase();
+}
+async function fetchInjuries() {
+  try {
+    const data = await fetchJson(`${SITE}/injuries`);
+    const map = {};
+    for (const team of data.injuries || []) {
+      const list = [];
+      for (const item of team.injuries || []) {
+        const status = String(item.status || "");
+        const detail = String(item.detail || item.shortComment || "");
+        const out = /out|injured reserve|suspend/i.test(status);
+        const questionable = !out && (/day-to-day|questionable/i.test(status) || /questionable/i.test(detail));
+        if (!out && !questionable) continue;
+        list.push({ name: (item.athlete || {}).displayName || "?", out, detail });
+      }
+      map[injuryKey(team.displayName)] = list;
+    }
+    injuryMap = map;
+  } catch (err) {
+    injuryMap = {};
+  }
+}
+function injuriesFor(teamFull) {
+  return injuryMap[injuryKey(teamFull)] || [];
+}
+
+const MOVES_KEY = "nbaEdge.lineMoves.v1";
+const todayKey = new Date().toISOString().slice(0, 10);
+function loadMoves() { try { return JSON.parse(localStorage.getItem(MOVES_KEY) || "{}"); } catch (e) { return {}; } }
+function saveMoves(m) { try { localStorage.setItem(MOVES_KEY, JSON.stringify(m)); } catch (e) {} }
+let lineMoves = loadMoves();
+function recordMove(eventId, odds) {
+  if (odds.homeMl == null || odds.awayMl == null) return;
+  const entry = lineMoves[eventId] && lineMoves[eventId].date === todayKey
+    ? lineMoves[eventId] : { date: todayKey, points: [] };
+  const last = entry.points[entry.points.length - 1];
+  if (!last || last.h !== odds.homeMl || last.a !== odds.awayMl) {
+    entry.points.push({ t: Date.now(), h: odds.homeMl, a: odds.awayMl });
+    if (entry.points.length > 30) entry.points.splice(0, entry.points.length - 30);
+  }
+  lineMoves[eventId] = entry;
+}
+function movementFor(eventId, odds) {
+  const entry = lineMoves[eventId];
+  if (!entry || entry.date !== todayKey || entry.points.length < 2 || odds.homeMl == null) return null;
+  const first = entry.points[0];
+  const [firstHome] = devigTwoWay(1 / americanToDecimal(first.h), 1 / americanToDecimal(first.a));
+  const [nowHome] = devigTwoWay(1 / americanToDecimal(odds.homeMl), 1 / americanToDecimal(odds.awayMl));
+  return { homeDelta: nowHome - firstHome, openHome: first.h, openAway: first.a };
+}
+
+const BOARD_CACHE_KEY = "nbaEdge.boardCache.v1";
+function saveBoardCache() {
+  try { localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify({ savedAt: Date.now(), board, odds: oddsCache })); } catch (e) {}
+}
+function loadBoardCache() {
+  try { return JSON.parse(localStorage.getItem(BOARD_CACHE_KEY) || "null"); } catch (e) { return null; }
+}
+
+// Bets placed for real, tracked for P/L.
+const BETS_KEY = "nbaEdge.bets.v1";
+function loadBets() { try { return JSON.parse(localStorage.getItem(BETS_KEY) || "[]"); } catch (e) { return []; } }
+function saveBets() { try { localStorage.setItem(BETS_KEY, JSON.stringify(bets)); } catch (e) {} }
+let bets = loadBets();
 
 // ---------------------------------------------------------------------------
 // Rendering
@@ -471,13 +593,18 @@ function renderGame(game) {
   const manual = manualLines[game.id];
   const sharpHomeMl = odds ? odds.homeMl : null;
   const sharpAwayMl = odds ? odds.awayMl : null;
-  const homeMl = manual ? manual.home : sharpHomeMl;
-  const awayMl = manual ? manual.away : sharpAwayMl;
-  // Model vs the line you can actually bet.
+  const consensus = odds && odds.consensus ? odds.consensus : null;
+  const fair = consensus ? { home: consensus.home, away: consensus.away } : null;
+  const bestHome = odds && odds.best ? odds.best.home : null;
+  const bestAway = odds && odds.best ? odds.best.away : null;
+  // The price you can actually get: your book's line, else the best across books.
+  const homeMl = manual ? manual.home : bestHome ? bestHome.ml : sharpHomeMl;
+  const awayMl = manual ? manual.away : bestAway ? bestAway.ml : sharpAwayMl;
+  // Model vs the price on offer.
   const evalRes = evaluate(modelPHome, homeMl, awayMl);
   const hasLine = !!(evalRes);
   // Your book's price vs the sharp fair line: the market-based value signal.
-  const bookCmp = manual ? bookComparison(sharpHomeMl, sharpAwayMl, manual.home, manual.away) : null;
+  const bookCmp = manual ? bookComparison(sharpHomeMl, sharpAwayMl, manual.home, manual.away, fair) : null;
   const bestSide = bookCmp
     ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
     : hasLine && evalRes.best.edge >= 0.02 && evalRes.best.ev > 0 ? evalRes.best.side : null;
@@ -504,8 +631,28 @@ function renderGame(game) {
     </div>`;
   };
 
-  const sharpHome = bookCmp ? bookCmp.sharpHome : hasLine ? evalRes.marketHome : null;
-  const sharpAway = bookCmp ? bookCmp.sharpAway : hasLine ? evalRes.marketAway : null;
+  const sharpHome = fair ? fair.home : hasLine ? evalRes.marketHome : null;
+  const sharpAway = fair ? fair.away : hasLine ? evalRes.marketAway : null;
+
+  const injuryLine = (team, list) => {
+    if (!list.length) return "";
+    const short = (arr) => arr.slice(0, 3).join(", ") + (arr.length > 3 ? ` +${arr.length - 3}` : "");
+    const outs = list.filter((i) => i.out).map((i) => i.name);
+    const questionable = list.filter((i) => !i.out).map((i) => i.name);
+    const parts = [];
+    if (outs.length) parts.push(`OUT ${short(outs)}`);
+    if (questionable.length) parts.push(`Q ${short(questionable)}`);
+    return `<div><b>${team}</b> ${parts.join(" &middot; ")}</div>`;
+  };
+  const injHome = injuriesFor(game.homeFull);
+  const injAway = injuriesFor(game.awayFull);
+  const injuriesHtml = injHome.length || injAway.length
+    ? `<div class="injuries">${injuryLine(game.home, injHome)}${injuryLine(game.away, injAway)}</div>` : "";
+
+  const move = odds ? movementFor(game.id, odds) : null;
+  const moveHtml = move
+    ? `<div class="moveNote">Line move since open: <b>${game.home}</b> ${move.homeDelta >= 0 ? "+" : ""}${(move.homeDelta * 100).toFixed(1)} pts (${fmtAmerican(move.openHome)} &rarr; ${fmtAmerican(odds.homeMl)})</div>`
+    : "";
 
   const badge = manual
     ? `<span class="badge manual">${manual.label || "Manual"}</span>`
@@ -514,12 +661,17 @@ function renderGame(game) {
   const edgeBadge = bestSide
     ? `<button class="badge edge" data-explain="${game.id}">${bookCmp ? "Value" : "Edge"} ${bestSide.toUpperCase()} <span class="chev">&#9662;</span></button>` : "";
 
+  const evSpan = (ev) => `<span class="${ev > 0 ? "edgePos" : "edgeNeg"}">${(ev * 100).toFixed(1)}%</span>`;
   const bookNote = bookCmp ? `
     <div class="bookNote">
-      Sharp ${odds.provider}: <b>${game.home} ${fmtAmerican(sharpHomeMl)}</b> / <b>${game.away} ${fmtAmerican(sharpAwayMl)}</b><br>
+      Sharp${consensus ? " (consensus of " + consensus.books + " books)" : " " + (odds ? odds.provider : "")}: <b>${game.home} ${fmtAmerican(sharpHomeMl)}</b> / <b>${game.away} ${fmtAmerican(sharpAwayMl)}</b><br>
       ${manual.label || "Book"}: <b>${game.home} ${fmtAmerican(manual.home)}</b> / <b>${game.away} ${fmtAmerican(manual.away)}</b> &middot;
-      EV ${game.home} <span class="${bookCmp.sides[0].ev > 0 ? "edgePos" : "edgeNeg"}">${(bookCmp.sides[0].ev * 100).toFixed(1)}%</span>
-      / ${game.away} <span class="${bookCmp.sides[1].ev > 0 ? "edgePos" : "edgeNeg"}">${(bookCmp.sides[1].ev * 100).toFixed(1)}%</span>
+      EV ${game.home} ${evSpan(bookCmp.sides[0].ev)} / ${game.away} ${evSpan(bookCmp.sides[1].ev)}
+    </div>`
+    : odds ? `
+    <div class="bookNote">
+      Best available: <b>${game.home} ${fmtAmerican(homeMl)}</b>${bestHome ? " (" + bestHome.book + ")" : ""} / <b>${game.away} ${fmtAmerican(awayMl)}</b>${bestAway ? " (" + bestAway.book + ")" : ""}
+      ${consensus ? " &middot; consensus fair " + pct(consensus.home) + " / " + pct(consensus.away) : ""}
     </div>` : "";
 
   return `
@@ -535,6 +687,8 @@ function renderGame(game) {
     ${row("home", game.home, homeMl, sharpHome, modelPHome, homePick)}
     ${row("away", game.away, awayMl, sharpAway, 1 - modelPHome, awayPick)}
     ${bookNote}
+    ${moveHtml}
+    ${injuriesHtml}
     ${hasLine && bestSide ? explainBlock(game, feats, modelPHome, evalRes, bestSide, homeMl, awayMl) : ""}
     <div class="lineEditor" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
@@ -543,7 +697,10 @@ function renderGame(game) {
       <button data-save="${game.id}">Save</button>
       <button class="clear" data-clear="${game.id}">Clear</button>
     </div>
-    <button class="editorToggle" data-toggle="${game.id}">Enter your book&rsquo;s lines</button>
+    <div class="cardActions">
+      <button class="editorToggle" data-toggle="${game.id}">Enter your book&rsquo;s lines</button>
+      <button class="editorToggle" data-bet="${game.id}">Log a bet</button>
+    </div>
   </div>`;
 }
 
@@ -580,17 +737,29 @@ async function loadBoard() {
   try {
     board = await fetchBoard();
   } catch (err) {
+    const cached = loadBoardCache();
+    if (cached) {
+      board = cached.board || [];
+      oddsCache = cached.odds || {};
+      els.status.innerHTML = `<span class="err">Offline</span> &middot; cached board from ${new Date(cached.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
+      render();
+      return;
+    }
     els.status.innerHTML = `<span class="err">Could not reach ESPN (${err.message}).</span> Showing model only.`;
     board = [];
   }
+  await fetchInjuries();
   const oddsResults = await Promise.allSettled(board.map(fetchOdds));
   board.forEach((g, i) => {
     const r = oddsResults[i];
     oddsCache[g.id] = r.status === "fulfilled" ? r.value : null;
+    if (oddsCache[g.id]) recordMove(g.id, oddsCache[g.id]);
   });
+  saveMoves(lineMoves);
+  saveBoardCache();
   const withOdds = board.filter((g) => oddsCache[g.id] || manualLines[g.id]).length;
   els.status.innerHTML = board.length
-    ? `${board.length} games today &middot; ${withOdds} with lines`
+    ? `${board.length} games today &middot; ${withOdds} with lines &middot; updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
     : "No NBA games today.";
   render();
 }
@@ -662,6 +831,22 @@ els.games.addEventListener("click", (event) => {
   const toggle = target.getAttribute("data-toggle");
   const save = target.getAttribute("data-save");
   const clear = target.getAttribute("data-clear");
+  const betId = target.getAttribute("data-bet");
+  if (betId) {
+    const game = board.find((g) => g.id === betId);
+    if (game) {
+      const p = predictHome(snapshot, featureVector(snapshot, game));
+      const odds = oddsCache[game.id];
+      const manual = manualLines[game.id];
+      const homeMl = manual ? manual.home : odds && odds.best && odds.best.home ? odds.best.home.ml : odds ? odds.homeMl : null;
+      const awayMl = manual ? manual.away : odds && odds.best && odds.best.away ? odds.best.away.ml : odds ? odds.awayMl : null;
+      const side = p >= 0.5 ? "home" : "away";
+      document.getElementById("betGame").value = `${game.away} @ ${game.home}`;
+      document.getElementById("betTeam").value = side === "home" ? game.home : game.away;
+      document.getElementById("betPrice").value = Math.round(side === "home" ? homeMl : awayMl) || "";
+      switchTab("bets");
+    }
+  }
   if (explain) {
     const panel = document.getElementById("explain-" + explain);
     if (panel) {
@@ -703,15 +888,17 @@ els.games.addEventListener("click", (event) => {
     render();
   }
 });
+function switchTab(tab) {
+  document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b.getAttribute("data-tab") === tab));
+  document.getElementById("boardView").hidden = tab !== "board";
+  document.getElementById("modelView").hidden = tab !== "model";
+  document.getElementById("linesView").hidden = tab !== "lines";
+  document.getElementById("betsView").hidden = tab !== "bets";
+  if (tab === "lines") renderLinesView();
+  if (tab === "bets") renderBets();
+}
 document.querySelectorAll("nav.tabs button").forEach((btn) => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("nav.tabs button").forEach((b) => b.classList.toggle("active", b === btn));
-    const tab = btn.getAttribute("data-tab");
-    document.getElementById("boardView").hidden = tab !== "board";
-    document.getElementById("modelView").hidden = tab !== "model";
-    document.getElementById("linesView").hidden = tab !== "lines";
-    if (tab === "lines") renderLinesView();
-  });
+  btn.addEventListener("click", () => switchTab(btn.getAttribute("data-tab")));
 });
 
 // ---------------------------------------------------------------------------
@@ -755,6 +942,90 @@ document.getElementById("linesList").addEventListener("click", (event) => {
   lineHistory = lineHistory.filter((e) => e.eventId !== id);
   saveHistory(lineHistory);
   renderLinesView();
+});
+
+// ---------------------------------------------------------------------------
+// Bets: real stakes, settled results and P/L.
+// ---------------------------------------------------------------------------
+function addBet({ game, team, price, stake }) {
+  bets.unshift({ id: "b" + Date.now(), ts: new Date().toISOString(), game, team, price, stake, result: "pending", profit: 0 });
+  saveBets();
+  renderBets();
+}
+
+function settleBet(id, result) {
+  const bet = bets.find((b) => b.id === id);
+  if (!bet) return;
+  const decimal = americanToDecimal(bet.price);
+  bet.result = result;
+  bet.profit = result === "won" ? bet.stake * (decimal - 1) : result === "lost" ? -bet.stake : 0;
+  saveBets();
+  renderBets();
+}
+
+function deleteBet(id) {
+  bets = bets.filter((b) => b.id !== id);
+  saveBets();
+  renderBets();
+}
+
+function renderBets() {
+  const summary = document.getElementById("betSummary");
+  const list = document.getElementById("betsList");
+  const settled = bets.filter((b) => b.result !== "pending");
+  const pending = bets.filter((b) => b.result === "pending");
+  const won = settled.filter((b) => b.result === "won").length;
+  const lost = settled.filter((b) => b.result === "lost").length;
+  const pushes = settled.filter((b) => b.result === "push").length;
+  const staked = settled.reduce((s, b) => s + b.stake, 0);
+  const profit = settled.reduce((s, b) => s + b.profit, 0);
+  summary.innerHTML = `
+    <table class="metrics">
+      <tr><td>Record</td><td class="num">${won}-${lost}${pushes ? "-" + pushes : ""}</td></tr>
+      <tr><td>Staked (settled)</td><td class="num">${staked.toFixed(0)}</td></tr>
+      <tr><td>Profit</td><td class="num ${profit >= 0 ? "better" : "worse"}">${profit >= 0 ? "+" : ""}${profit.toFixed(2)}</td></tr>
+      <tr><td>ROI</td><td class="num ${profit >= 0 ? "better" : "worse"}">${staked ? ((profit / staked) * 100).toFixed(1) + "%" : "&ndash;"}</td></tr>
+      <tr><td>Open bets</td><td class="num">${pending.length}</td></tr>
+    </table>`;
+  if (!bets.length) {
+    list.innerHTML = `<div class="modelBlock"><p>No bets logged yet. Tap <b>Log a bet</b> on any game or fill the form above.</p></div>`;
+    return;
+  }
+  list.innerHTML = bets.map((b) => `
+    <div class="modelBlock">
+      <div class="matchup">${b.game} &middot; ${b.team} ${fmtMl(b.price)}</div>
+      <div class="meta">stake ${b.stake} &middot; ${b.result}${b.result !== "pending" ? " &middot; " + (b.profit >= 0 ? "+" : "") + b.profit.toFixed(2) : ""}</div>
+      <div class="betActions">
+        <button class="won" data-settle="${b.id}:won">Won</button>
+        <button class="lost" data-settle="${b.id}:lost">Lost</button>
+        <button data-settle="${b.id}:push">Push</button>
+        <button class="del" data-del-bet="${b.id}">Remove</button>
+      </div>
+    </div>`).join("");
+}
+
+document.getElementById("betForm").addEventListener("submit", (event) => {
+  event.preventDefault();
+  const game = document.getElementById("betGame").value.trim();
+  const team = document.getElementById("betTeam").value.trim();
+  const price = Number(document.getElementById("betPrice").value);
+  const stake = Number(document.getElementById("betStake").value);
+  if (!game || !team || !price || !stake) return;
+  addBet({ game, team, price, stake });
+  event.target.reset();
+});
+
+document.getElementById("betsList").addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target.closest("[data-settle],[data-del-bet]") : null;
+  if (!target) return;
+  const settle = target.getAttribute("data-settle");
+  const del = target.getAttribute("data-del-bet");
+  if (settle) {
+    const [id, result] = settle.split(":");
+    settleBet(id, result);
+  } else if (del) {
+    deleteBet(del);
+  }
 });
 
 // ---------------------------------------------------------------------------

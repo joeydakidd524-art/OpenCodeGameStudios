@@ -63,6 +63,39 @@ test("evaluate: best side has the larger edge with positive price EV", () => {
   assert.ok(res.best.ev > 0);
 });
 
+test("bookComparison: fair override replaces the de-vig", () => {
+  const base = core.bookComparison(-165, 139, -140, 120);
+  const overridden = core.bookComparison(-165, 139, -140, 120, { home: 0.5, away: 0.5 });
+  assert.notStrictEqual(base.sides[0].ev, overridden.sides[0].ev);
+  assert.ok(Math.abs(overridden.sides[0].ev - (0.5 * (core.americanToDecimal(-140) - 1) - 0.5)) < 1e-12);
+});
+
+test("bestPrices: picks the highest payout per side", () => {
+  const books = [
+    { name: "A", homeMl: -165, awayMl: 139 },
+    { name: "B", homeMl: -150, awayMl: 130 },
+    { name: "C", homeMl: -170, awayMl: 150 },
+  ];
+  const best = core.bestPrices(books);
+  assert.strictEqual(best.home.book, "B");
+  assert.strictEqual(best.home.ml, -150);
+  assert.strictEqual(best.away.book, "C");
+  assert.strictEqual(best.away.ml, 150);
+  assert.strictEqual(core.bestPrices([]), null);
+});
+
+test("consensusFair: averages de-vigged books and sums to one", () => {
+  const books = [
+    { name: "A", homeMl: -165, awayMl: 139 },
+    { name: "B", homeMl: -150, awayMl: 130 },
+  ];
+  const c = core.consensusFair(books);
+  assert.strictEqual(c.books, 2);
+  assert.ok(Math.abs(c.home + c.away - 1) < 1e-9);
+  assert.ok(c.home > c.away);
+  assert.strictEqual(core.consensusFair([{ name: "X", homeMl: null, awayMl: 100 }]), null);
+});
+
 if (failures) {
   console.error(`${failures} test(s) failed`);
   process.exit(1);
