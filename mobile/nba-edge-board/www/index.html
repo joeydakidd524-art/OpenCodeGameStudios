@@ -88,8 +88,18 @@
   .controls { display: flex; align-items: center; gap: 14px; margin: 4px 0 12px; font-size: 12px; color: var(--muted); }
   .controls label { display: flex; align-items: center; gap: 6px; }
   .controls input[type=checkbox] { accent-color: var(--cyan); }
-  .bookSelect { background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
-    border-radius: 8px; padding: 4px 8px; font: inherit; font-size: 11px; max-width: 150px; }
+  .bookBtn { background: var(--panel-2); color: var(--text); border: 1px solid var(--line);
+    border-radius: 999px; padding: 5px 12px; font: inherit; font-size: 11px; font-weight: 600; }
+  .bookBtn .chev { color: var(--cyan); }
+  .bookSection { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 12px 0 6px; }
+  .bookGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; }
+  .bookOption { display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 10px 12px; border-radius: 12px; background: var(--panel-2); border: 1px solid var(--line);
+    color: var(--text); font: inherit; font-size: 12px; font-weight: 600; text-align: left; }
+  .bookOption[aria-pressed="true"] { border-color: var(--cyan); box-shadow: 0 0 0 1px var(--cyan) inset; }
+  .bookOption .live { width: 7px; height: 7px; border-radius: 999px; background: var(--lime); flex: none; }
+  .bookOption .manualTag { color: var(--muted); font-size: 9px; font-weight: 500; }
+  .bookOption .check { color: var(--cyan); font-weight: 800; }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 12px; margin-bottom: 10px; }
   .card.final { opacity: .62; }
@@ -207,14 +217,14 @@
   <button data-tab="lines">My Lines</button>
   <button data-tab="bets">Bets</button>
   <button data-tab="model">Model</button>
-  <button data-tab="books" class="iconBtn" title="Sports Books" aria-label="Choose sports book">⚡</button>
+  <button id="booksBtn" class="iconBtn" title="Sports Books" aria-label="Choose sports book">&#9889;</button>
 </nav>
 
 <main id="boardView">
   <div class="status" id="status">Loading model&hellip;</div>
   <div class="controls">
     <label><input type="checkbox" id="edgesOnly"> Edges only</label>
-    <select id="bookSelect" class="bookSelect" aria-label="Sportsbook"></select>
+    <button id="bookBtn" class="bookBtn" aria-label="Sportsbook">Best price <span class="chev">&#9662;</span></button>
     <span id="modelMeta"></span>
   </div>
   <div id="games"></div>
@@ -270,6 +280,17 @@
       <button class="sheetClose" id="themeClose" aria-label="Close">&times;</button>
     </div>
     <div class="themeGrid" id="themeGrid"></div>
+  </div>
+</div>
+
+<div id="bookSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Choose sportsbook">
+  <div class="sheetBackdrop" data-close-books></div>
+  <div class="sheetPanel">
+    <div class="sheetHead">
+      <h3>Sportsbook</h3>
+      <button class="sheetClose" id="booksClose" aria-label="Close">&times;</button>
+    </div>
+    <div id="bookGrid"></div>
   </div>
 </div>
 
@@ -489,15 +510,39 @@ function allBookNames() {
   }
   return [...names].sort();
 }
-function renderBookSelect() {
-  const sel = document.getElementById("bookSelect");
-  if (!sel) return;
-  const names = allBookNames();
-  if (selectedBook && !names.includes(selectedBook)) names.push(selectedBook);
-  sel.innerHTML = [`<option value="">Best price (all books)</option>`]
-    .concat(names.sort().map((n) => `<option value="${n}">${n}</option>`))
-    .join("");
-  sel.value = selectedBook;
+// The book picker has two tiers: books with automatic lines (whatever the
+// ESPN feed carries - currently DraftKings and ESPN BET for NBA moneylines)
+// and books you track manually by typing their prices on a game card.
+const MANUAL_BOOKS = [
+  "FanDuel", "Caesars", "BetMGM", "Bally Bet", "Underdog", "NoVig", "Fanatics",
+  "BetRivers", "PointsBet", "bet365", "Hard Rock", "SuperBook", "Circa",
+  "ProphetX", "Tipico", "Unibet",
+];
+
+function renderBookButton() {
+  const btn = document.getElementById("bookBtn");
+  if (btn) btn.innerHTML = `${selectedBook || "Best price"} <span class="chev">&#9662;</span>`;
+}
+
+function renderBookSheet() {
+  const grid = document.getElementById("bookGrid");
+  if (!grid) return;
+  const feed = allBookNames();
+  const opt = (name, label, live) => `
+    <button type="button" class="bookOption" data-book="${name}" aria-pressed="${name === selectedBook}">
+      <span>${label}</span>
+      ${name === selectedBook ? '<span class="check">&check;</span>' : live ? '<span class="live"></span>' : ""}
+    </button>`;
+  grid.innerHTML = `
+    <div class="bookSection">Automatic lines (ESPN feed)</div>
+    <div class="bookGrid">
+      ${opt("", "Best price (all books)", true)}
+      ${feed.map((n) => opt(n, n, true)).join("")}
+    </div>
+    <div class="bookSection">Track manually (type your book&rsquo;s lines)</div>
+    <div class="bookGrid">
+      ${MANUAL_BOOKS.filter((n) => !feed.includes(n)).map((n) => opt(n, n, false)).join("")}
+    </div>`;
 }
 
 // Bets placed for real, tracked for P/L.
@@ -643,7 +688,7 @@ function renderGame(game) {
     : bookOdds ? { name: bookOdds.name, home: bookOdds.homeMl, away: bookOdds.awayMl } : null;
   const bookCmp = bookSource
     ? bookComparison(sharpHomeMl, sharpAwayMl, bookSource.home, bookSource.away, fair) : null;
-  const notOffered = selectedBook && !bookOdds && !manual
+  const notOffered = selectedBook && !bookOdds && !manual && allBookNames().includes(selectedBook)
     ? `<div class="moveNote">${selectedBook} has no line for this game &mdash; showing best available.</div>` : "";
   const bestSide = bookCmp
     ? (bookCmp.best.ev >= 0.02 ? bookCmp.best.side : null)
@@ -734,7 +779,7 @@ function renderGame(game) {
     <div class="lineEditor" id="editor-${game.id}">
       <input type="number" inputmode="numeric" placeholder="Home ML" id="h-${game.id}" value="${homeMl != null ? Math.round(homeMl) : ""}">
       <input type="number" inputmode="numeric" placeholder="Away ML" id="a-${game.id}" value="${awayMl != null ? Math.round(awayMl) : ""}">
-      <input type="text" placeholder="Book (BallyBet)" id="b-${game.id}" value="${manual ? (manual.label || "") : ""}" style="width:110px">
+      <input type="text" placeholder="Book" id="b-${game.id}" value="${manual ? (manual.label || "") : selectedBook}" style="width:110px">
       <button data-save="${game.id}">Save</button>
       <button class="clear" data-clear="${game.id}">Clear</button>
     </div>
@@ -789,7 +834,7 @@ async function loadBoard() {
       board = cached.board || [];
       oddsCache = cached.odds || {};
       els.status.innerHTML = `<span class="err">Offline</span> &middot; cached board from ${new Date(cached.savedAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`;
-      renderBookSelect();
+      renderBookButton();
       render();
       return;
     }
@@ -805,7 +850,7 @@ async function loadBoard() {
   });
   saveMoves(lineMoves);
   saveBoardCache();
-  renderBookSelect();
+  renderBookButton();
   const withOdds = board.filter((g) => oddsCache[g.id] || manualLines[g.id]).length;
   els.status.innerHTML = board.length
     ? `${board.length} games today &middot; ${withOdds} with lines &middot; updated ${new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}`
@@ -871,11 +916,25 @@ async function boot() {
 }
 
 document.getElementById("refreshBtn").addEventListener("click", loadBoard);
-document.getElementById("bookSelect").addEventListener("change", (event) => {
-  selectedBook = event.target.value;
+
+// Sportsbook picker sheet
+const bookSheet = document.getElementById("bookSheet");
+function openBookSheet() { renderBookSheet(); bookSheet.classList.remove("hidden"); }
+function closeBookSheet() { bookSheet.classList.add("hidden"); }
+document.getElementById("bookBtn").addEventListener("click", openBookSheet);
+document.getElementById("booksBtn").addEventListener("click", openBookSheet);
+document.getElementById("booksClose").addEventListener("click", closeBookSheet);
+bookSheet.querySelector(".sheetBackdrop").addEventListener("click", closeBookSheet);
+document.getElementById("bookGrid").addEventListener("click", (event) => {
+  const target = event.target instanceof Element ? event.target.closest("[data-book]") : null;
+  if (!target) return;
+  selectedBook = target.getAttribute("data-book") || "";
   try { localStorage.setItem(BOOK_KEY, selectedBook); } catch (e) {}
+  renderBookButton();
   render();
+  closeBookSheet();
 });
+
 els.edgesOnly.addEventListener("change", render);
 els.games.addEventListener("click", (event) => {
   const target = event.target;
@@ -1130,7 +1189,7 @@ document.getElementById("themeGrid").addEventListener("click", (event) => {
   if (card) applyTheme(card.getAttribute("data-theme-id"), true);
 });
 document.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") closeThemeSheet();
+  if (event.key === "Escape") { closeThemeSheet(); closeBookSheet(); }
 });
 
 applyTheme(activeTheme, false);
