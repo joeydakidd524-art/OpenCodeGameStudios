@@ -100,6 +100,11 @@
   .bookOption .live { width: 7px; height: 7px; border-radius: 999px; background: var(--lime); flex: none; }
   .bookOption .manualTag { color: var(--muted); font-size: 9px; font-weight: 500; }
   .bookOption .check { color: var(--cyan); font-weight: 800; }
+  .keyRow { display: flex; gap: 6px; }
+  .keyRow input { flex: 1; min-width: 0; background: var(--panel-2); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font: inherit; font-size: 12px; }
+  .keyRow button { padding: 9px 13px; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 700;
+    background: var(--panel-2); border: 1px solid var(--cyan); color: var(--cyan); }
   .card { background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
     padding: 12px; margin-bottom: 10px; }
   .card.final { opacity: .62; }
@@ -301,7 +306,7 @@
 const {
   featureVector, predictHome, explainHome, sigmoid, dayNumber, restDays,
   americanToDecimal, decimalToAmerican, devigTwoWay, evaluate, bookComparison,
-  bestPrices, consensusFair,
+  bestPrices, consensusFair, teamKey,
 } = window.NBAEdgeCore;
 function fmtAmerican(a) {
   const v = Math.round(Number(a));
@@ -495,6 +500,47 @@ function loadBoardCache() {
   try { return JSON.parse(localStorage.getItem(BOARD_CACHE_KEY) || "null"); } catch (e) { return null; }
 }
 
+// The Odds API (optional): a free key from the-odds-api.com adds many more
+// books (FanDuel, Caesars, BetMGM, ...) beyond ESPN's two. The key is stored
+// on-device and the feed is merged into each game's odds.
+const ODDS_API_KEY_STORAGE = "nbaEdge.oddsApiKey.v1";
+let oddsApiKey = (() => {
+  try { return localStorage.getItem(ODDS_API_KEY_STORAGE) || ""; } catch (e) { return ""; }
+})();
+const ODDS_API_URL = "https://api.the-odds-api.com/v4/sports/basketball_nba/odds/";
+
+async function fetchOddsApiBoard() {
+  if (!oddsApiKey) return {};
+  const url = `${ODDS_API_URL}?apiKey=${encodeURIComponent(oddsApiKey)}&regions=us&markets=h2h&oddsFormat=american`;
+  const events = await fetchJson(url);
+  const map = {};
+  for (const event of events || []) {
+    const home = event.home_team || "", away = event.away_team || "";
+    const books = [];
+    for (const bookmaker of event.bookmakers || []) {
+      const h2h = (bookmaker.markets || []).find((m) => m.key === "h2h");
+      if (!h2h) continue;
+      const homeOut = (h2h.outcomes || []).find((o) => o.name === home);
+      const awayOut = (h2h.outcomes || []).find((o) => o.name === away);
+      if (!homeOut || !awayOut) continue;
+      books.push({
+        name: bookmaker.title || bookmaker.key,
+        homeMl: Number(homeOut.price),
+        awayMl: Number(awayOut.price),
+      });
+    }
+    if (books.length) map[teamKey(home) + "|" + teamKey(away)] = books;
+  }
+  return map;
+}
+
+function mergeBookOdds(odds, extraBooks) {
+  if (!extraBooks || !extraBooks.length) return odds;
+  if (!odds) return oddsSummary(extraBooks);
+  const merged = odds.books.concat(extraBooks.filter((b) => !odds.books.some((x) => x.name === b.name)));
+  return oddsSummary(merged);
+}
+
 // The book selector lists every bookmaker present in today's odds feed.
 // (ESPN currently returns only DraftKings and ESPN BET for NBA moneylines;
 // more appear automatically if the feed gains them. Use "Enter your book's
@@ -542,6 +588,12 @@ function renderBookSheet() {
     <div class="bookSection">Track manually (type your book&rsquo;s lines)</div>
     <div class="bookGrid">
       ${MANUAL_BOOKS.filter((n) => !feed.includes(n)).map((n) => opt(n, n, false)).join("")}
+    </div>
+    <div class="bookSection">The Odds API key (optional &mdash; adds more books)</div>
+    <div class="keyRow">
+      <input id="oddsApiKey" type="password" placeholder="Paste your key from the-odds-api.com" value="${oddsApiKey}">
+      <button type="button" id="oddsApiSave">Save</button>
+      ${oddsApiKey ? '<button type="button" id="oddsApiClear">Clear</button>' : ""}
     </div>`;
 }
 
@@ -842,11 +894,16 @@ async function loadBoard() {
     board = [];
   }
   await fetchInjuries();
+  let extraBooks = {};
+  try { extraBooks = await fetchOddsApiBoard(); } catch (err) { extraBooks = {}; }
   const oddsResults = await Promise.allSettled(board.map(fetchOdds));
   board.forEach((g, i) => {
     const r = oddsResults[i];
-    oddsCache[g.id] = r.status === "fulfilled" ? r.value : null;
-    if (oddsCache[g.id]) recordMove(g.id, oddsCache[g.id]);
+    let odds = r.status === "fulfilled" ? r.value : null;
+    const extra = extraBooks[teamKey(g.homeFull || g.home) + "|" + teamKey(g.awayFull || g.away)];
+    odds = mergeBookOdds(odds, extra);
+    oddsCache[g.id] = odds;
+    if (odds) recordMove(g.id, odds);
   });
   saveMoves(lineMoves);
   saveBoardCache();
@@ -926,9 +983,25 @@ document.getElementById("booksBtn").addEventListener("click", openBookSheet);
 document.getElementById("booksClose").addEventListener("click", closeBookSheet);
 bookSheet.querySelector(".sheetBackdrop").addEventListener("click", closeBookSheet);
 document.getElementById("bookGrid").addEventListener("click", (event) => {
-  const target = event.target instanceof Element ? event.target.closest("[data-book]") : null;
+  const target = event.target instanceof Element ? event.target : null;
   if (!target) return;
-  selectedBook = target.getAttribute("data-book") || "";
+  if (target.id === "oddsApiSave") {
+    oddsApiKey = document.getElementById("oddsApiKey").value.trim();
+    try { localStorage.setItem(ODDS_API_KEY_STORAGE, oddsApiKey); } catch (e) {}
+    closeBookSheet();
+    loadBoard();
+    return;
+  }
+  if (target.id === "oddsApiClear") {
+    oddsApiKey = "";
+    try { localStorage.removeItem(ODDS_API_KEY_STORAGE); } catch (e) {}
+    closeBookSheet();
+    loadBoard();
+    return;
+  }
+  const bookEl = target.closest("[data-book]");
+  if (!bookEl) return;
+  selectedBook = bookEl.getAttribute("data-book") || "";
   try { localStorage.setItem(BOOK_KEY, selectedBook); } catch (e) {}
   renderBookButton();
   render();

@@ -96,6 +96,13 @@ test("consensusFair: averages de-vigged books and sums to one", () => {
   assert.strictEqual(core.consensusFair([{ name: "X", homeMl: null, awayMl: 100 }]), null);
 });
 
+test("teamKey: matches teams across sources by mascot", () => {
+  assert.strictEqual(core.teamKey("Phoenix Suns"), "suns");
+  assert.strictEqual(core.teamKey("Los Angeles Clippers"), "clippers");
+  assert.strictEqual(core.teamKey("  Portland Trail Blazers "), "blazers");
+  assert.strictEqual(core.teamKey(""), "");
+});
+
 if (failures) {
   console.error(`${failures} test(s) failed`);
   process.exit(1);

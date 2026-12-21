@@ -160,9 +160,15 @@
     };
   }
 
+  // Teams are matched across odds sources by mascot ("Phoenix Suns" -> "suns").
+  function teamKey(name) {
+    const words = String(name || "").trim().split(/\s+/);
+    return (words[words.length - 1] || "").toLowerCase();
+  }
+
   return {
     MAX_REST, DEFAULT_REST, sigmoid, dayNumber, restDays, h2hDiff,
     featureVector, predictHome, explainHome, americanToDecimal, decimalToAmerican,
-    devigTwoWay, evaluate, bookComparison, bestPrices, consensusFair,
+    devigTwoWay, evaluate, bookComparison, bestPrices, consensusFair, teamKey,
   };
 });

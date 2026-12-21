@@ -29,6 +29,9 @@ probability, de-vigged market probability and edge per side in the WebView.
   built from the data) re-price the whole board when chosen, and sixteen more
   books (FanDuel, Caesars, BetMGM, Bally Bet, Underdog, NoVig, ...) can be
   selected to tag the lines you type on each card. The choice is remembered.
+  Pasting a free **The Odds API** key (the-odds-api.com) in the picker adds its
+  books (FanDuel, Caesars, BetMGM, ...) to the automatic list - the key is
+  stored on-device and the board reloads as soon as it is saved.
 - Injury reports for both teams are listed on each card (OUT / Q), and the
   sharp line's move since it first opened is shown when it changed today.
 - The **Bets** tab logs real bets (prefilled from a card via **Log a bet**),
