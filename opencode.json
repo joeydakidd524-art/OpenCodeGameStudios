@@ -44,6 +44,11 @@
         "disabled": false,
         "codemode": false
       },
+      "filesystem": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-filesystem", "/data/user/0/ai.antigem/files/home/projects/OpenCodeGameStudios"],
+        "codemode": false
+      },
       "github": {
         "type": "local",
         "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
