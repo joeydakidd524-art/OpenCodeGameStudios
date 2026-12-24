@@ -409,6 +409,161 @@ def compose(story, photo, out):
         pass
     return out
 
+REEL_W, REEL_H = 1080, 1920
+REEL_SECS = 7
+
+
+def _reel_bg(photo, sport):
+    """Full-frame background photo/art for a vertical reel."""
+    src = photo or po.sport_art(sport) or ""
+    if src:
+        try:
+            img = Image.open(src).convert("RGB")
+            img = img.crop((0, 0, img.width, int(img.height * .93)))
+            # cover crop
+            scale = max(REEL_W / img.width, REEL_H / img.height)
+            bg = img.resize((max(REEL_W, int(img.width * scale)), max(REEL_H, int(img.height * scale))), Image.LANCZOS)
+            left, top = (bg.width - REEL_W) // 2, int((bg.height - REEL_H) * .3)
+            top = max(0, min(top, bg.height - REEL_H))
+            return bg.crop((left, top, left + REEL_W, top + REEL_H)).convert("RGBA")
+        except Exception:
+            pass
+    return po.base(REEL_W, REEL_H).convert("RGBA")
+
+
+def compose_reel(story, photo, out):
+    """Render a vertical 9:16 reel (mp4) with a slow zoom and branded text overlay."""
+    import subprocess, tempfile
+    sport = story["sport"]
+    tag = meta(sport)[0]
+    age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
+    ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
+
+    bg = _reel_bg(photo, sport)
+    # darken for legibility (top and bottom)
+    grad = Image.new("L", (1, REEL_H))
+    for y in range(REEL_H):
+        t = y / (REEL_H - 1)
+        topfade = 170 * max(0.0, 1 - t / 0.28) ** 1.3
+        botfade = 235 * max(0.0, (t - 0.35) / 0.65) ** 1.15
+        grad.putpixel((0, y), int(min(255, topfade + botfade)))
+    ov = Image.new("RGBA", (REEL_W, REEL_H), (4, 5, 13, 255))
+    ov.putalpha(grad.resize((REEL_W, REEL_H)))
+    bg = Image.alpha_composite(bg, ov)
+
+    # text overlay as transparent layer
+    layer = Image.new("RGBA", (REEL_W, REEL_H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(layer)
+    # kicker
+    kf = pc.font(pc.ORB, 34, 700)
+    kicker_text = "AMGPICKZ " + ribbon
+    ktw = pc.spaced_w(d, kicker_text, kf, 2)
+    # draw kicker with gradient by rendering to temp
+    g = pc.gradient_layer((REEL_W, 70), lambda md: pc.spaced(md, (0, 6), kicker_text, kf, 255, 2))
+    layer.alpha_composite(g, (70, 120))
+    d = ImageDraw.Draw(layer)
+    d.text((70 + ktw + 22, 126), "· " + tag, font=pc.font(pc.RAJ_B, 34), fill=pc.MUT)
+    d.line([(70, 190), (REEL_W - 70, 190)], fill=pc.wave_color(.35) + (140,), width=2)
+
+    # ribbon
+    rib_w = 380 if ribbon == "BREAKING" else 420
+    rib = Image.new("RGBA", (rib_w, 92), (0, 0, 0, 0))
+    rd = ImageDraw.Draw(rib)
+    col = (244, 63, 94, 255) if ribbon == "BREAKING" else (129, 140, 248, 255)
+    rd.polygon([(0, 16), (rib_w, 0), (rib_w, 92), (0, 76)], fill=col)
+    bf = pc.font(pc.ORB, 42, 900)
+    rd.text(((rib_w - rd.textlength(ribbon, font=bf)) / 2, 20), ribbon, font=bf, fill=(255, 244, 244))
+    layer.alpha_composite(rib, (70, 220))
+
+    # headline
+    hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
+    f, lines, lh = pc.fit_text(d, hl, pc.RAJ_B, REEL_W - 140, 420, 104, 50, max_lines=5)
+    y = 980
+    # push headline block down so it sits in lower third
+    total_h = len(lines) * lh
+    y = REEL_H - 560 - total_h
+    for ln in lines:
+        d.text((70, y), ln, font=f, fill=pc.TXT)
+        y += lh
+
+    # question band
+    q = story.get("question") or question_for(hl)
+    band = Image.new("RGBA", (REEL_W - 140, 110), (0, 0, 0, 0))
+    bd = ImageDraw.Draw(band)
+    bd.rounded_rectangle([0, 0, band.width - 1, 109], radius=22, fill=(13, 20, 42, 215),
+                         outline=pc.wave_color(.55) + (140,), width=2)
+    bd.rectangle([0, 30, 6, 80], fill=pc.wave_color(.45) + (255,))
+    qf = pc.font(pc.RAJ_B, 48)
+    bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 26), q, font=qf, fill=pc.TXT)
+    band_y = min(y + 50, REEL_H - 430)
+    layer.alpha_composite(band, (70, band_y))
+
+    # brand
+    A = pc.a_mark(110)
+    layer.alpha_composite(A, (70, REEL_H - 210))
+    bf2 = pc.font(pc.ORB, 58, 900)
+    bimg = pc.gradient_layer((REEL_W, 80), lambda md: pc.spaced(md, (0, 0), "AMGPICKZ", bf2, 255, 2))
+    layer.alpha_composite(bimg, (200, REEL_H - 212))
+    d = ImageDraw.Draw(layer)
+    d.text((202, REEL_H - 140), "THE LINE BEFORE THE LINEUP", font=pc.font(pc.RAJ_B, 28), fill=pc.MUT)
+    line = pc.hgrad(REEL_W, 5).convert("RGBA")
+    line.putalpha(170)
+    layer.alpha_composite(line, (0, REEL_H - 5))
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    tmpdir = Path(tempfile.mkdtemp(prefix="amg-reel-"))
+    bg_path = tmpdir / "bg.png"
+    ov_path = tmpdir / "ov.png"
+    bg.save(bg_path)
+    layer.save(ov_path)
+
+    # 7s slow zoom on bg + overlay fade in
+    vf = (
+        f"[0:v]scale={REEL_W*2}:{REEL_H*2},"
+        f"zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
+        f"d={REEL_SECS*30}:s={REEL_W}x{REEL_H}:fps=30,format=rgba[bg];"
+        f"[1:v]format=rgba,fade=in:0:12[ov];"
+        f"[bg][ov]overlay=0:0,format=yuv420p[v]"
+    )
+    cmd = [
+        "ffmpeg", "-y", "-loop", "1", "-i", str(bg_path),
+        "-loop", "1", "-i", str(ov_path),
+        "-filter_complex", vf,
+        "-map", "[v]",
+        "-t", str(REEL_SECS),
+        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        "-movflags", "+faststart", "-pix_fmt", "yuv420p",
+        str(out)
+    ]
+    try:
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        if r.returncode != 0:
+            # fallback: simple still-to-video
+            cmd2 = [
+                "ffmpeg", "-y", "-loop", "1", "-i", str(bg_path),
+                "-i", str(ov_path),
+                "-filter_complex", "[0:v]scale=1080:1920,format=rgba[bg];[1:v]format=rgba[ov];[bg][ov]overlay=0:0,format=yuv420p[v]",
+                "-map", "[v]", "-t", str(REEL_SECS),
+                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)
+            ]
+            r = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+            if r.returncode != 0:
+                raise RuntimeError(r.stderr.decode(errors='ignore')[-400:])
+        try:
+            EXPORT.mkdir(parents=True, exist_ok=True)
+            (EXPORT / out.name).write_bytes(out.read_bytes())
+        except Exception:
+            pass
+    finally:
+        for p in (bg_path, ov_path):
+            try: p.unlink()
+            except Exception: pass
+        try: tmpdir.rmdir()
+        except Exception: pass
+    return out
+
+
 
 TAG_STOP = set("""the a an and or but if of to in on for with at by from as is are was were be its
 it this that after before over under vs win wins won lose loses lost beat beats edge edges top tops
@@ -549,8 +704,8 @@ document.addEventListener('click', async (ev) => {
       }
     } catch (e) {}
     card.querySelector('a.save').click();
-    toast(copied ? 'Caption copied, image saved - attach it in Facebook'
-                 : 'Image saved - attach it in Facebook');
+    toast(copied ? 'Caption copied, file saved - attach it in Facebook'
+                 : 'File saved - attach it in Facebook');
     setTimeout(function(){
       try {
         location.href = 'intent://#Intent;scheme=fb;package=com.facebook.katana;S.browser_fallback_url=' +
@@ -589,33 +744,44 @@ def card_caption(f):
 
 
 def update_gallery():
-    """Rewrite the cards-folder gallery: image, post text, one-tap save/share."""
+    """Rewrite the cards-folder gallery: image/reel, post text, one-tap save/share."""
     import html as _html
     try:
-        for f in EXPORT.glob("*.jpg"):   # captions written before they were mirrored
+        # mirror captions next to any media
+        for f in list(EXPORT.glob("*.jpg")) + list(EXPORT.glob("*.mp4")):
             if not (EXPORT / (f.stem + ".txt")).exists():
                 src = OUT / (f.stem + ".txt")
                 if src.exists():
                     (EXPORT / src.name).write_bytes(src.read_bytes())
-        entries = [(f, card_caption(f)) for f in EXPORT.glob("*.jpg")]
+        # collect both images and reels (newest first)
+        media = list(EXPORT.glob("*.jpg")) + list(EXPORT.glob("*.mp4"))
+        entries = [(f, card_caption(f)) for f in media]
         entries.sort(key=lambda e: e[0].stat().st_mtime, reverse=True)
         rows = []
         for f, text in entries[:80]:
             is_img = f.suffix.lower() == ".jpg"
+            is_vid = f.suffix.lower() == ".mp4"
             lines = [ln for ln in text.splitlines() if ln.strip()]
             head = lines[0] if lines else f.stem
             desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
-            row = '<article data-cap="' + _html.escape(text or "", quote=True) + '">'
+            kind = "REEL" if is_vid else "IMAGE"
+            row = '<article data-cap="' + _html.escape(text or "", quote=True) + '" data-kind="' + kind.lower() + '">'
             if is_img:
                 row += ('<a class="shot" href="' + f.name + '" download="' + f.name + '">'
                         '<img src="' + f.name + '" loading="lazy" alt=""></a>')
-            row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + '</span></div>')
+            elif is_vid:
+                row += ('<a class="shot video" href="' + f.name + '" download="' + f.name + '">'
+                        '<video src="' + f.name + '" playsinline controls preload="metadata"></video>'
+                        '<span class="badge">REEL</span></a>')
+            row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + ' · ' + kind + '</span></div>')
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
             row += '<div class="actions">'
             if is_img:
                 row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save image</a>')
+            elif is_vid:
+                row += ('<a class="btn save" href="' + f.name + '" download="' + f.name + '">⬇ Save reel</a>')
             row += '<button class="btn post" type="button">📲 Post to Facebook</button>'
             if text:
                 row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
@@ -632,7 +798,9 @@ def update_gallery():
                'header span{color:#8ea6c8;font-size:12px}'
                'article{margin:0 0 18px;border:1px solid rgba(103,210,255,.16);border-radius:16px;overflow:hidden;'
                'background:linear-gradient(160deg,rgba(21,30,60,.55),rgba(7,10,24,.7))}'
-               'img{display:block;width:100%;height:auto}.shot{display:block}'
+               'img,video{display:block;width:100%;height:auto;background:#000}.shot{display:block;position:relative}'
+               '.badge{position:absolute;left:10px;top:10px;background:rgba(244,63,94,.92);color:#fff;'
+               'font:800 11px/1 system-ui;padding:6px 10px;border-radius:999px;letter-spacing:.06em}'
                '.meta{padding:9px 12px 4px;display:flex;flex-direction:column;gap:2px}'
                '.meta b{font-size:13px}.meta span{color:#8ea6c8;font-size:11px}'
                '.desc{margin:0;padding:2px 12px 8px;color:#cfe3ff;font-size:13px}'
@@ -648,7 +816,7 @@ def update_gallery():
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
                '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
-               '<p class="hint">Post to Facebook copies the caption and opens the share sheet with the image - pick Facebook, attach the image, long-press the text box and paste. If this browser cannot share files, the image is saved and Facebook opens instead.</p>'
+               '<p class="hint">Post to Facebook copies the caption and opens the share sheet with the image or reel - pick Facebook, attach it, long-press the text box and paste. If this browser cannot share files, the file is saved and Facebook opens instead.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
         GALLERY.write_text(doc, encoding="utf-8")
@@ -675,7 +843,7 @@ def cmd_list(args):
 
 
 def make_card(story, st, text_only=False):
-    """Render one story into a card + caption, export it and mark it seen."""
+    """Render one story into a card + caption (and a reel), export and mark seen."""
     story["question"] = question_for(story.get("hook") or story.get("headline") or "", st)
     stamp = datetime.now().strftime("%H%M%S")
     base = OUT / f"{story['sport']}-news-{stamp}"
@@ -692,6 +860,14 @@ def make_card(story, st, text_only=False):
         ephemeral.track(out, EXPORT / out.name)
         ephemeral.track(cap_path, EXPORT / cap_path.name)
         line = f"Poster: {out}\nPhoto: {credit or 'sport art'}"
+        # also make a reel (mp4) - fail soft so the image draft still lands
+        reel_path = base.with_suffix(".mp4")
+        try:
+            compose_reel(story, photo, reel_path)
+            ephemeral.track(reel_path, EXPORT / reel_path.name)
+            line += f"\nReel: {reel_path}"
+        except Exception as e:
+            print(f"reel skipped: {e}")
     st.setdefault("seen", []).append(story["url"])
     st["recentHeads"] = ((st.get("recentHeads") or []) + [story.get("headline") or ""])[-80:]
     st["last_card"] = datetime.now(timezone.utc).timestamp()

@@ -195,10 +195,18 @@ public class MainActivity extends Activity {
         return false;
     }
 
-    /** The caption text that sits next to a card image. */
+    private boolean isVideo(String name) {
+        return name != null && name.toLowerCase().endsWith(".mp4");
+    }
+
+    private String mimeFor(String name) {
+        return isVideo(name) ? "video/mp4" : "image/jpeg";
+    }
+
+    /** The caption text that sits next to a card image/reel. */
     private String captionFor(String name) {
         try {
-            String base = name.replaceAll("\\.jpe?g$", "");
+            String base = name.replaceAll("\\.(jpe?g|mp4)$", "");
             File cap = new File(CARDS_DIR, base + ".txt");
             if (cap.isFile()) {
                 return new String(java.nio.file.Files.readAllBytes(cap.toPath()), "UTF-8").trim();
@@ -207,7 +215,7 @@ public class MainActivity extends Activity {
         return "";
     }
 
-    /** Post flow: caption on the clipboard, image alone into the share sheet. */
+    /** Post flow: caption on the clipboard, media into the share sheet. */
     private void doPost(String name, String text) {
         copyText(text);
         File f = new File(CARDS_DIR, name == null ? "" : name);
@@ -217,18 +225,18 @@ public class MainActivity extends Activity {
         }
         Uri uri = Uri.parse("content://" + CardsProvider.AUTHORITY + "/" + Uri.encode(f.getName()));
         Intent i = new Intent(Intent.ACTION_SEND);
-        i.setType("image/jpeg");
+        i.setType(mimeFor(name));
         i.putExtra(Intent.EXTRA_STREAM, uri);
-        // Facebook drops the picture when EXTRA_TEXT rides along with an image,
-        // so share the image alone - the caption is already on the clipboard.
+        // Facebook drops the media when EXTRA_TEXT rides along with an image,
+        // so share the file alone - the caption is already on the clipboard.
         i.setClipData(ClipData.newRawUri("card", uri));
         i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         try {
-            startActivity(Intent.createChooser(i, "Post the image"));
+            startActivity(Intent.createChooser(i, isVideo(name) ? "Post the reel" : "Post the image"));
             toast("Caption copied - paste it in the post");
             logPosted(f.getName(), text);
         } catch (Exception e) {
-            toast("No app can share this image");
+            toast("No app can share this file");
         }
     }
 
@@ -249,14 +257,16 @@ public class MainActivity extends Activity {
 
     private void saveToDownloads(File src, String name) {
         if (src == null || !src.isFile()) {
-            toast("Image not found");
+            toast("File not found");
             return;
         }
+        final String mime = mimeFor(name);
+        final boolean video = isVideo(name);
         try {
             if (Build.VERSION.SDK_INT >= 29) {
                 ContentValues v = new ContentValues();
                 v.put(MediaStore.Downloads.DISPLAY_NAME, name);
-                v.put(MediaStore.Downloads.MIME_TYPE, "image/jpeg");
+                v.put(MediaStore.Downloads.MIME_TYPE, mime);
                 Uri target = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
                 if (target == null) throw new IllegalStateException("no target");
                 try (InputStream in = new FileInputStream(src);
@@ -269,8 +279,9 @@ public class MainActivity extends Activity {
                 File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
                 File dst = new File(dir, name);
                 for (int n = 1; dst.exists(); n++) {
-                    String base = name.endsWith(".jpg") ? name.substring(0, name.length() - 4) : name;
-                    dst = new File(dir, base + "-" + n + ".jpg");
+                    String ext = video ? ".mp4" : ".jpg";
+                    String base = name.endsWith(ext) ? name.substring(0, name.length() - ext.length()) : name;
+                    dst = new File(dir, base + "-" + n + ext);
                 }
                 try (InputStream in = new FileInputStream(src);
                      OutputStream out = new FileOutputStream(dst)) {
@@ -279,9 +290,9 @@ public class MainActivity extends Activity {
                     while ((k = in.read(buf)) > 0) out.write(buf, 0, k);
                 }
             }
-            toast("Image saved to Download");
+            toast((video ? "Reel" : "Image") + " saved to Download");
         } catch (Exception e) {
-            toast("Could not save the image");
+            toast("Could not save the file");
         }
     }
 
