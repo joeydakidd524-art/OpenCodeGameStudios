@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Exception Handling Guidelines
 
@@ -47,7 +49,7 @@ Before applying any exception handling changes, ensure the project compiles. If 
 - Apply fail-fast validation in Java code
 - Review Java exception taxonomy and propagation
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before exception-handling changes**
 

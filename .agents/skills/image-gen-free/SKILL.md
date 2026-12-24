@@ -1,6 +1,8 @@
 ---
 name: image-gen-free
 description: Generate images when the built-in generate_image tool fails (e.g. "Invalid credential" on opencode/seedream or grok-imagine) or no provider key is available. Uses Pollinations.ai free no-key text-to-image (flux/turbo) via tools/gen_image.py. Use for posters, covers, illustrations and concept art on this device. Not for editing a user photo pixel-for-pixel (use PIL cartoonize/overlay locally for edits).
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Free image generation (Pollinations, no key)
@@ -37,3 +39,7 @@ Pollinations is text-to-image only. For a photo you supply:
 - `FAL_KEY` enables the installed `fal-generate` / `fal-image-edit` skills.
 - Local ComfyUI/Stable Diffusion does not run usefully on this Android device
   (no GPU); only worth it on a desktop with a discrete GPU.
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

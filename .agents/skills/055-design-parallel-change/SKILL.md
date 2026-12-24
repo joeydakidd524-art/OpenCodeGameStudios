@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Parallel Change Design
 
@@ -40,7 +42,7 @@ Use Parallel Change as a database migration design pattern, then hand off implem
 - Design a safe backfill and contract migration
 - Decide if this schema change needs a compatibility window
 
-## Workflow
+## 1. Workflow
 
 1. **Classify the Migration Risk**
 

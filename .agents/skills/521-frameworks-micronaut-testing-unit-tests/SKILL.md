@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Unit Testing
 
@@ -41,7 +43,7 @@ Compile before test refactors; verify the full suite after.
 - Mock Micronaut bean collaborators in unit tests
 - Review fast Micronaut tests without application context
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

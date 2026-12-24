@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Integration testing guidelines
 
@@ -43,7 +45,7 @@ Before applying any integration test changes, ensure the project compiles. If co
 - Improve Testcontainers integration tests for Java code
 - Review integration test setup and teardown in Java projects
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before integration-test changes**
 

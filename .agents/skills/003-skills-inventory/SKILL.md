@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create a Checklist with all Java steps to use with system prompts for Java
 
@@ -37,7 +39,7 @@ Follow the template sections exactly and use `skills.xml` as the single source o
 - Inventory Java cursor rule skills
 - List available Java system prompt skills
 
-## Workflow
+## 1. Workflow
 
 1. **Read the template and inventory source**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut REST API Guidelines
 
@@ -46,7 +48,7 @@ Compile before REST refactors; verify after.
 - Add Micronaut exception handlers and Problem Details responses
 - Improve pagination filtering or OpenAPI alignment in Micronaut APIs
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

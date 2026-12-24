@@ -2,6 +2,8 @@
 name: x-reply
 description: Write replies to replies on X. Always trigger immediately when the user's message starts with "xr". Take the original post and the reply being responded to, generate a single response within 280 characters, use no emojis, avoid em dashes in final X reply output, and only use hashtags when they fit naturally.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # X Reply Skill
@@ -16,7 +18,7 @@ Write short X replies that match the thread context, tone, character budget, and
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

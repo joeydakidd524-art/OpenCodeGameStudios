@@ -2,6 +2,8 @@
 name: crypto-listings
 description: Retrieve new cryptocurrency listings from the past 7 days and upcoming listings in the next 7 days across major exchanges. Always trigger immediately when the user's message starts with "cl" or says "crypto listings", "new crypto", "new coins", "upcoming listings", or asks what cryptos just launched or are launching soon. Always verify current listings data before responding; never answer from memory.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Crypto Listings
@@ -24,7 +26,7 @@ Retrieve and format new and upcoming cryptocurrency listings across major exchan
 - The user asks for crypto listings, new coins, or upcoming listings
 - The user asks what cryptos just launched or what coins are coming soon
 
-## Workflow
+## 1. Workflow
 
 1. Verify current listings data before writing anything.
 2. Use exact UTC windows for the last 7 days and next 7 days.

@@ -2,6 +2,8 @@
 name: blog-to-social
 description: Convert a finished blog post into three ready-to-post social media versions in one pass for Facebook, X, and LinkedIn. Always trigger immediately when the user's message starts with "bts". Also trigger on "blog to social", "social posts for this", "promote this post", or when the user pastes or links a blog post and asks to share it, promote it, or turn it into social content.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Blog To Social
@@ -24,7 +26,7 @@ Use this skill when the user wants one finished blog post converted into Faceboo
 
 Read the blog post once, extract the strongest raw material, and produce platform-native Facebook, X, and LinkedIn posts without back-and-forth.
 
-## Workflow
+## 1. Workflow
 
 1. Read the blog post or linked content.
 2. Extract the core point, strongest specifics, likely audience, and the best hook.

@@ -15,6 +15,8 @@ description: >-
 metadata:
   parent: neon
   source: https://github.com/neondatabase/agent-skills/tree/main/skills/neon-functions
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 **FIRST**: Use the parent `neon` skill for a Neon overview, getting started with Neon, Neon development best practices, and more.
@@ -219,3 +221,7 @@ The Neon documentation is the source of truth and Functions is evolving rapidly,
 - [references/function-triggers.md](references/function-triggers.md)
 - [references/native-binaries.md](references/native-binaries.md)
 - [references/production-hardening.md](references/production-hardening.md)
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

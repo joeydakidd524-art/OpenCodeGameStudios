@@ -2,6 +2,8 @@
 name: fitness-log
 description: Track workouts, log fitness progress, adjust the training program, and generate Facebook posts from workout data. Trigger on workout logging, PR updates, program questions, and fitness progress summaries.
 version: 1.3.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Fitness Log
@@ -16,7 +18,7 @@ Log workouts, summarize training progress, identify trends, and create fitness u
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

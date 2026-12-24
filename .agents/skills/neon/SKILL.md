@@ -17,6 +17,8 @@ description: >-
   background jobs.
 metadata:
   source: https://github.com/neondatabase/agent-skills/tree/main/skills/neon
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Neon
@@ -264,3 +266,7 @@ neon feedback --message "Describe what failed, including the command and sanitiz
 Otherwise use the Neon MCP `send_feedback` tool when it is present. If neither is available, skip feedback. Do not install, upgrade, authenticate, or configure tooling only to send feedback. If submission fails, do not retry.
 
 **Never send secrets or sensitive data.** Remove credentials, tokens, API keys, passwords, personal or customer data, and confidential project details from the report. Send only the issue report described above; do not collect or infer analytics.
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

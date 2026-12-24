@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Two-Step Change Method
 
@@ -39,7 +41,7 @@ Separate behavior-preserving preparation from behavior-changing work, and valida
 - Separate preparation from behavior change
 - Make the change easy, then make the easy change
 
-## Workflow
+## 1. Workflow
 
 1. **Define the intended change**
 

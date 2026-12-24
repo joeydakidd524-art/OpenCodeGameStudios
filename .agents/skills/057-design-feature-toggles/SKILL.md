@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral, Sangwon Park
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Feature Toggles Design
 
@@ -40,7 +42,7 @@ Use feature toggles as explicit, owned runtime control points rather than hidden
 - Clean up an expired feature toggle
 - Decide whether this runtime behavior change needs a toggle
 
-## Workflow
+## 1. Workflow
 
 1. **Classify the Toggle Need**
 

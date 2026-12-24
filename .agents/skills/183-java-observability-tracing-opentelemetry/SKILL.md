@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Distributed Tracing with OpenTelemetry
 
@@ -40,7 +42,7 @@ Tracing instrumentation must preserve context correctly and avoid leaking sensit
 - Refactor tracing instrumentation
 - Instrument Java services with OpenTelemetry spans
 
-## Workflow
+## 1. Workflow
 
 1. **Define trace model and critical flows**
 

@@ -2,6 +2,8 @@
 name: n8n-security-reviewer
 description: Review supplied n8n workflow exports and redacted configuration evidence for security risks, producing prioritized, evidence-linked findings and explicit unknowns. Use for a requested n8n security review, not ordinary workflow building or a live penetration test.
 version: 0.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 <!-- GENERATED CANDIDATE: edit master-skills or adapters, not this file -->
 
@@ -83,3 +85,7 @@ Model-specific guidance (subordinate to the master safeguards):
 No model-specific optimization is asserted. Verify capabilities in the selected host before use.
 
 Promotion blocked pending recorded structural regression, domain review, and target-host/model behavioral comparisons. No future model compatibility is inferred.
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

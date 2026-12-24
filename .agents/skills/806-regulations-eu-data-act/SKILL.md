@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Data Act Regulation for Java Enterprise Data Access and Portability Engineering
 
@@ -73,7 +75,7 @@ Translate EU Data Act concerns into engineering controls for Java enterprise sys
 - Assess Data Act engineering readiness before production release
 - Check whether Java APIs, Kafka topics, cloud services, or data products support Data Act-aware owner handoffs
 
-## Workflow
+## 1. Workflow
 
 1. **Read regulation chapters summary, engineering examples, and report template**
 

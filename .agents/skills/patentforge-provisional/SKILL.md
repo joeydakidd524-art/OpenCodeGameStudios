@@ -2,6 +2,8 @@
 name: patentforge-provisional
 description: Use this skill when the user wants to turn an invention idea into a structured invention disclosure, prior art search strategy, claim candidates, and provisional patent draft package. This skill is for patent drafting assistance only and must not provide legal advice or guarantee patentability.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # PatentForge Provisional

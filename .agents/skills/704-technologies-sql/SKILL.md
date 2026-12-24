@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # SQL best practices
 
@@ -40,7 +42,7 @@ Keep recommendations at the SQL and database-design layer unless the user explic
 - Review database transaction, security, or monitoring practices
 - Apply SQL best practices to database DDL or DML
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess database context**
 

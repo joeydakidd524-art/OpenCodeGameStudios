@@ -1,6 +1,8 @@
 ---
 name: idea-forge
 description: Run any raw idea through a multi-stage R&D pipeline that interprets, expands, scores, and converts it into an actionable engineering plan. Always trigger immediately when the user's message starts with "idea". Also trigger on "ideaforge", "analyze this idea", "expand this concept", "assess this invention", "explore this thought", "develop this further", "turn this into a project", "evaluate feasibility", "forge this idea", or any request to analyze, expand, score, or develop a rough concept or invention into a structured plan.
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # IdeaForge

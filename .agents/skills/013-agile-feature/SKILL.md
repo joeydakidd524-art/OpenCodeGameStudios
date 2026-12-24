@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create Agile Features from an Epic
 
@@ -39,7 +41,7 @@ Read the repository-owned epic or maintainer-authored sanitized summary before s
 - Derive features from epic
 - Break down an agile epic into deliverable features
 
-## Workflow
+## 1. Workflow
 
 0. **Get current date**
 

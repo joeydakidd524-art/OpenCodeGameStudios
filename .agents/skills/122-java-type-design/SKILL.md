@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Type Design Thinking in Java
 
@@ -47,7 +49,7 @@ Before applying any type design changes, ensure the project compiles. If compila
 - Create type hierarchies in Java code
 - Create fluent interfaces in Java code
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before type-design changes**
 

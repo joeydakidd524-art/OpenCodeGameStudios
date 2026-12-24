@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Documentation Generator with modular step-based configuration
 
@@ -36,7 +38,7 @@ Before applying any documentation generation, ensure the project validates. If v
 - Generate README or developer documentation for a Java project
 - Document Java APIs architecture or project workflows
 
-## Workflow
+## 1. Workflow
 
 1. **Validate project before documentation changes**
 

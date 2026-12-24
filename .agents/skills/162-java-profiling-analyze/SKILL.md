@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Profiling Workflow / Step 2 / Analyze profiling data
 
@@ -43,7 +45,7 @@ Validate profiling results represent realistic load before analysis. Document as
 - Prioritize Java profiling bottlenecks by impact
 - Performance analysis
 
-## Workflow
+## 1. Workflow
 
 1. **Read analysis reference and inventory inputs**
 

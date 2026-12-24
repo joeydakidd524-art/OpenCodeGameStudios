@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Hexagonal architecture boundary review
 
@@ -46,7 +48,7 @@ Keep recommendations focused on architecture boundaries and dependency direction
 - Detect infrastructure leakage in domain code
 - Improve ports and adapters boundaries
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and map the codebase**
 

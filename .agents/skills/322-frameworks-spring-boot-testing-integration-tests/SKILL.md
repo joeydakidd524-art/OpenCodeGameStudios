@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Boot Integration Testing
 
@@ -44,7 +46,7 @@ Before applying any integration test changes, ensure the project compiles. If co
 - Configure dynamic properties for Spring integration tests
 - Review Spring Boot integration test profiles
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

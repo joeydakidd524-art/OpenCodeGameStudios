@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Embedded agents installer
 
@@ -33,7 +35,7 @@ This skill installs only the embedded robot agents bundle and must ask for desti
 - Bootstrap .codex/agents
 - Copy robot agents
 
-## Workflow
+## 1. Workflow
 
 1. **Choose destination**
 

@@ -2,6 +2,8 @@
 name: obsidian-workout-export
 description: Export workout data to an Obsidian-formatted Markdown file. Always trigger immediately when the user types "owd". Also trigger on "export workout", "obsidian workout", "save workout to obsidian", or related requests to export workout data into Obsidian. Read the current conversation first before searching prior conversation history. Name the file after the date of the chat that contains the workout data.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Obsidian Workout Export Skill

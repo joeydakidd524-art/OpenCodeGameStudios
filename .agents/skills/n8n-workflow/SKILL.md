@@ -2,6 +2,8 @@
 name: n8n-workflow
 description: Design, build, or troubleshoot n8n automation workflows. Always trigger immediately when Mick mentions n8n, workflow nodes, automating a pipeline, or connecting services via n8n. Covers node selection, webhook patterns, Claude API integration, credential setup, Cloudflare Tunnel exposure, and Proxmox LXC deployment. Mick runs n8n on Proxmox CT 104 at 192.168.0.81:5678 with Cloudflare Tunnel for HTTPS.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # n8n Workflow Builder
@@ -38,7 +40,7 @@ Design, build, or troubleshoot n8n automation workflows for Mick's self-hosted P
 - **Primary use cases:** morning briefing pipeline, trading alerts, RSS processing, Claude API orchestration, webhook receivers
 - **Claude API integration:** HTTP Request node to `https://api.anthropic.com/v1/messages`
 
-## Workflow Design Principles
+## 1. Workflow Design Principles
 
 1. **One trigger, one purpose:** Keep workflows focused. Chain them with webhooks when needed.
 2. **Error handling on every external call:** Add an Error Trigger or use `Continue on Fail` with a downstream notification step.

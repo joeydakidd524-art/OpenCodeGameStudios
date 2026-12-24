@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Boot - Spring Modulith
 
@@ -43,7 +45,7 @@ Before applying Spring Modulith changes, ensure the project compiles. After impr
 - Generate Spring Modulith documentation
 - Refactor Spring Boot modules with Spring Modulith
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and inspect project structure**
 

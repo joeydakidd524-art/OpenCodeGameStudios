@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Digital Services Act Regulation for Java Online Platform Engineering
 
@@ -72,7 +74,7 @@ Translate Digital Services Act concerns into engineering controls for Java enter
 - Assess VLOP, VLOSE, audit, researcher access, systemic risk, or crisis-response evidence before production release
 - Check whether Java platform logs, metrics, traces, and dashboards preserve DSA evidence without exposing sensitive data
 
-## Workflow
+## 1. Workflow
 
 1. **Read regulation summary, engineering examples, and report template**
 

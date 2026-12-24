@@ -2,6 +2,8 @@
 name: travel-research
 description: Research and compare destinations with deeper scoring across budget, climate, logistics, activity fit, and seasonal tradeoffs before moving into full trip planning.
 version: 1.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Travel Research Skill
@@ -47,7 +49,7 @@ Focus on what materially separates one option from another:
 - visa or border hassle
 - how well the destination fits the stated trip goal
 
-## Workflow
+## 1. Workflow
 
 1. Identify the trip goal first.
 2. Determine the comparison set:

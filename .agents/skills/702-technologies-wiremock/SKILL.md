@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # WireMock best practices
 
@@ -41,7 +43,7 @@ Keep recommendations at the WireMock and HTTP-stub layer unless the user explici
 - Debug flaky tests involving WireMock or unmatched request journals
 - Stub external HTTP APIs in tests with stable fixtures and dynamic ports
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut — Kafka messaging
 
@@ -27,7 +29,7 @@ Compile before messaging refactors; verify after changes.
 - Configure Micronaut Kafka clients listeners or SerDes
 - Add Micronaut Kafka retry or dead-letter handling
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -6,6 +6,8 @@ license: MIT
 metadata:
   author: claudekit
   version: "1.0.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Design System
@@ -246,3 +248,7 @@ assets/designs/slides/claudekit-pitch-251223.html
 4. Use HSL format for opacity control
 5. Document every token's purpose
 6. **Slides must import design-tokens.css and use var() exclusively**
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

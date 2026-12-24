@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Behavior-Driven Development Design
 
@@ -45,7 +47,7 @@ Keep BDD grounded in trusted facts, collaborative discovery, shared language, an
 - Complete BDD discovery as a self-contained interaction
 - Review Gherkin scenarios as BDD examples
 
-## Workflow
+## 1. Workflow
 
 1. **Establish Trusted Behavior Facts**
 

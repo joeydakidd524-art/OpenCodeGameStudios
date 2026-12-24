@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Embedded commands installer
 
@@ -37,3 +39,7 @@ This skill installs only the embedded project commands bundle and must ask for d
 ## Reference
 
 For detailed guidance, examples, and constraints, see [references/004-commands-installation.md](references/004-commands-installation.md).
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

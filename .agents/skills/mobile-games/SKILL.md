@@ -2,6 +2,7 @@
 name: mobile-games
 description: Mobile game development principles. Touch input, battery, performance, app stores.
 allowed-tools: Read, Write, Edit, Glob, Grep
+user-invocable: true
 ---
 
 # Mobile Game Development

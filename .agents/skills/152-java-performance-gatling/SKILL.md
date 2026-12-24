@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Run performance tests based on Gatling
 
@@ -42,7 +44,7 @@ Gatling setup must be Maven-based, reproducible, and compatible with Java projec
 - Add Gatling support
 - Review Gatling performance test assertions and feeders
 
-## Workflow
+## 1. Workflow
 
 1. **Inspect the Maven project**
 

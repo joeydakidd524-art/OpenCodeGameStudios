@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # OpenAPI 3.x best practices
 
@@ -41,7 +43,7 @@ Keep recommendations at the OpenAPI layer unless the user explicitly asks for Ja
 - Improve API schema design
 - Validate an OpenAPI spec
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Unit testing guidelines
 
@@ -43,7 +45,7 @@ Before applying any unit test changes, ensure the project compiles. If compilati
 - Improve Mockito-based Java unit tests
 - Refactor Java tests to isolate collaborators
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before unit-test changes**
 

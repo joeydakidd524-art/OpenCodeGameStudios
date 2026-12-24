@@ -17,6 +17,8 @@ description: >-
 metadata:
   parent: neon
   source: https://github.com/neondatabase/agent-skills/tree/main/skills/neon-object-storage
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 **FIRST**: Use the parent `neon` skill for a Neon overview, getting started with Neon, Neon development best practices, and more.
@@ -227,3 +229,7 @@ The Neon documentation is the source of truth and Object Storage is evolving rap
 - https://neon.com/docs/storage/s3-compatibility.md
 - https://neon.com/docs/storage/troubleshooting.md
 - https://files-sdk.dev — Files SDK docs (the `neon` adapter)
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

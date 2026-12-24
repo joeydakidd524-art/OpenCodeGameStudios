@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Quarkus REST API Guidelines
 
@@ -47,7 +49,7 @@ Before applying REST changes, ensure the project compiles. After applying improv
 - Implement pagination, sorting, or RFC 7807 Problem Details error responses
 - Improve Quarkus REST resources and exception mappers
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

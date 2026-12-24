@@ -5,6 +5,8 @@ argument-hint: "[update|review|create] [args]"
 metadata:
   author: claudekit
   version: "1.0.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Brand
@@ -106,3 +108,7 @@ intentional, re-run with `--force`.
 1. Parse subcommand from `$ARGUMENTS` (first word)
 2. Load corresponding `references/{subcommand}.md`
 3. Execute with remaining arguments
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

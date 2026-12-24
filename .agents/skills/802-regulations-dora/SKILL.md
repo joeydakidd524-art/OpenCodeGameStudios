@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # DORA Regulation for Java Enterprise Digital Operational Resilience
 
@@ -77,7 +79,7 @@ Translate DORA concerns into engineering controls for Java enterprise systems. D
 - Assess third-party ICT provider risk before production release
 - Check whether a Java service has audit-ready resilience testing and monitoring evidence
 
-## Workflow
+## 1. Workflow
 
 1. **Read chapters summary, engineering examples, questionnaire, and report template**
 

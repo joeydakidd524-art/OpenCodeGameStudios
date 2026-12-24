@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Hamburger Method Design
 
@@ -42,7 +44,7 @@ Split oversized work into vertical slices that deliver observable value, not iso
 - Turn this broad plan into tracked slices
 - This feature is too large
 
-## Workflow
+## 1. Workflow
 
 1. **Recognize Oversized Work**
 

@@ -2,6 +2,8 @@
 name: x-post
 description: Write posts for X on tech, PowerShell, IT automation, and fitness topics. Always trigger immediately when the user's message starts with "xp". Produce a single post within 280 characters, no emojis, avoid em dashes in final X post output, and use 2 to 3 hashtags maximum.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # X Post Skill
@@ -16,7 +18,7 @@ Write concise X posts about tech, PowerShell, IT automation, projects, and fitne
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

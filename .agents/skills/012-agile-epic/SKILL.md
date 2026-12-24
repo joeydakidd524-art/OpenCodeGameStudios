@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create Agile Epics
 
@@ -39,7 +41,7 @@ Before generating the epic document, gather all required information through str
 - Define an epic
 - Epic definition
 
-## Workflow
+## 1. Workflow
 
 0. **Get current date**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Quarkus Integration Testing
 
@@ -43,7 +45,7 @@ Compile before changes; verify after; Docker may be required for containers.
 - Set up @QuarkusIntegrationTest for packaged artifact or native binary testing
 - Fix test data isolation or configure Maven Surefire/Failsafe split
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

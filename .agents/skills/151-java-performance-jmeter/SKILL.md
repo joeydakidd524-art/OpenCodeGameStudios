@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Run performance tests based on JMeter
 
@@ -39,7 +41,7 @@ JMeter must be installed and available in PATH. If not available, show a message
 - Add JMeter support
 - Create a JMeter test plan for a Java service
 
-## Workflow
+## 1. Workflow
 
 1. **Verify JMeter prerequisite**
 

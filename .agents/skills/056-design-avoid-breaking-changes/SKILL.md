@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Avoid Breaking Changes
 
@@ -41,7 +43,7 @@ Keep the review evidence-based, read-only, and scoped to compatibility risk unle
 - Find generated output compatibility risks
 - Review API schema configuration or data contract changes
 
-## Workflow
+## 1. Workflow
 
 1. **Read the compatibility reference**
 

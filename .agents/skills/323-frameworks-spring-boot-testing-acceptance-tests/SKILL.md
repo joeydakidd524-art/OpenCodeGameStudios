@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Boot acceptance tests from Gherkin
 
@@ -47,7 +49,7 @@ Before applying any acceptance test changes, ensure trusted acceptance criteria 
 - Set up Cucumber or Failsafe acceptance tests for Spring Boot
 - Stub external HTTP services in Spring acceptance tests
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

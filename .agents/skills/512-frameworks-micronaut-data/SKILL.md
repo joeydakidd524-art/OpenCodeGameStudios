@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Data Guidelines
 
@@ -43,7 +45,7 @@ Compile before persistence changes; verify the full build after.
 - Review Micronaut Data transactions and pageable queries
 - Improve projections or optimistic locking with Micronaut Data
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java container image best practices with Docker
 
@@ -44,7 +46,7 @@ Keep recommendations at the Dockerfile, image-build, and runtime-container layer
 - Optimize Java container image size
 - Review Docker build reproducibility
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess container context**
 

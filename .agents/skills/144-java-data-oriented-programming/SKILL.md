@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Data-Oriented Programming Best Practices
 
@@ -40,7 +42,7 @@ Before applying any data-oriented programming recommendations, ensure the projec
 - Separate Java behavior from immutable data structures
 - Validate data integrity with pure Java functions
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before data-oriented changes**
 

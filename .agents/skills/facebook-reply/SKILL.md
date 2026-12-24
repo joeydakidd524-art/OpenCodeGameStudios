@@ -2,6 +2,8 @@
 name: facebook-reply
 description: Write replies to Facebook comments on Mick's posts. Trigger on requests to reply to a Facebook comment, especially when the user starts with `fbr`.
 version: 1.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Facebook Reply
@@ -26,7 +28,7 @@ Write replies to Facebook comments in Mick's direct, casual voice. Adjust the to
 - The user wants replies for multiple comments on the same post
 - The user wants one clarification reply for repeated questions in a thread
 
-## Workflow
+## 1. Workflow
 
 1. Treat everything after `fbr` as the reply context.
 2. If a post and comment are both provided, use both.

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Functional Programming rules
 
@@ -48,7 +50,7 @@ Before applying any functional programming changes, ensure the project compiles.
 - Refactor Java code to use streams or Optionals safely
 - Improve immutability and pure functions in Java
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before functional refactoring**
 

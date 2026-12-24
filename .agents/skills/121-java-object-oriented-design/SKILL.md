@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Object-Oriented Design Guidelines
 
@@ -49,7 +51,7 @@ Before applying any OOD changes, ensure the project compiles. If compilation fai
 - Improve method design in Java code
 - Improve exception handling in Java code
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before OOD changes**
 

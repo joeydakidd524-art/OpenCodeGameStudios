@@ -9,6 +9,8 @@ description: >
   day-by-day breakdown, logistics summary, packing list, and budget tracker in a
   single Obsidian-ready .md file.
 version: 1.3.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Travel Itinerary Skill

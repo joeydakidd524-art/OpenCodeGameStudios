@@ -1,6 +1,8 @@
 ---
 name: github-repo-architect
 description: Convert a repository idea into a complete GitHub repository architecture. Always trigger immediately when the user's message starts with "repo", "gra", or "architect repo". Also trigger on "build a repo structure", "design a GitHub repo", "scaffold this repository", "create repository architecture", "turn this idea into a repo", or any request to generate README, folder layout, prompts, GitHub Actions CI, issue templates, pull request templates, or starter project structure for a new repository.
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # GitHub Repo Architect Skill
@@ -9,7 +11,7 @@ description: Convert a repository idea into a complete GitHub repository archite
 
 Turn rough software ideas into practical GitHub repository structures with files, workflows, prompts, and setup direction.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

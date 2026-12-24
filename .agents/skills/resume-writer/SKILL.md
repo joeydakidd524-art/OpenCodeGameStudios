@@ -2,6 +2,8 @@
 name: resume-writer
 description: Rewrite and enhance resumes using a persistent library of principles harvested from real recruiters, hiring managers, and HR professionals. Always trigger immediately when the user's message starts with "rw". Also trigger on "resume writer", "rewrite my resume", "enhance my resume", "fix my resume", "review my resume", or any request to improve, audit, or critique a resume. Also trigger when the user pastes a recruiter or hiring manager post (LinkedIn, blog, Reddit) and says "add to my library", "add insight", "rw add", or indicates they want to capture it as a resume principle. Also trigger on "two page", "two-page", "trim to two pages", "fit on two pages", "two page audit", or "page trim" to run the two-page audit mode. Handles paste, .docx, .pdf, and screenshot inputs. Produces a full rewrite plus a condensed audit by default, with full forensic line by line audit only when requested. General-purpose skill that works for any user's resume, not just the skill owner.
 version: 1.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Resume Writer
@@ -22,7 +24,7 @@ Rewrite, audit, score, and target resumes with measurable impact, recruiter skim
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

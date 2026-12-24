@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Simple Design Rules
 
@@ -39,7 +41,7 @@ Apply simple design rules in priority order, and do not optimize later rules by 
 - Keep this Java design simple
 - Does this design pass the simple design rules?
 
-## Workflow
+## 1. Workflow
 
 1. **Anchor Correctness**
 

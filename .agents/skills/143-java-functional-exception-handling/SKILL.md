@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Functional Exception handling Best Practices
 
@@ -42,7 +44,7 @@ Before applying any functional exception handling changes, ensure the project va
 - Model Java errors with Result or Either types
 - Replace exception-heavy flows with functional error handling
 
-## Workflow
+## 1. Workflow
 
 1. **Validate project before functional-exception changes**
 

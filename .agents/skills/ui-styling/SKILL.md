@@ -6,6 +6,8 @@ license: MIT
 metadata:
   author: claudekit
   version: "1.0.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # UI Styling Skill
@@ -334,3 +336,7 @@ export function LoginForm() {
 - Tailwind UI: https://tailwindui.com
 - Headless UI: https://headlessui.com
 - v0 (AI UI Generator): https://v0.dev
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Acceptance Test-Driven Development Alignment Review
 
@@ -52,7 +54,7 @@ Review alignment from repository-owned evidence without changing the reviewed Op
 - Assess whether these acceptance criteria are clear and observable
 - Explain what is missing, vague, or ambiguous in this OpenSpec change
 
-## Workflow
+## 1. Workflow
 
 1. **Establish Review Authority and Scope**
 

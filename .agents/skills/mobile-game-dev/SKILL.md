@@ -1,6 +1,8 @@
 ---
 name: mobile-game-dev
 description: Rules for building casual mobile games (especially HTML5/Canvas in a WebView via Capacitor, targeting low-end Android) that run smoothly, ship cleanly and don't need rework. Use when starting a new mobile game, adding game features, fixing lag or jank, preparing a Play Store release, or testing a game on a real phone.
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Mobile game development playbook

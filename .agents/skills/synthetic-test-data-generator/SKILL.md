@@ -2,6 +2,8 @@
 name: synthetic-test-data-generator
 description: Generate fictional, reproducible test datasets and labeled valid, boundary, missing, malformed, and relationship cases from a schema, test goals, or the instructions and resources of another AI skill. Use for fixtures, mocks, demos, and validation tests, not for anonymizing production data or claiming statistical or privacy guarantees.
 version: 0.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 <!-- GENERATED CANDIDATE: edit master-skills or adapters, not this file -->
 # Synthetic Test Data Generator
@@ -77,3 +79,7 @@ Model-specific guidance (subordinate to the master safeguards):
 No model-specific optimization is asserted. Verify capabilities in the selected host before use.
 
 Promotion blocked pending recorded structural regression, domain review, and target-host/model behavioral comparisons. No future model compatibility is inferred.
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

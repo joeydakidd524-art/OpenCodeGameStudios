@@ -18,6 +18,8 @@ description: >-
 metadata:
   parent: neon
   source: https://github.com/neondatabase/agent-skills/tree/main/skills/neon-ai-gateway
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 **FIRST**: Use the parent `neon` skill for a Neon overview, getting started with Neon, Neon development best practices, and more.
@@ -374,3 +376,7 @@ The Neon documentation is the source of truth and the AI Gateway is evolving rap
 - https://neon.com/docs/ai-gateway/gemini.md
 - https://neon.com/docs/ai-gateway/authentication.md
 - https://neon.com/docs/ai-gateway/troubleshooting.md
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

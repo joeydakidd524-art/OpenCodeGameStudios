@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Data JDBC with Records
 
@@ -44,7 +46,7 @@ Before applying any Spring Data JDBC changes, ensure the project compiles. If co
 - Review Spring Data JDBC repositories and aggregate boundaries
 - Improve optimistic locking or domain events in Spring Data JDBC
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

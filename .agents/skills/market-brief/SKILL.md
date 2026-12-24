@@ -8,6 +8,8 @@ description: >
   Always verify live prices, market session context, and news before answering.
   Never use memory for prices, levels, market status, or headlines.
 version: 1.0.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Market Brief
@@ -49,7 +51,7 @@ Instrument modifiers:
 - `mb only: BTC ETH DXY GOLD` means use only those instruments for this brief.
 - `mb +depth` means add the optional depth sections after Headlines.
 
-## Workflow
+## 1. Workflow
 
 1. Parse the request for `+` instruments, `only:` override instruments, and `+depth`.
 2. Determine the current market session: pre-market, regular session, after-hours, closed, weekend, or holiday if available.

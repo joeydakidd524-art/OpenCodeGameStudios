@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Modern Java Development Guidelines (Java 8+)
 
@@ -43,7 +45,7 @@ Before applying any modern Java refactoring, ensure the project compiles. If com
 - Replace legacy idioms with modern Java features
 - Adopt Java 8+ language features safely
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before modernization**
 

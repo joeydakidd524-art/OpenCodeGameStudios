@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Generics Best Practices
 
@@ -46,7 +48,7 @@ Before applying any generics changes, ensure the project compiles. If compilatio
 - Improve generic type safety in Java APIs
 - Fix raw types and unchecked casts in Java code
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before generics changes**
 

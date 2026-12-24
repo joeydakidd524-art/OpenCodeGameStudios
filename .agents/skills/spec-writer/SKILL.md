@@ -2,6 +2,8 @@
 name: spec-writer
 description: Generate numbered repo spec folders with clear requirements, implementation plans, and task lists for non-trivial project work.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Spec Writer Skill
@@ -24,7 +26,7 @@ Use this skill to turn a rough repo change, feature idea, cleanup effort, or mig
 - The user wants a README, assessment, or changelog instead of an execution spec
 - The available context is too thin to produce honest requirements and next steps
 
-## Workflow
+## 1. Workflow
 
 1. Read the repo context first.
 2. Confirm where specs live and how numbering works.

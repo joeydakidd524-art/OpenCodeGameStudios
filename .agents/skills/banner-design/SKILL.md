@@ -6,6 +6,8 @@ license: MIT
 metadata:
   author: claudekit
   version: "1.0.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Banner Design - Multi-Format Creative Banner System

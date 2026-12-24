@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # AGENTS.md Generator for Java repositories
 
@@ -38,7 +40,7 @@ No Maven validation is required before generating AGENTS.md. Review the project 
 - Generate contributor instructions for Java agents
 - Document repository conventions in AGENTS.md
 
-## Workflow
+## 1. Workflow
 
 1. **Review repository context before drafting**
 

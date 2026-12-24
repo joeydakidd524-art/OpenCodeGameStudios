@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Digital Markets Act Regulation for Java Enterprise Gatekeeper Platform Controls
 
@@ -72,7 +74,7 @@ Translate Digital Markets Act concerns into engineering controls for Java enterp
 - Assess gatekeeper-platform evidence before production release
 - Check whether marketplace, app-store, search, advertising, messaging, browser, operating-system, identity, or cloud-platform changes need DMA-aware owner handoff
 
-## Workflow
+## 1. Workflow
 
 1. **Read DMA chapters summary, engineering examples, and report template**
 

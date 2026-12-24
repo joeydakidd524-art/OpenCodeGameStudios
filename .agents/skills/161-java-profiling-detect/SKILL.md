@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Profiling Workflow / Step 1 / Collect data to measure potential issues
 
@@ -41,7 +43,7 @@ Copy bash scripts exactly from templates. Ensure JVM flags are applied for profi
 - Add profiling support
 - Collect JFR or async-profiler data for Java performance
 
-## Workflow
+## 1. Workflow
 
 1. **Read profiling setup reference**
 

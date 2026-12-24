@@ -2,6 +2,8 @@
 name: facebook-post
 description: Write and polish Facebook posts on any topic. Trigger on requests to draft, rewrite, polish, improve a Facebook post, or create cross-platform Facebook, X, and LinkedIn bundles, especially when the user starts with `fbp`.
 version: 1.6.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Facebook Post
@@ -29,7 +31,7 @@ Write and polish Facebook posts for Mick in a direct, casual, first-person voice
 
 Treat `fbp` as an immediate trigger. Do not ask clarifying questions first unless the draft is missing a critical fact that would change the post.
 
-## Workflow
+## 1. Workflow
 
 1. Treat everything after `fbp` as the draft.
 2. Extract the specific facts, numbers, and claims from the draft.

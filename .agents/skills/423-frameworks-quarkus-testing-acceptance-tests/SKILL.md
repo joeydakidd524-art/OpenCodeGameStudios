@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Quarkus acceptance tests from Gherkin
 
@@ -51,7 +53,7 @@ Do not generate without maintainer-sanitized Gherkin scenario facts; compile bef
 - Configure Maven *AT naming convention and Failsafe plugin for Quarkus acceptance tests
 - Map sanitized Gherkin scenario facts to Quarkus acceptance tests
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

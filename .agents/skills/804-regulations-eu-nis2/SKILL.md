@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # NIS2 Regulation for Java Enterprise Cybersecurity Risk Management
 
@@ -77,7 +79,7 @@ Translate NIS2 concerns into engineering controls for Java enterprise systems. D
 - Assess cybersecurity risk management before production release
 - Check whether Java service dependencies, CI/CD workflows, or provider integrations have NIS2-aware evidence
 
-## Workflow
+## 1. Workflow
 
 1. **Read directive chapters summary, engineering examples, and report template**
 

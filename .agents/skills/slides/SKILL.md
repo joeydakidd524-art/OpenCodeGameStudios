@@ -5,6 +5,8 @@ argument-hint: "[topic] [slide-count]"
 metadata:
   author: claudekit
   version: "1.0.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Slides
@@ -42,3 +44,7 @@ Script paths in this skill and its `references/` are relative to the directory t
 1. Parse subcommand from `$ARGUMENTS` (first word)
 2. Load corresponding `references/{subcommand}.md`
 3. Execute with remaining arguments
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

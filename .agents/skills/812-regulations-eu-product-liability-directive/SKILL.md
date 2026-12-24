@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Product Liability Directive Regulation for Java Product Engineering
 
@@ -74,7 +76,7 @@ Translate Product Liability Directive concerns into engineering controls for Jav
 - Check whether Java product warnings, user instructions, support records, update mechanisms, or release gates preserve product-liability evidence
 - Escalate product-safety, defectiveness, compensable-damage, economic-operator, or liability-assessment questions to qualified owners
 
-## Workflow
+## 1. Workflow
 
 1. **Read Product Liability Directive references, questionnaire, and report template**
 

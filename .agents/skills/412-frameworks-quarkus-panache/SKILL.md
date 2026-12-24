@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Hibernate ORM with Panache
 
@@ -45,7 +47,7 @@ Compile before persistence changes; verify after.
 - Fix N+1 query problems or add @Version concurrency control in Quarkus Panache
 - Improve Panache active record versus repository design
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut — Database migrations (Flyway)
 
@@ -42,7 +44,7 @@ Before applying Flyway or SQL changes, ensure the project compiles. After improv
 - Review Micronaut database migration ordering
 - Configure Flyway datasources in a Micronaut project
 
-## Workflow
+## 1. Workflow
 
 1. **Read references and assess project context**
 

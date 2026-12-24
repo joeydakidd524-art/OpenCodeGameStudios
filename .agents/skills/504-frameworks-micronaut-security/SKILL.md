@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Security Guidelines
 
@@ -39,7 +41,7 @@ Before applying security changes, ensure the project compiles. After improvement
 - Harden Micronaut route authorization rules
 - Implement @Secured policies in Micronaut controllers
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

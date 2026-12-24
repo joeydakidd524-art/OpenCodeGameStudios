@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Problem Framing
 
@@ -39,7 +41,7 @@ Frame the problem before any deeper analysis. When this technique is orchestrate
 - Identify stakeholders and success criteria for this problem
 - Draft the Problem Framing section of a Functional Specification
 
-## Workflow
+## 1. Workflow
 
 1. **Read the Reference**
 

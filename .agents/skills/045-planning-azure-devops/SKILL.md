@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral, Leandro Loureiro
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Azure DevOps CLI - work item IDs and workflows
 
@@ -39,7 +41,7 @@ Do not fabricate work item data; use only Azure DevOps CLI output. Never print P
 - Azure DevOps work item ID workflow
 - Azure DevOps CLI planning workflow
 
-## Workflow
+## 1. Workflow
 
 1. **Run interactive install gate**
 

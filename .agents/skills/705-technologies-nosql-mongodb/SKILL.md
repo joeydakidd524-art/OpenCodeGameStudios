@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Non-relational database query best practices
 
@@ -42,7 +44,7 @@ Keep recommendations at the database-modeling and query layer unless the user ex
 - Model non-relational data access patterns
 - Review NoSQL consistency and transaction trade-offs
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess data context**
 

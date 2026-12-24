@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Composable OpenSpec Change Planning
 
@@ -55,7 +57,7 @@ Create only requirements supported by authoritative inputs, assess change bounda
 - Split broad requirements into OpenSpec changes
 - Validate and archive OpenSpec changes
 
-## Workflow
+## 1. Workflow
 
 1. **Read sources and establish authority**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Quarkus Unit Testing
 
@@ -42,7 +44,7 @@ Compile before test refactors; verify the full suite after.
 - Convert repeated test methods to @ParameterizedTest with @CsvSource or @MethodSource
 - Write fast pure unit tests for Quarkus services
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

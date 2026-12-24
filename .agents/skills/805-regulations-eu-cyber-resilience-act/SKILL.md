@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Cyber Resilience Act Regulation for Java Product Security Engineering
 
@@ -74,7 +76,7 @@ Translate Cyber Resilience Act concerns into engineering controls for Java produ
 - Assess CRA release readiness before making a Java component, agent, plugin, library, or connected product available
 - Check whether Java product dependencies, CI/CD workflows, update mechanisms, or support-period evidence are CRA-aware
 
-## Workflow
+## 1. Workflow
 
 1. **Read regulation summary, engineering examples, and report template**
 

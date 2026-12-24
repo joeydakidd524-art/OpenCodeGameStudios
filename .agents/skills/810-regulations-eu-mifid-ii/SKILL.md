@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # MiFID II Regulation for Java Enterprise Investment Service Controls
 
@@ -74,7 +76,7 @@ Translate MiFID II concerns into engineering controls for Java enterprise system
 - Assess investment-service evidence before production release
 - Check whether advisory, portfolio management, order-evidence, execution-evidence, trading-governance, or market-connectivity changes need MiFID II-aware owner handoff
 
-## Workflow
+## 1. Workflow
 
 1. **Read MiFID II chapters summary, engineering examples, questionnaire, and report template**
 

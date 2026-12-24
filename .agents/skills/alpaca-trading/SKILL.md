@@ -2,6 +2,8 @@
 name: alpaca-trading
 description: Work safely in the Trading repository for Alpaca helpers, backtesting, journaling, scheduling, and related PowerShell modules. Prefer additive changes, preserve existing trading logic unless the user asks otherwise, and default to paper-trading-safe guidance.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Alpaca Trading
@@ -50,7 +52,7 @@ Use the existing structure instead of inventing a new module layout.
 - Keep API secrets in environment variables or existing repo config flows, never hardcoded.
 - Align with the repo's existing GitHub Spec workflow for non-trivial changes.
 
-## Workflow
+## 1. Workflow
 
 1. Identify which existing repo area the change belongs to.
 2. Read the nearby README, script, or module before proposing changes.

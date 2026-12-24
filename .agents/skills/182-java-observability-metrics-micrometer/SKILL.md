@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Metrics Observability with Micrometer
 
@@ -39,7 +41,7 @@ Metrics instrumentation must be operationally safe, low-cardinality, and validat
 - Refactor Micrometer instrumentation
 - Add Micrometer timers counters or gauges to Java services
 
-## Workflow
+## 1. Workflow
 
 1. **Define measurement goals and meter contract**
 

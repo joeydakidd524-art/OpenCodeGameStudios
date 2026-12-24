@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # GDPR Regulation for Java Enterprise Personal Data Protection
 
@@ -77,7 +79,7 @@ Translate GDPR concerns into engineering controls for Java enterprise systems. D
 - Assess data transfer, DPIA, breach evidence, or processor/controller boundary concerns before production release
 - Check whether logs, caches, search indexes, exports, or backups contain personal data
 
-## Workflow
+## 1. Workflow
 
 1. **Read chapters summary, engineering examples, questionnaire, and report template**
 

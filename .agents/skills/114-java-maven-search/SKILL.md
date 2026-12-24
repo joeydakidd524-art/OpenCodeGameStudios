@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Maven version workflow router
 
@@ -58,7 +60,7 @@ Choose the project-local update workflow by default for a user’s own build upd
 - Download JAR from Maven Central
 - Download javadocs from Maven Central
 
-## Workflow
+## 1. Workflow
 
 1. **Classify the Maven version request**
 

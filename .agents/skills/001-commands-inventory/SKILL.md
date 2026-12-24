@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create a Checklist with embedded commands inventory for Java
 
@@ -35,7 +37,7 @@ Follow the template exactly without adding or removing sections, rows, or comman
 - Inventory embedded Java project commands
 - List command files bundled for Java agents
 
-## Workflow
+## 1. Workflow
 
 1. **Read the embedded template**
 

@@ -2,6 +2,8 @@
 name: powershell-refactor
 description: Refactor existing PowerShell scripts to simplify flow, reduce duplication, standardize naming and structure, and tighten behavior without changing the intended outcome.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # PowerShell Refactor Skill
@@ -24,7 +26,7 @@ Use this skill to improve an existing PowerShell script that already works or mo
 - The user wants a major architecture redesign instead of a focused refactor
 - The script's expected behavior is unclear and changing it would be risky
 
-## Workflow
+## 1. Workflow
 
 1. Read the existing script first and identify the real behavior that must stay intact.
 2. Find the highest value cleanup targets:

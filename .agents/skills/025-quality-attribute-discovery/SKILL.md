@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Quality Attribute Discovery
 
@@ -37,7 +39,7 @@ Discover and prioritize candidate quality attributes as input to later architect
 - Apply quality attribute discovery before architecture decisions
 - Draft the Quality Attribute Discovery section of a Functional Specification
 
-## Workflow
+## 1. Workflow
 
 1. **Read the Reference**
 

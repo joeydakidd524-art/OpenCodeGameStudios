@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Boot Core Guidelines
 
@@ -47,7 +49,7 @@ Before applying any Spring Boot changes, ensure the project compiles. If compila
 - Review Spring Boot component scanning and profiles
 - Tune Spring Boot graceful shutdown or virtual threads
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

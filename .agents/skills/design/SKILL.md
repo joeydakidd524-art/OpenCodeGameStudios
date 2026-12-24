@@ -6,6 +6,8 @@ license: MIT
 metadata:
   author: claudekit
   version: "2.1.0"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Design
@@ -249,7 +251,7 @@ Load `references/social-photos-design.md` for sizes, templates, best practices.
 | IG Carousel | 1080×1350 | LinkedIn | 1200×627 |
 | YT Thumb | 1280×720 | Pinterest | 1000×1500 |
 
-## Workflows
+## 1. Workflows
 
 ### Complete Brand Package
 

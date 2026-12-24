@@ -5,6 +5,8 @@ description: >
   nutrition label scans, macro questions, glycemic questions, medication interaction checks,
   and similar food-analysis requests.
 version: 1.3.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Food Analyzer
@@ -19,7 +21,7 @@ Analyze food photos, labels, meals, and ingredient lists with nutrition, fitness
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring — Database migrations (Flyway)
 
@@ -43,7 +45,7 @@ Before applying Flyway or SQL changes, ensure the project compiles. After improv
 - Review Spring Boot database migration ordering
 - Fix repeatable Flyway migrations in a Spring project
 
-## Workflow
+## 1. Workflow
 
 1. **Read references and assess project context**
 

@@ -1,6 +1,8 @@
 ---
 name: github-readme
 description: Generate polished GitHub README.md files for Mick's repositories in his established voice and structure. Always trigger immediately when the user's message starts with "readme" or "gr". Also trigger on "write a readme", "generate readme", "readme for this repo", "document this repo", or any request to create or rewrite a GitHub README. Produces a complete, repo-specific README with the right sections for the project instead of a generic template.
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # GitHub README Skill

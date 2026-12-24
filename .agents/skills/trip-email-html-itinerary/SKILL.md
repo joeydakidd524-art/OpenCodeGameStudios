@@ -10,6 +10,8 @@ description: >
   booking-reference page, destination recommendation page, or offline travel
   document.
 version: 2.10.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Trip Email HTML Itinerary

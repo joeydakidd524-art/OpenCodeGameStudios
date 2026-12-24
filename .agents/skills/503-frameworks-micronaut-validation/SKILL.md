@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Validation Guidelines
 
@@ -38,7 +40,7 @@ Before applying validation changes, ensure the project compiles. After improveme
 - Validate Micronaut configuration properties
 - Improve constraint violation handling in Micronaut
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

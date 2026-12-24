@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java acceptance tests from Gherkin
 
@@ -46,7 +48,7 @@ Before applying any acceptance test changes, ensure maintainer-sanitized Gherkin
 - Map feature files to Java step definitions
 - Review Cucumber acceptance tests for Java services
 
-## Workflow
+## 1. Workflow
 
 1. **Validate preconditions and compile project**
 

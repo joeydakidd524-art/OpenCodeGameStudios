@@ -1,6 +1,8 @@
 ---
 name: example-skill
 description: Demonstrate a reusable cross-platform skill without accessing external systems.
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 <!-- GENERATED CANDIDATE: edit master-skills or adapters, not this file -->
 # Example skill
@@ -8,7 +10,7 @@ description: Demonstrate a reusable cross-platform skill without accessing exter
 ## When to use
 When a user asks for a concise task plan.
 
-## Workflow
+## 1. Workflow
 Ask for the objective if missing. Provide three actionable steps and one verification check.
 
 ## Constraints

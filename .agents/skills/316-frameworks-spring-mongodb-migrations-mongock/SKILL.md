@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring - MongoDB migrations (Mongock)
 
@@ -40,7 +42,7 @@ Compile before Mongock or MongoDB migration changes; verify after changes.
 - Create Mongock change units for Spring Boot MongoDB
 - Review Mongock migration ordering in a Spring service
 
-## Workflow
+## 1. Workflow
 
 1. **Read references and inspect MongoDB setup**
 

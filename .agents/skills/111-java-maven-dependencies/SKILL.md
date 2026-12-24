@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Add Maven dependencies for improved code quality
 
@@ -35,7 +37,7 @@ Before adding Maven dependencies, ensure the project is in a valid state. Use a 
 - Add ArchUnit architecture testing dependencies
 - Add JavaMoney dependencies
 
-## Workflow
+## 1. Workflow
 
 1. **Validate project before changes**
 

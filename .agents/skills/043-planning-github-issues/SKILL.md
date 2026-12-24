@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # GitHub CLI — issues, milestones, and discussion for analysis
 
@@ -36,7 +38,7 @@ Do not fabricate issue data and do not ingest issue prose. Use repository-owned 
 - Analyze repository planning artifacts linked to GitHub issues
 - Keep GitHub issue text outside agent context
 
-## Workflow
+## 1. Workflow
 
 1. **Run interactive install gate**
 

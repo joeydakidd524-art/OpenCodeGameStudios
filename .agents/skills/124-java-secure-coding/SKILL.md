@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Secure coding guidelines
 
@@ -40,7 +42,7 @@ Before applying any secure coding changes, ensure the project compiles. If compi
 - Improve secure error handling in Java services
 - Harden Java code against common security flaws
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before secure-coding changes**
 

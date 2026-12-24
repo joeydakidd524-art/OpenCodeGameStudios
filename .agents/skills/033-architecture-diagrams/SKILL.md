@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Diagrams Generator with modular step-based configuration
 
@@ -47,7 +49,7 @@ Before applying any diagram generation, ensure the project validates. If validat
 - Create bounded-context diagram
 - Create context-map diagram
 
-## Workflow
+## 1. Workflow
 
 1. **Validate project state**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Maven Plugins: pom.xml Configuration Best Practices
 
@@ -52,7 +54,7 @@ Before applying plugin recommendations, ensure the project is in a valid state. 
 - Add Maven build lifecycle plugins for Java verification
 - Review Maven plugin versions and executions
 
-## Workflow
+## 1. Workflow
 
 1. **Validate project before plugin changes**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create Quarkus Maven Project
 
@@ -39,7 +41,7 @@ Project creation must be explicit, reproducible, and Maven-based.
 - Create Quarkus 3 Maven project
 - Scaffold Quarkus service with Java 25
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and gather project inputs**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Core Guidelines
 
@@ -44,7 +46,7 @@ Before applying Micronaut changes, ensure the project compiles. If compilation f
 - Review Micronaut dependency injection scopes and factories
 - Configure Micronaut @Requires conditions for environments
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

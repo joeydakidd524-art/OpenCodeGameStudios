@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java rules for High Performance
 
@@ -40,7 +42,7 @@ Performance optimization must be evidence-driven and safe, focused on Java code 
 - Improve Java latency
 - Improve Java throughput
 
-## Workflow
+## 1. Workflow
 
 1. **Identify Java hotspot and baseline behavior**
 

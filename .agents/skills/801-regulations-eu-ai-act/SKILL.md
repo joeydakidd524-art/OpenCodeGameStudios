@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU AI Act Regulation for Java Enterprise Development with AI Systems and AI Agents
 
@@ -92,7 +94,7 @@ Translate EU AI Act concerns into engineering controls for Java enterprise syste
 - Assess RAG or model-driven decision support before production release
 - Check whether AI-generated code, SQL, migrations, runbooks, or deployment actions need approval gates
 
-## Workflow
+## 1. Workflow
 
 1. **Read chapters summary, engineering examples, questionnaire, and report template**
 

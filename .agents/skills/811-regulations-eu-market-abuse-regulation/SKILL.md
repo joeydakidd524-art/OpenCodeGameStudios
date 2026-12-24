@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # EU Market Abuse Regulation for Java Enterprise Market Surveillance Controls
 
@@ -74,7 +76,7 @@ Translate Market Abuse Regulation concerns into engineering controls for Java en
 - Assess AI-assisted market-abuse detection or rule-based surveillance before production release
 - Check whether order, transaction, market-data, disclosure, or investigation workflow changes need MAR-aware owner handoff
 
-## Workflow
+## 1. Workflow
 
 1. **Read MAR chapters summary, engineering examples, questionnaire, and report template**
 

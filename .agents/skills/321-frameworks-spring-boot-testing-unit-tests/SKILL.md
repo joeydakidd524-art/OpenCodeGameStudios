@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring Boot Unit Testing with Mockito
 
@@ -41,7 +43,7 @@ Before applying any test changes, ensure the project compiles. If compilation fa
 - Avoid unnecessary @SpringBootTest in Spring unit tests
 - Review Spring Boot slice-free unit test design
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Context Mapping
 
@@ -37,7 +39,7 @@ Map the surrounding context before any design decision assumes a system boundary
 - Apply context mapping before design begins
 - Draft the Context Mapping section of a Functional Specification
 
-## Workflow
+## 1. Workflow
 
 1. **Read the Reference**
 

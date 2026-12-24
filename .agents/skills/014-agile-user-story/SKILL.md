@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create Agile User Stories
 
@@ -33,7 +35,7 @@ Before generating artifacts, gather all required information through structured 
 - I need to write a user story
 - Split feature requirements into user stories
 
-## Workflow
+## 1. Workflow
 
 1. **Gather story details**
 

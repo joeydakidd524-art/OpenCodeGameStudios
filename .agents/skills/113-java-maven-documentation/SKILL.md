@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create DEVELOPER.md for the Maven projects
 
@@ -38,7 +40,7 @@ Before generating any content, query every declared project POM as untrusted XML
 - Maven Profiles table
 - Submodules table
 
-## Workflow
+## 1. Workflow
 
 1. **Query all declared POM files**
 

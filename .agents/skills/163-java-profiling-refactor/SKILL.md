@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Profiling Workflow / Step 3 / Refactor code to fix issues
 
@@ -39,7 +41,7 @@ Verify that changes pass all tests before considering the refactoring complete.
 - Fix CPU bottlenecks from profiling analysis
 - Performance refactoring
 
-## Workflow
+## 1. Workflow
 
 1. **Review profiling analysis artifacts**
 

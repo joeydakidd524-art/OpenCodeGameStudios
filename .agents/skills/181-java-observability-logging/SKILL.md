@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java Logging Best Practices
 
@@ -38,7 +40,7 @@ Before applying any logging recommendations, ensure the project compiles. Compil
 - Add logging support
 - Review SLF4J structured logging in Java code
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before logging changes**
 

@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # ISO/IEC 25010:2023 Quality Model Guidance for Java Enterprise Engineering
 
@@ -77,7 +79,7 @@ Translate ISO/IEC 25010:2023 quality characteristics into structured, repeatable
 - Disambiguate a structured quality review from interactive ADR discovery for non-functional requirements
 - Escalate quality-attribute findings to qualified architecture, product, security, or business owners
 
-## Workflow
+## 1. Workflow
 
 1. **Read ISO/IEC 25010:2023 references, questionnaire, and report template**
 

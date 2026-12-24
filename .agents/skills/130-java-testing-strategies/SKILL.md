@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Java testing strategies
 
@@ -43,7 +45,7 @@ Before applying any test strategy changes, ensure the project compiles. If compi
 - Review Java boundary condition tests
 - Apply CORRECT boundary condition verification in Java code
 
-## Workflow
+## 1. Workflow
 
 1. **Compile project before test-strategy changes**
 

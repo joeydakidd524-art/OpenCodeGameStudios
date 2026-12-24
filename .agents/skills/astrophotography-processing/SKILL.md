@@ -3,6 +3,8 @@ name: astrophotography-processing
 description: Router for astrophotography processing, troubleshooting, and safe workflow guidance across deep-sky, narrowband, planetary/lunar/solar, Milky Way landscape, comet, and mosaic data.
 when_to_use: Use when the request involves astrophotography processing, FITS/XISF/RAW night-sky data, stacking, calibration frames (lights/darks/flats/bias/dark-flats), narrowband/OSC/LRGB workflows, Milky Way processing, comet processing, lunar/planetary/solar stacking, mosaics, PixInsight/Siril/APP/DSS, StarNet or StarXTerminator-style star workflows, or Python-based astro image audits/automation. Do not use for ordinary daytime portrait/product/photo editing unless the user is explicitly processing astronomy/night-sky data.
 argument-hint: "[image-or-folder] [software/workflow]"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Astrophotography Processing
@@ -77,7 +79,7 @@ Helper scripts:
 - scripts/fits_audit.py
 - scripts/image_stats_preview.py
 
-## Workflow
+## 1. Workflow
 
 Default deep-sky sequence unless software requires a variant:
 

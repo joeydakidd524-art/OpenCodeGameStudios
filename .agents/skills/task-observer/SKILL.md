@@ -7,6 +7,8 @@ metadata:
   source: https://github.com/rebelytics/one-skill-to-rule-them-all
   version: "3.14.0"
   core_max_lines: "600"
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Task Observer — Continuous Skill Discovery & Improvement
@@ -597,3 +599,7 @@ pre-flight in `references/skill-authoring.md` first; if the problem is the
 agent not following the skill's rules, acknowledge and correct it instead.
 
 Task Observer: Eoghan Henn and contributors | CC BY 4.0
+
+## 1. Workflow
+
+Follow the skill's sections above in order.

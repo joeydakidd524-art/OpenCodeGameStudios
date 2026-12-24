@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # ISO/IEC 42001 AI Management System Guidance for GenAI Java Engineering
 
@@ -83,7 +85,7 @@ Translate ISO/IEC 42001 AI management system concerns into engineering controls 
 - Check generated dependency, supply-chain, IP leakage, confidentiality, bias, hallucination, or regulatory non-compliance risks in Java delivery
 - Escalate certification, audit, conformity, legal, compliance, privacy, security, or risk questions to qualified owners
 
-## Workflow
+## 1. Workflow
 
 1. **Read ISO/IEC 42001 references, questionnaire, and report template**
 

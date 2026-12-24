@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Micronaut Integration Testing
 
@@ -41,7 +43,7 @@ Before applying any integration test changes, ensure the project compiles. If co
 - Configure replacement beans for Micronaut integration tests
 - Review Micronaut integration test lifecycle and resources
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

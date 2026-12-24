@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Composable Java Implementation Planning
 
@@ -44,7 +46,7 @@ Gather context before drafting, preserve source authority, and make derivation e
 - Design an implementation plan
 - Refine an existing plan
 
-## Workflow
+## 1. Workflow
 
 0. **Get current date**
 

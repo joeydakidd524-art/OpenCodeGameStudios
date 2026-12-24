@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Create Spring Boot Maven Project
 
@@ -39,7 +41,7 @@ Project creation must be explicit, reproducible, and Maven-based.
 - Create Spring Boot 4 Maven project
 - Scaffold Spring Boot service with Java 25
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and gather project inputs**
 

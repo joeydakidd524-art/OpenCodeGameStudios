@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Test-Driven Development Design
 
@@ -41,7 +43,7 @@ Keep implementation work inside the red-green-refactor cycle, with one selected 
 - Red-green-refactor this feature
 - Build this behavior test first
 
-## Workflow
+## 1. Workflow
 
 1. **Build the Test List**
 

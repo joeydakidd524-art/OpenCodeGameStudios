@@ -5,6 +5,8 @@ license: Apache-2.0
 metadata:
   author: Juan Antonio Breña Moral
   version: 0.19.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 # Spring JDBC — JdbcClient (Spring Framework 7+)
 
@@ -45,7 +47,7 @@ Before applying any Spring JDBC changes, ensure the project compiles. If compila
 - Improve transaction boundaries or exception handling for JDBC operations
 - Review JdbcClient usage in Spring Framework 7
 
-## Workflow
+## 1. Workflow
 
 1. **Read reference and assess project context**
 

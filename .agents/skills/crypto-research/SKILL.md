@@ -2,6 +2,8 @@
 name: crypto-research
 description: Deep-dive research report on a specific cryptocurrency before trading or investing. Always trigger immediately when the user's message starts with "cr" followed by a coin name or ticker. Also trigger on "research [coin]", "due diligence [coin]", "is [coin] worth buying", or any request for a structured breakdown of a specific crypto asset. Always verify current market, team, tokenomics, and project facts before responding; never answer from memory.
 version: 1.1.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Crypto Research
@@ -33,7 +35,7 @@ cr Sui
 cr ai16z
 ```
 
-## Workflow
+## 1. Workflow
 
 1. Verify current facts before writing, especially price, supply, listings, team status, and recent news.
 2. Gather enough source-backed information for each report section.

@@ -2,6 +2,8 @@
 name: fitness-programming
 description: Build structured training plans, progression blocks, and goal-specific fitness programming for Mick. Trigger when the user wants a training program, block plan, race prep plan, hybrid season layout, exercise split, progression strategy, or asks how to train toward goals such as pull ups, cycling, triathlon, muscle gain, or fat loss.
 version: 1.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # Fitness Programming

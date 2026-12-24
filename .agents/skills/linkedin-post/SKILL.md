@@ -2,6 +2,8 @@
 name: linkedin-post
 description: Write LinkedIn posts for Mick Pletcher's professional audience. Always trigger immediately when Mick says "linkedin post", "lnp", or asks to write something for LinkedIn. LinkedIn audience is professional IT, AI, and automation peers. Tone is more polished than Facebook but still first-person and direct. No emojis. Avoid em dashes in final LinkedIn post output. 2 to 3 hashtags max. Focus on home AI infrastructure, algorithmic trading, enterprise automation, career insights, and tech commentary.
 version: 1.2.0
+user-invocable: true
+allowed-tools: Read, Glob, Grep, Write
 ---
 
 # LinkedIn Post Skill
@@ -16,7 +18,7 @@ Write LinkedIn posts in a credible practitioner voice with clear mode, audience,
 - Required context is missing and cannot be reasonably inferred.
 - A more specific skill in this repo is a better match.
 
-## Workflow
+## 1. Workflow
 
 1. Identify the exact task and available source material.
 2. Apply the domain rules and output format in this skill.
