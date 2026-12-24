@@ -76,27 +76,70 @@ FEEDS = {
     "ABC AU Sport": "https://www.abc.net.au/news/feed/45910/rss.xml",
     "DW Sport": "https://rss.dw.com/rdf/rss-en-sports",
     "Al Jazeera Sport": "https://www.aljazeera.com/xml/rss/all.xml",
+    "Reuters Sports": "https://www.reutersagency.com/feed/?best-topics=sports&post_type=best",
+    "France24 Sport": "https://www.france24.com/en/sport/rss",
+    "Just Womens Sports": "https://justwomenssports.com/feed/",
+    "FIBA": "https://www.fiba.basketball/rss",
+    "ESPN WBB": "https://www.espn.com/espn/rss/ncb/news",
+    "News AU Sport": "https://www.news.com.au/sport/rss",
 }
 
 # Google News RSS discovery queries - finds fascinating/global/under-the-radar
 # sports stories (original angles come from our take layer).
 DISCOVERY_QUERIES = [
+    # women's sports / who's next
     "women's basketball rising star",
-    "controversial sports moment",
+    "WNBA rookie breakout",
+    "WNBA breakout player",
+    "NCAA women's basketball breakout player",
+    "EuroLeague women basketball star",
+    "Australian WNBL star",
+    "women's soccer breakout star",
+    "rising star WNBA",
+    # global rising stars
     "unknown athlete breakout world",
     "Australian athlete making history",
     "African athlete rising star sports",
     "European football wonderkid",
-    "women's soccer breakout star",
-    "sports underdog story",
-    "controversial referee decision sports",
-    "athlete comeback story",
-    "WNBA breakout player",
+    "European wonderkid soccer",
+    "Champions League breakout star",
+    "Indian athlete rising star",
+    "Philippines basketball rising star",
+    "Japan baseball rising star",
+    "Brazil football wonderkid",
+    "Argentina basketball rising star",
+    "teenage sports prodigy",
     "Olympics rising athlete",
+    # fascinating / under-the-radar
+    "sports underdog story",
+    "athlete comeback story nobody knows",
+    "athlete comeback story",
     "cricket rising star",
     "rugby rising star world",
+    # controversial / dramatic
+    "controversial sports moment",
+    "controversial referee decision sports",
     "sports rivalry drama",
+    "sports scandal controversy",
 ]
+
+# Optional config override
+def _load_sources_config():
+    import json as _json, os as _os
+    p = _os.path.join(_os.path.dirname(__file__), "sources.json")
+    try:
+        with open(p, encoding="utf-8") as f:
+            cfg = _json.load(f)
+        feeds = cfg.get("feeds")
+        queries = cfg.get("discovery_queries")
+        if isinstance(feeds, dict) and feeds:
+            FEEDS.clear(); FEEDS.update(feeds)
+        if isinstance(queries, list) and queries:
+            DISCOVERY_QUERIES.clear(); DISCOVERY_QUERIES.extend([q for q in queries if isinstance(q, str) and q.strip()])
+    except Exception:
+        pass
+
+_load_sources_config()
 
 
 def rss_items(url, source, limit=20):
