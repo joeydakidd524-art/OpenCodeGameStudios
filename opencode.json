@@ -17,7 +17,7 @@
       "autopilot": {
         "type": "local",
         "command": ["autopilot", "mcp"],
-        "disabled": true,
+        "disabled": false,
         "codemode": false
       },
       "aseprite": {
@@ -31,7 +31,7 @@
       "godot": {
         "type": "local",
         "command": ["npx", "@coding-solo/godot-mcp"],
-        "disabled": true,
+        "disabled": false,
         "codemode": false,
         "environment": {
           "GODOT_PATH": "{env:GODOT_PATH}",
@@ -41,8 +41,20 @@
       "unity": {
         "type": "local",
         "command": ["unity", "mcp"],
-        "disabled": true,
+        "disabled": false,
         "codemode": false
+      },
+      "github": {
+        "type": "local",
+        "command": ["npx", "-y", "@modelcontextprotocol/server-github"],
+        "codemode": false,
+        "environment": {
+          "GITHUB_PERSONAL_ACCESS_TOKEN": "{env:GITHUB_PERSONAL_ACCESS_TOKEN}"
+        }
+      },
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
       },
       "Neon": {
         "type": "remote",
