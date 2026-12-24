@@ -443,17 +443,36 @@ def _reel_bg(photo, sport):
     return po.base(REEL_W, REEL_H).convert("RGBA")
 
 
-def _make_audio_bed(out_wav, secs=REEL_SECS):
-    """Simple royalty-free beat bed (low kick pulse + airy noise) via ffmpeg."""
+def _make_audio_bed(out_wav, secs=REEL_SECS, mood="pulse"):
+    """Simple royalty-free beat bed via ffmpeg. moods: pulse|hype|chill."""
     import subprocess
-    cmd = [
-        "ffmpeg","-y",
-        "-f","lavfi","-i",f"sine=frequency=55:sample_rate=44100:duration={secs},volume=0.18,alimiter=limit=0.2",
-        "-f","lavfi","-i",f"anoisesrc=color=brown:sample_rate=44100:amplitude=0.02:duration={secs},highpass=f=120,lowpass=f=900,volume=0.12",
-        "-f","lavfi","-i",f"sine=frequency=880:sample_rate=44100:duration={secs},volume=0.03,tremolo=f=2:d=0.8",
-        "-filter_complex","[0:a][1:a][2:a]amix=inputs=3:normalize=0,afade=t=in:st=0:d=0.3,afade=t=out:st=%0.2f:d=0.5[a]" % (secs-0.5),
-        "-map","[a]","-c:a","aac","-b:a","128k",str(out_wav)
-    ]
+    mood = (mood or "pulse").lower()
+    if mood == "hype":
+        cmd = [
+            "ffmpeg","-y",
+            "-f","lavfi","-i",f"sine=frequency=60:sample_rate=44100:duration={secs},volume=0.2,alimiter=limit=0.25",
+            "-f","lavfi","-i",f"anoisesrc=color=pink:sample_rate=44100:amplitude=0.03:duration={secs},highpass=f=200,lowpass=f=2200,volume=0.14,tremolo=f=4:d=0.9",
+            "-f","lavfi","-i",f"sine=frequency=1200:sample_rate=44100:duration={secs},volume=0.04,tremolo=f=8:d=0.7",
+            "-filter_complex","[0:a][1:a][2:a]amix=inputs=3:normalize=0,afade=t=in:st=0:d=0.15,afade=t=out:st=%0.2f:d=0.4[a]" % (secs-0.4),
+            "-map","[a]","-c:a","aac","-b:a","128k",str(out_wav)
+        ]
+    elif mood == "chill":
+        cmd = [
+            "ffmpeg","-y",
+            "-f","lavfi","-i",f"sine=frequency=110:sample_rate=44100:duration={secs},volume=0.1",
+            "-f","lavfi","-i",f"anoisesrc=color=brown:sample_rate=44100:amplitude=0.015:duration={secs},lowpass=f=700,volume=0.10",
+            "-filter_complex","[0:a][1:a]amix=inputs=2:normalize=0,afade=t=in:st=0:d=0.5,afade=t=out:st=%0.2f:d=0.8[a]" % (secs-0.8),
+            "-map","[a]","-c:a","aac","-b:a","128k",str(out_wav)
+        ]
+    else:  # pulse
+        cmd = [
+            "ffmpeg","-y",
+            "-f","lavfi","-i",f"sine=frequency=55:sample_rate=44100:duration={secs},volume=0.18,alimiter=limit=0.2",
+            "-f","lavfi","-i",f"anoisesrc=color=brown:sample_rate=44100:amplitude=0.02:duration={secs},highpass=f=120,lowpass=f=900,volume=0.12",
+            "-f","lavfi","-i",f"sine=frequency=880:sample_rate=44100:duration={secs},volume=0.03,tremolo=f=2:d=0.8",
+            "-filter_complex","[0:a][1:a][2:a]amix=inputs=3:normalize=0,afade=t=in:st=0:d=0.3,afade=t=out:st=%0.2f:d=0.5[a]" % (secs-0.5),
+            "-map","[a]","-c:a","aac","-b:a","128k",str(out_wav)
+        ]
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
     return r.returncode == 0
 
@@ -517,14 +536,42 @@ def compose_reel(story, photo, out, template=None):
 
     # headline
     hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
-    f, lines, lh = pc.fit_text(d, hl, pc.RAJ_B, REEL_W - 140, 420, 104, 50, max_lines=5)
-    total_h = len(lines) * lh
+    # matchup hint (A vs B)
+    vs_names = []
+    m = re.split(r"\s+(?:vs\.?|versus|at|over|beats?)\s+", hl, flags=re.I)
+    if len(m) == 2:
+        def clean_side(x):
+            x = re.sub(r"^.*?:\s*", "", x).strip()
+            words = re.findall(r"[A-Z][A-Za-z']+|[0-9]+", x)
+            return " ".join(words[:3]).strip()
+        a,b = clean_side(m[0]), clean_side(m[1])
+        if a and b and a.lower()!=b.lower():
+            vs_names=[a,b]
+    extra = 0
+    if template == "vote" and vs_names:
+        extra = 120
+    f, lines, lh = pc.fit_text(d, hl, pc.RAJ_B, REEL_W - 140, 360, 96, 48, max_lines=4)
+    total_h = len(lines) * lh + extra
     y = REEL_H - 620 - total_h
     # shadow for readability
     for ln in lines:
         d.text((72, y+2), ln, font=f, fill=(0,0,0,180))
         d.text((70, y), ln, font=f, fill=pc.TXT)
         y += lh
+    if template == "vote" and vs_names:
+        y += 20
+        vf = pc.font(pc.ORB, 46, 900)
+        left,right = vs_names[0], vs_names[1]
+        vs = "VS"
+        lw = d.textlength(left, font=vf)
+        rw = d.textlength(right, font=vf)
+        vw = d.textlength(vs, font=pc.font(pc.ORB, 34, 900))
+        total = lw + vw + rw + 60
+        sx = (REEL_W-total)/2
+        d.text((sx, y), left, font=vf, fill=(103,232,249))
+        d.text((sx+lw+30, y+8), vs, font=pc.font(pc.ORB, 34, 900), fill=(255,255,255))
+        d.text((sx+lw+30+vw+30, y), right, font=vf, fill=(244,114,182))
+        y += 90
 
     # CTA/question band
     q = story.get("question") or question_for(hl)
@@ -560,7 +607,8 @@ def compose_reel(story, photo, out, template=None):
     bg.save(bg_path)
     layer.save(ov_path)
 
-    has_audio = _make_audio_bed(aud_path, REEL_SECS)
+    mood = {'vote':'hype','stat':'pulse','breaking':'chill'}.get(template,'pulse')
+    has_audio = _make_audio_bed(aud_path, REEL_SECS, mood=mood)
 
     vf = (
         f"[0:v]scale={REEL_W*2}:{REEL_H*2},"
@@ -770,6 +818,19 @@ document.addEventListener('click', async (ev) => {
   if (!btn) return;
   const card = btn.closest('article');
   const text = card.getAttribute('data-cap') || '';
+  if (btn.classList.contains('posted') || btn.classList.contains('skip')) {
+    const status = btn.classList.contains('posted') ? 'posted' : 'skipped';
+    const name = card.getAttribute('data-name') || (card.querySelector('a.shot')||{}).getAttribute && card.querySelector('a.shot').getAttribute('href') || '';
+    card.setAttribute('data-status', status);
+    const meta = card.querySelector('.meta span');
+    if (meta) {
+      meta.querySelectorAll('.status').forEach(n=>n.remove());
+      const pill=document.createElement('span'); pill.className='status '+status; pill.textContent=status.toUpperCase(); meta.appendChild(pill);
+    }
+    if (window.AndroidPosts && window.AndroidPosts.mark) window.AndroidPosts.mark(name, status);
+    toast(status === 'posted' ? 'Marked posted' : 'Marked skipped');
+    return;
+  }
   if (btn.classList.contains('copy')) {
     openEditor(card, async (t) => { toast(await copyText(t) ? 'Caption copied' : 'Could not copy'); });
     return;
@@ -806,6 +867,27 @@ def card_caption(f):
     return ""
 
 
+def _load_statuses():
+    statuses = {}
+    for name in ("posted.log", "status.log"):
+        p = EXPORT.parent / name
+        if not p.exists():
+            continue
+        try:
+            for line in p.read_text(encoding="utf-8", errors="ignore").splitlines():
+                line=line.strip()
+                if not line: continue
+                try:
+                    obj=json.loads(line)
+                    n=obj.get("name"); st=obj.get("status") or ("posted" if name=="posted.log" else "")
+                    if n and st: statuses[n]=st
+                except Exception:
+                    continue
+        except Exception:
+            pass
+    return statuses
+
+
 def update_gallery():
     """Rewrite the cards-folder gallery: image/reel, post text, one-tap save/share."""
     import html as _html
@@ -816,6 +898,7 @@ def update_gallery():
                 src = OUT / (f.stem + ".txt")
                 if src.exists():
                     (EXPORT / src.name).write_bytes(src.read_bytes())
+        statuses = _load_statuses()
         # collect both images and reels (newest first)
         media = list(EXPORT.glob("*.jpg")) + list(EXPORT.glob("*.mp4"))
         entries = [(f, card_caption(f)) for f in media]
@@ -829,7 +912,8 @@ def update_gallery():
             desc = lines[1].strip() if len(lines) > 1 else ""
             when = datetime.fromtimestamp(f.stat().st_mtime).strftime("%b %-d · %-I:%M %p")
             kind = "REEL" if is_vid else "IMAGE"
-            row = '<article data-cap="' + _html.escape(text or "", quote=True) + '" data-kind="' + kind.lower() + '">'
+            status = statuses.get(f.name, "")
+            row = '<article data-cap="' + _html.escape(text or "", quote=True) + '" data-kind="' + kind.lower() + '" data-name="' + _html.escape(f.name, quote=True) + '" data-status="' + _html.escape(status, quote=True) + '">'
             if is_img:
                 row += ('<a class="shot" href="' + f.name + '" download="' + f.name + '">'
                         '<img src="' + f.name + '" loading="lazy" alt=""></a>')
@@ -837,7 +921,8 @@ def update_gallery():
                 row += ('<a class="shot video" href="' + f.name + '" download="' + f.name + '">'
                         '<video src="' + f.name + '" playsinline controls preload="metadata"></video>'
                         '<span class="badge">REEL</span></a>')
-            row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + ' · ' + kind + '</span></div>')
+            status_html = f'<span class="status { _html.escape(status) }">{_html.escape(status.upper())}</span>' if status else ''
+            row += ('<div class="meta"><b>' + _html.escape(head) + '</b><span>' + when + ' · ' + kind + ' ' + status_html + '</span></div>')
             if desc:
                 row += '<p class="desc">' + _html.escape(desc) + '</p>'
             row += '<div class="actions">'
@@ -848,6 +933,8 @@ def update_gallery():
             row += '<button class="btn post" type="button">📲 Post to Facebook</button>'
             if text:
                 row += '<button class="btn copy" type="button">⧉ Copy caption</button>'
+            row += '<button class="btn posted" type="button">✅ Posted</button>'
+            row += '<button class="btn skip" type="button">⏭ Skip</button>'
             row += '</div>'
             rows.append(row + '</article>')
         doc = ('<!doctype html><html><head><meta charset="utf-8">'
@@ -872,6 +959,11 @@ def update_gallery():
                'color:#eaf6ff;border-radius:10px;padding:8px 12px;font:600 12px system-ui;text-decoration:none;cursor:pointer}'
                '.btn.save{border-color:rgba(103,232,249,.55);background:rgba(21,60,80,.55)}'
                '.btn.post{border-color:rgba(232,121,249,.6);background:rgba(70,23,92,.6)}'
+               '.btn.posted{border-color:rgba(74,222,128,.45);background:rgba(20,60,30,.6)}'
+               '.btn.skip{border-color:rgba(251,191,36,.35);background:rgba(60,40,10,.5)}'
+               '.status{display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;font:800 10px system-ui;vertical-align:middle}'
+               '.status.posted{background:rgba(74,222,128,.18);color:#86efac;border:1px solid rgba(74,222,128,.35)}'
+               '.status.skipped{background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.3)}'
                '.btn:active{transform:scale(.97)}'
                '#toast{position:fixed;left:50%;bottom:24px;max-width:86vw;padding:10px 16px;border-radius:12px;'
                'background:#111a33;border:1px solid rgba(103,210,255,.35);color:#eaf6ff;font-size:13px;'

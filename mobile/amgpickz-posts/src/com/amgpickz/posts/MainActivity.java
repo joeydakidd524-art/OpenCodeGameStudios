@@ -240,6 +240,20 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void markStatus(String name, String status) {
+        try {
+            File dir = new File(CARDS_DIR).getParentFile();
+            if (dir == null) return;
+            String safe = status == null ? "skipped" : status.replace("\"", "");
+            String line = "{\"ts\":" + (System.currentTimeMillis() / 1000)
+                    + ",\"name\":\"" + (name==null?"":name.replace("\"", "")) + "\",\"status\":\"" + safe + "\"}\n";
+            try (FileOutputStream out = new FileOutputStream(new File(dir, "status.log"), true)) {
+                out.write(line.getBytes("UTF-8"));
+            }
+            toast("Marked " + safe);
+        } catch (Exception ignored) { }
+    }
+
     /** Appends a shared card to posted.log - learner.py import-posted reads it. */
     private void logPosted(String name, String text) {
         try {
@@ -346,6 +360,14 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override public void run() {
                     saveToDownloads(new File(CARDS_DIR, name == null ? "" : name), name);
+                }
+            });
+        }
+
+        @JavascriptInterface public void mark(final String name, final String status) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() {
+                    markStatus(name, status);
                 }
             });
         }
