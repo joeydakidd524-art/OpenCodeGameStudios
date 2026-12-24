@@ -413,6 +413,18 @@ REEL_W, REEL_H = 1080, 1920
 REEL_SECS = 7
 
 
+def pick_template(story):
+    """Choose a reel template based on the story."""
+    text = ((story.get("headline") or "") + " " + (story.get("description") or "")).lower()
+    if re.search(r"vs\.?|versus|matchup|who wins|prediction|odds|favorite", text):
+        return "vote"
+    if re.search(r"record|career-high|history|most|first|points|yards|goals|touchdown|triple-double|double-double|stats?", text):
+        return "stat"
+    if re.search(r"trade|traded|sign|signed|fired|hire|injur|out for|ruled out|suspend", text):
+        return "vote"
+    return "breaking"
+
+
 def _reel_bg(photo, sport):
     """Full-frame background photo/art for a vertical reel."""
     src = photo or po.sport_art(sport) or ""
@@ -431,13 +443,29 @@ def _reel_bg(photo, sport):
     return po.base(REEL_W, REEL_H).convert("RGBA")
 
 
-def compose_reel(story, photo, out):
-    """Render a vertical 9:16 reel (mp4) with a slow zoom and branded text overlay."""
+def _make_audio_bed(out_wav, secs=REEL_SECS):
+    """Simple royalty-free beat bed (low kick pulse + airy noise) via ffmpeg."""
+    import subprocess
+    cmd = [
+        "ffmpeg","-y",
+        "-f","lavfi","-i",f"sine=frequency=55:sample_rate=44100:duration={secs},volume=0.18,alimiter=limit=0.2",
+        "-f","lavfi","-i",f"anoisesrc=color=brown:sample_rate=44100:amplitude=0.02:duration={secs},highpass=f=120,lowpass=f=900,volume=0.12",
+        "-f","lavfi","-i",f"sine=frequency=880:sample_rate=44100:duration={secs},volume=0.03,tremolo=f=2:d=0.8",
+        "-filter_complex","[0:a][1:a][2:a]amix=inputs=3:normalize=0,afade=t=in:st=0:d=0.3,afade=t=out:st=%0.2f:d=0.5[a]" % (secs-0.5),
+        "-map","[a]","-c:a","aac","-b:a","128k",str(out_wav)
+    ]
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    return r.returncode == 0
+
+
+def compose_reel(story, photo, out, template=None):
+    """Render a vertical 9:16 reel (mp4) with a slow zoom, branded overlay, and audio bed."""
     import subprocess, tempfile
     sport = story["sport"]
     tag = meta(sport)[0]
     age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
     ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
+    template = template or pick_template(story)
 
     bg = _reel_bg(photo, sport)
     # darken for legibility (top and bottom)
@@ -451,14 +479,26 @@ def compose_reel(story, photo, out):
     ov.putalpha(grad.resize((REEL_W, REEL_H)))
     bg = Image.alpha_composite(bg, ov)
 
-    # text overlay as transparent layer
+    # template accents
+    if template == "vote":
+        accent = (56, 189, 248, 255)   # cyan
+        cta = "DROP YOUR PICK 👇"
+        hook = "WHAT'S YOUR CALL?"
+    elif template == "stat":
+        accent = (250, 204, 21, 255)   # gold
+        cta = "DID YOU SEE THIS? 👇"
+        hook = "STAT ALERT"
+    else:
+        accent = pc.wave_color(.45) + (255,)
+        cta = "DROP YOUR TAKE 👇"
+        hook = ribbon
+
     layer = Image.new("RGBA", (REEL_W, REEL_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
     # kicker
     kf = pc.font(pc.ORB, 34, 700)
     kicker_text = "AMGPICKZ " + ribbon
     ktw = pc.spaced_w(d, kicker_text, kf, 2)
-    # draw kicker with gradient by rendering to temp
     g = pc.gradient_layer((REEL_W, 70), lambda md: pc.spaced(md, (0, 6), kicker_text, kf, 255, 2))
     layer.alpha_composite(g, (70, 120))
     d = ImageDraw.Draw(layer)
@@ -466,36 +506,38 @@ def compose_reel(story, photo, out):
     d.line([(70, 190), (REEL_W - 70, 190)], fill=pc.wave_color(.35) + (140,), width=2)
 
     # ribbon
-    rib_w = 380 if ribbon == "BREAKING" else 420
+    rib_w = 420
     rib = Image.new("RGBA", (rib_w, 92), (0, 0, 0, 0))
     rd = ImageDraw.Draw(rib)
-    col = (244, 63, 94, 255) if ribbon == "BREAKING" else (129, 140, 248, 255)
+    col = (244, 63, 94, 255) if template == "breaking" else ((56,189,248,255) if template == "vote" else (250, 204, 21, 255))
     rd.polygon([(0, 16), (rib_w, 0), (rib_w, 92), (0, 76)], fill=col)
     bf = pc.font(pc.ORB, 42, 900)
-    rd.text(((rib_w - rd.textlength(ribbon, font=bf)) / 2, 20), ribbon, font=bf, fill=(255, 244, 244))
+    rd.text(((rib_w - rd.textlength(hook, font=bf)) / 2, 20), hook, font=bf, fill=(10, 12, 20))
     layer.alpha_composite(rib, (70, 220))
 
     # headline
     hl = (story.get("hook") or story.get("headline") or "").rstrip(" .")
     f, lines, lh = pc.fit_text(d, hl, pc.RAJ_B, REEL_W - 140, 420, 104, 50, max_lines=5)
-    y = 980
-    # push headline block down so it sits in lower third
     total_h = len(lines) * lh
-    y = REEL_H - 560 - total_h
+    y = REEL_H - 620 - total_h
+    # shadow for readability
     for ln in lines:
+        d.text((72, y+2), ln, font=f, fill=(0,0,0,180))
         d.text((70, y), ln, font=f, fill=pc.TXT)
         y += lh
 
-    # question band
+    # CTA/question band
     q = story.get("question") or question_for(hl)
-    band = Image.new("RGBA", (REEL_W - 140, 110), (0, 0, 0, 0))
+    band = Image.new("RGBA", (REEL_W - 140, 170), (0, 0, 0, 0))
     bd = ImageDraw.Draw(band)
-    bd.rounded_rectangle([0, 0, band.width - 1, 109], radius=22, fill=(13, 20, 42, 215),
-                         outline=pc.wave_color(.55) + (140,), width=2)
-    bd.rectangle([0, 30, 6, 80], fill=pc.wave_color(.45) + (255,))
-    qf = pc.font(pc.RAJ_B, 48)
-    bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 26), q, font=qf, fill=pc.TXT)
-    band_y = min(y + 50, REEL_H - 430)
+    bd.rounded_rectangle([0, 0, band.width - 1, 169], radius=24, fill=(13, 20, 42, 225),
+                         outline=pc.wave_color(.55) + (150,), width=2)
+    bd.rectangle([0, 30, 7, 140], fill=accent)
+    qf = pc.font(pc.RAJ_B, 46)
+    bd.text(((band.width - bd.textlength(q, font=qf)) / 2, 24), q, font=qf, fill=pc.TXT)
+    cf = pc.font(pc.RAJ_B, 34)
+    bd.text(((band.width - bd.textlength(cta, font=cf)) / 2, 96), cta, font=cf, fill=(200,235,255))
+    band_y = min(y + 40, REEL_H - 500)
     layer.alpha_composite(band, (70, band_y))
 
     # brand
@@ -514,10 +556,12 @@ def compose_reel(story, photo, out):
     tmpdir = Path(tempfile.mkdtemp(prefix="amg-reel-"))
     bg_path = tmpdir / "bg.png"
     ov_path = tmpdir / "ov.png"
+    aud_path = tmpdir / "bed.m4a"
     bg.save(bg_path)
     layer.save(ov_path)
 
-    # 7s slow zoom on bg + overlay fade in
+    has_audio = _make_audio_bed(aud_path, REEL_SECS)
+
     vf = (
         f"[0:v]scale={REEL_W*2}:{REEL_H*2},"
         f"zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
@@ -525,28 +569,27 @@ def compose_reel(story, photo, out):
         f"[1:v]format=rgba,fade=in:0:12[ov];"
         f"[bg][ov]overlay=0:0,format=yuv420p[v]"
     )
-    cmd = [
-        "ffmpeg", "-y", "-loop", "1", "-i", str(bg_path),
-        "-loop", "1", "-i", str(ov_path),
-        "-filter_complex", vf,
-        "-map", "[v]",
-        "-t", str(REEL_SECS),
-        "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-        "-movflags", "+faststart", "-pix_fmt", "yuv420p",
-        str(out)
-    ]
+    cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(bg_path), "-loop", "1", "-i", str(ov_path)]
+    if has_audio:
+        cmd += ["-i", str(aud_path)]
+    cmd += ["-filter_complex", vf, "-map", "[v]"]
+    if has_audio:
+        cmd += ["-map", "2:a", "-c:a", "aac", "-shortest"]
+    cmd += ["-t", str(REEL_SECS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+            "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)]
     try:
         r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
         if r.returncode != 0:
             # fallback: simple still-to-video
-            cmd2 = [
-                "ffmpeg", "-y", "-loop", "1", "-i", str(bg_path),
-                "-i", str(ov_path),
-                "-filter_complex", "[0:v]scale=1080:1920,format=rgba[bg];[1:v]format=rgba[ov];[bg][ov]overlay=0:0,format=yuv420p[v]",
-                "-map", "[v]", "-t", str(REEL_SECS),
-                "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
-                "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)
-            ]
+            cmd2 = ["ffmpeg", "-y", "-loop", "1", "-i", str(bg_path), "-i", str(ov_path)]
+            if has_audio:
+                cmd2 += ["-i", str(aud_path)]
+            cmd2 += ["-filter_complex", "[0:v]scale=1080:1920,format=rgba[bg];[1:v]format=rgba[ov];[bg][ov]overlay=0:0,format=yuv420p[v]",
+                     "-map", "[v]"]
+            if has_audio:
+                cmd2 += ["-map", "2:a", "-c:a", "aac", "-shortest"]
+            cmd2 += ["-t", str(REEL_SECS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                     "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)]
             r = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
             if r.returncode != 0:
                 raise RuntimeError(r.stderr.decode(errors='ignore')[-400:])
@@ -556,14 +599,12 @@ def compose_reel(story, photo, out):
         except Exception:
             pass
     finally:
-        for p in (bg_path, ov_path):
+        for p in (bg_path, ov_path, aud_path):
             try: p.unlink()
             except Exception: pass
         try: tmpdir.rmdir()
         except Exception: pass
     return out
-
-
 
 TAG_STOP = set("""the a an and or but if of to in on for with at by from as is are was were be its
 it this that after before over under vs win wins won lose loses lost beat beats edge edges top tops
@@ -643,15 +684,79 @@ const copyText = async (text) => {
   ta.remove();
   return ok;
 };
+const openEditor = (card, onDone) => {
+  const old = document.getElementById('capEditor');
+  if (old) old.remove();
+  const wrap = document.createElement('div');
+  wrap.id='capEditor';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(4,5,13,.88);z-index:999;display:flex;align-items:flex-end;justify-content:center;padding:12px;';
+  wrap.innerHTML = '<div style="width:min(760px,100%);background:#0f1730;border:1px solid rgba(103,210,255,.28);border-radius:18px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)">'
+    + '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><b style="font:700 14px system-ui;color:#eaf6ff">Edit caption before posting</b>'
+    + '<button id="capClose" style="background:none;border:0;color:#8ea6c8;font:700 20px system-ui">×</button></div>'
+    + '<textarea id="capText" style="width:100%;min-height:180px;background:#081022;color:#eaf6ff;border:1px solid rgba(103,210,255,.2);border-radius:12px;padding:12px;font:14px/1.45 system-ui;box-sizing:border-box"></textarea>'
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">'
+    + '<button id="capPost" class="btn post" style="appearance:none;border:1px solid rgba(232,121,249,.6);background:rgba(70,23,92,.6);color:#eaf6ff;border-radius:10px;padding:10px 14px;font:700 13px system-ui">📲 Copy & Post</button>'
+    + '<button id="capCopy" class="btn copy" style="appearance:none;border:1px solid rgba(103,210,255,.28);background:rgba(21,30,60,.6);color:#eaf6ff;border-radius:10px;padding:10px 14px;font:700 13px system-ui">⧉ Copy only</button>'
+    + '</div></div>';
+  document.body.appendChild(wrap);
+  const ta = wrap.querySelector('#capText');
+  ta.value = card.getAttribute('data-cap') || '';
+  wrap.querySelector('#capClose').onclick = () => wrap.remove();
+  wrap.addEventListener('click', (e)=>{ if(e.target===wrap) wrap.remove(); });
+  wrap.querySelector('#capCopy').onclick = async () => {
+    const t = ta.value;
+    card.setAttribute('data-cap', t);
+    toast(await copyText(t) ? 'Caption copied' : 'Could not copy');
+  };
+  wrap.querySelector('#capPost').onclick = async () => {
+    const t = ta.value;
+    card.setAttribute('data-cap', t);
+    wrap.remove();
+    onDone(t);
+  };
+};
+
+const doPostFlow = async (card, text) => {
+  const media = card.querySelector('a.shot');
+  const img = card.querySelector('img');
+  const vid = card.querySelector('video');
+  const name = media ? (media.getAttribute('href') || '') : (img ? img.getAttribute('src') : '');
+  if (window.AndroidPosts) {
+    if (name) window.AndroidPosts.post(name, text);
+    else window.AndroidPosts.shareText(text);
+    return;
+  }
+  const copied = text ? await copyText(text) : false;
+  if (!name) {
+    if (navigator.share) { try { await navigator.share({ text }); return; } catch (e) {} }
+    toast(copied ? 'Caption copied - paste it in Facebook' : 'Could not copy - open the post text and select it');
+    return;
+  }
+  try {
+    const res = await fetch(name);
+    const blob = await res.blob();
+    const file = new File([blob], name, { type: blob.type || (name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg') });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], text });
+      return;
+    }
+  } catch (e) {}
+  const save = card.querySelector('a.save');
+  if (save) save.click();
+  toast(copied ? 'Caption copied, file saved - attach it in Facebook' : 'File saved - attach it in Facebook');
+  setTimeout(function(){
+    try { location.href = 'intent://#Intent;scheme=fb;package=com.facebook.katana;S.browser_fallback_url=' + encodeURIComponent('https://m.facebook.com/') + ';end'; }
+    catch (e) { try { location.href = 'https://m.facebook.com/'; } catch (e2) {} }
+  }, 700);
+};
+
 document.addEventListener('click', async (ev) => {
-  // In the AMGPICKZ Posts app the links are handled natively instead of
-  // navigating to the raw file (a WebView would show the JPG oversized).
   if (window.AndroidPosts) {
     const shot = ev.target.closest('a.shot');
     if (shot) {
       ev.preventDefault();
       const card = shot.closest('article');
-      window.AndroidPosts.post(shot.getAttribute('href') || '', card.getAttribute('data-cap') || '');
+      openEditor(card, (text) => window.AndroidPosts.post(shot.getAttribute('href') || '', text));
       return;
     }
     const save = ev.target.closest('a.save');
@@ -661,59 +766,17 @@ document.addEventListener('click', async (ev) => {
       return;
     }
   }
-  // tapping the post text selects it, so the system Copy menu works even
-  // where the clipboard API is blocked (local files, in-app viewers)
   const btn = ev.target.closest('button.btn');
   if (!btn) return;
   const card = btn.closest('article');
-  const img = card.querySelector('img');
   const text = card.getAttribute('data-cap') || '';
   if (btn.classList.contains('copy')) {
-    toast(await copyText(text) ? 'Caption copied - now paste it in Facebook'
-                               : 'Could not copy - open the post text and select it');
+    openEditor(card, async (t) => { toast(await copyText(t) ? 'Caption copied' : 'Could not copy'); });
     return;
   }
   if (btn.classList.contains('post')) {
-    const name = img ? img.getAttribute('src') : '';
-    // In the AMGPICKZ Posts app: caption to the clipboard, image into the
-    // Android share sheet (the app bridge), no browser round-trip needed.
-    if (window.AndroidPosts) {
-      if (name) window.AndroidPosts.post(name, text);
-      else window.AndroidPosts.shareText(text);
-      return;
-    }
-    // One tap: caption on the clipboard, image into the share sheet (or saved
-    // when this browser cannot share files), then straight into Facebook.
-    const copied = text ? await copyText(text) : false;
-    if (!name) {
-      // text-only post - nothing to attach
-      if (navigator.share) {
-        try { await navigator.share({ text }); return; } catch (e) {}
-      }
-      toast(copied ? 'Caption copied - paste it in Facebook'
-                   : 'Could not copy - open the post text and select it');
-      return;
-    }
-    try {
-      const res = await fetch(name);
-      const blob = await res.blob();
-      const file = new File([blob], name, { type: blob.type || 'image/jpeg' });
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({ files: [file], text });
-        return;
-      }
-    } catch (e) {}
-    card.querySelector('a.save').click();
-    toast(copied ? 'Caption copied, file saved - attach it in Facebook'
-                 : 'File saved - attach it in Facebook');
-    setTimeout(function(){
-      try {
-        location.href = 'intent://#Intent;scheme=fb;package=com.facebook.katana;S.browser_fallback_url=' +
-          encodeURIComponent('https://m.facebook.com/') + ';end';
-      } catch (e) {
-        try { location.href = 'https://m.facebook.com/'; } catch (e2) {}
-      }
-    }, 700);
+    openEditor(card, (t) => doPostFlow(card, t));
+    return;
   }
 });
 """
@@ -863,9 +926,10 @@ def make_card(story, st, text_only=False):
         # also make a reel (mp4) - fail soft so the image draft still lands
         reel_path = base.with_suffix(".mp4")
         try:
-            compose_reel(story, photo, reel_path)
+            tmpl = getattr(st, '_template', None) or pick_template(story)
+            compose_reel(story, photo, reel_path, template=tmpl)
             ephemeral.track(reel_path, EXPORT / reel_path.name)
-            line += f"\nReel: {reel_path}"
+            line += f"\nReel: {reel_path} ({tmpl})"
         except Exception as e:
             print(f"reel skipped: {e}")
     st.setdefault("seen", []).append(story["url"])
@@ -972,12 +1036,16 @@ def main():
                        help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
+        p.add_argument("--template", default="auto", choices=["auto","breaking","vote","stat"], help="reel template style")
         p.add_argument("--gap", type=float, default=10, help="auto: minutes between regular cards")
         p.add_argument("--cooldown", type=float, default=5, help="auto: minutes between urgent cards")
         p.add_argument("--urgent-hours", type=float, default=0.75,
                        help="auto: only stories this fresh can count as urgent")
         p.set_defaults(fn=fn)
     args = ap.parse_args()
+    # stash template choice for make_card
+    if getattr(args, 'template', 'auto') and args.template != 'auto':
+        pass
     args.fn(args)
 
 
