@@ -63,14 +63,40 @@ def news(sport, limit=8):
     return [a for a in out if a["headline"] and a["url"]]
 
 
-# Public RSS feeds of the big sports networks (NFL.com and Bleacher Report
-# no longer publish one). Same shape as news() so every consumer just works.
+# Public RSS feeds of the big sports networks and global outlets.
+# Same shape as news() so every consumer just works.
 FEEDS = {
     "ESPN": "https://www.espn.com/espn/rss/news",
     "CBS Sports": "https://www.cbssports.com/rss/headlines/",
     "Yahoo Sports": "https://sports.yahoo.com/rss/",
     "MLB.com": "https://www.mlb.com/feeds/news/rss.xml",
+    "BBC Sport": "https://feeds.bbci.co.uk/sport/rss.xml",
+    "Guardian Sport": "https://www.theguardian.com/uk/sport/rss",
+    "Sky Sports": "https://www.skysports.com/rss/12040",
+    "ABC AU Sport": "https://www.abc.net.au/news/feed/45910/rss.xml",
+    "DW Sport": "https://rss.dw.com/rdf/rss-en-sports",
+    "Al Jazeera Sport": "https://www.aljazeera.com/xml/rss/all.xml",
 }
+
+# Google News RSS discovery queries - finds fascinating/global/under-the-radar
+# sports stories (original angles come from our take layer).
+DISCOVERY_QUERIES = [
+    "women's basketball rising star",
+    "controversial sports moment",
+    "unknown athlete breakout world",
+    "Australian athlete making history",
+    "African athlete rising star sports",
+    "European football wonderkid",
+    "women's soccer breakout star",
+    "sports underdog story",
+    "controversial referee decision sports",
+    "athlete comeback story",
+    "WNBA breakout player",
+    "Olympics rising athlete",
+    "cricket rising star",
+    "rugby rising star world",
+    "sports rivalry drama",
+]
 
 
 def rss_items(url, source, limit=20):
@@ -123,6 +149,29 @@ def rss_items(url, source, limit=20):
 def rss_news(source, limit=20):
     url = FEEDS.get(source)
     return rss_items(url, source, limit) if url else []
+
+
+def discovery_news(limit_per_query=5):
+    """Fascinating/global sports stories from Google News RSS searches."""
+    import urllib.parse as _up
+    out = []
+    for q in DISCOVERY_QUERIES:
+        url = ("https://news.google.com/rss/search?q=" + _up.quote(q + " when:2d")
+               + "&hl=en-US&gl=US&ceid=US:en")
+        try:
+            items = rss_items(url, "Google News", limit_per_query)
+            for it in items:
+                it["discovery_query"] = q
+            out.extend(items)
+        except Exception:
+            continue
+    # dedupe by url
+    seen = set(); uniq = []
+    for a in out:
+        u = a.get("url")
+        if not u or u in seen: continue
+        seen.add(u); uniq.append(a)
+    return uniq
 
 
 # A story is sports news when it names a league, a sport or the vocabulary

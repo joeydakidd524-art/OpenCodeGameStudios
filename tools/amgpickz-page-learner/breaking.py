@@ -236,6 +236,16 @@ def fresh(sports, hours, source="all"):
                     continue
                 take(a, s)
 
+    if source in ("all", "discovery", "feeds"):
+        try:
+            for a in content.discovery_news(limit_per_query=4):
+                s = guess_sport(a)
+                if specific and s and s not in sports:
+                    continue
+                take(a, s)
+        except Exception:
+            pass
+
     out.sort(key=lambda a: a["ts"], reverse=True)
     return out
 
@@ -676,22 +686,26 @@ def original_take(story):
     """Build a short original AMGPICKZ angle from the story (no invented facts)."""
     cats = spin.categories(story)
     cat = cats[0] if cats else "general"
-    title = spin.title(story)
+    text = ((story.get("headline") or "") + " " + (story.get("description") or "")).lower()
+    controversial = bool(re.search(r"controvers|backlash|furious|blast|slam|accus|scandal|drama|feud|ban|suspend|arrest|cheat|rigged|shock|outrag|disrespect|snub", text))
     # category-specific angles (opinion/framing, not fake facts)
     angles = {
-        "injury": ("What it means:", "This changes the rotation and the matchup. Next man up gets real minutes now.", "Watch:", "Who benefits in props and usage if this absence sticks."),
-        "trade": ("What it means:", "Fit matters more than the name. Roles, touches, and chemistry all move.", "Watch:", "How the new lineup shifts minutes and prop value."),
-        "signing": ("What it means:", "The contract is the headline, but the role is the real story.", "Watch:", "Does the depth chart actually have room for this move?"),
-        "legal": ("What it means:", "The ruling is one thing — the roster impact is what changes games.", "Watch:", "Any suspension/fine fallout that hits availability."),
-        "coaching": ("What it means:", "A coaching shakeup changes schemes, rotations, and trust fast.", "Watch:", "Who gains or loses minutes in the first few games."),
-        "draft": ("What it means:", "Potential is nice, but fit and opportunity decide fantasy/prop value.", "Watch:", "Where this player lands in the rotation early."),
-        "playoffs": ("What it means:", "Every possession gets heavier now — margins and matchups decide everything.", "Watch:", "Which matchup becomes the real edge this series."),
-        "record": ("What it means:", "Big moment, but the context matters more than the headline number.", "Watch:", "Can they repeat it against the next real test?"),
-        "offseason": ("What it means:", "The right move fixes a real hole; the wrong one just makes noise.", "Watch:", "What the first domino means for the rest of the roster."),
-        "result": ("What it means:", "One game is a signal, not the whole story — but the way it happened matters.", "Watch:", "Whether this was matchup luck or a real trend."),
-        "general": ("What it means:", "The headline is the start — the real edge is what happens next.", "Watch:", "The follow-up move that tells the truth."),
+        "injury": ("Why it matters:", "This changes the rotation and the matchup. Next man up gets real minutes now.", "The real question:", "Who benefits in props and usage if this absence sticks?"),
+        "trade": ("Why it matters:", "Fit matters more than the name. Roles, touches, and chemistry all move.", "The real question:", "Who actually won this move long-term?"),
+        "signing": ("Why it matters:", "The contract is the headline, but the role is the real story.", "The real question:", "Does the depth chart actually have room for this?"),
+        "legal": ("Why it matters:", "The ruling is one thing — the roster impact is what changes games.", "The real question:", "Does the punishment actually fit, or is this too much?"),
+        "coaching": ("Why it matters:", "A coaching shakeup changes schemes, rotations, and trust fast.", "The real question:", "Right call or panic move?"),
+        "draft": ("Why it matters:", "Potential is nice, but fit and opportunity decide who really wins.", "The real question:", "Steal or reach?"),
+        "playoffs": ("Why it matters:", "Every possession gets heavier now — margins and matchups decide everything.", "The real question:", "Who cracks under pressure first?"),
+        "record": ("Why it matters:", "Big moment, but the context matters more than the headline number.", "The real question:", "All-time great or perfect situation?"),
+        "offseason": ("Why it matters:", "The right move fixes a real hole; the wrong one just makes noise.", "The real question:", "What should they do first?"),
+        "result": ("Why it matters:", "One game is a signal, not the whole story — but the way it happened matters.", "The real question:", "Statement win or fool's gold?"),
+        "general": ("Why it matters:", "Most people will scroll past this — but there's a real story here.", "The real question:", "Are we sleeping on this?"),
     }
     a1, t1, a2, t2 = angles.get(cat, angles["general"])
+    if controversial:
+        a1, t1 = "Why this is wild:", "This one has people split — and the fallout could be bigger than the headline."
+        a2, t2 = "The real question:", "Fair or foul? Who's actually in the wrong here?"
     return [f"{a1} {t1}", f"{a2} {t2}"]
 
 
@@ -700,8 +714,10 @@ def caption_for(story):
     sp = spin.story(story)
     q = story.get("question") or question_for(sp["title"])
     take = original_take(story)
-    # Original AMGPICKZ framing (not just a copied wire headline)
-    head = f"{emoji} AMGPICKZ TAKE: {sp['title']}"
+    text = ((story.get("headline") or "") + " " + (story.get("description") or "")).lower()
+    controversial = bool(re.search(r"controvers|backlash|furious|blast|slam|accus|scandal|drama|feud|ban|suspend|arrest|cheat|rigged|shock|outrag|disrespect|snub", text))
+    label = "AMGPICKZ UNFILTERED" if controversial else "AMGPICKZ TAKE"
+    head = f"{emoji} {label}: {sp['title']}"
     lines = [head, ""]
     # short original angle
     for t in take:
@@ -828,6 +844,11 @@ const doPostFlow = async (card, text) => {
 };
 
 document.addEventListener('click', async (ev) => {
+  if (ev.target && ev.target.id === 'updateAppBtn') {
+    if (window.AndroidPosts && window.AndroidPosts.updateApp) { window.AndroidPosts.updateApp(); }
+    else { toast('Update available in the AMGPICKZ Posts app.'); }
+    return;
+  }
   if (window.AndroidPosts) {
     const shot = ev.target.closest('a.shot');
     if (shot) {
@@ -999,7 +1020,8 @@ def update_gallery():
                'text-align:center;opacity:0;transform:translate(-50%,80px);transition:.25s;pointer-events:none}'
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
-               '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span></header>'
+               '.update-btn{margin-left:auto;appearance:none;border:1px solid rgba(103,232,249,.4);background:rgba(21,60,80,.45);color:#eaf6ff;border-radius:10px;padding:8px 12px;font:700 12px system-ui;cursor:pointer}'
+               '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span><button class="update-btn" id="updateAppBtn" type="button">⬇ Update app</button></header>'
                '<p class="hint">Post to Facebook copies the caption and opens the share sheet with the image or reel - pick Facebook, attach it, long-press the text box and paste. If this browser cannot share files, the file is saved and Facebook opens instead.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
@@ -1153,8 +1175,8 @@ def main():
         p.add_argument("--hours", type=float, default=3)
         p.add_argument("--index", type=int, default=-1, help="-1 = newest unseen")
         p.add_argument("--max", type=int, default=3)
-        p.add_argument("--source", default="all", choices=["all", "espn", "feeds"],
-                       help="espn API, the RSS feeds (CBS, Yahoo, MLB.com, ESPN), or both")
+        p.add_argument("--source", default="all", choices=["all", "espn", "feeds", "discovery"],
+                       help="espn API, RSS feeds, global discovery (Google News), or all")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
         p.add_argument("--template", default="auto", choices=["auto","breaking","vote","stat"], help="reel template style")

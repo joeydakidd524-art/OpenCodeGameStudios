@@ -50,7 +50,11 @@ public class CardsProvider extends ContentProvider {
 
     @Override public String getType(Uri uri) {
         File f = fileFor(uri);
-        if (f != null && f.getName().toLowerCase().endsWith(".mp4")) return "video/mp4";
+        if (f != null) {
+            String n = f.getName().toLowerCase();
+            if (n.endsWith(".mp4")) return "video/mp4";
+            if (n.endsWith(".apk")) return "application/vnd.android.package-archive";
+        }
         return "image/jpeg";
     }
 

@@ -240,6 +240,32 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void doUpdateApp() {
+        try {
+            File src = new File("/sdcard/Download/AMGPICKZ-Posts.apk");
+            if (!src.isFile()) {
+                // try build-local location via known path not available; tell user
+                toast("No update APK found in Download. Build/copy AMGPICKZ-Posts.apk to /sdcard/Download first.");
+                return;
+            }
+            File dst = new File(CARDS_DIR, "AMGPICKZ-Posts.apk");
+            try (InputStream in = new FileInputStream(src);
+                 OutputStream out = new FileOutputStream(dst)) {
+                byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            }
+            Uri uri = Uri.parse("content://" + CardsProvider.AUTHORITY + "/" + Uri.encode(dst.getName()));
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
+            toast("Opening installer...");
+        } catch (Exception e) {
+            toast("Could not open installer: " + e.getMessage());
+        }
+    }
+
     private void markStatus(String name, String status) {
         try {
             File dir = new File(CARDS_DIR).getParentFile();
@@ -369,6 +395,12 @@ public class MainActivity extends Activity {
                 @Override public void run() {
                     markStatus(name, status);
                 }
+            });
+        }
+
+        @JavascriptInterface public void updateApp() {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { doUpdateApp(); }
             });
         }
     }
