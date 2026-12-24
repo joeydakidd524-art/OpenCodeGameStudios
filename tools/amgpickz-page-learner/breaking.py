@@ -363,7 +363,7 @@ def compose(story, photo, out):
     sport = story["sport"]
     tag = meta(sport)[0]
     age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
-    ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
+    ribbon = "HOT TAKE" if age_h <= 1.5 else "BREAKDOWN"
     im = po.base()
     if photo:
         panel(im, (60, 60, W - 60, 620), photo)
@@ -483,7 +483,7 @@ def compose_reel(story, photo, out, template=None):
     sport = story["sport"]
     tag = meta(sport)[0]
     age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
-    ribbon = "BREAKING" if age_h <= 1.5 else "THE WIRE"
+    ribbon = "HOT TAKE" if age_h <= 1.5 else "BREAKDOWN"
     template = template or pick_template(story)
 
     bg = _reel_bg(photo, sport)
@@ -510,7 +510,7 @@ def compose_reel(story, photo, out, template=None):
     else:
         accent = pc.wave_color(.45) + (255,)
         cta = "DROP YOUR TAKE 👇"
-        hook = ribbon
+        hook = "AMGPICKZ TAKE" 
 
     layer = Image.new("RGBA", (REEL_W, REEL_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -672,23 +672,52 @@ def topic_tags(text, sport):
     return tags[:2]
 
 
+def original_take(story):
+    """Build a short original AMGPICKZ angle from the story (no invented facts)."""
+    cats = spin.categories(story)
+    cat = cats[0] if cats else "general"
+    title = spin.title(story)
+    # category-specific angles (opinion/framing, not fake facts)
+    angles = {
+        "injury": ("What it means:", "This changes the rotation and the matchup. Next man up gets real minutes now.", "Watch:", "Who benefits in props and usage if this absence sticks."),
+        "trade": ("What it means:", "Fit matters more than the name. Roles, touches, and chemistry all move.", "Watch:", "How the new lineup shifts minutes and prop value."),
+        "signing": ("What it means:", "The contract is the headline, but the role is the real story.", "Watch:", "Does the depth chart actually have room for this move?"),
+        "legal": ("What it means:", "The ruling is one thing — the roster impact is what changes games.", "Watch:", "Any suspension/fine fallout that hits availability."),
+        "coaching": ("What it means:", "A coaching shakeup changes schemes, rotations, and trust fast.", "Watch:", "Who gains or loses minutes in the first few games."),
+        "draft": ("What it means:", "Potential is nice, but fit and opportunity decide fantasy/prop value.", "Watch:", "Where this player lands in the rotation early."),
+        "playoffs": ("What it means:", "Every possession gets heavier now — margins and matchups decide everything.", "Watch:", "Which matchup becomes the real edge this series."),
+        "record": ("What it means:", "Big moment, but the context matters more than the headline number.", "Watch:", "Can they repeat it against the next real test?"),
+        "offseason": ("What it means:", "The right move fixes a real hole; the wrong one just makes noise.", "Watch:", "What the first domino means for the rest of the roster."),
+        "result": ("What it means:", "One game is a signal, not the whole story — but the way it happened matters.", "Watch:", "Whether this was matchup luck or a real trend."),
+        "general": ("What it means:", "The headline is the start — the real edge is what happens next.", "Watch:", "The follow-up move that tells the truth."),
+    }
+    a1, t1, a2, t2 = angles.get(cat, angles["general"])
+    return [f"{a1} {t1}", f"{a2} {t2}"]
+
+
 def caption_for(story):
     emoji, tag = meta(story["sport"])[1], meta(story["sport"])[0]
     sp = spin.story(story)
     q = story.get("question") or question_for(sp["title"])
-    # Headline block: the wire headline plus its own two or three sentence
-    # summary. No generic "our read" line between it and the question.
-    head = f"{emoji} {sp['title']}"
+    take = original_take(story)
+    # Original AMGPICKZ framing (not just a copied wire headline)
+    head = f"{emoji} AMGPICKZ TAKE: {sp['title']}"
+    lines = [head, ""]
+    # short original angle
+    for t in take:
+        lines.append("• " + t)
+    # include a brief fact line from wire summary when available (attribution implied by link)
     summ = spin.summary(story)
     if summ:
-        head += "\n" + summ
-    lines = [head, "", q, "Drop your take 👇", ""]
-    # A quiet link back to the full story - one line, no source name.
-    # Facebook may show a link preview for it, which is the tradeoff for
-    # readers who need the rest of the story.
+        # keep it short
+        summ = summ.split("\n")[0]
+        if len(summ) > 180:
+            summ = summ[:177].rsplit(" ",1)[0] + "..."
+        lines += ["", f"Context: {summ}"]
+    lines += ["", q, "Drop your take 👇", ""]
     if story.get("url"):
-        lines += [f"Full story: {story['url']}", ""]
-    lines += [f"#AMGPICKZ #{tag}" + "".join(" #" + t for t in topic_tags(sp["title"], story["sport"]))]
+        lines += [f"Source: {story['url']}", ""]
+    lines += [f"#AMGPICKZ #{tag} #SportsTalk" + "".join(" #" + t for t in topic_tags(sp["title"], story["sport"]))]
     return "\n".join(lines)
 
 
