@@ -249,8 +249,12 @@ def fresh(sports, hours, source="all", series=None):
             pass
 
     out.sort(key=lambda a: a["ts"], reverse=True)
-    if series and series != "":
-        # prefer stories that came from the selected series
+    if series and series != "" and series != "all-series":
+        tagged = [a for a in out if a.get("series") == series]
+        other_tagged = [a for a in out if a.get("series") and a.get("series") != series]
+        # strict: only series/discovery stories, no regular ESPN drift
+        out = tagged + other_tagged
+    elif series == "all-series":
         tagged = [a for a in out if a.get("series")]
         untagged = [a for a in out if not a.get("series")]
         out = tagged + untagged
@@ -1045,7 +1049,17 @@ def update_gallery():
 
 def pick(args):
     sports = list(content.SPORTS) if args.sport == "all" else [args.sport]
-    items = fresh(sports, args.hours, getattr(args, "source", "all"), getattr(args, "series", None))
+    series = getattr(args, "series", None) or ""
+    if series == "rotate":
+        rot = ["womens-hoops","rising-star","unfiltered","underdog"]
+        st0 = load_state()
+        i = int(st0.get("series_idx", 0)) % len(rot)
+        series = rot[i]
+        st0["series_idx"] = i + 1
+        save_state(st0)
+        print(f"series: {series}")
+    args.series = series
+    items = fresh(sports, args.hours, getattr(args, "source", "all"), series)
     if not items:
         sys.exit(f"nothing fresh in the last {args.hours}h")
     return items
@@ -1205,7 +1219,7 @@ def main():
         p.add_argument("--max", type=int, default=3)
         p.add_argument("--source", default="all", choices=["all", "espn", "feeds", "discovery"],
                        help="espn API, RSS feeds, global discovery (Google News), or all")
-        p.add_argument("--series", default="", choices=["","womens-hoops","rising-star","underdog","unfiltered","all-series"], help="focus on a story series")
+        p.add_argument("--series", default="", choices=["","womens-hoops","rising-star","underdog","unfiltered","all-series","rotate"], help="focus on a story series")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
         p.add_argument("--template", default="auto", choices=["auto","breaking","vote","stat"], help="reel template style")
