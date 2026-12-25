@@ -80,8 +80,11 @@ def hero_panel(im, sport, box, art=None):
         left, top = (hero.width - w) // 2, (hero.height - h) // 2
         panel = hero.crop((left, top, left + w, top + h))
     else:
-        full = pc.obsidian(W, H)
-        pc.draw_motif(full, sport)
+        full = pc.obsidian(W, H).convert("RGBA")
+        try:
+            pc.draw_motif(full, sport)
+        except Exception:
+            pass
         panel = full.convert("RGB").crop(box)
     # darken the top so the kicker stays readable over the image
     grad = Image.new("L", (1, h))

@@ -36,6 +36,7 @@ STATE = Path(__file__).resolve().parent / "data" / "breaking_state.json"
 OUT = Path(__file__).resolve().parent / "drafts" / "cards"
 EXPORT = Path("/sdcard/Download/amgpickz-drafts/cards")
 UA = "AMGPICKZ-breaking/1.0"
+_series_filter = None
 
 QUESTIONS = [
     (r"trade|traded|acquire", ["Good trade or bad trade?", "Who won this trade?", "Would you make that move?"]),
@@ -191,7 +192,7 @@ def _same_event(a, b):
     return len(a & b) / max(1, min(len(a), len(b))) >= 0.6
 
 
-def fresh(sports, hours, source="all"):
+def fresh(sports, hours, source="all", series=None):
     cutoff = datetime.now(timezone.utc).timestamp() - hours * 3600
     specific = len(sports) < len(content.SPORTS)
     out, seen, sigs = [], set(), []
@@ -238,7 +239,8 @@ def fresh(sports, hours, source="all"):
 
     if source in ("all", "discovery", "feeds"):
         try:
-            for a in content.discovery_news(limit_per_query=4):
+            series = getattr(sys.modules[__name__], '_series_filter', None)
+            for a in content.discovery_news(limit_per_query=4, series=series):
                 s = guess_sport(a)
                 if specific and s and s not in sports:
                     continue
@@ -247,6 +249,11 @@ def fresh(sports, hours, source="all"):
             pass
 
     out.sort(key=lambda a: a["ts"], reverse=True)
+    if series and series != "":
+        # prefer stories that came from the selected series
+        tagged = [a for a in out if a.get("series")]
+        untagged = [a for a in out if not a.get("series")]
+        out = tagged + untagged
     return out
 
 
@@ -373,7 +380,7 @@ def compose(story, photo, out):
     sport = story["sport"]
     tag = meta(sport)[0]
     age_h = (datetime.now(timezone.utc).timestamp() - story.get("ts", 0)) / 3600
-    ribbon = "HOT TAKE" if age_h <= 1.5 else "BREAKDOWN"
+    ribbon = story.get("series_label") or ("HOT TAKE" if age_h <= 1.5 else "BREAKDOWN")
     im = po.base()
     if photo:
         panel(im, (60, 60, W - 60, 620), photo)
@@ -520,7 +527,7 @@ def compose_reel(story, photo, out, template=None):
     else:
         accent = pc.wave_color(.45) + (255,)
         cta = "DROP YOUR TAKE 👇"
-        hook = "AMGPICKZ TAKE" 
+        hook = (story.get("series_label") or "AMGPICKZ TAKE")[:22]
 
     layer = Image.new("RGBA", (REEL_W, REEL_H), (0, 0, 0, 0))
     d = ImageDraw.Draw(layer)
@@ -716,7 +723,13 @@ def caption_for(story):
     take = original_take(story)
     text = ((story.get("headline") or "") + " " + (story.get("description") or "")).lower()
     controversial = bool(re.search(r"controvers|backlash|furious|blast|slam|accus|scandal|drama|feud|ban|suspend|arrest|cheat|rigged|shock|outrag|disrespect|snub", text))
-    label = "AMGPICKZ UNFILTERED" if controversial else "AMGPICKZ TAKE"
+    series_label = story.get("series_label") or ""
+    if series_label:
+        label = series_label
+    elif controversial:
+        label = "AMGPICKZ UNFILTERED"
+    else:
+        label = "AMGPICKZ TAKE"
     head = f"{emoji} {label}: {sp['title']}"
     lines = [head, ""]
     # short original angle
@@ -1032,7 +1045,7 @@ def update_gallery():
 
 def pick(args):
     sports = list(content.SPORTS) if args.sport == "all" else [args.sport]
-    items = fresh(sports, args.hours, getattr(args, "source", "all"))
+    items = fresh(sports, args.hours, getattr(args, "source", "all"), getattr(args, "series", None))
     if not items:
         sys.exit(f"nothing fresh in the last {args.hours}h")
     return items
@@ -1085,9 +1098,21 @@ def make_card(story, st, text_only=False):
     return cap_path
 
 
+def _rotate_series(st):
+    keys = list((content.SERIES or {}).keys())
+    if not keys:
+        return None
+    i = int(st.get("series_idx") or 0) % len(keys)
+    st["series_idx"] = i + 1
+    return keys[i]
+
+
 def cmd_make(args):
     ephemeral.expire()          # files the bots made and you never used
     st = load_state()
+    global _series_filter
+    if not _series_filter and getattr(args, 'series', 'all') == 'all' and content.SERIES:
+        _series_filter = _rotate_series(st)
     items = pick(args)          # same order as `list`, so --index matches
     if args.index < 0:          # automation default: newest story not posted yet
         seen = set(st.get("seen") or [])
@@ -1106,12 +1131,15 @@ def cmd_auto(args):
     """Automation entry: serious ESPN breaking news first, else one card every --gap minutes."""
     ephemeral.expire()
     st = load_state()
+    global _series_filter
+    if not _series_filter and getattr(args, 'series', 'all') == 'all' and content.SERIES:
+        _series_filter = _rotate_series(st)
     seen = set(st.get("seen") or [])
     now = datetime.now(timezone.utc).timestamp()
     last_card = float(st.get("last_card") or 0)
     last_urgent = float(st.get("last_urgent") or 0)
 
-    items = fresh(list(content.SPORTS), args.hours)
+    items = fresh(list(content.SPORTS), args.hours, getattr(args, 'source','all'), getattr(args,'series',None))
     urgent_cut = now - args.urgent_hours * 3600
     urgent = [a for a in items
               if a["url"] not in seen and a["ts"] >= urgent_cut and is_urgent(a)]
@@ -1142,7 +1170,7 @@ def cmd_watch(args):
     st = load_state()
     seen = set(st.get("seen") or [])
     made = 0
-    for story in fresh(list(content.SPORTS), args.hours):
+    for story in fresh(list(content.SPORTS), args.hours, getattr(args,'source','all'), getattr(args,'series',None)):
         if story["url"] in seen or made >= args.max:
             continue
         story["question"] = question_for(story.get("headline") or "", st)
@@ -1177,6 +1205,7 @@ def main():
         p.add_argument("--max", type=int, default=3)
         p.add_argument("--source", default="all", choices=["all", "espn", "feeds", "discovery"],
                        help="espn API, RSS feeds, global discovery (Google News), or all")
+        p.add_argument("--series", default="", choices=["","womens-hoops","rising-star","underdog","unfiltered","all-series"], help="focus on a story series")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
         p.add_argument("--template", default="auto", choices=["auto","breaking","vote","stat"], help="reel template style")
@@ -1186,9 +1215,12 @@ def main():
                        help="auto: only stories this fresh can count as urgent")
         p.set_defaults(fn=fn)
     args = ap.parse_args()
-    # stash template choice for make_card
-    if getattr(args, 'template', 'auto') and args.template != 'auto':
-        pass
+    # stash template/series choice
+    global _series_filter
+    if getattr(args, 'series', 'all') and args.series != 'all':
+        _series_filter = args.series
+    else:
+        _series_filter = None
     args.fn(args)
 
 

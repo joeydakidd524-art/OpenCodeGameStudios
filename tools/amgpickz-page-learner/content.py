@@ -123,6 +123,8 @@ DISCOVERY_QUERIES = [
     "sports scandal controversy",
 ]
 
+SERIES = {}
+
 # Optional config override
 def _load_sources_config():
     import json as _json, os as _os
@@ -132,10 +134,13 @@ def _load_sources_config():
             cfg = _json.load(f)
         feeds = cfg.get("feeds")
         queries = cfg.get("discovery_queries")
+        series = cfg.get("series")
         if isinstance(feeds, dict) and feeds:
             FEEDS.clear(); FEEDS.update(feeds)
         if isinstance(queries, list) and queries:
             DISCOVERY_QUERIES.clear(); DISCOVERY_QUERIES.extend([q for q in queries if isinstance(q, str) and q.strip()])
+        if isinstance(series, dict) and series:
+            SERIES.clear(); SERIES.update(series)
     except Exception:
         pass
 
@@ -194,21 +199,44 @@ def rss_news(source, limit=20):
     return rss_items(url, source, limit) if url else []
 
 
-def discovery_news(limit_per_query=5):
+SERIES = {
+    "womens-hoops": ["women's basketball rising star","WNBA rookie breakout","NCAA women's basketball breakout player","Australian WNBL star","women's soccer breakout star"],
+    "rising-star": ["unknown athlete breakout world","Australian athlete making history","teenage sports prodigy","African athlete rising star sports","European football wonderkid","Champions League breakout star","Indian athlete rising star","Philippines basketball rising star","Brazil football wonderkid"],
+    "underdog": ["sports underdog story","athlete comeback story nobody knows","athlete comeback story"],
+    "unfiltered": ["controversial sports moment","sports rivalry drama","sports scandal controversy","controversial referee decision sports"],
+}
+
+def discovery_news(limit_per_query=5, series=None):
     """Fascinating/global sports stories from Google News RSS searches."""
     import urllib.parse as _up
     out = []
-    for q in DISCOVERY_QUERIES:
-        url = ("https://news.google.com/rss/search?q=" + _up.quote(q + " when:2d")
+    queries = []
+    if series and series in SERIES:
+        for q in SERIES.get(series, []):
+            queries.append((q, series))
+    elif series == "all-series":
+        for name, qs in SERIES.items():
+            for q in qs: queries.append((q, name))
+    else:
+        for name, qs in SERIES.items():
+            for q in qs: queries.append((q, name))
+        for q in DISCOVERY_QUERIES:
+            queries.append((q, ""))
+    seen_q = set()
+    for q, sname in queries:
+        key=(q,sname)
+        if key in seen_q: continue
+        seen_q.add(key)
+        url = ("https://news.google.com/rss/search?q=" + _up.quote(q + " when:3d")
                + "&hl=en-US&gl=US&ceid=US:en")
         try:
             items = rss_items(url, "Google News", limit_per_query)
             for it in items:
                 it["discovery_query"] = q
+                if sname: it["series"] = sname
             out.extend(items)
         except Exception:
             continue
-    # dedupe by url
     seen = set(); uniq = []
     for a in out:
         u = a.get("url")
