@@ -167,6 +167,7 @@ document.addEventListener("DOMContentLoaded", function(){
     var sp = document.getElementById("splash");
     if (sp) sp.addEventListener("animationend", function(ev){ if (ev && ev.animationName === "splashAutoHide"){ if (window.__clearSplashLock) window.__clearSplashLock(); } });
   }catch(e){}
+  renderBookSelector();
 });
 // Initialize follows system
 try{
@@ -2239,7 +2240,15 @@ try{
       <div class="lc-slogan"><span class="lc-slogan-rule"></span><span class="lc-slogan-txt">Own a player's new high live as it happens</span><span class="lc-gem">◆</span></div>
     </div>
     <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
-    <div id="oddsmakerBody"><div class="small" style="margin-top:14px">Loading today’s games…</div></div>
+    <div id="oddsmakerBody">
+      <div class="small" style="margin-top:14px">Loading today’s games…</div>
+      <div class="book-selector">
+        <span class="book-selector-label">Book: </span>
+        <select id="bookSelector" class="fd-input" style="flex:1;min-width:0">
+          <option value="all">All Books</option>
+        </select>
+      </div>
+    </div>
     <div id="predictionCard" class="hidden" style="margin-top:12px;border-top:1px solid rgba(103,210,255,.16);padding-top:12px">
       <div style="font-size:12px;color:#888;margin-bottom:6px">This week's predictions</div>
       <div id="predForm" style="margin-top:6px"></div>
@@ -5640,7 +5649,7 @@ async function fetchRosters(key, force){
   const cfg = SPORTS[key];
   if (!cfg || !cfg.roster) return;
   if (!force && rosterBySport[key] && Object.keys(rosterBySport[key]).length && Date.now() - rosterTs[key] < 2*3600000) return;
-  const rck = "propsRoster.v4." + key;
+  const rck = "propsRoster.v5." + key;
   if (!force){
     try{
       const c = JSON.parse(localStorage.getItem(rck) || "null");
@@ -5672,7 +5681,7 @@ async function fetchRosters(key, force){
         for (const ga of (r.athletes || [])){ if (ga && Array.isArray(ga.items)) flatAth.push(...ga.items); else if (ga) flatAth.push(ga); }
         for (const a of flatAth){
           const aid = String(a.id || "");
-          if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || ""), name: a.displayName || "", status: (a.status && (a.status.abbreviation || a.status.name)) || "", headshot: (a.headshot && a.headshot.href) || "" };
+          if (aid) map[aid] = { team: tm.displayName || "", abbr: tm.abbreviation || "", id: String(tm.id || ""), name: a.displayName || "", status: (a.status && (a.status.abbreviation || a.status.name)) || "", pos: (a.position && (a.position.abbreviation || a.position.name)) || "", headshot: (a.headshot && a.headshot.href) || "" };
         }
       }catch(e){}
     });
@@ -5725,7 +5734,8 @@ async function fetchOddsBookLines(key, force, marketOverride){
     if (!apiKey) return;
     const cfg = SPORTS[key];
     const sportKey = ODDS_SPORT[key];
-    const mk = marketOverride || (typeof document !== "undefined" ? ((document.getElementById("market") || {}).value || "") : "") || (cfg.markets[0] || {}).key;
+    const _selMk = (typeof document !== "undefined" ? ((document.getElementById("market") || {}).value || "") : "");
+    const mk = marketOverride || (_selMk && _selMk !== "__all" ? _selMk : "") || (cfg.markets[0] || {}).key;
     const oddsMarket = ODDS_MARKET[mk];
     if (!cfg || !sportKey || !oddsMarket) return;
     const cacheId = key + "|" + mk;
@@ -5757,7 +5767,7 @@ async function fetchOddsBookLines(key, force, marketOverride){
         }
       }
     };
-    const BOOKS_Q = "bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365";
+    const BOOKS_Q = "bookmakers=fanduel,draftkings,betmgm,caesars,betrivers,fanatics,hardrockbet,ballybet,bet365,polymarket,underdog,theScore,prizepicks,kalshi,novig,onyx";
     let _curCount = 0;
     try{
       const d = await fetchJSON(`https://api.the-odds-api.com/v4/sports/${sportKey}/odds?apiKey=${encodeURIComponent(apiKey)}&regions=us&markets=${oddsMarket}&${BOOKS_Q}&oddsFormat=american`);
@@ -5800,11 +5810,74 @@ async function fetchOddsBookLines(key, force, marketOverride){
   }catch(e){}
 }
 function bookShortLabel(bkKey){
-  const m = { fanduel: "FD", draftkings: "DK", betmgm: "MGM", caesars: "CZR", betrivers: "BR", fanatics: "FAN", hardrockbet: "HRB", ballybet: "BAL" };
+  const m = { fanduel: "FD", draftkings: "DK", betmgm: "MGM", caesars: "CZR", betrivers: "BR", fanatics: "FAN", hardrockbet: "HRB", ballybet: "BAL", polymarket: "PM", underdog: "UDG", theScore: "TS", prizepicks: "PP", kalshi: "KLS", novig: "NVG", onyx: "ONYX" };
   const k = String(bkKey || "").toLowerCase();
   if (m[k]) return m[k];
   return k ? k.charAt(0).toUpperCase() + k.slice(1) : bkKey;
 }
+function renderBookSelector(){
+  const sel = document.getElementById("bookSelector");
+  if (!sel) return;
+  // Collect unique book keys from local storage or default list
+  const defaultBooks = ["fanduel","draftkings","betmgm","caesars","betrivers","fanatics","hardrockbet","ballybet","bet365","polymarket","underdog","theScore","prizepicks","kalshi","novig","onyx"];
+  let books = [];
+  try{
+    const stored = localStorage.getItem("pb_book_selector_v1");
+    if (stored) books = JSON.parse(stored);
+  }catch(e){}
+  if (!books || !Array.isArray(books)) books = defaultBooks;
+  // Remove duplicates while preserving order
+  const seen = new Set();
+  const uniqueBooks = books.filter(bk => {
+    if (seen.has(bk)) return false;
+    seen.add(bk);
+    return true;
+  });
+  const optAll = `<option value="all" ${true ? "selected" : ""}>All Books</option>`;
+  sel.innerHTML = optAll + uniqueBooks.map(bk => {
+    const label = bookShortLabel(bk);
+    return `<option value="${bk}" ${bk === "all" ? "selected" : ""}>${label}</option>`;
+  }).join("");
+  // Save selection preference
+  sel.addEventListener("change", (e) => {
+    try{ localStorage.setItem("pb_book_selector_v1", JSON.stringify([...sel.selectedOptions].map(o => o.value))); }catch(err){}
+    const chosen = e.target.value;
+    // Trigger custom event so other parts of the app can react
+    const ev = new CustomEvent("bookSelectorChanged", { detail: { book: chosen } });
+    document.dispatchEvent(ev);
+  });
+}
+// Get the effective odds data based on selected book.
+// If book is "all", return the median across all books (byPD).
+// If a specific book key, return that book's data (byBook[book]).
+function getOddsByBook(cacheId, bookKey){
+  const oddsData = oddsBySport[cacheId];
+  if (!oddsData) return null;
+  if (bookKey === "all" || !bookKey){
+    return oddsData.byPD;
+  }
+  // Return per-book data
+  if (oddsData.byBook && oddsData.byBook[bookKey]){
+    return oddsData.byBook[bookKey].byPD;
+  }
+  // Fallback to median if book data not available
+  return oddsData.byPD;
+}
+function selectedBookKey(){
+  try{ return (typeof window !== "undefined" && window.__selectedBook) || "all"; }catch(e){ return "all"; }
+}
+function bookLineNumber(v){
+  if (v == null) return null;
+  if (typeof v === "object") return (typeof v.line === "number" && isFinite(v.line)) ? v.line : null;
+  const n = Number(v);
+  return isFinite(n) ? n : null;
+}
+document.addEventListener("bookSelectorChanged", (e) => {
+  const selectedBook = e && e.detail ? e.detail.book : "all";
+  // Store the selected book globally so display functions can use it
+  window.__selectedBook = selectedBook;
+  try{ if (typeof rowsCache !== "undefined" && rowsCache.length){ buildRows(); render(); } }catch(err){}
+});
 function loadEarnings(){
   try{ const e = JSON.parse(localStorage.getItem("pb_earnings_v1") || "null"); if (e && Array.isArray(e.entries)) return e; }catch(err){}
   return { entries: [] };
@@ -6789,27 +6862,89 @@ function finishLoad(meta){
   /* prefetch disabled for launch smoothness: sports load on demand from the 6h cache */
   fetchOddsBookLines(cur, false).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
 }
+const BOARD_ALL_MARKETS = "__all";
+const ROSTER_FALLBACK_MARKET = "roster";
+const BOARD_GENERIC_QUERY_TERMS = new Set(["nfl","nba","nhl","mlb","ncaaf","ncaab","wnba","ufc","picks","pick","props","prop","stats","stat","board","today","best","all","the","of","and"]);
+const POS_MARKET_HINTS = {
+  nfl: { QB:"passYds", RB:"rushYds", FB:"rushYds", HB:"rushYds", WR:"recYds", TE:"recYds" },
+  ncaaf: { QB:"passYds", RB:"rushYds", FB:"rushYds", HB:"rushYds", WR:"recYds", TE:"recYds" },
+  nba: { PG:"PTS", SG:"PTS", SF:"PTS", PF:"PTS", C:"PTS", G:"PTS", F:"PTS" },
+  ncaab: { PG:"PTS", SG:"PTS", SF:"PTS", PF:"PTS", C:"PTS", G:"PTS", F:"PTS" },
+  wnba: { PG:"PTS", SG:"PTS", SF:"PTS", PF:"PTS", C:"PTS", G:"PTS", F:"PTS" },
+  nhl: { C:"points", LW:"points", RW:"points", D:"points", G:"goals" }
+};
+function fallbackMarketFor(cfg, pos, sportKey){
+  const map = POS_MARKET_HINTS[sportKey] || {};
+  const p = String(pos || "").toUpperCase().trim();
+  const mapped = map[p] || map[p.split(/[-\s\/]/)[0]];
+  if (mapped){
+    const hit = (cfg.markets || []).find(mm => mm.key === mapped);
+    if (hit) return hit;
+  }
+  if ((sportKey === "nfl" || sportKey === "ncaaf") && p){
+    return { key: ROSTER_FALLBACK_MARKET, label: "Roster", synthetic: true, get: () => null };
+  }
+  return (cfg.markets || [])[0] || null;
+}
+function boardQueryTerms(q){
+  return String(q || "").toLowerCase().split(/\s+/).map(s => normName(s) || s).filter(t => t && !BOARD_GENERIC_QUERY_TERMS.has(t));
+}
+function boardRowMatchesQuery(r, terms){
+  if (!terms || !terms.length) return true;
+  const hay = normName([r.name, r.team, r.pos || "", r.marketLabel || "", r.market || ""].join(" "));
+  return terms.every(t => hay.includes(t));
+}
+function filterBoardRows(rows, opts){
+  const o = opts || {};
+  const market = o.market || "";
+  const team = o.team || "";
+  const terms = boardQueryTerms(o.q || "");
+  let out = Array.isArray(rows) ? rows : [];
+  if (market && market !== BOARD_ALL_MARKETS) out = out.filter(r => r.market === market);
+  if (team) out = out.filter(r => r.team === team);
+  if (terms.length) out = out.filter(r => boardRowMatchesQuery(r, terms));
+  return out;
+}
 function buildRows(){
   const cfg = SPORTS[cur];
   if (!cfg.markets || !cfg.markets.length){ rowsCache = []; return; }
   const byPlayer = new Map();
   for (const g of gamesCache){
     for (const p of g.players){
-      if (!byPlayer.has(p.id)) byPlayer.set(p.id, { id:p.id, name:p.name, team:p.team, games:[] });
-      const rec = byPlayer.get(p.id);
+      const pidKey = String(p.id);
+      if (!byPlayer.has(pidKey)) byPlayer.set(pidKey, { id:String(p.id), name:p.name, team:p.team, pos:p.pos || "", games:[] });
+      const rec = byPlayer.get(pidKey);
       rec.team = p.team; rec.teamAbbr = p.teamAbbr || rec.teamAbbr; rec.teamId = p.teamId || rec.teamId;
       rec.headshot = p.headshot || rec.headshot || "";
+      if (!rec.pos && p.pos) rec.pos = p.pos;
       rec.games.push({ date:g.date, opp:p.opp, stats:p.stats });
     }
   }
   const _seedSrc = vsHistBySport[cur] || {};
   const _rosMapNow = rosterBySport[cur] || {};
+  /* Seed every rostered player so all teams show their full roster, even when
+     a player has fewer than 3 samples or has not appeared in a boxscore yet. */
+  for (const _rid in _rosMapNow){
+    const rosP = _rosMapNow[_rid];
+    if (!rosP || !rosP.name) continue;
+    const pidKey = String(_rid);
+    const recS = _seedSrc[pidKey] || {};
+    const recent = Array.isArray(recS.recent) ? recS.recent : [];
+    if (!byPlayer.has(pidKey)){
+      byPlayer.set(pidKey, { id: pidKey, name: rosP.name, team: rosP.team, teamAbbr: rosP.abbr, teamId: String(rosP.id || ""), headshot: rosP.headshot || "", pos: rosP.pos || "", fromRoster: true, games: recent.map(gm => ({ date: gm.date, opp: gm.opp, stats: gm.stats })) });
+    } else {
+      const rec0 = byPlayer.get(pidKey);
+      if (!rec0.pos) rec0.pos = rosP.pos || (recS && recS.pos) || "";
+      if (!rec0.headshot && rosP.headshot) rec0.headshot = rosP.headshot;
+      rec0.fromRoster = true;
+    }
+  }
   for (const pid in _seedSrc){
-    if (byPlayer.has(pid)) continue;
+    if (byPlayer.has(String(pid))) continue;
     const recS = _seedSrc[pid];
     const rosS = _rosMapNow[pid];
-    if (!rosS || !rosS.name || !Array.isArray(recS.recent) || recS.recent.length < 3) continue;
-    byPlayer.set(pid, { id: pid, name: rosS.name, team: rosS.team, teamAbbr: rosS.abbr, teamId: rosS.id, headshot: rosS.headshot || "", games: recS.recent.map(gm => ({ date: gm.date, opp: gm.opp, stats: gm.stats })) });
+    if (!rosS || !rosS.name || !Array.isArray(recS.recent) || !recS.recent.length) continue;
+    byPlayer.set(String(pid), { id: String(pid), name: rosS.name, team: rosS.team, teamAbbr: rosS.abbr, teamId: rosS.id, headshot: rosS.headshot || "", pos: rosS.pos || "", fromRoster: true, games: recS.recent.map(gm => ({ date: gm.date, opp: gm.opp, stats: gm.stats })) });
   }
   rowsCache = [];
   byPlayer.forEach(player=>{
@@ -6846,16 +6981,33 @@ function buildRows(){
       }
       _career = { w: _w, l: _l, fights: _seqRes.length, winPct: _seqRes.length ? Math.round(_w / _seqRes.length * 1000) / 10 : 0, ko: _ko, sub: _sub, avgRounds: _rN ? Math.round(_rTot / _rN * 10) / 10 : 0, streak: _seqRes.slice(-10).join(" ") };
     }
-    for (const m of cfg.markets){
-      const seq = [];
-      for (const gm of player.games){ const v = m.get(gm.stats); if (v != null) seq.push({ v, date:gm.date, opp:gm.opp }); }
-const needBase = 0;
-      if (seq.length < 3 + needBase) continue;
+    const _pos = player.pos || ((rosterBySport[cur] || {})[String(player.id)] || {}).pos || "";
+    const _isRosterPlayer = !!player.fromRoster || !!(rosterBySport[cur] && rosterBySport[cur][String(player.id)]);
+    const _marketStats = cfg.markets.map(mm => {
+      const vals = [];
+      for (const gm of player.games){ const v = mm.get(gm.stats); if (v != null) vals.push({ v, date:gm.date, opp:gm.opp }); }
+      return { m: mm, seq: vals };
+    });
+    const _anySamples = _marketStats.some(x => x.seq.length > 0);
+    let _fallbackM = null;
+    if (!_anySamples && (_isRosterPlayer || cfg.roster)){
+      _fallbackM = fallbackMarketFor(cfg, _pos, cur);
+      if (_fallbackM && _fallbackM.synthetic && !_marketStats.some(x => x.m.key === _fallbackM.key)){
+        _marketStats.push({ m: _fallbackM, seq: [], synthetic: true });
+      }
+    }
+    for (const _ms of _marketStats){
+      const m = _ms.m;
+      const seq = _ms.seq;
+      const _noData = seq.length === 0;
+      if (_noData && !(_fallbackM && _fallbackM.key === m.key && (_isRosterPlayer || cfg.roster))) continue;
+      const _limitedData = !_noData && seq.length < 3;
+      const _syntheticMarket = !!m.synthetic;
       const last5 = seq.slice(-5);
       const baseline = seq.slice(-15, -5);
-      const avg = baseline.length ? baseline.reduce((tt,x)=>tt+x.v,0)/baseline.length : seq.reduce((tt,x)=>tt+x.v,0)/seq.length;
-      const line = m.binary ? 0.5 : (m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2);
-      if (!(line > 0)) continue;
+      const avg = baseline.length ? baseline.reduce((tt,x)=>tt+x.v,0)/baseline.length : (seq.length ? seq.reduce((tt,x)=>tt+x.v,0)/seq.length : 0);
+      let line = _noData ? 0.5 : (m.binary ? 0.5 : (m.rawLine ? Math.round(avg*100)/100 : Math.round(avg*2)/2));
+      if (!(line > 0)) line = 0.5;
       let over = 0, under = 0, push = 0, streakOver = 0, streakUnder = 0, seenOver = false, seenUnder = false;
       let marks = last5.map(x => {
         if (x.v > line){ over++; return "o"; }
@@ -6863,7 +7015,8 @@ const needBase = 0;
         push++; return "p";
       });
       for (let i = last5.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
-      const _bookLineVals = last5.map(x => (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null));
+      const _selOddsMap = getOddsByBook(cur + "|" + m.key, selectedBookKey()) || {};
+      const _bookLineVals = last5.map(x => bookLineNumber(_selOddsMap[normName(player.name) + "|" + String(x.date).slice(0, 10)]));
       let _l5avg = last5.reduce((tt,x)=>tt+x.v,0)/Math.max(1,last5.length);
       let _ng = (nextBySport[cur] && (isIndividualCfg(cfg) ? nextBySport[cur].byName[normName(player.name)] : nextBySport[cur].byTeam[normName(_effTeam)])) || null;
       if (_ng && !(new Date(_ng.date).getTime() > Date.now())) _ng = null;
@@ -6881,8 +7034,9 @@ const needBase = 0;
          we have them - never five arbitrary teams. Overall form is only the
          fallback when there are no meetings. */
       if (_vsVals.length){ const _l5vs = _vsVals.slice(-5); _l5avg = _l5vs.reduce((tt, x) => tt + x, 0) / _l5vs.length; }
-      const _dispMeetings = _meetList.slice(-5);
-      const _histReady = isIndividualCfg(cfg) || !!vsHistBySport[cur];
+      const _dispMeetings = _meetList.length ? _meetList.slice(-5) : last5.map(x => ({ v: x.v, date: x.date, opp: x.opp, overall: true }));
+      const _overallForm = !_meetList.length && last5.length > 0;
+      const _histReady = isIndividualCfg(cfg) || !!vsHistBySport[cur] || _isRosterPlayer || !!cfg.roster;
       if (_vsVals.length && !m.binary){
         over = 0; under = 0; push = 0;
         marks = _dispMeetings.map(x => x.v > _vsOppLine ? "o" : x.v < _vsOppLine ? "u" : "p");
@@ -6890,14 +7044,14 @@ const needBase = 0;
         streakOver = 0; streakUnder = 0; seenOver = false; seenUnder = false;
         for (let i = marks.length - 1; i >= 0; i--){ if (!seenOver && marks[i] === "o") streakOver++; else seenOver = true; if (!seenUnder && marks[i] === "u") streakUnder++; else seenUnder = true; }
       }
-      const _oddsMapVs = (oddsBySport[cur + "|" + m.key] || {}).byPD || {};
-      const _bookValsVs = _dispMeetings.map(x => _oddsMapVs[normName(player.name) + "|" + String(x.date).slice(0, 10)] ?? null);
+      const _oddsMapVs = getOddsByBook(cur + "|" + m.key, selectedBookKey()) || {};
+      const _bookValsVs = _dispMeetings.map(x => bookLineNumber(_oddsMapVs[normName(player.name) + "|" + String(x.date).slice(0, 10)]));
       const _bookOverVs = _bookValsVs.filter((bl, _bi) => bl != null && _dispMeetings[_bi].v > bl).length;
       const _bookNVs = _bookValsVs.filter(v => v != null).length;
       const _vsMarketMedians = _vsMarketMedians0;
       const _bookOver = _bookLineVals.filter((bl, _bi) => bl != null && last5[_bi].v > bl).length;
       const _bookN = _bookLineVals.filter(v => v != null).length;
-      const _bookNextLine = _ng ? (((oddsBySport[cur + "|" + m.key] || {}).byPD || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)] ?? null) : null;
+      const _bookNextLine = _ng ? bookLineNumber((getOddsByBook(cur + "|" + m.key, selectedBookKey()) || {})[normName(player.name) + "|" + String(_ng.date).slice(0, 10)]) : null;
       const _oddsEntry = oddsBySport[cur + "|" + m.key] || {};
       const _bookCompare = [];
       if (_ng && _oddsEntry.byBook){
@@ -6913,8 +7067,9 @@ const needBase = 0;
       const _polyNextLine = null;
       rowsCache.push({ name:player.name, team:_effTeam, teamId:String(_corr.id || player.teamId || ""), market:m.key, marketLabel:m.label, line: _vsOppLine != null ? _vsOppLine : line,
         baselineN: baseline.length, windowN: seq.length,
-        values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
+        values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _meetList.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
+        pos: _pos, limitedData: _limitedData, noData: _noData, rosterOnly: _isRosterPlayer && !_anySamples, overallForm: _overallForm, syntheticMarket: _syntheticMarket,
         l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, bookCompare: _bookCompare, bestBook: _bestBook, isValue: _isValue, medianLine: _medForValue, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "", headshot: player.headshot || "", lastGame: _lastGame });
     }
   });
@@ -6938,7 +7093,7 @@ const needBase = 0;
     }
   }
   try{ maybeEnrichTradedPlayers(); }catch(e){}
-  $("stRows").textContent = rowsCache.length;
+  const _stRowsEl = $("stRows"); if (_stRowsEl) _stRowsEl.textContent = rowsCache.length;
 }
 /* Traded players: the cached vs-history may predate the trade, so pull their
    career games vs the upcoming opponent across every team they played for. */
@@ -9449,8 +9604,15 @@ try{
 
 /* ---------- controls & rendering ---------- */
 function fillMarkets(){
-  const sel = $("market"); sel.innerHTML = "";
+  const sel = $("market"); const prev = sel.value || "";
+  sel.innerHTML = "";
+  const allOpt = document.createElement("option");
+  allOpt.value = BOARD_ALL_MARKETS;
+  allOpt.textContent = "All markets (full roster)";
+  sel.appendChild(allOpt);
   SPORTS[cur].markets.forEach(m=>{ const o=document.createElement("option"); o.value=m.key; o.textContent=m.label; sel.appendChild(o); });
+  const keepPrev = prev && [...sel.options].some(o => o.value === prev);
+  sel.value = keepPrev ? prev : BOARD_ALL_MARKETS;
   const sortSel = $("sort");
   if (sortSel) [...sortSel.options].forEach(o => { o.style.display = (o.dataset && o.dataset.ufcOnly && cur !== "ufc") ? "none" : ""; });
   try{ syncPickTriggers(); }catch(e){}
@@ -13258,11 +13420,26 @@ function searchSuggestions(){
   const box = $("searchSuggest"); const inp = $("q");
   if (!box || !inp) return;
   const q = inp.value.trim().toLowerCase();
-  if (q.length < 1 || !rowsCache.length){ hideSearchSuggest(); return; }
+  const qTerms = boardQueryTerms(q);
+  const qn = normName(q);
+  const _rosNow = rosterBySport[cur] || {};
+  if (q.length < 1 || (!rowsCache.length && !Object.keys(_rosNow).length)){ hideSearchSuggest(); return; }
   const players = new Map(), teams = new Map();
+  const matchText = (s) => { const ns = normName(s); if (!ns) return false; if (qTerms.length) return qTerms.every(t => ns.includes(t)); return !!qn && ns.includes(qn); };
   for (const r of rowsCache){
-    if (!players.has(r.name) && (normName(r.name).includes(q) || normName(r.team).includes(q))) players.set(r.name, r);
-    if (!teams.has(r.team) && normName(r.team).includes(q)) teams.set(r.team, r);
+    if (!players.has(r.name) && (matchText(r.name) || matchText(r.team))) players.set(r.name, r);
+    if (!teams.has(r.team) && matchText(r.team)) teams.set(r.team, r);
+  }
+  for (const _pid in _rosNow){
+    const p = _rosNow[_pid]; if (!p || !p.name) continue;
+    const lg = teamLogoURL(SPORTS[cur], p.abbr, p.id);
+    if (!players.has(p.name) && (matchText(p.name) || matchText(p.team))) players.set(p.name, { name: p.name, team: p.team, logo: lg });
+    if (!teams.has(p.team) && matchText(p.team)) teams.set(p.team, { team: p.team, logo: lg });
+  }
+  const _rt = rosterTeamsBySport[cur] || {};
+  for (const _tk in _rt){
+    const t = _rt[_tk]; const nm = (t && (t.displayName || t.name)) || ""; if (!nm) continue;
+    if (!teams.has(nm) && matchText(nm)) teams.set(nm, { team: nm, logo: teamLogoURL(SPORTS[cur], t.abbreviation || "", t.id || "") });
   }
   const starts = s => normName(s).startsWith(q) ? 0 : 1;
   const items = [
@@ -13319,14 +13496,11 @@ function render(){
   const team = $("team").value;
   const q = $("q").value.trim().toLowerCase();
   const sort = $("sort").value;
-  let rows = rowsCache.filter(r=> r.market===market);
-  if (team) rows = rows.filter(r=> r.team===team);
-  if (q) rows = rows.filter(r=> (r.name+" "+r.team).toLowerCase().includes(q));
+  let rows = filterBoardRows(rowsCache, { market, team, q });
+  const _qTerms = boardQueryTerms(q);
   let noMeetRows = [];
-  if (SPORTS[cur].custom !== "ufc" && rows.some(r=> r.histReady)){
-    noMeetRows = rows.filter(r=> r.histReady && !r.vsOppN);
-    rows = rows.filter(r=> !r.histReady || r.vsOppN);
-  }
+  /* Keep no-meeting players on the main board so full rosters stay visible
+     (they were previously moved into a secondary table and hidden). */
   rows.sort((a,b)=>{
     if (sort==="line") return b.line - a.line;
     if (sort==="lowline") return a.line - b.line;
@@ -13345,7 +13519,8 @@ function render(){
     return (b.vsOppAvg || 0) - (a.vsOppAvg || 0);
   });
   let hiddenCount = 0;
-  if (!showAllRows && rows.length > 120){ hiddenCount = rows.length - 120; rows = rows.slice(0, 120); }
+  const _narrowed = !!(team || _qTerms.length);
+  if (!showAllRows && !_narrowed && rows.length > 120){ hiddenCount = rows.length - 120; rows = rows.slice(0, 120); }
   const tbody = $("rows"); tbody.innerHTML = "";
   rows.forEach(r=>{
     const tr = document.createElement("tr");
@@ -13357,11 +13532,11 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : ""))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="small">"🥋 "${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} "fights"${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} "rounds"` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
+      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.remove()">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : ""))}${esc(r.name)}${r.pos ? `<span class="pill" style="margin-left:6px">${esc(r.pos)}</span>` : ""}${r.noData ? `<div><span class="pill">⏳ NO STAT DATA YET</span></div>` : (r.limitedData ? `<div><span class="pill">⏳ LIMITED SAMPLE (${r.windowN} game${r.windowN === 1 ? "" : "s"})</span></div>` : "")}<div class="small">${r.noData ? (r.syntheticMarket ? "Roster player — no prop market history yet" : "No stat history yet — will populate after games") : (r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…"))}${r.overallForm ? " · last 5 overall" : ""}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="small">"🥋 "${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} "fights"${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} "rounds"` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}${r.pairFlag && r.pairFlag.emblem ? `<div><span class="pill oam" data-flag-help="emblem" style="cursor:pointer">OAM</span></div>` : ""}${r.pairFlag && r.pairFlag.hot ? `<div><span class="pill hot" data-flag-help="hot" style="cursor:pointer">🔥 HOT</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(tMarket(r.marketLabel))}</td>
       <td data-label="Next game line"><div class="nextline-row"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b></div><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
-      <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
+      <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.noData ? (r.syntheticMarket ? "No prop stat line yet" : "No stat history yet") : (r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…")}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : (SPORTS[cur].custom === "ufc" && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>
       `;
     tbody.appendChild(tr);
@@ -13386,7 +13561,8 @@ function render(){
       });
     } else { nmSec.style.display = "none"; nmBody.innerHTML = ""; }
   }
-  $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${rowsCache.filter(r=>r.market===market).length}` : "");
+  const _marketTotal = rowsCache.filter(r => market === BOARD_ALL_MARKETS || r.market === market).length;
+  $("stRows").textContent = rows.length + (rowsCache.length ? ` / ${_marketTotal}` : "");
   $("emptyMsg").textContent = rows.length ? "" : "No players match — try another team or search.";
   if (document.activeElement === $("q")) searchSuggestions();
 }

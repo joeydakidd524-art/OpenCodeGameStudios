@@ -104,7 +104,9 @@ const BLOCKS = [
   ['vsHistory', () => grabBlock('function medianOf(', 'function vsMeetingsFor')],
   ['oracleLearning', () => grabBlock('const ORACLE_CALL_KEY', 'function oracleBestRead')],
   ['primaryMarket', () => grabBlock('function primaryMarket(', 'function primaryMarket')],
-  ['radar', () => grabBlock('function radarProjectionEntries(', 'function radarProjectionEntries')]
+  ['radar', () => grabBlock('function radarProjectionEntries(', 'function radarProjectionEntries')],
+  ['rosterBoard', () => grabBlock('const BOARD_ALL_MARKETS =', 'function filterBoardRows')],
+  ['buildRows', () => grabBlock('function buildRows(){', 'function buildRows')]
 ];
 
 for (const [name, fn] of BLOCKS) {
@@ -282,6 +284,63 @@ saveOracleAgent('statcheck');
 check('agents: lens changes the prompt', oracleSystemPrompt().includes('Stat-Check mode'));
 saveOracleAgent('nonsense');
 check('agents: unknown lens cleared', oracleAgentId() === '');
+
+/* --- roster-complete board --- */
+SPORTS.nfl = { label: 'NFL', roster: true, markets: [
+  { key: 'passYds', label: 'Pass Yards', get: s => s && s.passing ? s.passing.YDS : undefined },
+  { key: 'rushYds', label: 'Rush Yards', get: s => s && s.rushing ? s.rushing.YDS : undefined },
+  { key: 'recYds', label: 'Receiving Yards', get: s => s && s.receiving ? s.receiving.YDS : undefined }
+] };
+cur = 'nfl';
+rosterBySport = { nfl: {
+  '1': { name: 'Jordan Love', team: 'Green Bay Packers', abbr: 'GB', id: '1', pos: 'QB' },
+  '2': { name: 'Josh Jacobs', team: 'Green Bay Packers', abbr: 'GB', id: '2', pos: 'RB' },
+  '3': { name: 'Jayden Reed', team: 'Green Bay Packers', abbr: 'GB', id: '3', pos: 'WR' },
+  '4': { name: 'Rookie Corner', team: 'Green Bay Packers', abbr: 'GB', id: '4', pos: 'CB' }
+} };
+rosterTeamsBySport = { nfl: { 'green bay packers': { displayName: 'Green Bay Packers', abbreviation: 'GB', id: '1' } } };
+gamesCache = [
+  { date: '2026-12-01', players: [{ id: '1', name: 'Jordan Love', team: 'Green Bay Packers', teamAbbr: 'GB', teamId: '1', opp: 'Chicago Bears', stats: { passing: { YDS: 280 } } }] },
+  { date: '2026-12-08', players: [{ id: '2', name: 'Josh Jacobs', team: 'Green Bay Packers', teamAbbr: 'GB', teamId: '1', opp: 'Minnesota Vikings', stats: { rushing: { YDS: 95 } } }] }
+];
+vsHistBySport = { nfl: {} };
+nextBySport = { nfl: { byName: {}, byTeam: {} } };
+oddsBySport = {};
+resolveTeam = player => rosterBySport.nfl[String(player.id)] || { team: player.team, abbr: player.teamAbbr || '', id: player.teamId || '' };
+txFlagFor = () => null;
+injuryFor = () => null;
+loadFavs = () => ({});
+favPlayersOf = () => [];
+favTeamsOf = () => [];
+vsMeetingsFor = () => [];
+isIndividualCfg = () => false;
+getOddsByBook = () => ({});
+selectedBookKey = () => 'all';
+bookLineNumber = () => null;
+bookShortLabel = x => String(x);
+teamLogoURL = () => '';
+buildPairFlagIndex = () => null;
+maybeEnrichTradedPlayers = () => {};
+$ = () => null;
+
+buildRows();
+const loveRows = rowsCache.filter(r => r.name === 'Jordan Love');
+check('buildRows: limited-sample roster player gets model row', loveRows.length === 1 && loveRows[0].market === 'passYds' && loveRows[0].limitedData === true && loveRows[0].windowN === 1);
+const jacobsRows = rowsCache.filter(r => r.name === 'Josh Jacobs');
+check('buildRows: one-sample roster player gets model row', jacobsRows.length === 1 && jacobsRows[0].market === 'rushYds' && jacobsRows[0].limitedData === true);
+const reedRows = rowsCache.filter(r => r.name === 'Jayden Reed');
+check('buildRows: zero-sample WR gets position market with no-data marker', reedRows.length === 1 && reedRows[0].market === 'recYds' && reedRows[0].noData === true && reedRows[0].pos === 'WR');
+const cbRows = rowsCache.filter(r => r.name === 'Rookie Corner');
+check('buildRows: zero-sample defender gets fallback roster row', cbRows.length === 1 && cbRows[0].market === 'roster' && cbRows[0].syntheticMarket === true && cbRows[0].noData === true);
+check('buildRows: every rostered player is represented', new Set(rowsCache.map(r => r.name)).size === 4 && rowsCache.length === 4);
+
+/* --- board filtering: full roster stays visible for generic or team queries --- */
+check('board filter: all-markets mode keeps every row', filterBoardRows(rowsCache, { market: '__all' }).length === rowsCache.length);
+check('board filter: sport market narrows rows', filterBoardRows(rowsCache, { market: 'passYds' }).length === 1);
+check('board filter: "nfl picks" generic query keeps full roster', filterBoardRows(rowsCache, { market: '__all', q: 'nfl picks' }).length === rowsCache.length);
+check('board filter: team/player query narrows rows', filterBoardRows(rowsCache, { market: '__all', q: 'green bay' }).length === 4 && filterBoardRows(rowsCache, { market: '__all', q: 'jordan love' }).length === 1);
+check('board filter: team dropdown narrows rows', filterBoardRows(rowsCache, { market: '__all', team: 'Green Bay Packers' }).length === 4);
+check('board filter: unmatched query returns empty', filterBoardRows(rowsCache, { market: '__all', q: 'zzzz' }).length === 0);
 
 console.log(fails ? 'FAILED ' + fails : 'ALL WEB CORE CHECKS PASSED');
 process.exit(fails ? 1 : 0);
