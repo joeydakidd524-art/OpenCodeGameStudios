@@ -240,6 +240,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void saveSetting(String key, String value) {
+        try {
+            File dir = new File(CARDS_DIR).getParentFile();
+            if (dir == null) return;
+            File f = new File(dir, "settings.json");
+            String json = "{}";
+            if (f.isFile()) json = new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8");
+            // minimal JSON update
+            String k = "\"" + key + "\""; String v = "\"" + (value==null?"":value.replace("\"","")) + "\"";
+            if (json.contains(k)) {
+                json = json.replaceAll(k + "\\s*:\\s*\"[^\"]*\"", k + ":" + v);
+            } else {
+                json = json.trim();
+                if (json.endsWith("}")) json = json.substring(0, json.length()-1).trim();
+                if (json.equals("{") || json.isEmpty()) json = "{" + k + ":" + v + "}";
+                else json = json + "," + k + ":" + v + "}";
+            }
+            try (FileOutputStream out = new FileOutputStream(f)) { out.write(json.getBytes("UTF-8")); }
+            toast("Voice set: " + value);
+        } catch (Exception e) { toast("Could not save setting"); }
+    }
+
     private void doUpdateApp() {
         try {
             File src = new File("/sdcard/Download/AMGPICKZ-Posts.apk");
@@ -402,6 +424,31 @@ public class MainActivity extends Activity {
             runOnUiThread(new Runnable() {
                 @Override public void run() { doUpdateApp(); }
             });
+        }
+
+        @JavascriptInterface public void setVoice(final String voice) {
+            runOnUiThread(new Runnable() {
+                @Override public void run() { saveSetting("voice", voice); }
+            });
+        }
+
+        @JavascriptInterface public String getSetting(final String key) {
+            try {
+                File dir = new File(CARDS_DIR).getParentFile();
+                if (dir == null) return "";
+                File f = new File(dir, "settings.json");
+                if (!f.isFile()) return "";
+                String txt = new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8");
+                // tiny parse: "key":"value"
+                String needle = "\"" + key + "\"";
+                int i = txt.indexOf(needle);
+                if (i < 0) return "";
+                int c = txt.indexOf(':', i);
+                int q1 = txt.indexOf('"', c+1);
+                int q2 = txt.indexOf('"', q1+1);
+                if (q1 < 0 || q2 < 0) return "";
+                return txt.substring(q1+1, q2);
+            } catch (Exception e) { return ""; }
         }
     }
 }

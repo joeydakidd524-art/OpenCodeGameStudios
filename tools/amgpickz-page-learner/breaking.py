@@ -466,6 +466,18 @@ def _reel_bg(photo, sport):
 
 
 VOICE = "en-US-GuyNeural"  # ESPN-style male, natural (not robotic)
+SETTINGS = EXPORT.parent / "settings.json"
+
+def load_settings():
+    try:
+        return json.loads(SETTINGS.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+
+def get_voice():
+    s = load_settings()
+    v = (s.get("voice") or "").strip()
+    return v or VOICE
 
 def narration_text(story):
     """Short ESPN-style narration script (no robotic filler)."""
@@ -488,9 +500,10 @@ def narration_text(story):
         hl = hl[:137].rsplit(" ",1)[0] + "..."
     return f"{lead} {hl}. {q}? Drop your take."
 
-def make_narration(story, out_mp3, voice=VOICE):
+def make_narration(story, out_mp3, voice=None):
     """Generate natural neural narration with edge-tts."""
     import subprocess
+    voice = voice or get_voice()
     text = narration_text(story)
     cmd = ["edge-tts", "--voice", voice, "--rate=+3%", "--pitch=-1Hz", "--text", text, "--write-media", str(out_mp3)]
     r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
@@ -931,12 +944,49 @@ const doPostFlow = async (card, text) => {
   }, 700);
 };
 
+const VOICES = [
+  ['en-US-GuyNeural','Guy (ESPN style)'],
+  ['en-US-ChristopherNeural','Christopher'],
+  ['en-US-AndrewNeural','Andrew'],
+  ['en-US-EricNeural','Eric'],
+  ['en-US-DavisNeural','Davis'],
+  ['en-US-BrianNeural','Brian']
+];
+const openVoicePicker = () => {
+  const old = document.getElementById('voicePicker'); if (old) old.remove();
+  const cur = (window.AndroidPosts && window.AndroidPosts.getSetting) ? window.AndroidPosts.getSetting('voice') : (localStorage.getItem('amg_voice')||'en-US-GuyNeural');
+  const wrap = document.createElement('div'); wrap.id='voicePicker';
+  wrap.style.cssText='position:fixed;inset:0;background:rgba(4,5,13,.88);z-index:999;display:flex;align-items:flex-end;justify-content:center;padding:12px;';
+  let html = '<div style="width:min(760px,100%);background:#0f1730;border:1px solid rgba(103,210,255,.28);border-radius:18px;padding:14px;box-shadow:0 20px 60px rgba(0,0,0,.5)">';
+  html += '<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font:700 15px system-ui;color:#eaf6ff">Narrator voice</b><button id="voiceClose" style="background:none;border:0;color:#8ea6c8;font:700 20px system-ui">×</button></div>';
+  html += '<p style="color:#8ea6c8;font:12px system-ui;margin:0 0 10px">Natural male voice for video narration (not robotic). Applied to new reels.</p>';
+  VOICES.forEach(v => {
+    const sel = (cur===v[0] || (!cur && v[0]==='en-US-GuyNeural'));
+    html += '<button data-voice="'+v[0]+'" style="display:block;width:100%;text-align:left;margin:6px 0;padding:12px 14px;border-radius:12px;border:1px solid '+(sel?'rgba(103,232,249,.7)':'rgba(103,210,255,.2)')+';background:'+(sel?'rgba(21,60,80,.7)':'rgba(21,30,60,.45)')+';color:#eaf6ff;font:600 14px system-ui">'+v[1]+' <span style="color:#8ea6c8;font-weight:400">('+v[0]+')</span>'+(sel?' ✓':'')+'</button>';
+  });
+  html += '</div>';
+  wrap.innerHTML = html;
+  document.body.appendChild(wrap);
+  wrap.querySelector('#voiceClose').onclick = ()=>wrap.remove();
+  wrap.addEventListener('click', (e)=>{ if(e.target===wrap) wrap.remove(); });
+  wrap.querySelectorAll('[data-voice]').forEach(btn => {
+    btn.onclick = () => {
+      const v = btn.getAttribute('data-voice');
+      localStorage.setItem('amg_voice', v);
+      if (window.AndroidPosts && window.AndroidPosts.setVoice) window.AndroidPosts.setVoice(v);
+      else toast('Voice saved: ' + v);
+      wrap.remove();
+    };
+  });
+};
+
 document.addEventListener('click', async (ev) => {
   if (ev.target && ev.target.id === 'updateAppBtn') {
     if (window.AndroidPosts && window.AndroidPosts.updateApp) { window.AndroidPosts.updateApp(); }
     else { toast('Update available in the AMGPICKZ Posts app.'); }
     return;
   }
+  if (ev.target && ev.target.id === 'voiceBtn') { openVoicePicker(); return; }
   if (window.AndroidPosts) {
     const shot = ev.target.closest('a.shot');
     if (shot) {
@@ -1109,7 +1159,7 @@ def update_gallery():
                '#toast.show{opacity:1;transform:translate(-50%,0)}'
                '.hint{color:#8ea6c8;font-size:12px;margin:-6px 2px 16px}'
                '.update-btn{margin-left:auto;appearance:none;border:1px solid rgba(103,232,249,.4);background:rgba(21,60,80,.45);color:#eaf6ff;border-radius:10px;padding:8px 12px;font:700 12px system-ui;cursor:pointer}'
-               '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span><button class="update-btn" id="updateAppBtn" type="button">⬇ Update app</button></header>'
+               '</style></head><body><header><b>AMGPICKZ</b><span>posts · newest first</span><button class="update-btn" id="voiceBtn" type="button">🎙 Voice</button><button class="update-btn" id="updateAppBtn" type="button">⬇ Update app</button></header>'
                '<p class="hint">Post to Facebook copies the caption and opens the share sheet with the image or reel - pick Facebook, attach it, long-press the text box and paste. If this browser cannot share files, the file is saved and Facebook opens instead.</p>'
                + "".join(rows) + '<div id="toast"></div><script>' + GALLERY_JS + '</script></body></html>')
         EXPORT.mkdir(parents=True, exist_ok=True)
@@ -1158,6 +1208,10 @@ def make_card(story, st, text_only=False):
         line = f"Text post: {cap_path}"
     else:
         photo, credit = story_photo(story)
+        if not photo:
+            # Do not label a card complete without a real pulled photo.
+            print(f"skipped (no photo pulled): {story.get('headline','')[:90]}")
+            return None
         out = base.with_suffix(".jpg")
         compose(story, photo, out)
         cap_path = write_caption(out, cap)
@@ -1202,14 +1256,23 @@ def cmd_make(args):
     if args.index < 0:          # automation default: newest story not posted yet
         seen = set(st.get("seen") or [])
         cands = [a for a in items if a["url"] not in seen] or items
-        # real photo first - a story without one is only used when nothing else is left
+        # real photo first; never complete an article without a pulled photo
         with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
-        story = (with_img or cands)[0]
+        ordered = with_img + [a for a in cands if a not in with_img]
+        for story in ordered:
+            if getattr(args, "hook", ""):
+                story = {**story, "hook": args.hook}
+            result = make_card(story, st, args.text_only)
+            if result or args.text_only:
+                return
+        sys.exit("no story with a pullable photo found")
     else:
         story = items[min(args.index, len(items) - 1)]
-    if getattr(args, "hook", ""):
-        story = {**story, "hook": args.hook}
-    make_card(story, st, args.text_only)
+        if getattr(args, "hook", ""):
+            story = {**story, "hook": args.hook}
+        result = make_card(story, st, args.text_only)
+        if not result and not args.text_only:
+            sys.exit("photo could not be pulled for this article; not marking it completed")
 
 
 def cmd_auto(args):
@@ -1230,10 +1293,15 @@ def cmd_auto(args):
               if a["url"] not in seen and a["ts"] >= urgent_cut and is_urgent(a)]
     if urgent and now - last_urgent >= args.cooldown * 60:
         with_img = [a for a in urgent if a.get("image") and "stitcher" not in a["image"]]
-        story = (with_img or urgent)[0]
-        st["last_urgent"] = now
-        make_card(story, st, args.text_only)
-        print("urgent:", story["headline"])
+        ordered = with_img + [a for a in urgent if a not in with_img]
+        for story in ordered:
+            result = make_card(story, st, args.text_only)
+            if result or args.text_only:
+                st["last_urgent"] = now
+                save_state(st)
+                print("urgent:", story["headline"])
+                return
+        print("urgent stories found but no photo could be pulled; not marking completed")
         return
     if now - last_card < args.gap * 60:
         wait = int((args.gap * 60 - (now - last_card)) / 60) + 1
@@ -1247,7 +1315,12 @@ def cmd_auto(args):
         print("nothing fresh")
         return
     with_img = [a for a in cands if a.get("image") and "stitcher" not in a["image"]]
-    make_card((with_img or cands)[0], st, args.text_only)
+    ordered = with_img + [a for a in cands if a not in with_img]
+    for story in ordered:
+        result = make_card(story, st, args.text_only)
+        if result or args.text_only:
+            return
+    print("fresh stories found but no photo could be pulled; not marking completed")
 
 
 def cmd_watch(args):
@@ -1266,6 +1339,10 @@ def cmd_watch(args):
             ephemeral.track(cap_path, EXPORT / cap_path.name)
         else:
             photo, credit = story_photo(story)
+            if not photo:
+                # Do not mark an article completed when its photo could not be pulled.
+                print(f"skipped (no photo pulled): {story.get('headline','')[:90]}")
+                continue
             out = base.with_suffix(".jpg")
             compose(story, photo, out)
             cap_path = write_caption(out, caption_for(story))
@@ -1291,6 +1368,7 @@ def main():
         p.add_argument("--source", default="all", choices=["all", "espn", "feeds", "discovery"],
                        help="espn API, RSS feeds, global discovery (Google News), or all")
         p.add_argument("--series", default="", choices=["","womens-hoops","rising-star","underdog","unfiltered","all-series","rotate"], help="focus on a story series")
+        p.add_argument("--voice", default="", help="edge-tts voice name (e.g. en-US-GuyNeural)")
         p.add_argument("--hook", default="", help="our own headline to use instead of the wire's")
         p.add_argument("--text-only", action="store_true", help="write just the caption, no card image")
         p.add_argument("--template", default="auto", choices=["auto","breaking","vote","stat"], help="reel template style")
