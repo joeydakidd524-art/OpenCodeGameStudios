@@ -15,6 +15,7 @@ Google Images blocks automation and its results are not free to reuse.
 import argparse
 import hashlib
 import json
+import os
 import re
 import sys
 import urllib.parse
@@ -464,6 +465,46 @@ def _reel_bg(photo, sport):
     return po.base(REEL_W, REEL_H).convert("RGBA")
 
 
+VOICE = "en-US-GuyNeural"  # ESPN-style male, natural (not robotic)
+
+def narration_text(story):
+    """Short ESPN-style narration script (no robotic filler)."""
+    hl = (story.get("hook") or story.get("headline") or "").strip()
+    hl = re.sub(r"\s+", " ", hl).rstrip(" .")
+    q = (story.get("question") or question_for(hl)).strip().rstrip("?")
+    series = (story.get("series") or "").strip()
+    if series == "womens-hoops":
+        lead = "AMG Pickz women's hoops watch."
+    elif series == "rising-star":
+        lead = "AMG Pickz rising star alert."
+    elif series == "underdog":
+        lead = "AMG Pickz underdog story."
+    elif series == "unfiltered":
+        lead = "AMG Pickz unfiltered."
+    else:
+        lead = "AMG Pickz take."
+    # keep it tight
+    if len(hl) > 140:
+        hl = hl[:137].rsplit(" ",1)[0] + "..."
+    return f"{lead} {hl}. {q}? Drop your take."
+
+def make_narration(story, out_mp3, voice=VOICE):
+    """Generate natural neural narration with edge-tts."""
+    import subprocess
+    text = narration_text(story)
+    cmd = ["edge-tts", "--voice", voice, "--rate=+3%", "--pitch=-1Hz", "--text", text, "--write-media", str(out_mp3)]
+    r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=60)
+    return r.returncode == 0 and os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000
+
+def _audio_duration(path):
+    import subprocess
+    try:
+        r = subprocess.run(["ffprobe","-v","error","-show_entries","format=duration","-of","default=noprint_wrappers=1:nokey=1",str(path)],
+                           stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=20)
+        return float(r.stdout.decode().strip())
+    except Exception:
+        return 0.0
+
 def _make_audio_bed(out_wav, secs=REEL_SECS, mood="pulse"):
     """Simple royalty-free beat bed via ffmpeg. moods: pulse|hype|chill."""
     import subprocess
@@ -629,37 +670,67 @@ def compose_reel(story, photo, out, template=None):
     layer.save(ov_path)
 
     mood = {'vote':'hype','stat':'pulse','breaking':'chill'}.get(template,'pulse')
-    has_audio = _make_audio_bed(aud_path, REEL_SECS, mood=mood)
+    narr_path = tmpdir / "narr.mp3"
+    has_narr = False
+    try:
+        has_narr = make_narration(story, narr_path)
+    except Exception:
+        has_narr = False
+    narr_dur = _audio_duration(narr_path) if has_narr else 0.0
+    reel_secs = REEL_SECS
+    if has_narr and narr_dur > 0:
+        reel_secs = max(REEL_SECS, min(15, int(narr_dur + 1.5)))
+
+    has_bed = _make_audio_bed(aud_path, reel_secs, mood=mood)
 
     vf = (
         f"[0:v]scale={REEL_W*2}:{REEL_H*2},"
         f"zoompan=z='min(zoom+0.0006,1.08)':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':"
-        f"d={REEL_SECS*30}:s={REEL_W}x{REEL_H}:fps=30,format=rgba[bg];"
+        f"d={reel_secs*30}:s={REEL_W}x{REEL_H}:fps=30,format=rgba[bg];"
         f"[1:v]format=rgba,fade=in:0:12[ov];"
         f"[bg][ov]overlay=0:0,format=yuv420p[v]"
     )
     cmd = ["ffmpeg", "-y", "-loop", "1", "-i", str(bg_path), "-loop", "1", "-i", str(ov_path)]
-    if has_audio:
+    audio_filter = None
+    if has_bed and has_narr:
+        cmd += ["-i", str(aud_path), "-i", str(narr_path)]
+        audio_filter = "[2:a]volume=0.18[bed];[3:a]volume=1.0[narr];[bed][narr]amix=inputs=2:duration=longest[a]"
+    elif has_narr:
+        cmd += ["-i", str(narr_path)]
+        audio_filter = "[2:a]volume=1.0[a]"
+    elif has_bed:
         cmd += ["-i", str(aud_path)]
-    cmd += ["-filter_complex", vf, "-map", "[v]"]
-    if has_audio:
-        cmd += ["-map", "2:a", "-c:a", "aac", "-shortest"]
-    cmd += ["-t", str(REEL_SECS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+        audio_filter = "[2:a]volume=0.30[a]"
+
+    if audio_filter:
+        cmd += ["-filter_complex", vf + ";" + audio_filter, "-map", "[v]", "-map", "[a]", "-c:a", "aac"]
+    else:
+        cmd += ["-filter_complex", vf, "-map", "[v]"]
+    cmd += ["-t", str(reel_secs), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
             "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)]
     try:
-        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+        r = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
         if r.returncode != 0:
             # fallback: simple still-to-video
             cmd2 = ["ffmpeg", "-y", "-loop", "1", "-i", str(bg_path), "-i", str(ov_path)]
-            if has_audio:
+            af2 = None
+            if has_bed and has_narr:
+                cmd2 += ["-i", str(aud_path), "-i", str(narr_path)]
+                af2 = "[2:a]volume=0.18[bed];[3:a]volume=1.0[narr];[bed][narr]amix=inputs=2:duration=longest[a]"
+            elif has_narr:
+                cmd2 += ["-i", str(narr_path)]
+                af2 = "[2:a]volume=1.0[a]"
+            elif has_bed:
                 cmd2 += ["-i", str(aud_path)]
-            cmd2 += ["-filter_complex", "[0:v]scale=1080:1920,format=rgba[bg];[1:v]format=rgba[ov];[bg][ov]overlay=0:0,format=yuv420p[v]",
-                     "-map", "[v]"]
-            if has_audio:
-                cmd2 += ["-map", "2:a", "-c:a", "aac", "-shortest"]
-            cmd2 += ["-t", str(REEL_SECS), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
+                af2 = "[2:a]volume=0.30[a]"
+            v2 = "[0:v]scale=1080:1920,format=rgba[bg];[1:v]format=rgba[ov];[bg][ov]overlay=0:0,format=yuv420p[v]"
+            if af2:
+                cmd2 += ["-filter_complex", v2 + ";" + af2, "-map", "[v]", "-map", "[a]", "-c:a", "aac"]
+            else:
+                cmd2 += ["-filter_complex", v2, "-map", "[v]"]
+            cmd2 += ["-t", str(reel_secs), "-c:v", "libx264", "-preset", "veryfast", "-crf", "23",
                      "-movflags", "+faststart", "-pix_fmt", "yuv420p", str(out)]
-            r = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=120)
+            r = subprocess.run(cmd2, stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=180)
             if r.returncode != 0:
                 raise RuntimeError(r.stderr.decode(errors='ignore')[-400:])
         try:
@@ -668,7 +739,7 @@ def compose_reel(story, photo, out, template=None):
         except Exception:
             pass
     finally:
-        for p in (bg_path, ov_path, aud_path):
+        for p in (bg_path, ov_path, aud_path, narr_path):
             try: p.unlink()
             except Exception: pass
         try: tmpdir.rmdir()
