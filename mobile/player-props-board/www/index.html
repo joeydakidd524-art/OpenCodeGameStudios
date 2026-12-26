@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 321;
+    var BUNDLED_BUILD = 322;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -248,6 +248,24 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     --grn:#34f5c5; --red:#fb7185; --blu:#818cf8;
     --glow:0 0 24px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.05);
   }
+  body.theme-light{
+    --bg:#eef4fb; --panel:rgba(255,255,255,.86); --panel2:rgba(245,248,255,.92);
+    --line:rgba(37,99,235,.14); --line2:rgba(124,58,237,.18);
+    --txt:#102033; --mut:#52667f; --acc:#0891b2; --vio:#7c3aed; --mag:#db2777;
+    --grn:#059669; --red:#e11d48; --blu:#2563eb;
+    --glow:0 8px 24px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.9);
+  }
+  .theme-toggle{flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.18));color:var(--txt);font-size:18px;cursor:pointer;box-shadow:0 0 18px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .theme-toggle:active{transform:scale(.97)}
+  body.theme-light .theme-toggle{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(226,232,240,.9));box-shadow:0 6px 18px rgba(15,23,42,.10)}
+  body.theme-light{background:
+      radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.10), transparent 60%),
+      radial-gradient(900px 620px at 92% 0%, rgba(167,139,250,.10), transparent 55%),
+      linear-gradient(180deg,#f8fbff 0%,#eef4fb 100%) !important;
+    color:var(--txt)}
+  body.theme-light .panel, body.theme-light .stat, body.theme-light .card, body.theme-light #oracleSheet, body.theme-light #playerDetail, body.theme-light #gamePreview{background-color:rgba(255,255,255,.86) !important; color:var(--txt)}
+  body.theme-light table, body.theme-light th, body.theme-light td{color:var(--txt)}
+  body.theme-light .small, body.theme-light .status{color:var(--mut)}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
@@ -906,6 +924,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #playerDetail .profile-sec-title::after{content:"";display:block;height:1px;margin-top:7px;background:linear-gradient(90deg,rgba(103,232,249,.5),rgba(167,139,250,.25),transparent)}
   #playerDetail .pickbtn{border-radius:999px;border-color:rgba(103,210,255,.4);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
   #playerDetail .profile-sec{background:linear-gradient(180deg,rgba(13,21,38,.55),rgba(7,11,22,.35));border:1px solid rgba(103,210,255,.12);border-radius:18px;padding:12px;margin-top:12px}
+  .pick-vote-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.14));color:#eaf6ff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(34,211,238,.18);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+  .pick-vote-btn:active{transform:scale(.98)}
+  .pick-vote-btn.on{background:linear-gradient(135deg,rgba(34,211,238,.32),rgba(52,211,153,.20));border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(34,211,238,.28),0 8px 24px rgba(0,0,0,.25)}
+  .pick-vote-count{min-width:22px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);font-size:11px;color:#a5f3fc;text-align:center}
+  .pick-vote-sub{display:block;font-size:10px;font-weight:700;opacity:.72;margin-top:4px}
   body:has(#playerDetail:not(.hidden)) #seasonFx{display:none}
 
   /* === FanDuel link card (Games tab) === */
@@ -2018,9 +2041,31 @@ try{
 })();
 </script>
 
-<header>
-  <h1><span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
+<header style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+  <h1 style="margin:0"><span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
+  <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle dark or light mode" title="Toggle dark/light mode">🌙</button>
 </header>
+<script>
+(function(){
+  function applyTheme(mode){
+    var light = mode === 'light';
+    document.body.classList.toggle('theme-light', light);
+    var b=document.getElementById('themeToggle');
+    if(b){ b.textContent = light ? '☀️' : '🌙'; b.setAttribute('aria-pressed', light ? 'true' : 'false'); }
+    var meta=document.querySelector('meta[name="theme-color"]');
+    if(meta) meta.setAttribute('content', light ? '#eef4fb' : '#04050d');
+  }
+  var saved = null; try{ saved = localStorage.getItem('pb_theme'); }catch(e){}
+  applyTheme(saved === 'light' ? 'light' : 'dark');
+  document.addEventListener('click', function(e){
+    var t=e.target && e.target.closest ? e.target.closest('#themeToggle') : null;
+    if(!t) return;
+    var next = document.body.classList.contains('theme-light') ? 'dark' : 'light';
+    try{ localStorage.setItem('pb_theme', next); }catch(e){}
+    applyTheme(next);
+  });
+})();
+</script>
 <div id="installChip" class="install-chip hidden" role="note">
   <span class="ic-txt" id="installChipTxt"></span>
   <button type="button" class="ic-go" id="installChipGo">Install</button>
@@ -2209,7 +2254,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 321; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 322; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -4731,6 +4776,86 @@ document.addEventListener("click", (e) => {
     }
   }
 });
+/* ---------- Player pick votes (tonight) ---------- */
+const PICKS_TOPIC = "amgpickz-picks-v1";
+const _pickCounts = {}; // key -> {count, devices:Set}
+function _pickDayKey(){ const d=new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+function _pickKey(pid,name,sport){ return _pickDayKey()+"|"+(sport||cur||"nba")+"|"+(pid?String(pid):normName(name||"")); }
+function _myPicks(){ try{ return JSON.parse(localStorage.getItem("pb_my_picks_v1")||"{}"); }catch(e){ return {}; } }
+function _saveMyPicks(m){ try{ localStorage.setItem("pb_my_picks_v1", JSON.stringify(m)); }catch(e){} }
+function _isMyPick(pid,name,sport){ const m=_myPicks(); return !!m[_pickKey(pid,name,sport)]; }
+function _setMyPick(pid,name,sport,on){ const m=_myPicks(); const k=_pickKey(pid,name,sport); if(on) m[k]=1; else delete m[k]; _saveMyPicks(m); }
+function _pickCount(pid,name,sport){ const k=_pickKey(pid,name,sport); const e=_pickCounts[k]; return e ? e.count : 0; }
+function _applyPickMsg(msg){
+  if(!msg || msg.kind!=="pick" || !msg.day) return;
+  const k = msg.day+"|"+(msg.sport||"")+"|"+(msg.playerKey||"");
+  if(!msg.playerKey) return;
+  const e=_pickCounts[k] || (_pickCounts[k]={count:0, devices:new Set()});
+  const dev=String(msg.deviceId||"");
+  if(dev && !e.devices.has(dev)){ e.devices.add(dev); e.count = e.devices.size; }
+}
+async function _refreshPickCount(pid,name,sport){
+  const key = _pickKey(pid,name,sport);
+  try{
+    const r = await fetch(`${NTFY_BASE}/${encodeURIComponent(PICKS_TOPIC)}/json?since=24h&poll=1`, { cache:"no-store" });
+    if(!r.ok) return _pickCount(pid,name,sport);
+    const txt = await r.text();
+    txt.split("\n").forEach(line => {
+      if(!line.trim()) return;
+      try{
+        const ev = JSON.parse(line);
+        if(ev && ev.event==="message" && ev.message){
+          const msg = JSON.parse(ev.message);
+          _applyPickMsg(msg);
+        }
+      }catch(e){}
+    });
+  }catch(e){}
+  return _pickCount(pid,name,sport);
+}
+function _renderPickVote(pid,name,sport){
+  const on=_isMyPick(pid,name,sport);
+  const n=_pickCount(pid,name,sport);
+  const label = on ? "✅ Picked Tonight" : "🎯 Pick This Player";
+  return `<div id="pickVoteBox" style="margin-top:10px">
+    <button type="button" class="pick-vote-btn ${on?"on":""}" id="pickVoteBtn" data-pid="${esc(String(pid||""))}" data-name="${esc(String(name||""))}" data-sport="${esc(String(sport||cur||""))}">
+      <span>${label}</span><span class="pick-vote-count" id="pickVoteCount">${n}</span>
+    </button>
+    <span class="pick-vote-sub" id="pickVoteSub">${n===1?"1 user picking tonight":(n>1?n+" users picking tonight":"Be the first to pick tonight")}</span>
+  </div>`;
+}
+async function _wirePickVote(pid,name,sport){
+  const box=document.getElementById("pickVoteBox");
+  const btn=document.getElementById("pickVoteBtn");
+  if(!btn || !box) return;
+  const paint=()=>{
+    const on=_isMyPick(pid,name,sport);
+    const n=_pickCount(pid,name,sport);
+    btn.classList.toggle("on", !!on);
+    btn.innerHTML = `<span>${on?"✅ Picked Tonight":"🎯 Pick This Player"}</span><span class="pick-vote-count" id="pickVoteCount">${n}</span>`;
+    const sub=document.getElementById("pickVoteSub");
+    if(sub) sub.textContent = n===1?"1 user picking tonight":(n>1?n+" users picking tonight":"Be the first to pick tonight");
+  };
+  btn.onclick = async ()=>{
+    const nowOn = !_isMyPick(pid,name,sport);
+    _setMyPick(pid,name,sport,nowOn);
+    // optimistic local count
+    const k=_pickKey(pid,name,sport);
+    const e=_pickCounts[k] || (_pickCounts[k]={count:0, devices:new Set()});
+    const dev=String(deviceId?deviceId():"local");
+    if(nowOn){ e.devices.add(dev); } else { e.devices.delete(dev); }
+    e.count=e.devices.size;
+    paint();
+    try{
+      publishToTopic(PICKS_TOPIC, { kind:"pick", day:_pickDayKey(), sport:(sport||cur||"nba"), playerKey:(pid?String(pid):normName(name||"")), name:String(name||""), deviceId:dev, on:!!nowOn, ts:Date.now() });
+    }catch(err){}
+  };
+  await _refreshPickCount(pid,name,sport);
+  // only repaint if still on same player
+  const curBtn=document.getElementById("pickVoteBtn");
+  if(curBtn && curBtn.dataset.pid===String(pid||"") && curBtn.dataset.name===String(name||"")) paint();
+}
+
 async function openPlayerDetail(name, oppCtx){
   const sheet = document.getElementById("playerDetail");
   const body = document.getElementById("playerDetailBody");
@@ -4765,7 +4890,7 @@ async function openPlayerDetail(name, oppCtx){
   sheet.scrollTop = 0;
   const inj = base ? base.injury : injuryFor({ name, team: teamName }, teamName);
   const face = headshot ? `<img class="pd-face" src="${esc(headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pd-initials">${esc((name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
-  const headerHtml = `<div class="pd-head">${face}<div style="min-width:0"><div style="font-size:23px;font-weight:900;line-height:1.15">${esc(name)}</div><div class="small" style="margin-top:3px">${esc(teamName)}</div>${inj ? `<div style="margin-top:6px">${injuryPillHTML({ injury: inj })}</div>` : ""}</div></div>`;
+  const headerHtml = `<div class="pd-head">${face}<div style="min-width:0"><div style="font-size:23px;font-weight:900;line-height:1.15">${esc(name)}</div><div class="small" style="margin-top:3px">${esc(teamName)}</div>${inj ? `<div style="margin-top:6px">${injuryPillHTML({ injury: inj })}</div>` : ""}${_renderPickVote(pid, name, cur)}</div></div>`;
   const ng = (base ? base.nextGame : null) || (oppCtx && oppCtx.opp ? { opp: oppCtx.opp, oppId: oppCtx.oppId || "", date: oppCtx.date || "" } : null);
   const histRec = pid && vsHistBySport[cur] ? vsHistBySport[cur][pid] : null;
   let PAIR_IDX = {};
@@ -4814,6 +4939,7 @@ async function openPlayerDetail(name, oppCtx){
   }).join("") : `<div class="pd-empty-card"><div class="pd-empty-title">${ng ? "No meetings vs " + esc(ng.opp) + " yet" : "No upcoming opponent on the board"}</div><div class="small" style="line-height:1.5;opacity:.7">${base && (base.vsOppAvg != null || base.l5avg != null) ? "Board read · median " + fmtMed(base.vsOppAvg) + " · last 5 " + fmtMed(base.l5avg) + (base.injury ? " · " + (base.injury.cls === "out" ? "OUT" : "GTD") : "") : "Open the Stats board for more on this player - meetings fill in as games are played."}</div></div>`;
   const _scenHtml = (_scenEnabled && ng) ? scenarioDetailHTML(teamName, ng, _crit, _fric) : "";
   body.innerHTML = headerHtml + _scenHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>`;
+  try{ _wirePickVote(pid, name, cur); }catch(e){}
   /* Correct a short stored window with the player's full career log - just the
      numbers, no extra section. Re-renders only when the meeting count grows. */
   const _ovFresh = _ov && (Date.now() - (_ov.ts || 0) < 30 * 60000);

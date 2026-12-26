@@ -1,8 +1,8 @@
 {
-  "build": 321,
-  "version": "2.47",
+  "build": 322,
+  "version": "2.48",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 321: fix false limited-sample tags when matchup history exists.",
-  "sha256": "058fb7802a1aeb20ccf50a163bfe0f43827e5e0fd8a0fb78ebbe35bc1f059836",
-  "sig": "zG6/eTahmb11R5uLCzqcqKfXmdc+8r4oKKjtByQ8Uw0S1WnM9TNJMl0QTgWBCtey8m/42DgMwXPk1MnSK57WPA=="
+  "notes": "Build 322: player pick-vote button, morph black illuminated theme, dark/light toggle.",
+  "sha256": "8adca48a776258ecb166fc8469ab0802511ee81857a8d4ba72ec317b54184b6b",
+  "sig": "gFascqUEHg1PVnwE0AKYaZFngTQl1x8YDXrH8NfZQpNlQhtrUkNK24NCRKIctVxt0U+efSydMLz2BCfMdKFplg=="
 }
