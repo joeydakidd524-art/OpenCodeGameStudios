@@ -160,6 +160,27 @@ setTimeout(function(){ if (window.hideSplash) window.hideSplash(true); }, 15000)
     box-shadow:0 0 13px rgba(52,245,197,.5)}
   .pill.cold{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent;
     box-shadow:0 0 13px rgba(251,113,133,.45)}
+  .pill.crit{background:linear-gradient(90deg,#fb923c,#f43f5e);color:#24050a;border-color:transparent;
+    box-shadow:0 0 13px rgba(251,146,60,.45)}
+  .pill.fric{background:linear-gradient(90deg,#f43f5e,#a855f7);color:#fff;border-color:transparent;
+    box-shadow:0 0 13px rgba(244,63,94,.4)}
+  .pill.scen{background:linear-gradient(90deg,#22d3ee,#34f5c5);color:#03211a;border-color:transparent;
+    box-shadow:0 0 13px rgba(52,245,197,.4)}
+  .cgm{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:150px}
+  .cgm-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#fdba74;white-space:nowrap}
+  .cgm-bar{flex:1;display:block;height:7px;min-width:64px;background:rgba(10,16,34,.9);border:1px solid rgba(251,146,60,.28);border-radius:99px;overflow:hidden}
+  .cgm-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34f5c5,#facc15,#fb923c,#f43f5e);box-shadow:0 0 10px rgba(251,146,60,.55)}
+  .cgm-score{font-size:11px;font-weight:800;color:#fdba74;font-variant-numeric:tabular-nums}
+  .pd-cgm-card{margin-top:4px}
+  .pd-cgm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .pd-cgm-big{font-size:26px;font-weight:900;color:#fdba74;line-height:1;font-variant-numeric:tabular-nums}
+  .pd-cgm-of{font-size:12px;color:var(--mut);font-weight:800;margin-left:2px}
+  .pd-cgm-tags{display:inline-flex;gap:5px;flex-wrap:wrap}
+  .pd-scen-sub{font-size:12px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#fdba74;margin-top:12px}
+  .pd-scen-list{margin:6px 0 0;padding-left:18px;font-size:12.5px;line-height:1.55;color:#e2e8f0}
+  .pd-scen-list li{margin:2px 0}
+  .pd-src{color:var(--mut);font-size:11px}
+  .scen-line{color:#a5f3fc;font-weight:700}
   .track{height:7px;background:rgba(10,16,34,.9);border:1px solid rgba(103,210,255,.12);border-radius:99px;overflow:hidden;min-width:70px;margin-top:6px}
   .track>i{display:block;height:100%;background:linear-gradient(90deg,#34f5c5,#22d3ee);box-shadow:0 0 10px rgba(52,245,197,.6)}
   .track.under>i{background:linear-gradient(90deg,#fb7185,#f472b6);box-shadow:0 0 10px rgba(251,113,133,.55)}
@@ -2173,6 +2194,9 @@ async function openPlayerDetail(name){
   const face = headshot ? `<img class="pd-face" src="${esc(headshot)}" alt="" loading="lazy" onerror="this.style.display='none'">` : `<span class="pd-initials">${esc((name || "F").trim().charAt(0).toUpperCase() || "F")}</span>`;
   const headerHtml = `<div class="pd-head">${face}<div style="min-width:0"><div style="font-size:23px;font-weight:900;line-height:1.15">${esc(name)}</div><div class="small" style="margin-top:3px">${esc(teamName)}</div>${inj ? `<div style="margin-top:6px">${injuryPillHTML({ injury: inj })}</div>` : ""}</div></div>`;
   const ng = base ? base.nextGame : null;
+  const _scenEnabled = cur === "nba";
+  const _crit = (_scenEnabled && ng) ? criticalGameFor(teamName, ng.opp, ng.date) : null;
+  const _fric = (_scenEnabled && ng) ? playerFriction(pid, name, ng.opp, teamName) : null;
   const histRec = pid && vsHistBySport[cur] ? vsHistBySport[cur][pid] : null;
   let vsList = [];
   if (histRec && ng){
@@ -2183,7 +2207,9 @@ async function openPlayerDetail(name){
   const vsSection = vsList.length ? cfg.markets.map(mm => {
     const vals = vsList.map(gm => gm.vals ? gm.vals[mm.key] : mm.get(gm.stats)).filter(v => v != null);
     if (!vals.length) return "";
-    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${medianOf(vals.slice(0, 10))}</div><div class="pd-values">${vals.slice(0, 10).map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
+    const _M = medianOf(vals.slice(0, 10));
+    const _mScen = _scenEnabled ? scenarioAdjust(_M, { critical: _crit, friction: _fric, binary: !!mm.binary, market: mm.key }) : null;
+    return `<div class="gp-sec-title" style="margin-top:14px">${esc(mm.label)} — median ${_M}${_mScen && _mScen.applied ? ` <span class="pill scen" title="${esc((_mScen.reasons || []).join(" • "))}">📈 stakes median ${_mScen.adjMedian} (+${_mScen.delta})</span>` : ""}</div><div class="pd-values">${vals.slice(0, 10).map(v => `<span class="pd-val">${v}</span>`).join("")}</div>`;
   }).join("") : `<div class="small" style="margin-top:14px">${ng ? "No vs-opponent meetings loaded yet for this player." : "No upcoming opponent on the board right now."}</div>`;
   const byDate = new Map();
   pgames.forEach(pl => { const k = String(pl.date || "").slice(0, 10) + "|" + normName(pl.opp || ""); if (!byDate.has(k)) byDate.set(k, pl); });
@@ -2195,7 +2221,8 @@ async function openPlayerDetail(name){
       return `<div class="gp-player"><span class="gp-pname">${esc(fmtDate(pl.date))} vs ${esc(pl.opp || "")}</span><span class="gp-chips">${chips}</span></div>`;
     }).join("") + `</div>`;
   }
-  body.innerHTML = headerHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + formHtml;
+  const _scenHtml = (_scenEnabled && ng) ? scenarioDetailHTML(teamName, ng, _crit, _fric) : "";
+  body.innerHTML = headerHtml + _scenHtml + `<div class="profile-sec"><div class="profile-sec-title">🎯 Career vs ${ng ? esc(ng.opp) : "opponent"} (${vsList.length} meetings)</div>${vsSection}</div>` + formHtml;
   if (ng && !vsList.length && !window.__pdRefreshing){
     window.__pdRefreshing = true;
     if (!vsHistBySport[cur]) vsHistBySport[cur] = {};
@@ -3481,6 +3508,1094 @@ function finishLoad(meta){
   /* prefetch disabled for launch smoothness: sports load on demand from the 6h cache */
   fetchOddsBookLines(cur, false).then(()=>{ if (rowsCache.length) scheduleRebuild(); });
 }
+/* ===== NBA Critical Game Meter + player-vs-opponent friction + scenario bars =====
+   Curated history dataset (rivalries, holiday/national-TV games, playoff/Finals
+   rematches, player-vs-opponent friction, coach notes). Source of truth lives in
+   www/data/nba-history.json and is kept byte-identical inline here so file://
+   and OTA (which ships only www/index.html) both have the data offline. */
+const NBA_HISTORY = {
+  "updated": "2026-12-26",
+  "sources": "ESPN, NBA.com, AP, CBS Sports, USA Today, Orlando Magic Daily",
+  "teams": [
+    {
+      "name": "Atlanta Hawks",
+      "abbr": "ATL",
+      "aliases": [
+        "Hawks"
+      ]
+    },
+    {
+      "name": "Boston Celtics",
+      "abbr": "BOS",
+      "aliases": [
+        "Celtics"
+      ]
+    },
+    {
+      "name": "Brooklyn Nets",
+      "abbr": "BKN",
+      "aliases": [
+        "Nets"
+      ]
+    },
+    {
+      "name": "Charlotte Hornets",
+      "abbr": "CHA",
+      "aliases": [
+        "Hornets"
+      ]
+    },
+    {
+      "name": "Chicago Bulls",
+      "abbr": "CHI",
+      "aliases": [
+        "Bulls"
+      ]
+    },
+    {
+      "name": "Cleveland Cavaliers",
+      "abbr": "CLE",
+      "aliases": [
+        "Cavaliers",
+        "Cavs"
+      ]
+    },
+    {
+      "name": "Dallas Mavericks",
+      "abbr": "DAL",
+      "aliases": [
+        "Mavericks",
+        "Mavs"
+      ]
+    },
+    {
+      "name": "Denver Nuggets",
+      "abbr": "DEN",
+      "aliases": [
+        "Nuggets"
+      ]
+    },
+    {
+      "name": "Detroit Pistons",
+      "abbr": "DET",
+      "aliases": [
+        "Pistons"
+      ]
+    },
+    {
+      "name": "Golden State Warriors",
+      "abbr": "GSW",
+      "aliases": [
+        "Warriors",
+        "Golden State"
+      ]
+    },
+    {
+      "name": "Houston Rockets",
+      "abbr": "HOU",
+      "aliases": [
+        "Rockets"
+      ]
+    },
+    {
+      "name": "Indiana Pacers",
+      "abbr": "IND",
+      "aliases": [
+        "Pacers"
+      ]
+    },
+    {
+      "name": "LA Clippers",
+      "abbr": "LAC",
+      "aliases": [
+        "Clippers",
+        "Los Angeles Clippers"
+      ]
+    },
+    {
+      "name": "Los Angeles Lakers",
+      "abbr": "LAL",
+      "aliases": [
+        "Lakers",
+        "LA Lakers"
+      ]
+    },
+    {
+      "name": "Memphis Grizzlies",
+      "abbr": "MEM",
+      "aliases": [
+        "Grizzlies"
+      ]
+    },
+    {
+      "name": "Miami Heat",
+      "abbr": "MIA",
+      "aliases": [
+        "Heat"
+      ]
+    },
+    {
+      "name": "Milwaukee Bucks",
+      "abbr": "MIL",
+      "aliases": [
+        "Bucks"
+      ]
+    },
+    {
+      "name": "Minnesota Timberwolves",
+      "abbr": "MIN",
+      "aliases": [
+        "Timberwolves",
+        "Wolves"
+      ]
+    },
+    {
+      "name": "New Orleans Pelicans",
+      "abbr": "NOP",
+      "aliases": [
+        "Pelicans"
+      ]
+    },
+    {
+      "name": "New York Knicks",
+      "abbr": "NYK",
+      "aliases": [
+        "Knicks"
+      ]
+    },
+    {
+      "name": "Oklahoma City Thunder",
+      "abbr": "OKC",
+      "aliases": [
+        "Thunder"
+      ]
+    },
+    {
+      "name": "Orlando Magic",
+      "abbr": "ORL",
+      "aliases": [
+        "Magic"
+      ]
+    },
+    {
+      "name": "Philadelphia 76ers",
+      "abbr": "PHI",
+      "aliases": [
+        "76ers",
+        "Sixers"
+      ]
+    },
+    {
+      "name": "Phoenix Suns",
+      "abbr": "PHX",
+      "aliases": [
+        "Suns"
+      ]
+    },
+    {
+      "name": "Portland Trail Blazers",
+      "abbr": "POR",
+      "aliases": [
+        "Trail Blazers",
+        "Blazers"
+      ]
+    },
+    {
+      "name": "Sacramento Kings",
+      "abbr": "SAC",
+      "aliases": [
+        "Kings"
+      ]
+    },
+    {
+      "name": "San Antonio Spurs",
+      "abbr": "SAS",
+      "aliases": [
+        "Spurs"
+      ]
+    },
+    {
+      "name": "Toronto Raptors",
+      "abbr": "TOR",
+      "aliases": [
+        "Raptors"
+      ]
+    },
+    {
+      "name": "Utah Jazz",
+      "abbr": "UTA",
+      "aliases": [
+        "Jazz"
+      ]
+    },
+    {
+      "name": "Washington Wizards",
+      "abbr": "WSH",
+      "aliases": [
+        "Wizards"
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "New York Knicks"
+      ],
+      "label": "🏆 2026 Finals rematch",
+      "score": 45,
+      "pct": 7,
+      "finalsRematch": true,
+      "tags": [
+        "🏆 Finals Rematch",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "2026 NBA Finals rematch — Knicks beat Spurs 4–1 for the title",
+        "First meeting since the Finals: Dec 25, 2026 at MSG (SA won 93–91; Wembanyama 41 pts, 13 reb)"
+      ]
+    },
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "Oklahoma City Thunder"
+      ],
+      "label": "⚔ 2026 West Finals rematch",
+      "score": 26,
+      "pct": 4,
+      "tags": [
+        "⚔ Rivalry",
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 West Finals rematch — Spurs won 4–3 (Game 7 111–103)"
+      ]
+    },
+    {
+      "teams": [
+        "New York Knicks",
+        "Cleveland Cavaliers"
+      ],
+      "label": "⚔ 2026 East Finals rematch",
+      "score": 18,
+      "pct": 3,
+      "tags": [
+        "⚔ Rivalry",
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 East Finals rematch — Knicks swept Cavaliers 4–0"
+      ]
+    },
+    {
+      "teams": [
+        "Oklahoma City Thunder",
+        "Indiana Pacers"
+      ],
+      "label": "🏆 2025 Finals rematch",
+      "score": 20,
+      "pct": 3,
+      "finalsRematch": true,
+      "tags": [
+        "🏆 Finals Rematch",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "2025 NBA Finals rematch (Pacers at Thunder, Feb 5, 2027)"
+      ]
+    },
+    {
+      "teams": [
+        "Denver Nuggets",
+        "Oklahoma City Thunder"
+      ],
+      "label": "⚔ West contenders",
+      "score": 16,
+      "pct": 2.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Feb 2026 Jokic–Dort confrontation (Dort ejected flagrant 2; double technicals)",
+        "Western Conference contender matchup"
+      ]
+    },
+    {
+      "teams": [
+        "Orlando Magic",
+        "Atlanta Hawks"
+      ],
+      "label": "⚔ Bad blood",
+      "score": 15,
+      "pct": 2.5,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Dec 20, 2026: multiple technicals, Wendell Carter ejected, Bane–Alexander-Walker exchange",
+        "Shoving match spilled into the Hawks bench"
+      ]
+    },
+    {
+      "teams": [
+        "Miami Heat",
+        "Milwaukee Bucks"
+      ],
+      "label": "🔄 Giannis return game",
+      "score": 14,
+      "pct": 2,
+      "tags": [
+        "🔄 Former-team stakes"
+      ],
+      "reasons": [
+        "Giannis Antetokounmpo faces Milwaukee after the July 2026 trade to Miami"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "Philadelphia 76ers"
+      ],
+      "label": "🔄 East swap + rivalry",
+      "score": 14,
+      "pct": 2,
+      "tags": [
+        "🔄 Former-team stakes",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Jaylen Brown (76ers) and Paul George (Celtics) face former teams after the July 2026 swap",
+        "Historic Celtics–76ers rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Memphis Grizzlies",
+        "San Antonio Spurs"
+      ],
+      "label": "⚔ NBA Cup semifinal fallout",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Isaiah Stewart ejected vs Spurs in the Dec 9, 2026 NBA Cup semifinal after a flagrant 1 on Stephon Castle"
+      ]
+    },
+    {
+      "teams": [
+        "New York Knicks",
+        "Philadelphia 76ers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Knicks swept 76ers (Game 1 137–98)"
+      ]
+    },
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "Minnesota Timberwolves"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Spurs beat Timberwolves (G1 104–102, G2 133–95)"
+      ]
+    },
+    {
+      "teams": [
+        "Oklahoma City Thunder",
+        "Los Angeles Lakers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Thunder swept Lakers (Game 1 108–90)"
+      ]
+    },
+    {
+      "teams": [
+        "Minnesota Timberwolves",
+        "Golden State Warriors"
+      ],
+      "label": "⚔ Bad blood",
+      "score": 10,
+      "pct": 2,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Draymond Green–Rudy Gobert history (2023 altercation, 5-game suspension)"
+      ]
+    },
+    {
+      "teams": [
+        "Detroit Pistons",
+        "Cleveland Cavaliers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 9,
+      "pct": 1.5,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Pistons won Game 1 111–101"
+      ]
+    },
+    {
+      "teams": [
+        "Los Angeles Lakers",
+        "Boston Celtics"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 9,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Lakers–Celtics rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "New York Knicks"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Celtics–Knicks rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Golden State Warriors",
+        "Los Angeles Lakers"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Warriors–Lakers rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Miami Heat",
+        "New York Knicks"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Heat–Knicks rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "Miami Heat"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Celtics–Heat rivalry"
+      ]
+    }
+  ],
+  "holidays": [
+    {
+      "id": "christmas",
+      "date": "2026-12-25",
+      "md": "12-25",
+      "annual": true,
+      "label": "Christmas Day game",
+      "tag": "🎄 Holiday Game",
+      "score": 25,
+      "pct": 4
+    },
+    {
+      "id": "christmas-2025",
+      "date": "2025-12-25",
+      "label": "Christmas Day game",
+      "tag": "🎄 Holiday Game",
+      "score": 25,
+      "pct": 4
+    },
+    {
+      "id": "newyear",
+      "date": "2027-01-01",
+      "md": "01-01",
+      "annual": true,
+      "label": "New Year's Day game",
+      "tag": "🎊 Holiday Game",
+      "score": 10,
+      "pct": 1.5
+    },
+    {
+      "id": "mlk26",
+      "date": "2026-01-19",
+      "label": "MLK Day game",
+      "tag": "✊ MLK Day Game",
+      "score": 14,
+      "pct": 2
+    },
+    {
+      "id": "mlk27",
+      "date": "2027-01-18",
+      "label": "MLK Day game",
+      "tag": "✊ MLK Day Game",
+      "score": 14,
+      "pct": 2
+    },
+    {
+      "id": "rivalsweek27",
+      "from": "2027-01-26",
+      "to": "2027-01-30",
+      "label": "NBA Rivals Week",
+      "tag": "⚔ Rivals Week",
+      "score": 12,
+      "pct": 2
+    },
+    {
+      "id": "nbacupqf26",
+      "from": "2026-12-04",
+      "to": "2026-12-05",
+      "label": "NBA Cup knockout round",
+      "tag": "🏆 NBA Cup Knockout",
+      "score": 10,
+      "pct": 2
+    },
+    {
+      "id": "nbacupsf26",
+      "from": "2026-12-08",
+      "to": "2026-12-09",
+      "label": "NBA Cup knockout round",
+      "tag": "🏆 NBA Cup Knockout",
+      "score": 10,
+      "pct": 2
+    },
+    {
+      "id": "nbacupfinal26",
+      "date": "2026-12-11",
+      "label": "NBA Cup Championship",
+      "tag": "🏆 NBA Cup Final",
+      "score": 18,
+      "pct": 3
+    }
+  ],
+  "friction": [
+    {
+      "id": "isaiah-stewart-spurs",
+      "player": "Isaiah Stewart",
+      "opponents": [
+        "San Antonio Spurs"
+      ],
+      "type": "ejection",
+      "date": "2026-12-09",
+      "weight": 9,
+      "note": "Ejected from the 2026 NBA Cup semifinal after a flagrant 1 on Stephon Castle and a confrontation with referee Tony Brothers.",
+      "source": "USA Today"
+    },
+    {
+      "id": "jokic-blazers",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Portland Trail Blazers"
+      ],
+      "type": "ejection",
+      "date": "2026-12-15",
+      "weight": 8,
+      "note": "Both ejected after double technicals with Ja Morant (Dec 15, 2026; Nuggets won 120–111).",
+      "source": "ESPN"
+    },
+    {
+      "id": "ja-morant-nuggets",
+      "player": "Ja Morant",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "ejection",
+      "date": "2026-12-15",
+      "weight": 8,
+      "note": "Both ejected after double technicals with Nikola Jokic (Dec 15, 2026; Nuggets won 120–111).",
+      "source": "ESPN"
+    },
+    {
+      "id": "ryan-rollins-mavericks",
+      "player": "Ryan Rollins",
+      "opponents": [
+        "Dallas Mavericks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-16",
+      "weight": 8,
+      "note": "Ejected and fined $25k for a Dec 14 altercation with P.J. Washington that spilled into the stands (Mavs won 119–104).",
+      "source": "NBA.com"
+    },
+    {
+      "id": "pj-washington-bucks",
+      "player": "P.J. Washington",
+      "opponents": [
+        "Milwaukee Bucks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-16",
+      "weight": 8,
+      "note": "Ejected and fined $25k for a Dec 14 altercation with Ryan Rollins that spilled into the stands (Mavs won 119–104).",
+      "source": "NBA.com"
+    },
+    {
+      "id": "kat-spurs",
+      "player": "Karl-Anthony Towns",
+      "opponents": [
+        "San Antonio Spurs"
+      ],
+      "type": "flagrant",
+      "date": "2026-12-25",
+      "weight": 6,
+      "note": "Flagrant 1 closeout on Victor Wembanyama in the Dec 25, 2026 Finals rematch; Wembanyama returned and scored 41.",
+      "source": "AP"
+    },
+    {
+      "id": "desmond-bane-hawks",
+      "player": "Desmond Bane",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "altercation",
+      "date": "2026-12-20",
+      "weight": 7,
+      "note": "Double technicals after a chest-pump exchange with Nickeil Alexander-Walker (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "nickeil-alexander-walker-magic",
+      "player": "Nickeil Alexander-Walker",
+      "opponents": [
+        "Orlando Magic"
+      ],
+      "type": "technical",
+      "date": "2026-12-20",
+      "weight": 7,
+      "note": "Double technicals with Desmond Bane in a chippy Magic–Hawks game (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "wendell-carter-hawks",
+      "player": "Wendell Carter Jr.",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-20",
+      "weight": 8,
+      "note": "Ejected after a second technical in a shoving match that spilled toward the Hawks bench (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "magic-hawks-team",
+      "teams": [
+        "Orlando Magic",
+        "Atlanta Hawks"
+      ],
+      "type": "brawl",
+      "date": "2026-12-20",
+      "weight": 8,
+      "note": "Multiple technicals, an ejection and a shoving match spilling into the Hawks bench (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "kingston-flemings-hawks",
+      "player": "Kingston Flemings",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "technical",
+      "date": "2026-12-20",
+      "weight": 6,
+      "note": "Technical foul for an extra shove on Anthony Black after a rebound foul (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "jokic-thunder",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Oklahoma City Thunder"
+      ],
+      "type": "altercation",
+      "date": "2026-02",
+      "weight": 10,
+      "note": "Confrontation with Luguentz Dort (Feb 2026): Dort ejected flagrant 2, double technicals on Jokic and Jaylin Williams.",
+      "source": "ESPN"
+    },
+    {
+      "id": "dort-nuggets",
+      "player": "Luguentz Dort",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "ejection",
+      "date": "2026-02",
+      "weight": 9,
+      "note": "Ejected flagrant 2 after a confrontation with Nikola Jokic (Feb 2026).",
+      "source": "ESPN"
+    },
+    {
+      "id": "dillon-brooks-lakers",
+      "player": "Dillon Brooks",
+      "opponents": [
+        "Los Angeles Lakers"
+      ],
+      "type": "ejection",
+      "date": "2023-04-22",
+      "weight": 8,
+      "note": "Flagrant 2 and ejection in Game 3 vs Lakers for a groin swipe on LeBron James.",
+      "source": "ESPN"
+    },
+    {
+      "id": "dillon-brooks-warriors",
+      "player": "Dillon Brooks",
+      "opponents": [
+        "Golden State Warriors"
+      ],
+      "type": "ejection",
+      "date": "2022-05-03",
+      "weight": 7,
+      "note": "Flagrant 2 and ejection in Game 2 vs Warriors for a hard foul on Gary Payton II.",
+      "source": "ESPN"
+    },
+    {
+      "id": "draymond-green-wolves",
+      "player": "Draymond Green",
+      "opponents": [
+        "Minnesota Timberwolves"
+      ],
+      "type": "suspension",
+      "date": "2023-11-16",
+      "weight": 10,
+      "note": "Suspended 5 games for grabbing Rudy Gobert's neck during a Warriors–Timberwolves altercation.",
+      "source": "ESPN"
+    },
+    {
+      "id": "rudy-gobert-warriors",
+      "player": "Rudy Gobert",
+      "opponents": [
+        "Golden State Warriors"
+      ],
+      "type": "altercation",
+      "date": "2023-11-14",
+      "weight": 9,
+      "note": "Draymond Green grabbed his neck in a 2023 Warriors–Timberwolves altercation; Green suspended 5 games, three players ejected.",
+      "source": "ESPN"
+    },
+    {
+      "id": "jokic-heat",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Miami Heat"
+      ],
+      "type": "altercation",
+      "date": "2021-11-10",
+      "weight": 10,
+      "note": "Suspended 1 game for shoving Markieff Morris; Morris fined $50k (flagrant 2) and Jimmy Butler fined $30k.",
+      "source": "ESPN"
+    },
+    {
+      "id": "markieff-morris-nuggets",
+      "player": "Markieff Morris",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "altercation",
+      "date": "2021-11-10",
+      "weight": 9,
+      "note": "Flagrant 2 and $50k fine for the Jokic shoving incident.",
+      "source": "ESPN"
+    },
+    {
+      "id": "kyrie-irving-celtics",
+      "player": "Kyrie Irving",
+      "opponents": [
+        "Boston Celtics"
+      ],
+      "type": "fine",
+      "date": "2022-04-19",
+      "weight": 8,
+      "note": "Fined $50k for middle-finger gestures toward Celtics fans in Game 1 of the 2022 playoffs.",
+      "source": "ESPN"
+    }
+  ],
+  "coachNotes": [
+    {
+      "id": "ime-udoka-2026",
+      "coach": "Ime Udoka",
+      "team": "Houston Rockets",
+      "date": "2026-12-16",
+      "note": "Fined $50k for profanity toward officials and failing to leave the court after an ejection.",
+      "source": "ESPN"
+    }
+  ]
+};
+
+/* Resolve a team name, abbreviation or alias to its canonical full name. */
+function nbaTeamCanon(name){
+  const k = normName(name || "");
+  if (!k) return "";
+  const teams = NBA_HISTORY.teams || [];
+  for (const t of teams){
+    if (normName(t.name) === k || normName(t.abbr) === k) return t.name;
+    const aliases = t.aliases || [];
+    for (const a of aliases) if (normName(a) === k) return t.name;
+  }
+  return String(name || "").trim();
+}
+
+/* Date key in US Eastern calendar terms (ESPN timestamps are UTC, so a 7:30pm
+   ET tip-off arrives as the next UTC day; shift back 5h to recover the local
+   game date). Plain YYYY-MM-DD strings are already local and pass through. */
+function nbaShiftDateKey(dt){
+  const sd = new Date(dt.getTime() - 5 * 3600 * 1000);
+  const y = sd.getUTCFullYear();
+  const m = sd.getUTCMonth() + 1;
+  const d = sd.getUTCDate();
+  return y + "-" + (m < 10 ? "0" : "") + m + "-" + (d < 10 ? "0" : "") + d;
+}
+function nbaDateKey(d){
+  if (!d) return "";
+  if (typeof d === "object" && typeof d.getTime === "function"){
+    if (isNaN(d.getTime())) return "";
+    return nbaShiftDateKey(d);
+  }
+  const s = String(d).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  if (/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(s) && /(Z|[+-]\d{2}:?\d{2})$/.test(s)){
+    const dt = new Date(s);
+    if (!isNaN(dt.getTime())) return nbaShiftDateKey(dt);
+  }
+  return s.slice(0, 10);
+}
+
+/* Critical Game Meter: 0-100 stakes score + percentage boost for the projected
+   median bar. Combines rivalry/rematch history with holiday and knockout-round
+   calendar windows. Returns a zero-score object for an ordinary game. */
+function criticalGameFor(teamA, teamB, date){
+  const empty = { score: 0, pct: 0, meter: 0, tags: [], reasons: [], label: "", finalsRematch: false, rivalry: null, holiday: null };
+  const a = nbaTeamCanon(teamA);
+  const b = nbaTeamCanon(teamB);
+  if (!a || !b || a === b) return empty;
+  let rivalry = null;
+  const rivalries = NBA_HISTORY.rivalries || [];
+  for (const rv of rivalries){
+    const ts = (rv.teams || []).map(nbaTeamCanon);
+    if (ts.length === 2 && ((ts[0] === a && ts[1] === b) || (ts[0] === b && ts[1] === a))){ rivalry = rv; break; }
+  }
+  let holiday = null;
+  const dk = nbaDateKey(date);
+  if (dk){
+    const md = dk.slice(5, 10);
+    const holidays = NBA_HISTORY.holidays || [];
+    for (const h of holidays){
+      if (h.date && h.date === dk){ holiday = h; break; }
+      if (h.annual && h.md && h.md === md){ holiday = h; break; }
+      if (h.from && h.to && dk >= h.from && dk <= h.to){ holiday = h; break; }
+    }
+  }
+  if (!rivalry && !holiday) return empty;
+  const rawScore = (rivalry ? (rivalry.score || 0) : 0) + (holiday ? (holiday.score || 0) : 0);
+  const rawPct = (rivalry ? (rivalry.pct || 0) : 0) + (holiday ? (holiday.pct || 0) : 0);
+  const score = Math.min(100, Math.round(rawScore * 10) / 10);
+  const pct = Math.min(15, Math.round(rawPct * 10) / 10);
+  const tags = [];
+  const reasons = [];
+  if (rivalry){
+    (rivalry.tags || []).forEach(x => tags.push(x));
+    (rivalry.reasons || []).forEach(x => reasons.push(x));
+  }
+  if (holiday){
+    if (holiday.tag) tags.push(holiday.tag);
+    reasons.push((holiday.label || holiday.id || "Special-date game") + " — elevated national-TV stakes");
+  }
+  return {
+    score: score, pct: pct, meter: score,
+    tags: [...new Set(tags)], reasons: reasons,
+    label: rivalry ? (rivalry.label || "") : (holiday ? (holiday.label || "") : ""),
+    finalsRematch: !!(rivalry && rivalry.finalsRematch),
+    rivalry: rivalry, holiday: holiday
+  };
+}
+
+/* Player-vs-opponent friction lookup (altercations, ejections, flagrants,
+   technicals, suspensions, fines, team brawls, retirement/return notes).
+   Matches player entries by player name + opponent team, and team-level
+   entries by the player's team + opponent pair. */
+function playerFriction(pid, playerName, opp, teamName){
+  /* Fold accents and punctuation so "P.J. Washington" / "PJ Washington" and
+     "Karl-Anthony Towns" / "Karl Anthony Towns" resolve to the same entry. */
+  const pk = s => normName(s || "").replace(/[^a-z0-9]+/g, "");
+  const pn = pk(playerName);
+  const oc = opp ? nbaTeamCanon(opp) : "";
+  const tc = teamName ? nbaTeamCanon(teamName) : "";
+  const entries = [];
+  const friction = NBA_HISTORY.friction || [];
+  for (const f of friction){
+    let hit = false;
+    if (f.player && f.opponents){
+      if (pn && pk(f.player) === pn){
+        const opps = (f.opponents || []).map(nbaTeamCanon);
+        hit = !!oc && opps.includes(oc);
+      }
+    } else if (!f.player && f.teams && f.teams.length){
+      if (oc && tc && oc !== tc){
+        const ts = f.teams.map(nbaTeamCanon);
+        hit = ts.includes(oc) && ts.includes(tc);
+      }
+    }
+    if (hit) entries.push(f);
+  }
+  entries.sort((x, y) => ((y.weight || 0) - (x.weight || 0)) || String(y.date || "").localeCompare(String(x.date || "")));
+  const typeLabel = { ejection: "Ejected", flagrant: "Flagrant", altercation: "Altercation", technical: "Technical", brawl: "Bad blood", suspension: "Suspended", fine: "Fined" };
+  const out = { weight: 0, pct: 0, tags: [], reasons: [], entries: entries, label: "", coachNote: null };
+  if (entries.length){
+    out.weight = Math.max(...entries.map(e => e.weight || 0));
+    const extra = Math.max(0, entries.length - 1) * 0.4;
+    out.pct = Math.min(4, Math.round((out.weight * 0.3 + extra) * 10) / 10);
+    for (const e of entries){
+      const who = e.player || (e.teams || []).join("–");
+      out.tags.push("😤 " + (typeLabel[e.type] || "Friction") + " vs opp");
+      out.reasons.push(who + ": " + (e.note || "") + (e.date ? " (" + e.date + ")" : "") + (e.source ? " — " + e.source : ""));
+    }
+    out.tags = [...new Set(out.tags)];
+    out.label = out.tags[0];
+  }
+  if (tc){
+    const notes = NBA_HISTORY.coachNotes || [];
+    const cn = notes.find(c => nbaTeamCanon(c.team) === tc);
+    if (cn){
+      out.coachNote = cn;
+      out.reasons.push("Coach note — " + cn.coach + ": " + (cn.note || "") + (cn.date ? " (" + cn.date + ")" : "") + (cn.source ? " — " + cn.source : ""));
+    }
+  }
+  if (!entries.length && !out.coachNote) return null;
+  return out;
+}
+
+/* Scenario-aware projected median bar: raises the opponent-history median by
+   the Critical Game Meter percentage plus a small friction bump. Clamped and
+   rounded up to the next half point so stakes never lower the bar. Binary
+   (win/1-0) and non-positive/no-history lines are returned neutral. */
+function scenarioAdjust(baseMedLine, ctx){
+  const c = ctx || {};
+  const crit = c.critical || null;
+  const fric = c.friction || null;
+  const base = (typeof baseMedLine === "number" && isFinite(baseMedLine)) ? baseMedLine : null;
+  const meter = crit ? (crit.score || 0) : 0;
+  const tags = [];
+  const reasons = [];
+  if (crit){
+    (crit.tags || []).forEach(x => tags.push(x));
+    (crit.reasons || []).forEach(x => reasons.push(x));
+  }
+  if (fric){
+    (fric.tags || []).forEach(x => tags.push(x));
+    (fric.reasons || []).forEach(x => reasons.push(x));
+  }
+  const neutral = {
+    applied: false, base: base, adjMedian: base, delta: 0, pct: 0, meter: meter,
+    tags: [...new Set(tags)], reasons: reasons,
+    critical: !!(crit && meter > 0), friction: !!(fric && (fric.weight || 0) > 0)
+  };
+  if (base == null || !(base > 0)) return neutral;
+  if (c.binary || c.market === "win" || c.market === "roster") return neutral;
+  let pct = 0;
+  if (crit && !c.skipCritical) pct += (crit.pct || 0);
+  if (fric && (fric.weight || 0) > 0) pct += (fric.pct != null ? fric.pct : Math.min(4, (fric.weight || 0) * 0.3));
+  if (!(pct > 0)) return neutral;
+  pct = Math.min(18, Math.round(pct * 10) / 10);
+  const raw = base * (1 + pct / 100);
+  const adj = Math.max(base + 0.5, Math.ceil(raw * 2 - 1e-9) / 2);
+  const delta = Math.round((adj - base) * 10) / 10;
+  return {
+    applied: adj > base, base: base, adjMedian: adj, delta: delta, pct: pct, meter: meter,
+    tags: [...new Set(tags)], reasons: reasons,
+    critical: !!(crit && meter > 0), friction: !!(fric && (fric.weight || 0) > 0)
+  };
+}
+
+/* Board row badge/meter markup for the scenario layer. */
+function scenarioRowHTML(r){
+  if (!r) return "";
+  let out = "";
+  const crit = r.critical;
+  const fric = r.friction;
+  const sa = r.scenAdjust;
+  if (crit && (crit.score || 0) > 0){
+    const t = (crit.tags && crit.tags.length) ? crit.tags[0] : "🔥 Critical game";
+    const tip = (crit.reasons || []).join(" • ");
+    out += `<div><span class="pill crit" data-flag-help="scenario" title="${esc(tip)}">${esc(t)}</span><span class="cgm-score" style="margin-left:6px">${esc(String(crit.score))}/100</span></div><div class="cgm" title="${esc(tip)}"><span class="cgm-lbl">Critical Game Meter</span><span class="cgm-bar"><span class="cgm-fill" style="width:${Math.max(0, Math.min(100, crit.score))}%"></span></span></div>`;
+  }
+  if (fric && fric.entries && fric.entries.length){
+    const ft = (fric.tags && fric.tags.length) ? fric.tags[0] : "😤 Friction vs opp";
+    const ftip = fric.entries.map(e => (e.note || "") + (e.date ? " (" + e.date + ")" : "") + (e.source ? " — " + e.source : "")).join(" • ");
+    out += `<div><span class="pill fric" data-flag-help="scenario" title="${esc(ftip)}">${esc(ft)}</span></div>`;
+  }
+  if (sa && sa.applied && sa.base != null){
+    out += `<div><span class="pill scen" data-flag-help="scenario" title="${esc((sa.reasons || []).join(" • "))}">📈 median ${esc(String(sa.base))} → ${esc(String(sa.adjMedian))} · +${esc(String(sa.delta))} (${esc(String(sa.pct))}% stakes)</span></div>`;
+  }
+  return out;
+}
+
+/* Player-detail Critical Game Meter + friction card. */
+function scenarioDetailHTML(teamName, ng, crit, fric){
+  const oppName = ng && ng.opp ? ng.opp : "";
+  const score = crit ? Math.max(0, Math.min(100, crit.score || 0)) : 0;
+  const tags = (crit && crit.tags) || [];
+  let h = `<div class="profile-sec"><div class="profile-sec-title">🔥 Critical Game Meter</div><div class="pd-cgm-card"><div class="pd-cgm-top"><span class="pd-cgm-big">${esc(String(score))}<span class="pd-cgm-of">/100</span></span><span class="pd-cgm-tags">${tags.length ? tags.map(x => `<span class="pill crit">${esc(x)}</span>`).join(" ") : '<span class="pill">Regular matchup</span>'}</span></div><div class="cgm" style="margin-top:8px"><span class="cgm-bar" style="height:10px"><span class="cgm-fill" style="width:${score}%"></span></span></div>`;
+  const critReasons = (crit && crit.reasons) || [];
+  if (critReasons.length) h += `<ul class="pd-scen-list">${critReasons.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`;
+  else h += `<div class="small" style="margin-top:8px;opacity:.75">No rivalry, holiday, finals-rematch or friction stakes flagged for ${esc(oppName || "this matchup")}.</div>`;
+  if (fric && fric.entries && fric.entries.length){
+    h += `<div class="pd-scen-sub">😤 Player / matchup friction</div><ul class="pd-scen-list">${fric.entries.map(e => `<li><b>${esc(String(e.type || "incident").toUpperCase())}</b>${e.date ? " · " + esc(String(e.date)) : ""} — ${esc(e.note || "")}${e.source ? ` <span class="pd-src">— ${esc(e.source)}</span>` : ""}</li>`).join("")}</ul>`;
+  }
+  if (fric && fric.coachNote){
+    const cn = fric.coachNote;
+    h += `<div class="pd-scen-sub">🧑‍🏫 Coach note</div><div class="small" style="margin-top:4px">${esc(cn.coach)} · ${esc(cn.note || "")}${cn.date ? ` (${esc(cn.date)})` : ""}${cn.source ? ` — ${esc(cn.source)}` : ""}</div>`;
+  }
+  h += `</div></div>`;
+  return h;
+}
+
 function buildRows(){
   const cfg = SPORTS[cur];
   if (!cfg.markets || !cfg.markets.length){ rowsCache = []; return; }
@@ -3523,6 +4638,9 @@ function buildRows(){
       return vals.length ? { key: mm.key, label: mm.label, med: medianOf(vals.slice(-10)) } : null;
     }).filter(Boolean) : [];
     const _teamChange = new Set(player.games.map(gm=>gm.team || player.team)).size > 1 || _effTeam !== player.team;
+    /* NBA scenario layer: stakes + player/opponent friction resolved once per player. */
+    const _crit0 = (cur === "nba" && _ng0) ? criticalGameFor(_effTeam, _ng0.opp, _ng0.date) : null;
+    const _fric0 = (cur === "nba" && _ng0) ? playerFriction(player.id, player.name, _ng0.opp, _effTeam) : null;
     let _career = null;
     if (cfg.custom === "ufc" || cfg.custom === "tennis"){
       let _w = 0, _l = 0, _ko = 0, _sub = 0, _rTot = 0, _rN = 0;
@@ -3594,13 +4712,17 @@ const needBase = 0;
       }
       const _bestBook = _bookCompare.length ? _bookCompare[0] : null;
       const _medForValue = _vsOppAvg != null ? _vsOppAvg : ((_vsMarketMedians0.find(mm => mm.key === m.key) || {}).med ?? null);
-      const _isValue = !!(_bestBook && _medForValue != null && _bestBook.line < _medForValue);
+      /* Scenario-aware projected median bar; raw vs-opponent median stays untouched. */
+      const _scen = scenarioAdjust(_medForValue, { critical: _crit0, friction: _fric0, binary: !!m.binary, market: m.key });
+      const _adjMedian = (_scen && _scen.applied) ? _scen.adjMedian : _medForValue;
+      const _adjLine = _adjMedian != null ? (m.rawLine ? Math.round(_adjMedian * 100) / 100 : Math.round(_adjMedian * 2) / 2) : null;
+      const _isValue = !!(_bestBook && _adjMedian != null && _bestBook.line < _adjMedian);
       const _polyNextLine = null;
       rowsCache.push({ name:player.name, team:_effTeam, market:m.key, marketLabel:m.label, line: _vsOppLine != null ? _vsOppLine : line,
         baselineN: baseline.length, windowN: seq.length,
         values: _dispMeetings.map(x=>x.v), dates: _dispMeetings.map(x=>x.date), opps: _dispMeetings.map(x=>x.opp), vsList: _dispMeetings.length > 0, histReady: _histReady,
         over, under, push, marks, streakOver, streakUnder, flag: _flag, teamChange: _teamChange,
-        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, bookCompare: _bookCompare, bestBook: _bestBook, isValue: _isValue, medianLine: _medForValue, polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "", headshot: player.headshot || "" });
+        l5avg: _l5avg, nextGame: _ng, nextLine: _vsOppLine, id: player.id, logo: teamLogoURL(cfg, _corr.abbr || player.teamAbbr, _corr.id || player.teamId), bookLineVals: _dispMeetings.length ? _bookValsVs : _bookLineVals, bookOver: _dispMeetings.length ? _bookOverVs : _bookOver, bookN: _dispMeetings.length ? _bookNVs : _bookN, bookNextLine: _bookNextLine, bookCompare: _bookCompare, bestBook: _bestBook, isValue: _isValue, medianLine: _medForValue, adjMedian: _adjMedian, adjLine: _adjLine, scenAdjust: _scen, critical: _crit0, friction: _fric0, meter: _crit0 ? _crit0.score : 0, scenDelta: _scen ? _scen.delta : 0, scenTags: _scen ? _scen.tags : [], scenReasons: _scen ? _scen.reasons : [], polyNextLine: _polyNextLine, vsOppLine: _vsOppLine, vsMarketMedians: _vsMarketMedians, injury: _injury, fav: _isFavPlayer, favTeam: _isFavTeam, vsOppN: _vsMeetings.length, vsOppAvg: _vsOppAvg, careerW: _career ? _career.w : 0, careerL: _career ? _career.l : 0, careerFights: _career ? _career.fights : 0, careerWinPct: _career ? _career.winPct : 0, careerKO: _career ? _career.ko : 0, careerSUB: _career ? _career.sub : 0, careerAvgRounds: _career ? _career.avgRounds : 0, careerStreak: _career ? _career.streak : "", headshot: player.headshot || "" });
     }
   });
   $("stRows").textContent = rowsCache.length;
@@ -6096,9 +7218,9 @@ function render(){
       return `<span class="${cls}" title="${esc(fmtDate(r.dates[i]))} vs ${esc(r.opps[i]||"?")} — ${disp} (${r.marks[i]==="o"?"over":r.marks[i]==="u"?"under":"push"} ${r.line})">${disp}${r.vsList || r.marks[i] === "-" ? "" : " " + sym}</span>`;
     }).join(" · ");
     tr.innerHTML = `
-      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
+      <td class="p">${r.headshot ? `<img class="player-face" src="${esc(r.headshot)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : (r.logo ? `<img class="teamlogo" src="${esc(r.logo)}" alt="" loading="lazy" onerror="this.style.display('none')'">` : (SPORTS[cur].custom === "ufc" ? '<span class="teamemoji">🥊</span>' : (SPORTS[cur].custom === "tennis" ? '<span class="teamemoji">🎾</span>' : "")))}${esc(r.name)}<div class="small">${r.vsOppN ? "vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " median " + (r.vsOppAvg % 1 ? r.vsOppAvg.toFixed(1) : r.vsOppAvg) + " \u00b7 " + r.vsOppN + " meetings" : (r.histReady ? (r.nextGame ? "no meetings vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) + " yet" : "no upcoming opponent") : "loading vs-opponent history…")}</div>${r.fav ? `<div><span class="pill fav-pill">⭐ FAVORITE</span></div>` : ""}${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="small">${SPORTS[cur].custom === "tennis" ? "🎾 " : "🥋 "}${r.careerW}W–${r.careerL}L · ${r.careerWinPct}% win rate · ${r.careerFights} ${SPORTS[cur].custom === "tennis" ? "matches" : "fights"}${(r.careerKO || r.careerSUB) ? ` · ${r.careerKO} KO / ${r.careerSUB} SUB` : ""}${r.careerAvgRounds ? ` · avg ${r.careerAvgRounds} ${SPORTS[cur].custom === "tennis" ? "sets" : "rounds"}` : ""}</div>` : ""}${injuryPillHTML(r)}${scenarioRowHTML(r)}${r.flag ? `<div><span class="pill hot">${esc(r.flag)}</span></div>` : ""}${r.teamChange ? `<div><span class="pill">\u21c4 ${SPORTS[cur].custom === "ufc" ? "DIVISION" : "TEAM"} CHANGE</span></div>` : ""}</td>
       <td data-label="Team">${esc(r.team)}${r.favTeam ? " ⭐" : ""}</td><td data-label="Market">${esc(r.marketLabel)}</td>
-      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="pickbtn" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" style="padding:0 10px;margin-top:4px;margin-left:6px" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</td>
+      <td data-label="Next game line"><b class="nextline-hero">${r.vsOppN ? r.vsOppLine + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "—"}</b><div class="small">${r.nextGame ? "vs " + esc(r.nextGame.opp) + " \u2022 " + esc(fmtDate(r.nextGame.date)) : (SPORTS[cur].custom === "ufc" ? "No bout scheduled yet" : "No upcoming game found")}</div><div class="small">${r.vsOppN ? "🔮 median of last " + r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…")}</div>${r.scenAdjust && r.scenAdjust.applied ? `<div class="small scen-line" title="${esc((r.scenReasons || []).join(" • "))}">📈 Stakes-adjusted bar <b>${esc(String(r.adjLine != null ? r.adjLine : r.scenAdjust.adjMedian))}</b> (raw ${esc(String(r.vsOppLine))} · +${esc(String(r.scenAdjust.delta))}, ${esc(String(r.scenAdjust.pct))}% stakes)</div>` : ""}${r.bookCompare && r.bookCompare.length ? `<div class="small bookline">📚 ${r.bookCompare.map(b => `${esc(b.label)} ${b.line} (${b.price > 0 ? "+" : ""}${b.price})`).join(" · ")}${r.bestBook ? ` — Best <b>${r.bestBook.line}</b> @ ${esc(r.bestBook.label)}${r.bestBook.price ? ` (${r.bestBook.price > 0 ? "+" : ""}${r.bestBook.price})` : ""}` : ""}${r.isValue ? ` <span class="pill hot">🔥 VALUE vs median</span>` : ""}</div>` : (r.bookNextLine != null ? `<div class="small bookline">📚 Books next: ${r.bookNextLine}</div>` : "")}${r.nextGame ? `${(SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis" || SPORTS[cur].custom === "cricket") ? "" : `<button type="button" class="pickbtn" data-callout data-co-name="${esc(r.name)}" data-co-market="${esc(r.market)}" data-co-label="${esc(r.marketLabel || "")}" data-co-line="${r.bestBook ? r.bestBook.line : (r.vsOppLine != null ? r.vsOppLine : "")}" data-co-median="${r.medianLine != null ? r.medianLine : (r.vsOppAvg != null ? r.vsOppAvg : "")}" data-co-opp="${esc(r.nextGame.opp || "")}" data-co-pid="${esc(String(r.id || ""))}" data-co-tid="${esc(String((r.nextGame && r.nextGame.teamId) || ""))}" data-co-oid="${esc(String((r.nextGame && r.nextGame.oppId) || ""))}" data-co-ev="${esc(String((r.nextGame && r.nextGame.id) || ""))}" data-co-date="${esc(String(r.nextGame.date || "").slice(0, 10))}" style="padding:0 10px;margin-top:4px;margin-left:6px" title="Post a callout challenge to this room">⚔️ Callout</button>`}` : ""}</td>
       <td data-label="Meetings">${r.vsOppN ? r.vsOppN + " vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : (r.histReady ? "0" : "…")}</td>
       <td data-label="${r.nextGame ? "Last 5 vs " + esc(String(r.nextGame.opp).split(" ").slice(-1)[0]) : "Last 5 vs opponent"}">${r.values.length ? l5 + `<div class="small">${esc(fmtDate(r.dates[0]))} → ${esc(fmtDate(r.dates[r.dates.length - 1]))}</div>` : `<div class="small">${r.histReady ? "No meetings vs this opponent in history" : "Loading vs-opponent history…"}</div>`}${r.bookN ? `<div class="small">📚 Books vs opp ${r.bookOver}/${r.bookN} over · lines ${r.bookLineVals.map(v => v == null ? "—" : v).join(" · ")}</div>` : ""}</td>
       <td data-label="Past matchups">${r.vsMarketMedians && r.vsMarketMedians.length ? `<div class="cmp-row">${r.vsMarketMedians.map(m => `<div class="cmp-chip"><span class="cl">${esc(m.label)}</span><span class="cv">${m.med % 1 ? m.med.toFixed(1) : m.med}</span></div>`).join("")}</div>` : ((SPORTS[cur].custom === "ufc" || SPORTS[cur].custom === "tennis") && r.careerFights ? `<div class="cmp-row">${[["Wins", r.careerW], ["Losses", r.careerL], ["Win %", r.careerWinPct + "%"], ...(r.careerStreak ? [["Last 10", r.careerStreak]] : [])].map(x => `<div class="cmp-chip"><span class="cl">${x[0]}</span><span class="cv">${x[1]}</span></div>`).join("")}</div>` : `<div class="small">${r.histReady ? "no meetings vs this opponent in history" : "loading vs-opponent history…"}</div>`)}</td>

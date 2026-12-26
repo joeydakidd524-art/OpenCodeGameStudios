@@ -1,8 +1,8 @@
 {
-  "build": 314,
-  "version": "2.40",
+  "build": 315,
+  "version": "2.41",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 314: Pop the LeBron v2 - head types (golden, fast, big, zigzag, ice slow-mo), lives with escape penalty, waves and a boss head, named combo tiers.",
-  "sha256": "a103645a6706725ea16047d7e11dd1b61f601c0ffac012be450cb60245f3f65c",
-  "sig": "0AdyDEksMkOkrmyJoyOQebg6BUWI//4+7GUEzDxqSAybblIgPbmoUPNdMSL4d94BzP7G0Hvxdku3By318aO0Sg=="
+  "notes": "Build 315: Critical Game Meter, player friction matching, and stakes-adjusted projected medians (scenario layer).",
+  "sha256": "b1cfea288d98e2f9921d8af885a8923dfdb898a765b42695d825a535f098cc66",
+  "sig": "85VJ392PzALxKob7PR3oIl7a66NtNf4+TPGgYBnrdXBpqgF7xjgYty2dZjr3srFnDnAxzGAmfrUCNHHrd8E2Ow=="
 }

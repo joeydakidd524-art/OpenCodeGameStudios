@@ -18,6 +18,7 @@ const vm = require('vm');
 
 const HTML = path.join(__dirname, '..', 'www', 'index.html');
 const src = fs.readFileSync(HTML, 'utf8');
+const HISTORY_JSON = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'www', 'data', 'nba-history.json'), 'utf8'));
 
 /** Returns the source from `marker` through the end of function `lastFn`. */
 function grabBlock(marker, lastFn) {
@@ -73,6 +74,7 @@ const sandbox = {
     { key: 'AST', label: 'Assists', get: s => (s || {}).AST } ] } },
   NTFY_WS: 'wss://ntfy.example',
   esc: s => String(s == null ? '' : s),
+  NBA_HISTORY_FILE: HISTORY_JSON,
   normName: s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(),
   fmtMed: v => String(v),
   deviceId: () => 'dev-me',
@@ -106,6 +108,7 @@ const BLOCKS = [
   ['primaryMarket', () => grabBlock('function primaryMarket(', 'function primaryMarket')],
   ['radar', () => grabBlock('function radarProjectionEntries(', 'function radarProjectionEntries')],
   ['rosterBoard', () => grabBlock('const BOARD_ALL_MARKETS =', 'function filterBoardRows')],
+  ['nbaScenario', () => grabBlock('const NBA_HISTORY = {', 'function scenarioDetailHTML')],
   ['buildRows', () => grabBlock('function buildRows(){', 'function buildRows')]
 ];
 
@@ -341,6 +344,104 @@ check('board filter: "nfl picks" generic query keeps full roster', filterBoardRo
 check('board filter: team/player query narrows rows', filterBoardRows(rowsCache, { market: '__all', q: 'green bay' }).length === 4 && filterBoardRows(rowsCache, { market: '__all', q: 'jordan love' }).length === 1);
 check('board filter: team dropdown narrows rows', filterBoardRows(rowsCache, { market: '__all', team: 'Green Bay Packers' }).length === 4);
 check('board filter: unmatched query returns empty', filterBoardRows(rowsCache, { market: '__all', q: 'zzzz' }).length === 0);
+
+
+/* --- NBA scenario layer: embedded history, Critical Game Meter, friction --- */
+check('history: inline dataset matches www/data/nba-history.json', JSON.stringify(NBA_HISTORY) === JSON.stringify(NBA_HISTORY_FILE));
+check('history: dataset carries teams, rivalries, holidays, friction',
+  NBA_HISTORY.teams.length >= 30 && NBA_HISTORY.rivalries.length >= 15 && NBA_HISTORY.holidays.length >= 8 && NBA_HISTORY.friction.length >= 15);
+
+const cgmFinals = criticalGameFor('San Antonio Spurs', 'New York Knicks', '2026-12-25');
+check('cgm: Finals rematch on Christmas stacks rivalry + holiday', cgmFinals.score === 70 && cgmFinals.pct === 11 && cgmFinals.finalsRematch === true && cgmFinals.tags.length >= 2);
+const cgmAlias = criticalGameFor('SAS', 'NYK', '2026-12-25');
+check('cgm: abbreviations canonicalize to same score', cgmAlias.score === cgmFinals.score && cgmAlias.pct === cgmFinals.pct);
+const cgmXmas = criticalGameFor('Utah Jazz', 'Washington Wizards', '2026-12-26T01:30:00Z');
+check('cgm: UTC timestamp shifts to ET game date for Christmas', cgmXmas.score === 25 && cgmXmas.pct === 4 && cgmXmas.holiday && cgmXmas.holiday.id === 'christmas');
+const cgmPlain = criticalGameFor('Utah Jazz', 'Washington Wizards', '2026-12-24');
+check('cgm: ordinary game scores zero', cgmPlain.score === 0 && cgmPlain.pct === 0 && cgmPlain.tags.length === 0);
+const cgmCup = criticalGameFor('Utah Jazz', 'Washington Wizards', '2026-12-11');
+check('cgm: NBA Cup Final date scores', cgmCup.score === 18 && cgmCup.pct === 3);
+check('cgm: self matchup returns empty', criticalGameFor('SAS', 'San Antonio Spurs', '2026-12-25').score === 0);
+
+const fricKAT = playerFriction('p1', 'Karl-Anthony Towns', 'San Antonio Spurs', 'New York Knicks');
+check('friction: player entry matched by opponent alias', !!fricKAT && fricKAT.weight === 6 && fricKAT.entries.length === 1 && fricKAT.entries[0].type === 'flagrant' && fricKAT.pct === 1.8);
+const fricTeam = playerFriction('p2', 'Paolo Banchero', 'Atlanta Hawks', 'Orlando Magic');
+check('friction: team bad-blood entry matched by team pair', !!fricTeam && fricTeam.weight === 8 && fricTeam.entries.length === 1 && fricTeam.entries[0].type === 'brawl');
+const fricCoach = playerFriction('p3', 'Alperen Sengun', 'Los Angeles Lakers', 'Houston Rockets');
+check('friction: coach note surfaces without player incident', !!fricCoach && fricCoach.coachNote && fricCoach.coachNote.coach === 'Ime Udoka' && fricCoach.weight === 0);
+check('friction: unrelated matchup returns null', playerFriction('p4', 'Aaron Nesmith', 'Utah Jazz', 'Indiana Pacers') === null);
+const fricPunct = playerFriction('p5', 'PJ Washington', 'Milwaukee Bucks', 'Dallas Mavericks');
+check('friction: punctuation and spacing differences still match', !!fricPunct && fricPunct.weight === 8 && fricPunct.entries[0].id === 'pj-washington-bucks');
+const fricAliasName = playerFriction('p1', 'Karl Anthony Towns', 'SAS', 'NYK');
+check('friction: hyphenless player name resolves same entry', !!fricAliasName && fricAliasName.weight === 6);
+
+const saFinals = scenarioAdjust(20, { critical: { score: 70, pct: 11 }, friction: null });
+check('scenario: stakes raise median and round up to next half point', saFinals.applied === true && saFinals.adjMedian === 22.5 && saFinals.delta === 2.5 && saFinals.pct === 11 && saFinals.base === 20);
+const saBoth = scenarioAdjust(24, { critical: { score: 70, pct: 11 }, friction: { weight: 6, pct: 1.8 } });
+check('scenario: friction adds to critical stakes', saBoth.pct === 12.8 && saBoth.adjMedian === 27.5 && saBoth.delta === 3.5 && saBoth.friction === true && saBoth.critical === true);
+const saClamp = scenarioAdjust(10, { critical: { score: 100, pct: 30 }, friction: { weight: 8, pct: 10 } });
+check('scenario: total boost clamped at 18%', saClamp.pct === 18 && saClamp.adjMedian === 12);
+const saNeutral = scenarioAdjust(20, {});
+check('scenario: no stakes stays neutral', saNeutral.applied === false && saNeutral.adjMedian === 20 && saNeutral.delta === 0);
+const saBinary = scenarioAdjust(0.5, { binary: true, critical: { score: 70, pct: 11 } });
+check('scenario: binary market stays neutral', saBinary.applied === false && saBinary.adjMedian === 0.5);
+check('scenario: missing or zero median stays neutral', scenarioAdjust(null, { critical: { score: 70, pct: 11 } }).applied === false && scenarioAdjust(0, { critical: { score: 70, pct: 11 } }).applied === false);
+
+check('scenario row html shows meter, friction and adjusted median', (() => {
+  const html = scenarioRowHTML({
+    critical: { score: 70, tags: ['🏆 Finals Rematch'], reasons: ['2026 Finals rematch'] },
+    friction: { weight: 6, tags: ['😤 Flagrant vs opp'], entries: [{ note: 'Flagrant 1', date: '2026-12-25', source: 'ESPN' }] },
+    scenAdjust: { applied: true, base: 24, adjMedian: 27.5, delta: 3.5, pct: 12.8, reasons: ['stakes'] }
+  });
+  return html.includes('Critical Game Meter') && html.includes('70/100') && html.includes('Flagrant vs opp') && html.includes('median 24 → 27.5');
+})());
+check('scenario detail html shows meter score and friction history', (() => {
+  const html = scenarioDetailHTML('New York Knicks', { opp: 'San Antonio Spurs' }, cgmFinals, fricKAT);
+  return html.includes('Critical Game Meter') && html.includes('70') && html.includes('Finals Rematch') && html.includes('FLAGRANT') && html.includes('AP');
+})());
+
+/* --- buildRows NBA enrichment (stakes + friction on projected bar) --- */
+cur = 'nba';
+gamesCache = [
+  { date: '2026-11-01', players: [
+    { id: '42', name: 'Victor Wembanyama', team: 'San Antonio Spurs', teamAbbr: 'SAS', teamId: 'spurs', opp: 'New York Knicks', stats: { PTS: 18, REB: 11, AST: 2 } },
+    { id: '43', name: 'Karl-Anthony Towns', team: 'New York Knicks', teamAbbr: 'NYK', teamId: 'knicks', opp: 'San Antonio Spurs', stats: { PTS: 22, REB: 12, AST: 3 } }
+  ] },
+  { date: '2026-12-01', players: [
+    { id: '42', name: 'Victor Wembanyama', team: 'San Antonio Spurs', teamAbbr: 'SAS', teamId: 'spurs', opp: 'New York Knicks', stats: { PTS: 20, REB: 13, AST: 3 } },
+    { id: '43', name: 'Karl-Anthony Towns', team: 'New York Knicks', teamAbbr: 'NYK', teamId: 'knicks', opp: 'San Antonio Spurs', stats: { PTS: 24, REB: 10, AST: 2 } }
+  ] },
+  { date: '2026-12-15', players: [
+    { id: '42', name: 'Victor Wembanyama', team: 'San Antonio Spurs', teamAbbr: 'SAS', teamId: 'spurs', opp: 'New York Knicks', stats: { PTS: 22, REB: 12, AST: 4 } },
+    { id: '43', name: 'Karl-Anthony Towns', team: 'New York Knicks', teamAbbr: 'NYK', teamId: 'knicks', opp: 'San Antonio Spurs', stats: { PTS: 26, REB: 11, AST: 4 } }
+  ] }
+];
+rosterBySport = { nba: {} };
+vsHistBySport = { nba: {
+  '42': { recent: [
+    { date: '2025-01-01', opp: 'New York Knicks', vals: { PTS: 18, REB: 11, AST: 2 }, stats: { PTS: 18, REB: 11, AST: 2 } },
+    { date: '2025-06-13', opp: 'New York Knicks', vals: { PTS: 20, REB: 13, AST: 3 }, stats: { PTS: 20, REB: 13, AST: 3 } },
+    { date: '2026-11-01', opp: 'New York Knicks', vals: { PTS: 22, REB: 12, AST: 4 }, stats: { PTS: 22, REB: 12, AST: 4 } }
+  ] },
+  '43': { recent: [
+    { date: '2025-01-15', opp: 'San Antonio Spurs', vals: { PTS: 22, REB: 12, AST: 3 }, stats: { PTS: 22, REB: 12, AST: 3 } },
+    { date: '2025-06-13', opp: 'San Antonio Spurs', vals: { PTS: 24, REB: 10, AST: 2 }, stats: { PTS: 24, REB: 10, AST: 2 } },
+    { date: '2026-12-25', opp: 'San Antonio Spurs', vals: { PTS: 26, REB: 11, AST: 4 }, stats: { PTS: 26, REB: 11, AST: 4 } }
+  ] }
+} };
+vsMeetingsFor = (rec, ng) => rec && Array.isArray(rec.recent) ? rec.recent : [];
+nextBySport = { nba: { byName: {}, byTeam: {
+  'san antonio spurs': { opp: 'New York Knicks', date: '2027-12-25', oppId: 'knicks' },
+  'new york knicks': { opp: 'San Antonio Spurs', date: '2027-12-25', oppId: 'spurs' }
+} } };
+oddsBySport = {};
+resolveTeam = player => ({ team: player.team, abbr: player.teamAbbr || '', id: player.teamId || '' });
+buildRows();
+const wembyPts = rowsCache.find(r => r.name === 'Victor Wembanyama' && r.market === 'PTS');
+check('buildRows NBA: Wembanyama row holds raw and stakes-adjusted medians', !!wembyPts && wembyPts.vsOppAvg === 20 && wembyPts.vsOppLine === 20 && wembyPts.medianLine === 20 && wembyPts.critical && wembyPts.critical.score === 70 && wembyPts.adjMedian === 22.5 && wembyPts.adjLine === 22.5 && wembyPts.scenAdjust && wembyPts.scenAdjust.applied === true && wembyPts.scenDelta === 2.5 && wembyPts.meter === 70);
+const katPts = rowsCache.find(r => r.name === 'Karl-Anthony Towns' && r.market === 'PTS');
+check('buildRows NBA: KAT row stacks friction onto critical stakes', !!katPts && katPts.vsOppAvg === 24 && katPts.friction && katPts.friction.weight === 6 && katPts.meter === 70 && katPts.adjMedian === 27.5 && katPts.scenDelta === 3.5 && katPts.scenAdjust.pct === 12.8 && (katPts.scenReasons || []).some(x => /Flagrant/i.test(x)));
+check('buildRows NBA: tags carry stakes and friction', !!katPts && (katPts.scenTags || []).some(x => /Finals Rematch/.test(x)) && (katPts.scenTags || []).some(x => /Flagrant/.test(x)));
 
 console.log(fails ? 'FAILED ' + fails : 'ALL WEB CORE CHECKS PASSED');
 process.exit(fails ? 1 : 0);

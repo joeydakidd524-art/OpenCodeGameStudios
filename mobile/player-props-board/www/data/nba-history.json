@@ -1,0 +1,855 @@
+{
+  "updated": "2026-12-26",
+  "sources": "ESPN, NBA.com, AP, CBS Sports, USA Today, Orlando Magic Daily",
+  "teams": [
+    {
+      "name": "Atlanta Hawks",
+      "abbr": "ATL",
+      "aliases": [
+        "Hawks"
+      ]
+    },
+    {
+      "name": "Boston Celtics",
+      "abbr": "BOS",
+      "aliases": [
+        "Celtics"
+      ]
+    },
+    {
+      "name": "Brooklyn Nets",
+      "abbr": "BKN",
+      "aliases": [
+        "Nets"
+      ]
+    },
+    {
+      "name": "Charlotte Hornets",
+      "abbr": "CHA",
+      "aliases": [
+        "Hornets"
+      ]
+    },
+    {
+      "name": "Chicago Bulls",
+      "abbr": "CHI",
+      "aliases": [
+        "Bulls"
+      ]
+    },
+    {
+      "name": "Cleveland Cavaliers",
+      "abbr": "CLE",
+      "aliases": [
+        "Cavaliers",
+        "Cavs"
+      ]
+    },
+    {
+      "name": "Dallas Mavericks",
+      "abbr": "DAL",
+      "aliases": [
+        "Mavericks",
+        "Mavs"
+      ]
+    },
+    {
+      "name": "Denver Nuggets",
+      "abbr": "DEN",
+      "aliases": [
+        "Nuggets"
+      ]
+    },
+    {
+      "name": "Detroit Pistons",
+      "abbr": "DET",
+      "aliases": [
+        "Pistons"
+      ]
+    },
+    {
+      "name": "Golden State Warriors",
+      "abbr": "GSW",
+      "aliases": [
+        "Warriors",
+        "Golden State"
+      ]
+    },
+    {
+      "name": "Houston Rockets",
+      "abbr": "HOU",
+      "aliases": [
+        "Rockets"
+      ]
+    },
+    {
+      "name": "Indiana Pacers",
+      "abbr": "IND",
+      "aliases": [
+        "Pacers"
+      ]
+    },
+    {
+      "name": "LA Clippers",
+      "abbr": "LAC",
+      "aliases": [
+        "Clippers",
+        "Los Angeles Clippers"
+      ]
+    },
+    {
+      "name": "Los Angeles Lakers",
+      "abbr": "LAL",
+      "aliases": [
+        "Lakers",
+        "LA Lakers"
+      ]
+    },
+    {
+      "name": "Memphis Grizzlies",
+      "abbr": "MEM",
+      "aliases": [
+        "Grizzlies"
+      ]
+    },
+    {
+      "name": "Miami Heat",
+      "abbr": "MIA",
+      "aliases": [
+        "Heat"
+      ]
+    },
+    {
+      "name": "Milwaukee Bucks",
+      "abbr": "MIL",
+      "aliases": [
+        "Bucks"
+      ]
+    },
+    {
+      "name": "Minnesota Timberwolves",
+      "abbr": "MIN",
+      "aliases": [
+        "Timberwolves",
+        "Wolves"
+      ]
+    },
+    {
+      "name": "New Orleans Pelicans",
+      "abbr": "NOP",
+      "aliases": [
+        "Pelicans"
+      ]
+    },
+    {
+      "name": "New York Knicks",
+      "abbr": "NYK",
+      "aliases": [
+        "Knicks"
+      ]
+    },
+    {
+      "name": "Oklahoma City Thunder",
+      "abbr": "OKC",
+      "aliases": [
+        "Thunder"
+      ]
+    },
+    {
+      "name": "Orlando Magic",
+      "abbr": "ORL",
+      "aliases": [
+        "Magic"
+      ]
+    },
+    {
+      "name": "Philadelphia 76ers",
+      "abbr": "PHI",
+      "aliases": [
+        "76ers",
+        "Sixers"
+      ]
+    },
+    {
+      "name": "Phoenix Suns",
+      "abbr": "PHX",
+      "aliases": [
+        "Suns"
+      ]
+    },
+    {
+      "name": "Portland Trail Blazers",
+      "abbr": "POR",
+      "aliases": [
+        "Trail Blazers",
+        "Blazers"
+      ]
+    },
+    {
+      "name": "Sacramento Kings",
+      "abbr": "SAC",
+      "aliases": [
+        "Kings"
+      ]
+    },
+    {
+      "name": "San Antonio Spurs",
+      "abbr": "SAS",
+      "aliases": [
+        "Spurs"
+      ]
+    },
+    {
+      "name": "Toronto Raptors",
+      "abbr": "TOR",
+      "aliases": [
+        "Raptors"
+      ]
+    },
+    {
+      "name": "Utah Jazz",
+      "abbr": "UTA",
+      "aliases": [
+        "Jazz"
+      ]
+    },
+    {
+      "name": "Washington Wizards",
+      "abbr": "WSH",
+      "aliases": [
+        "Wizards"
+      ]
+    }
+  ],
+  "rivalries": [
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "New York Knicks"
+      ],
+      "label": "🏆 2026 Finals rematch",
+      "score": 45,
+      "pct": 7,
+      "finalsRematch": true,
+      "tags": [
+        "🏆 Finals Rematch",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "2026 NBA Finals rematch — Knicks beat Spurs 4–1 for the title",
+        "First meeting since the Finals: Dec 25, 2026 at MSG (SA won 93–91; Wembanyama 41 pts, 13 reb)"
+      ]
+    },
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "Oklahoma City Thunder"
+      ],
+      "label": "⚔ 2026 West Finals rematch",
+      "score": 26,
+      "pct": 4,
+      "tags": [
+        "⚔ Rivalry",
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 West Finals rematch — Spurs won 4–3 (Game 7 111–103)"
+      ]
+    },
+    {
+      "teams": [
+        "New York Knicks",
+        "Cleveland Cavaliers"
+      ],
+      "label": "⚔ 2026 East Finals rematch",
+      "score": 18,
+      "pct": 3,
+      "tags": [
+        "⚔ Rivalry",
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 East Finals rematch — Knicks swept Cavaliers 4–0"
+      ]
+    },
+    {
+      "teams": [
+        "Oklahoma City Thunder",
+        "Indiana Pacers"
+      ],
+      "label": "🏆 2025 Finals rematch",
+      "score": 20,
+      "pct": 3,
+      "finalsRematch": true,
+      "tags": [
+        "🏆 Finals Rematch",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "2025 NBA Finals rematch (Pacers at Thunder, Feb 5, 2027)"
+      ]
+    },
+    {
+      "teams": [
+        "Denver Nuggets",
+        "Oklahoma City Thunder"
+      ],
+      "label": "⚔ West contenders",
+      "score": 16,
+      "pct": 2.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Feb 2026 Jokic–Dort confrontation (Dort ejected flagrant 2; double technicals)",
+        "Western Conference contender matchup"
+      ]
+    },
+    {
+      "teams": [
+        "Orlando Magic",
+        "Atlanta Hawks"
+      ],
+      "label": "⚔ Bad blood",
+      "score": 15,
+      "pct": 2.5,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Dec 20, 2026: multiple technicals, Wendell Carter ejected, Bane–Alexander-Walker exchange",
+        "Shoving match spilled into the Hawks bench"
+      ]
+    },
+    {
+      "teams": [
+        "Miami Heat",
+        "Milwaukee Bucks"
+      ],
+      "label": "🔄 Giannis return game",
+      "score": 14,
+      "pct": 2,
+      "tags": [
+        "🔄 Former-team stakes"
+      ],
+      "reasons": [
+        "Giannis Antetokounmpo faces Milwaukee after the July 2026 trade to Miami"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "Philadelphia 76ers"
+      ],
+      "label": "🔄 East swap + rivalry",
+      "score": 14,
+      "pct": 2,
+      "tags": [
+        "🔄 Former-team stakes",
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Jaylen Brown (76ers) and Paul George (Celtics) face former teams after the July 2026 swap",
+        "Historic Celtics–76ers rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Memphis Grizzlies",
+        "San Antonio Spurs"
+      ],
+      "label": "⚔ NBA Cup semifinal fallout",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Isaiah Stewart ejected vs Spurs in the Dec 9, 2026 NBA Cup semifinal after a flagrant 1 on Stephon Castle"
+      ]
+    },
+    {
+      "teams": [
+        "New York Knicks",
+        "Philadelphia 76ers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Knicks swept 76ers (Game 1 137–98)"
+      ]
+    },
+    {
+      "teams": [
+        "San Antonio Spurs",
+        "Minnesota Timberwolves"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Spurs beat Timberwolves (G1 104–102, G2 133–95)"
+      ]
+    },
+    {
+      "teams": [
+        "Oklahoma City Thunder",
+        "Los Angeles Lakers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 12,
+      "pct": 2,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Thunder swept Lakers (Game 1 108–90)"
+      ]
+    },
+    {
+      "teams": [
+        "Minnesota Timberwolves",
+        "Golden State Warriors"
+      ],
+      "label": "⚔ Bad blood",
+      "score": 10,
+      "pct": 2,
+      "tags": [
+        "⚔ Bad Blood"
+      ],
+      "reasons": [
+        "Draymond Green–Rudy Gobert history (2023 altercation, 5-game suspension)"
+      ]
+    },
+    {
+      "teams": [
+        "Detroit Pistons",
+        "Cleveland Cavaliers"
+      ],
+      "label": "🏆 2026 playoff rematch",
+      "score": 9,
+      "pct": 1.5,
+      "tags": [
+        "🏆 Playoff Rematch"
+      ],
+      "reasons": [
+        "2026 first-round rematch — Pistons won Game 1 111–101"
+      ]
+    },
+    {
+      "teams": [
+        "Los Angeles Lakers",
+        "Boston Celtics"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 9,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Lakers–Celtics rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "New York Knicks"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Celtics–Knicks rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Golden State Warriors",
+        "Los Angeles Lakers"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Warriors–Lakers rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Miami Heat",
+        "New York Knicks"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Heat–Knicks rivalry"
+      ]
+    },
+    {
+      "teams": [
+        "Boston Celtics",
+        "Miami Heat"
+      ],
+      "label": "⚔ Historic rivalry",
+      "score": 8,
+      "pct": 1.5,
+      "tags": [
+        "⚔ Rivalry"
+      ],
+      "reasons": [
+        "Historic Celtics–Heat rivalry"
+      ]
+    }
+  ],
+  "holidays": [
+    {
+      "id": "christmas",
+      "date": "2026-12-25",
+      "md": "12-25",
+      "annual": true,
+      "label": "Christmas Day game",
+      "tag": "🎄 Holiday Game",
+      "score": 25,
+      "pct": 4
+    },
+    {
+      "id": "christmas-2025",
+      "date": "2025-12-25",
+      "label": "Christmas Day game",
+      "tag": "🎄 Holiday Game",
+      "score": 25,
+      "pct": 4
+    },
+    {
+      "id": "newyear",
+      "date": "2027-01-01",
+      "md": "01-01",
+      "annual": true,
+      "label": "New Year's Day game",
+      "tag": "🎊 Holiday Game",
+      "score": 10,
+      "pct": 1.5
+    },
+    {
+      "id": "mlk26",
+      "date": "2026-01-19",
+      "label": "MLK Day game",
+      "tag": "✊ MLK Day Game",
+      "score": 14,
+      "pct": 2
+    },
+    {
+      "id": "mlk27",
+      "date": "2027-01-18",
+      "label": "MLK Day game",
+      "tag": "✊ MLK Day Game",
+      "score": 14,
+      "pct": 2
+    },
+    {
+      "id": "rivalsweek27",
+      "from": "2027-01-26",
+      "to": "2027-01-30",
+      "label": "NBA Rivals Week",
+      "tag": "⚔ Rivals Week",
+      "score": 12,
+      "pct": 2
+    },
+    {
+      "id": "nbacupqf26",
+      "from": "2026-12-04",
+      "to": "2026-12-05",
+      "label": "NBA Cup knockout round",
+      "tag": "🏆 NBA Cup Knockout",
+      "score": 10,
+      "pct": 2
+    },
+    {
+      "id": "nbacupsf26",
+      "from": "2026-12-08",
+      "to": "2026-12-09",
+      "label": "NBA Cup knockout round",
+      "tag": "🏆 NBA Cup Knockout",
+      "score": 10,
+      "pct": 2
+    },
+    {
+      "id": "nbacupfinal26",
+      "date": "2026-12-11",
+      "label": "NBA Cup Championship",
+      "tag": "🏆 NBA Cup Final",
+      "score": 18,
+      "pct": 3
+    }
+  ],
+  "friction": [
+    {
+      "id": "isaiah-stewart-spurs",
+      "player": "Isaiah Stewart",
+      "opponents": [
+        "San Antonio Spurs"
+      ],
+      "type": "ejection",
+      "date": "2026-12-09",
+      "weight": 9,
+      "note": "Ejected from the 2026 NBA Cup semifinal after a flagrant 1 on Stephon Castle and a confrontation with referee Tony Brothers.",
+      "source": "USA Today"
+    },
+    {
+      "id": "jokic-blazers",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Portland Trail Blazers"
+      ],
+      "type": "ejection",
+      "date": "2026-12-15",
+      "weight": 8,
+      "note": "Both ejected after double technicals with Ja Morant (Dec 15, 2026; Nuggets won 120–111).",
+      "source": "ESPN"
+    },
+    {
+      "id": "ja-morant-nuggets",
+      "player": "Ja Morant",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "ejection",
+      "date": "2026-12-15",
+      "weight": 8,
+      "note": "Both ejected after double technicals with Nikola Jokic (Dec 15, 2026; Nuggets won 120–111).",
+      "source": "ESPN"
+    },
+    {
+      "id": "ryan-rollins-mavericks",
+      "player": "Ryan Rollins",
+      "opponents": [
+        "Dallas Mavericks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-16",
+      "weight": 8,
+      "note": "Ejected and fined $25k for a Dec 14 altercation with P.J. Washington that spilled into the stands (Mavs won 119–104).",
+      "source": "NBA.com"
+    },
+    {
+      "id": "pj-washington-bucks",
+      "player": "P.J. Washington",
+      "opponents": [
+        "Milwaukee Bucks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-16",
+      "weight": 8,
+      "note": "Ejected and fined $25k for a Dec 14 altercation with Ryan Rollins that spilled into the stands (Mavs won 119–104).",
+      "source": "NBA.com"
+    },
+    {
+      "id": "kat-spurs",
+      "player": "Karl-Anthony Towns",
+      "opponents": [
+        "San Antonio Spurs"
+      ],
+      "type": "flagrant",
+      "date": "2026-12-25",
+      "weight": 6,
+      "note": "Flagrant 1 closeout on Victor Wembanyama in the Dec 25, 2026 Finals rematch; Wembanyama returned and scored 41.",
+      "source": "AP"
+    },
+    {
+      "id": "desmond-bane-hawks",
+      "player": "Desmond Bane",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "altercation",
+      "date": "2026-12-20",
+      "weight": 7,
+      "note": "Double technicals after a chest-pump exchange with Nickeil Alexander-Walker (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "nickeil-alexander-walker-magic",
+      "player": "Nickeil Alexander-Walker",
+      "opponents": [
+        "Orlando Magic"
+      ],
+      "type": "technical",
+      "date": "2026-12-20",
+      "weight": 7,
+      "note": "Double technicals with Desmond Bane in a chippy Magic–Hawks game (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "wendell-carter-hawks",
+      "player": "Wendell Carter Jr.",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "ejection",
+      "date": "2026-12-20",
+      "weight": 8,
+      "note": "Ejected after a second technical in a shoving match that spilled toward the Hawks bench (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "magic-hawks-team",
+      "teams": [
+        "Orlando Magic",
+        "Atlanta Hawks"
+      ],
+      "type": "brawl",
+      "date": "2026-12-20",
+      "weight": 8,
+      "note": "Multiple technicals, an ejection and a shoving match spilling into the Hawks bench (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "kingston-flemings-hawks",
+      "player": "Kingston Flemings",
+      "opponents": [
+        "Atlanta Hawks"
+      ],
+      "type": "technical",
+      "date": "2026-12-20",
+      "weight": 6,
+      "note": "Technical foul for an extra shove on Anthony Black after a rebound foul (Dec 20, 2026).",
+      "source": "Orlando Magic Daily"
+    },
+    {
+      "id": "jokic-thunder",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Oklahoma City Thunder"
+      ],
+      "type": "altercation",
+      "date": "2026-02",
+      "weight": 10,
+      "note": "Confrontation with Luguentz Dort (Feb 2026): Dort ejected flagrant 2, double technicals on Jokic and Jaylin Williams.",
+      "source": "ESPN"
+    },
+    {
+      "id": "dort-nuggets",
+      "player": "Luguentz Dort",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "ejection",
+      "date": "2026-02",
+      "weight": 9,
+      "note": "Ejected flagrant 2 after a confrontation with Nikola Jokic (Feb 2026).",
+      "source": "ESPN"
+    },
+    {
+      "id": "dillon-brooks-lakers",
+      "player": "Dillon Brooks",
+      "opponents": [
+        "Los Angeles Lakers"
+      ],
+      "type": "ejection",
+      "date": "2023-04-22",
+      "weight": 8,
+      "note": "Flagrant 2 and ejection in Game 3 vs Lakers for a groin swipe on LeBron James.",
+      "source": "ESPN"
+    },
+    {
+      "id": "dillon-brooks-warriors",
+      "player": "Dillon Brooks",
+      "opponents": [
+        "Golden State Warriors"
+      ],
+      "type": "ejection",
+      "date": "2022-05-03",
+      "weight": 7,
+      "note": "Flagrant 2 and ejection in Game 2 vs Warriors for a hard foul on Gary Payton II.",
+      "source": "ESPN"
+    },
+    {
+      "id": "draymond-green-wolves",
+      "player": "Draymond Green",
+      "opponents": [
+        "Minnesota Timberwolves"
+      ],
+      "type": "suspension",
+      "date": "2023-11-16",
+      "weight": 10,
+      "note": "Suspended 5 games for grabbing Rudy Gobert's neck during a Warriors–Timberwolves altercation.",
+      "source": "ESPN"
+    },
+    {
+      "id": "rudy-gobert-warriors",
+      "player": "Rudy Gobert",
+      "opponents": [
+        "Golden State Warriors"
+      ],
+      "type": "altercation",
+      "date": "2023-11-14",
+      "weight": 9,
+      "note": "Draymond Green grabbed his neck in a 2023 Warriors–Timberwolves altercation; Green suspended 5 games, three players ejected.",
+      "source": "ESPN"
+    },
+    {
+      "id": "jokic-heat",
+      "player": "Nikola Jokic",
+      "opponents": [
+        "Miami Heat"
+      ],
+      "type": "altercation",
+      "date": "2021-11-10",
+      "weight": 10,
+      "note": "Suspended 1 game for shoving Markieff Morris; Morris fined $50k (flagrant 2) and Jimmy Butler fined $30k.",
+      "source": "ESPN"
+    },
+    {
+      "id": "markieff-morris-nuggets",
+      "player": "Markieff Morris",
+      "opponents": [
+        "Denver Nuggets"
+      ],
+      "type": "altercation",
+      "date": "2021-11-10",
+      "weight": 9,
+      "note": "Flagrant 2 and $50k fine for the Jokic shoving incident.",
+      "source": "ESPN"
+    },
+    {
+      "id": "kyrie-irving-celtics",
+      "player": "Kyrie Irving",
+      "opponents": [
+        "Boston Celtics"
+      ],
+      "type": "fine",
+      "date": "2022-04-19",
+      "weight": 8,
+      "note": "Fined $50k for middle-finger gestures toward Celtics fans in Game 1 of the 2022 playoffs.",
+      "source": "ESPN"
+    }
+  ],
+  "coachNotes": [
+    {
+      "id": "ime-udoka-2026",
+      "coach": "Ime Udoka",
+      "team": "Houston Rockets",
+      "date": "2026-12-16",
+      "note": "Fined $50k for profanity toward officials and failing to leave the court after an ejection.",
+      "source": "ESPN"
+    }
+  ]
+}
