@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 316;
+    var BUNDLED_BUILD = 317;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -387,6 +387,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .count{font-size:23px;font-weight:900;color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12px;line-height:1.65}
   footer a{color:#67e8f9}
+  footer #checkUpdateLink{background:none;border:0;padding:0;font:inherit;color:#67e8f9;cursor:pointer}
   .news-item{padding:7px 0;border-bottom:1px solid rgba(103,210,255,.10)}
   .news-item a{color:var(--txt);text-decoration:none}
   .news-item a:hover{color:#67e8f9}
@@ -2562,7 +2563,7 @@ try{
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/terms.html" target="_blank" rel="noopener">Terms</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/delete-account.html" target="_blank" rel="noopener">Delete Account/Data</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/child-safety.html" target="_blank" rel="noopener">Child Safety</a> &bull;
-<a href="#" id="checkUpdateLink">Check for updates</a> · build <span id="buildNum">?</span></p></footer>
+<button type="button" id="checkUpdateLink">Install update</button> · build <span id="buildNum">?</span></p></footer>
 <div id="updateBanner" style="display:none;position:fixed;left:12px;right:12px;bottom:14px;z-index:3000;background:#111827;color:#fff;border:1px solid #334155;border-radius:14px;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.35);font:14px/1.4 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Arial,sans-serif">
   <div id="updateBannerText" style="font-weight:700;margin-bottom:8px">A new version of AMGPICKZ is available.</div>
   <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2574,7 +2575,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 316; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 317; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */

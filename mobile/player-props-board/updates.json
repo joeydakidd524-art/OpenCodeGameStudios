@@ -1,8 +1,8 @@
 {
-  "build": 316,
-  "version": "2.42",
+  "build": 317,
+  "version": "2.43",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 316: fix remote payload gate BUNDLED_BUILD to match bundled build.",
-  "sha256": "76ea79180aace0f1b2c378f930ca6fa79bf78c92088497c6bfc7802cbf5ab736",
-  "sig": "pusd6whWFSjXO9pip6Eje43Jxev7cdrwgSVHxERstSvZqs7SJAOCPinb0FxBUejcZdrK71jvTE2grA6SLF+CfQ=="
+  "notes": "Build 317: footer install update button (replaces Check for updates link).",
+  "sha256": "dc102a4ab59886c9c079487599144955c05a06f350ea1bdd95a5836fbb52a011",
+  "sig": "M3PlxB5l6o9Dk0G49cSiS9tGfeOAycdrjTqG9zgYpgYzPmXr2dyNZzN2o9yfMeO4J4TqdEw9RgipwnT2KPje3g=="
 }
