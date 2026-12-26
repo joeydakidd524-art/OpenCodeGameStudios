@@ -1,8 +1,8 @@
 {
-  "build": 317,
-  "version": "2.43",
+  "build": 318,
+  "version": "2.44",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 317: footer install update button (replaces Check for updates link).",
-  "sha256": "dc102a4ab59886c9c079487599144955c05a06f350ea1bdd95a5836fbb52a011",
-  "sig": "M3PlxB5l6o9Dk0G49cSiS9tGfeOAycdrjTqG9zgYpgYzPmXr2dyNZzN2o9yfMeO4J4TqdEw9RgipwnT2KPje3g=="
+  "notes": "Build 318: slim app to Stats + Oracle tabs only.",
+  "sha256": "40f6b0aa3ac4323b54e26ba0fe58e3440adbca3db545d56ae83b110e3b7b5f87",
+  "sig": "NQdTqz5FsSaz8y3mCofypWdzFCQ2lNR5DylmrnkiYtikqGteP6kGknWs7qHwYxEZAwNZpCikaFnNRrQ5ZX25gg=="
 }

@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 317;
+    var BUNDLED_BUILD = 318;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -2059,15 +2059,6 @@ try{
     </div>
   </section>
 
-  <section class="card" id="newsCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-      <h3 style="margin:0;font-size:15px;letter-spacing:.06em">📰 LIVE WIRE — <span id="newsSport"></span></h3>
-      <span class="small" id="newsUpdated"></span><button id="wireRefresh" class="pickbtn" style="flex:0 0 auto;padding:0 16px"><span class="wire-refresh-icon">↻</span> Refresh</button><button id="wireClose" class="pickbtn" style="flex:0 0 auto;padding:0 16px">✕ Close</button>
-    </div>
-    <div id="wireSports" class="wire-sports"></div>
-    <div id="wireScores" class="wire-scores" style="display:none"></div>
-    <div id="newsList" class="status" data-i18n="loadingHeadlines">Loading headlines\u2026</div>
-  </section>
 
   <section class="card" id="boardCard">
     <div id="ufcLeaderboard" class="hidden" style="margin:4px 0 14px"></div>
@@ -2127,176 +2118,14 @@ try{
     <div class="status" id="emptyMsg"></div>
   </section>
 <nav class="bottomnav" aria-label="Main">
-  <button data-nav="profile"><span class="bic nav-avatar-wrap"><img id="navAvatarImg" class="nav-avatar-img" hidden alt=""><span id="navAvatarIcon">👤</span></span><span data-i18n="navProfile">Profile</span></button>
-  <button data-nav="games" class="nav-on oddsmaker-tab" aria-label="Live Cards"><span class="oddball-inner"><span class="oddball-word" style="font-size:10.5px;letter-spacing:.05em"><span class="od1">LIVE</span><span class="od2">CARDS</span></span></span></button>
   <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span><span data-i18n="navStats">Stats</span></button>
-  <button data-nav="play" id="playNavBtn"><span class="bic">🎮</span><span>Play</span></button>
-  <button data-nav="chat"><span class="bic">💬</span><span data-i18n="navChat">Chat</span></button>
-  <button data-nav="oracle"><span class="bic">🔮</span><span>Oracle</span></button><button data-nav="news"><span class="bic">📰</span><span data-i18n="navWire">Wire</span></button>
+<button data-nav="oracle"><span class="bic">🔮</span><span>Oracle</span></button>
 </nav>
 <div id="pickSheet" class="hidden" role="dialog" aria-label="Choose option">
   <div class="pick-card">
     <div class="pick-title" id="pickTitle">Choose</div>
     <div id="pickList"></div>
     <button type="button" id="pickClose" class="pickbtn" style="width:100%;margin-top:12px">✕ Cancel</button>
-  </div>
-</div>
-<div id="tradeSheet" class="hidden">
-  <div class="trade-page">
-    <div style="display:flex;align-items:center;gap:10px">
-      <div class="profile-sec-title" style="margin:0">🔄 Trades</div>
-      <button id="tradeClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
-    </div>
-    <div class="small" style="margin-top:8px;line-height:1.5">Trade cards with other players - no need to be in the same chat room. Offers land in their AMGPICKZ inbox while their app is open.</div>
-    <div class="small" style="margin-top:6px;line-height:1.5;opacity:.75">📜 Trade agreement: the sender gives up the witness tag on every traded card - the receiving user becomes its witness of record.</div>
-    <div id="tradeBody"></div>
-  </div>
-</div>
-<div id="peerCardsSheet" class="hidden">
-  <div class="trade-page">
-    <div style="display:flex;align-items:center;gap:10px">
-      <div class="profile-sec-title" id="peerCardsTitle" style="margin:0">🃏 Cards</div>
-      <button id="peerCardsClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
-    </div>
-    <div id="peerCardsBody"></div>
-  </div>
-</div>
-<div id="profileSheet" class="hidden">
-  <div class="profile-page">
-    <div class="pf-hero">
-      <div class="avatar-col"><button type="button" class="profile-avatar" id="profileAvatarBtn" aria-label="Change profile picture" title="Change profile picture"><img id="profileAvatarImg" class="avatar-img" hidden alt=""><span id="profileAvatarIcon">👤</span></button><div class="avatar-hint">📷 Tap</div><input type="file" id="avatarInput" accept="image/*" hidden></div>
-      <div style="flex:1;min-width:0">
-        <div id="profileName" class="profile-name">Fan</div>
-        <div id="profileSince" class="small"></div>
-        <div id="profileBioLine" class="small" style="margin-top:3px;line-height:1.4"></div>
-        <div class="pf-pills"><span class="pf-pill" id="friendCount">👥 0 friends</span></div>
-      </div>
-    </div>
-    <div id="avatarMsg" class="small" style="margin-top:8px"></div>
-    <div id="showcaseRow" class="showcase-row hidden"></div>
-
-    <div class="pf-tiles">
-      <button id="profCardsBtn" type="button" class="pf-tile"><b>🃏</b><em id="profCardsN">0</em><span>My Cards</span></button>
-      <button id="profTradesBtn" type="button" class="pf-tile"><b>🔄</b><em id="profTradesN">0</em><span>Trades</span></button>
-      <button id="profFriendsTile" type="button" class="pf-tile"><b>👥</b><em id="profFriendsN">0</em><span>Friends</span></button>
-    </div>
-
-    <div class="pf-h" data-i18n="favPlayer">⭐ Favorite player</div>
-    <div class="profile-sec" style="margin-top:0">
-      <div id="favPlayerCurrent" class="fav-slots" style="margin-bottom:8px"></div>
-      <div id="favPlayerNote" class="small" style="color:#fda4af;min-height:16px"></div>
-      <button type="button" id="favPlayerToggle" class="pickbtn" style="width:100%" data-i18n="findFavPlayers">🔍 Find favorite players</button>
-      <div id="favPlayerPicker" class="fav-picker" hidden>
-        <div id="favPlayerSports" class="wire-sports" style="padding-top:8px"></div>
-        <input type="search" id="favPlayerSearch" placeholder="Search players in this sport…" autocomplete="off" style="width:100%" data-i18n-ph="favPlayerSearchPh">
-        <div id="favPlayerList" class="fav-list"></div>
-      </div>
-    </div>
-
-    <div class="pf-h">⚙️ Settings</div>
-
-    <details class="pf-group" id="pfGroupSocial">
-      <summary><span class="pf-ic">👥</span>Social<span class="pf-cnt">Friends</span><span class="pf-chv">▾</span></summary>
-      <div class="pf-gbody">
-        <div id="friendsBox"></div>
-        <div id="suggestionsBox" class="small" style="margin-top:6px;line-height:1.5"></div>
-      </div>
-    </details>
-
-    <details class="pf-group">
-      <summary><span class="pf-ic">🎨</span>Appearance &amp; language<span class="pf-cnt" id="pfAppearanceCnt"></span><span class="pf-chv">▾</span></summary>
-      <div class="pf-gbody">
-        <div class="pf-row"><span class="pf-ric">🌐</span><div class="pf-rt"><div data-i18n="langLabel">Language</div><div class="pf-rs">Applies everywhere in the app</div></div>
-          <select id="langSelectProfile" data-lang-select class="lang-select" aria-label="Language" style="flex:0 0 auto;max-width:150px"></select>
-        </div>
-        <div class="pf-row"><span class="pf-ric">🍂</span><div class="pf-rt"><div id="seasonThemeLabel">Seasonal theme</div><div class="pf-rs">US seasons &amp; holidays (Christmas, Halloween, July 4…)</div></div>
-          <button type="button" id="seasonThemeSwitch" class="season-switch on" role="switch" aria-checked="true" aria-label="Seasonal theme"></button>
-        </div>
-      </div>
-    </details>
-
-    <details class="pf-group">
-      <summary><span class="pf-ic">🔑</span>Data &amp; keys<span class="pf-cnt" id="pfOddsCnt"></span><span class="pf-chv">▾</span></summary>
-      <div class="pf-gbody">
-        <div class="pf-row"><span class="pf-ric">📚</span><div class="pf-rt"><div>Odds comparison key</div><div class="pf-rs">Optional · the-odds-api.com · stored on this device only</div></div></div>
-        <div id="oddsKeyBox"></div>
-        <div class="pf-row"><span class="pf-ric">🤖</span><div class="pf-rt"><div>Oracle AI key</div><div class="pf-rs">Optional · OpenAI-compatible · lets the Oracle ask a real model (stored on this device only)</div></div></div>
-        <div id="oracleKeyBox"></div>
-        <div class="pf-row" style="margin-top:6px"><span class="pf-ric">💾</span><div class="pf-rt"><div>Backup &amp; restore</div><div class="pf-rs">Includes your name, favorites, badges and chats — keep it private</div></div></div>
-        <button id="profBackup" type="button" class="pickbtn" style="width:100%">📤 Back up my profile</button>
-        <button id="profRestore" type="button" class="pickbtn" style="width:100%;margin-top:8px">📥 Restore from backup</button>
-      </div>
-    </details>
-
-    <details class="pf-group">
-      <summary><span class="pf-ic">ℹ️</span>About &amp; legal<span class="pf-cnt" id="pfAboutCnt">AMGPICKZ</span><span class="pf-chv">▾</span></summary>
-      <div class="pf-gbody">
-        <div class="pf-row" style="cursor:pointer" id="profTerms"><span class="pf-ric">📄</span><div class="pf-rt"><div data-i18n="termsWord">Terms &amp; Conditions</div></div><span style="opacity:.5">›</span></div>
-        <div class="pf-row" style="cursor:pointer" id="profPrivacy"><span class="pf-ric">🔒</span><div class="pf-rt"><div data-i18n="privacyWord">Privacy</div></div><span style="opacity:.5">›</span></div>
-        <div class="pf-row"><span class="pf-ric">🛠️</span><div class="pf-rt"><div>Diagnostics</div><div class="pf-rs" id="perfStats"></div></div></div>
-        <div class="pf-row"><span class="pf-ric">🗑️</span><div class="pf-rt"><div style="color:#fda4af">Erase my local data</div><div class="pf-rs">Permanently deletes everything on this device</div></div>
-          <button id="profErase" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 12px;min-height:34px;color:#fda4af;border-color:rgba(248,113,113,.45)">Erase</button>
-        </div>
-        <div id="eraseConfirm" class="hidden" style="margin-top:10px;background:#2a1215;border:1px solid rgba(248,113,113,.5);border-radius:14px;padding:12px">
-          <div style="font-weight:800;line-height:1.45">Are you sure you want to erase your data?</div>
-          <div class="small" style="margin-top:6px;line-height:1.5">This permanently deletes everything stored on this device — your account, balance, badges, favorites, friends and settings. This can't be undone.</div>
-          <div style="display:flex;gap:8px;margin-top:10px">
-            <button id="eraseYes" type="button" class="logout-btn" style="flex:1">Yes, erase everything</button>
-            <button id="eraseNo" type="button" class="pickbtn" style="flex:1">No, keep my data</button>
-          </div>
-        </div>
-      </div>
-    </details>
-
-    <button id="profLock" class="pickbtn" type="button" style="width:100%;margin-top:14px">🔐 Password &amp; sign-in (optional)</button>
-    <button id="profFeedback" class="pickbtn" type="button" style="width:100%;margin-top:10px">💬 Send feedback</button>
-    <button id="profShare" class="pickbtn" type="button" style="width:100%;margin-top:10px">📤 Share AMGPICKZ</button>
-
-    <div class="pf-foot">AMGPICKZ · stats only, no server accounts<br>Your data stays on this device</div>
-  </div>
-</div>
-<div id="gamesSheet" class="hidden">
-  <div class="games-page">
-    <div class="lc-brand">
-      <div class="profile-sec-title oddball-title lc-title" style="font-size:22px;gap:0"><span><span class="od1">LIVE</span><span class="od2">CARDS</span></span></div>
-      <div class="lc-slogan"><span class="lc-slogan-rule"></span><span class="lc-slogan-txt">Own a player's new high live as it happens</span><span class="lc-gem">◆</span></div>
-    </div>
-    <div class="om-toolbar"><span id="omSummary" class="small">Today’s games</span><button type="button" id="omCardsBtn" class="pickbtn" style="margin-left:auto;padding:0 12px">🃏 My Cards (<span id="omCardsN">0</span>)</button><button type="button" id="omRefresh" class="pickbtn" style="padding:0 12px">↻</button></div>
-    <div id="oddsmakerBody">
-      <div class="small" style="margin-top:14px">Loading today’s games…</div>
-      <div class="book-selector">
-        <span class="book-selector-label">Book: </span>
-        <select id="bookSelector" class="fd-input" style="flex:1;min-width:0">
-          <option value="all">All Books</option>
-        </select>
-      </div>
-    </div>
-    <div id="predictionCard" class="hidden" style="margin-top:12px;border-top:1px solid rgba(103,210,255,.16);padding-top:12px">
-      <div style="font-size:12px;color:#888;margin-bottom:6px">This week's predictions</div>
-      <div id="predForm" style="margin-top:6px"></div>
-      <div id="predResult" style="margin-top:8px;min-height:32px"></div>
-    </div>
-  </div>
-</div>
-<div id="gameSheet" class="hidden" aria-label="Play">
-  <div id="game-container"></div>
-</div>
-<div id="feedbackSheet" class="hidden" role="dialog" aria-modal="true" aria-label="Send feedback">
-  <div class="pick-card">
-    <div class="profile-sec-title" style="margin:0 0 6px">💬 Send feedback</div>
-    <div class="small" style="margin-bottom:10px;line-height:1.5">Found a bug, have an idea, or just want to say something? Write it below.</div>
-    <div class="fb-chips" id="fbChips">
-      <button type="button" class="fb-chip on" data-fb="Idea">💡 Idea</button>
-      <button type="button" class="fb-chip" data-fb="Bug">🐞 Bug</button>
-      <button type="button" class="fb-chip" data-fb="Other">💬 Other</button>
-    </div>
-    <textarea id="fbText" rows="4" maxlength="2000" placeholder="Your feedback…"></textarea>
-    <div id="fbMeta" class="small" style="opacity:.55;margin-top:6px;line-height:1.45"></div>
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button id="fbCopy" type="button" class="act" style="flex:1">📋 Copy feedback</button>
-      <button id="fbShare" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px;display:none">📤 Share</button>
-      <button id="fbClose" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 16px">Close</button>
-    </div>
   </div>
 </div>
 <div id="oracleSheet" class="hidden">
@@ -2345,66 +2174,6 @@ try{
     <div id="playerDetailBody"><div class="small" style="margin-top:16px">Loading…</div></div>
   </div>
 </div>
-<div id="psa10Reveal" class="psa-reveal hidden" role="dialog" aria-label="PSA 10 badge revealed">
-  <div class="psa-reveal-card">
-    <div class="psa-reveal-kicker">🏅 LIMITED EDITION REVEAL</div>
-    <div class="psa-slab-wrap"><div class="psa-slab" id="psa10RevealSlab"></div></div>
-    <div id="psa10RevealNum" class="psa-reveal-number">#1 of 10</div>
-    <div class="psa-reveal-title">PSA 10 Gem Slab First Edition</div>
-    <div id="psa10RevealSub" class="small" style="line-height:1.55;margin-top:6px">You received a numbered PSA 10 badge — it sits locked next to your name in chat, yours forever.</div>
-    <button type="button" id="psa10RevealClose" class="act" style="width:100%;margin-top:16px">Awesome — show my badge</button>
-  </div>
-</div>
-<div id="userProfileSheet" class="hidden">
-  <div class="store-card">
-    <div id="userProfileBody"></div>
-    <div style="display:flex;gap:8px;margin-top:10px"><button type="button" class="act" id="userProfileMsg" style="flex:1">💬 Message</button><button type="button" class="pickbtn" id="userProfileClose" style="padding:0 12px">Close</button></div>
-    <div style="display:flex;gap:8px;margin-top:8px"><button type="button" class="pickbtn" id="userProfileTrade" style="flex:1">🔄 Trade</button><button type="button" class="pickbtn" id="userProfileCards" style="flex:1">🃏 Cards</button></div>
-  </div>
-</div>
-<div id="dmSheet" class="hidden">
-  <div class="store-card dm-card">
-    <div class="dm-head"><b id="dmTitle">Messages</b><button type="button" class="pickbtn" id="dmClose" style="padding:0 12px">✕</button></div>
-    <div id="dmMsgs" class="dm-msgs"></div>
-    <div id="dmNote" class="small" style="color:#fbbf24;min-height:14px;margin-top:6px"></div>
-    <div class="chatrow" style="margin-top:6px"><input id="dmInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" dir="auto"><button id="dmSend" class="act">Send</button></div>
-  </div>
-</div>
-<div id="ageSheet" class="hidden">
-  <div class="store-card">
-    <div style="font-size:34px;font-weight:900">18+</div>
-    <div style="font-size:17px;font-weight:900;margin-top:6px">Adults only</div>
-    <div class="small" style="margin-top:8px;line-height:1.55">Oddsmaker links to real-money sportsbooks and prediction markets. You must be 18 or older (or the legal gambling age in your region) to continue.</div>
-    <button type="button" id="ageYes" class="act" style="width:100%;margin-top:16px">I am 18 or older — continue</button>
-    <button type="button" id="ageNo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Exit</button>
-  </div>
-</div>
-<div id="msgMenuSheet" class="hidden">
-  <div class="store-card">
-    <div id="msgMenuText" class="small" style="line-height:1.5"></div>
-    <button type="button" id="msgMenuDelete" class="pickbtn" style="width:100%;margin-top:14px;padding:0 14px;display:none">🗑️ Delete message</button>
-    <button type="button" id="msgMenuReport" class="act" style="width:100%;margin-top:14px">Report message</button>
-    <button type="button" id="msgMenuBlock" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Block this user</button>
-    <button type="button" id="msgMenuVideo" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px;display:none">📹 Video call</button>
-    <button type="button" id="msgMenuAudio" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px;display:none">📞 Audio call</button>
-    <button type="button" id="msgMenuCancel" class="pickbtn" style="width:100%;margin-top:8px;padding:0 14px">Cancel</button>
-  </div>
-</div>
-<div id="backupSheet" class="hidden">
-  <div class="store-card">
-    <div class="profile-sec-title" id="backupTitle">💾 Backup &amp; Restore</div>
-    <div class="small" id="backupHint" style="line-height:1.5;margin-top:6px"></div>
-    <textarea id="backupText" spellcheck="false" autocomplete="off" placeholder="Backup text" style="width:100%;min-height:150px;margin-top:10px;background:#0b1220;color:#dbeafe;border:1px solid rgba(103,210,255,.25);border-radius:12px;padding:10px;font-family:monospace;font-size:11px"></textarea>
-    <div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap">
-      <button id="backupShare" type="button" class="pickbtn" style="flex:1;padding:0 12px;display:none">📤 Share</button>
-      <button id="backupCopy" type="button" class="pickbtn" style="flex:1;padding:0 12px">📋 Copy</button>
-
-      <button id="backupShortlink" type="button" class="pickbtn" style="flex:1;padding:0 12px">🔗 Shortlink</button>
-      <button id="backupApply" type="button" class="logout-btn" style="flex:1">📥 Restore</button>
-    </div>
-    <button id="backupClose" type="button" class="pickbtn" style="width:100%;margin-top:8px">✕ Close</button>
-  </div>
-</div>
 <div id="flagHelpSheet" class="hidden">
   <div class="store-card">
     <div class="profile-sec-title">OAM &amp; <span class="pill hot">🔥 HOT</span> rules</div>
@@ -2424,140 +2193,6 @@ try{
     <button id="flagHelpClose" type="button" class="pickbtn" style="width:100%;margin-top:10px">✕ Close</button>
   </div>
 </div>
-<div id="incomingCall" class="hidden">
-  <div class="store-card">
-    <div class="profile-sec-title" style="margin:0">📹 Incoming call</div>
-    <div id="incomingName" style="font-size:20px;font-weight:900;margin-top:10px">Friend</div>
-    <div id="incomingType" class="small" style="margin-top:2px">Incoming video call</div>
-    <div style="display:flex;gap:8px;margin-top:16px">
-      <button id="incomingAccept" type="button" class="act" style="flex:1">✅ Accept</button>
-      <button id="incomingDecline" type="button" class="logout-btn" style="flex:1">📵 Decline</button>
-    </div>
-  </div>
-</div>
-<div id="callOverlay" class="hidden">
-  <video id="callRemoteVideo" autoplay playsinline></video>
-  <audio id="callRemoteAudio" autoplay></audio>
-  <video id="callLocalVideo" autoplay playsinline muted></video>
-  <div class="call-top">
-    <div id="callPeerName" class="call-name">Friend</div>
-    <div id="callStatus" class="call-status">Calling…</div>
-  </div>
-  <div class="call-actions">
-    <button id="callMute" type="button" title="Mute">🎙️</button>
-    <button id="callCam" type="button" title="Camera">📹</button>
-    <button id="callSwitch" type="button" title="Flip camera">🔄</button>
-    <button id="callEnd" type="button" class="call-end" title="End call">📵</button>
-  </div>
-</div>
-<div id="cardsSheet" class="hidden">
-  <div style="display:flex;align-items:center;gap:10px">
-    <div class="profile-sec-title" style="margin:0">🃏 My Cards</div>
-    <button id="cardsClose" type="button" class="pickbtn" style="margin-left:auto;padding:0 16px">✕ Close</button>
-  </div>
-  <div id="cardsCounts" class="small" style="margin-top:10px;line-height:1.7"></div>
-  <div id="cardsGrid" class="cards-grid"></div>
-  <div class="profile-sec-title" style="margin-top:18px">✨ Chase wall</div>
-  <div id="chaseWall" class="small" style="margin-top:8px;line-height:1.8"></div>
-  <div class="cards-note">
-    <b>What are Live Cards?</b> Collectible cards minted from real in-game moments. Join a live game table from Oddsmaker and a card drops in the ticker whenever something happens - a dunk, a block, a steal, a buzzer-beater, or a player crossing his median vs that opponent. A claim button appears with a countdown: tap it before it expires and the card is yours, free, with no purchase. Rarity follows the moment (🔥 Common, 💥 Rare, 🏆 Epic, 👑 Legendary for a triple crown), and rare chase finishes (✨ Gold, 💠 Holo, 🔥 Fire, ❄️ Ice, 💎 Diamond) can roll on any claim. Limited editions are serialized by the public editions registry, and every card is witnessed by you and stored on this device.
-  </div>
-</div>
-<div id="hlPlayer" class="hidden">
-  <div class="hl-box">
-    <video id="hlVideo" controls playsinline></video>
-    <div id="hlTitle" class="hl-head"></div>
-    <button id="hlClose" type="button" class="pickbtn" style="width:100%;margin-top:10px">✕ Close</button>
-  </div>
-</div>
-<div id="chatSheet" class="hidden" role="dialog" aria-label="Chat">
-  <div class="chat-head"><span id="chatViewers" class="chat-viewers" title="People in this chat right now">👁 1</span><span class="live-badge">● LIVE</span><button id="chatClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px" data-i18n="closeBtn">✕ Close</button></div>
-  <div id="gameTicker" class="hidden"></div>
-  <div id="chatMsgs"></div>
-  <div class="chatfoot">
-    <div id="chatNameLabel" style="font-size:11px;font-weight:600;color:#8ea6c8"><span data-i18n="chattingAs">Chatting as:</span> <b id="chatNameText">Fan</b> <span data-i18n="nameLocked">· name locked</span></div>
-    <div id="chatReplyBar" class="chat-reply-bar hidden"><span id="chatReplyText" class="small"></span><button type="button" id="chatReplyCancel" class="pickbtn" style="flex:0 0 auto;padding:0 10px">✕</button></div>
-    <div id="thunderHint" class="hidden"></div>
-    <div id="outHint" class="hidden"></div>
-    <div id="freezeHint" class="hidden"></div>
-        <div class="chatrow"><button id="chatImgBtn" type="button" class="chat-cam" aria-label="Send a photo">📷</button><button id="chatVoiceBtn" type="button" class="chat-cam" aria-label="Record a voice note">🎤</button><button id="chatAnonBtn" type="button" class="chat-cam" aria-label="Chat anonymously" aria-pressed="false" title="Chat anonymously">🎭</button><input id="chatImgInput" type="file" accept="image/jpeg,image/png,image/webp" hidden><input id="chatInput" type="text" placeholder="Message…" maxlength="500" autocomplete="off" data-i18n-ph="chatPh" dir="auto"><button id="chatSend" class="act" data-i18n="sendBtn">Send</button></div>
-        <div id="chatVoiceBar" class="chat-voice-bar hidden"><span class="voice-dot"></span><span id="chatVoiceTime">0:00</span><span class="small" style="flex:1;opacity:.7">Recording voice note…</span><button id="chatVoiceCancel" type="button" class="pickbtn" style="padding:0 12px">✕</button><button id="chatVoiceStop" type="button" class="act" style="padding:0 14px">Send</button></div>
-  </div>
-</div>
-<div id="chatImgSheet" class="hidden">
-  <div class="chat-img-card">
-    <div style="font-weight:900;font-size:15px">📷 Send photo</div>
-    <img id="chatImgPreview" alt="Photo preview">
-    <div class="small" id="chatImgStatus" style="min-height:16px;color:#8ea6c8;line-height:1.45"></div>
-    <div style="display:flex;gap:8px;margin-top:10px">
-      <button type="button" id="chatImgSend" class="act" style="flex:1" disabled>Send</button>
-      <button type="button" id="chatImgCancel" class="pickbtn" style="flex:0 0 auto;padding:0 16px">Cancel</button>
-    </div>
-  </div>
-</div>
-<div id="streamPopup" class="hidden" role="dialog" aria-label="Stream options">
-  <div class="store-card">
-    <div class="stream-kicker">WATCH</div>
-    <div id="streamPopupTitle" class="stream-title">Stream</div>
-    <div id="streamPopupHost" class="small" style="margin-top:4px;opacity:.6"></div>
-    <div class="stream-note">Choose a service. The player stays in AMGPICKZ - shrink, drag or close it while you browse.</div>
-    <div id="streamPopupServices" class="stream-svcs" style="margin-top:8px"></div>
-    <button type="button" id="streamPopupGo" class="act" style="width:100%;margin-top:14px">Watch in AMGPICKZ</button>
-    <button type="button" id="streamPopupBrowser" class="pickbtn" style="width:100%;margin-top:8px">Open in browser</button>
-    <button type="button" id="streamPopupClose" class="pickbtn" style="width:100%;margin-top:8px">Cancel</button>
-  </div>
-</div>
-<div id="cardZoom" class="hidden" role="dialog" aria-label="Card">
-  <button type="button" id="cardZoomClose" class="card-zoom-x" aria-label="Close">✕</button>
-  <div id="cardZoomBody" class="card-zoom-body"></div>
-</div>
-<div id="chatImgLightbox" class="hidden" role="dialog" aria-label="Shared photo"><img id="chatImgFull" alt="Shared photo"><span class="lightbox-hint">Tap anywhere to close</span><button type="button" id="chatImgLightboxClose" aria-label="Close">✕</button></div>
-<div id="namePicker" class="hidden">
-  <div class="name-card auth-card">
-    <label class="auth-label" for="langSelect" style="margin-top:0">🌐 <span data-i18n="langLabel">Language</span></label>
-    <select id="langSelect" data-lang-select class="lang-select" aria-label="Language"></select>
-    <div class="name-title" id="authTitle">🔐 Create your <span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> profile</div>
-    <div class="small" id="authSub" style="margin-bottom:6px">Pick a username and password — this username is your locked chat identity on this device.</div>
-    <div id="authError" class="auth-error" hidden></div>
-    <label class="auth-label" for="authUser" data-i18n="usernameLabel">Username</label>
-    <div class="chatrow"><input id="authUser" type="text" maxlength="15" autocomplete="username" placeholder="e.g. GoldenTiger21"><button id="authSuggest" type="button" class="pickbtn" style="flex:0 0 auto;padding:0 14px" title="Suggest a name">🎲</button></div>
-    <label class="auth-label" for="authPw" id="authPwLabel">Password</label>
-    <div class="chatrow"><input id="authPw" type="password" maxlength="64" autocomplete="new-password" placeholder="Min. 6 characters" data-i18n-ph="pwPh"><button type="button" class="pickbtn auth-eye" data-eye="authPw" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
-    <div id="authConfirmWrap">
-      <label class="auth-label" for="authPw2" data-i18n="confirmLabel">Confirm password</label>
-      <div class="chatrow"><input id="authPw2" type="password" maxlength="64" autocomplete="new-password" placeholder="Repeat password" data-i18n-ph="pw2Ph"><button type="button" class="pickbtn auth-eye" data-eye="authPw2" style="flex:0 0 auto;padding:0 14px" title="Show password">👁</button></div>
-    </div>
-    <div id="authRecoverWrap" hidden>
-      <label class="auth-label" for="authRecovery" id="authRecoveryLabel">Recovery email or phone (optional)</label>
-      <input id="authRecovery" type="text" placeholder="Email or phone number" autocomplete="off" data-i18n-ph="recoveryPh">
-      <div class="small" id="authRecoverHint" style="margin-top:6px;text-align:left"></div>
-      <button id="authErase" type="button" data-i18n="eraseProfile">Erase local profile completely</button>
-    </div>
-    <label class="auth-remember"><input type="checkbox" id="authRemember"> <span data-i18n="saveLoginLabel">Save my username &amp; password on this device (skip typing next time)</span></label>
-    <button id="authGo" class="act" style="width:100%;margin-top:16px">Create account</button>
-    <div class="small" style="margin-top:10px"><span data-i18n="privacyNote">🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — AMGPICKZ is a stats app only.</span> <a href="#" class="terms-open" data-sec="privacy" data-i18n="privacyHow">How your data stays private</a></div>
-    <div class="small" style="margin-top:12px"><span data-i18n="byContinuing">By continuing you agree to the</span> <a href="#" class="terms-open" data-sec="terms" data-i18n="termsWord">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy" data-i18n="privacyWord">Privacy</a></div>
-    <button id="authReset" type="button" class="auth-reset" data-i18n="forgotPassword">Forgot password?</button>
-    <button id="authRestore" type="button" class="auth-reset">📥 Restore from backup</button>
-    <button id="authBack" type="button" class="auth-reset" hidden data-i18n="backToLogin">← Back to login</button>
-    <button id="authSkip" type="button" class="auth-reset" hidden>✕ Not now</button>
-  </div>
-</div>
-<div id="termsSheet" class="hidden">
-  <div class="chat-head"><b id="termsTitle">Terms &amp; Conditions</b><button id="termsClose" class="pickbtn" style="flex:0 0 auto;padding:0 18px">✕ Close</button></div>
-  <div class="terms-body">
-    <h4>Terms &amp; Conditions</h4>
-    <p>AMGPICKZ is an entertainment and statistics app. It does not accept wagers, place bets, or facilitate real-money gambling. Player projections, prior-average lines, and any market-style lines shown are information only — nothing here is betting advice and no outcome is guaranteed.</p>
-    <p>18+ only. If gambling stops being fun, free confidential help is available in the US by calling/texting 1-800-GAMBLER. <a href="#" class="terms-open" data-sec="terms">Terms &amp; Conditions</a> · <a href="#" class="terms-open" data-sec="privacy">Privacy</a></p>
-    <p>Chat messages are sent through a public live relay so AMGPICKZ users worldwide can talk in real time — don't post personal information. Treat other fans with respect: no harassment, hate speech, spam, or posting personal data. Comments are your own views and are not endorsed by AMGPICKZ. Tap ··· on any message to report it or block that user — reported messages are hidden for you and blocked users’ messages stay hidden on your device.</p>
-    <p>Badges and chat items are cosmetic digital items with no cash value. AMGPICKZ does not sell items or process payments in the app, and virtual items cannot be bought, gifted, resold, or withdrawn. AMGPICKZ may update or reset virtual items/features as needed for service, security, or legal reasons.</p>
-    <p>Data comes from public sports feeds (ESPN). Schedules, rosters, and statistics can change or contain errors; always confirm important information with official sources.</p>
-    <h4 id="privacyAnchor">Privacy</h4>
-    <p>AMGPICKZ collects no personal data. There are no accounts on a server, no analytics, and no trackers in the sideload build; the Google Play build shows ads via Google AdMob (see the Privacy Policy) — we save nothing about you and track nothing ourselves. Your password is stored only on this device as a salted SHA-256 hash (never the password itself), and an optional recovery email/phone you choose to save stays only on this device too. Your username, favorites, badges and locally-saved chat history live in this app's local storage and are never sent to the developer. The one exception: live chat messages are relayed through a public live relay so other AMGPICKZ users worldwide can read them in real time — don't post personal information there. A profile picture you choose is cropped, safety-filtered on-device (inappropriate images are automatically blocked), resized, and stored only on this device. Deleting the app or clearing its storage erases everything above. Article links open inside the app's built-in reader.</p>
-    <p>Questions: contact the app developer via the store listing.</p>
-  </div>
-</div>
-</main>
 <footer><p>Data: ESPN &bull; Live Wire + trade flags from ESPN News &bull; 18+ educational stats only — no betting offered. US help: call/text 1-800-GAMBLER.<br>
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/privacy-policy.html" target="_blank" rel="noopener">Privacy Policy</a> &bull;
 <a href="https://joeydakidd524-art.github.io/OpenCodeGameStudios/terms.html" target="_blank" rel="noopener">Terms</a> &bull;
@@ -2575,7 +2210,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 317; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 318; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -15464,26 +15099,14 @@ try{ document.querySelectorAll("[data-nav]").forEach(b => b.addEventListener("cl
   if (window.__needAuth) return;
   try{ var sp = document.getElementById('splash'); if (!sp || sp.classList.contains('hide')) { if (window.__clearSplashLock) window.__clearSplashLock(); } }catch(e){}
   const tnav = b.dataset.nav;
-  if (tnav === "games" && !ageOk()){ showAgeGate(); return; }
-  if (tnav === "games") adsOddsOpened(); else adsOddsClosed();
-  closeProfile();
-  document.getElementById("gamePreview")?.classList.add("hidden");
-  document.getElementById("playerDetail")?.classList.add("hidden");
-  document.getElementById("termsSheet")?.classList.add("hidden");
-  if (tnav !== "news") stopWireAutoRefresh();
-  if (tnav !== "chat") closeChat();
-  document.body.classList.toggle("wire-open", tnav === "news");
-  document.getElementById("gamesSheet")?.classList.toggle("hidden", tnav !== "games");
-  document.getElementById("oracleSheet")?.classList.toggle("hidden", tnav !== "oracle");
-  if (tnav === "oracle") openOracle();
-  document.getElementById("gameSheet")?.classList.toggle("hidden", tnav !== "play");
-  if (tnav === "play") startPlayGame(); else stopPlayGame();
-  document.body.classList.toggle("games-open", tnav === "games");
-  if (tnav === "games") loadOddsmaker();
-  if (tnav === "news"){ refreshWireNow(); startWireAutoRefresh(); }
-  if (tnav === "chat") openChat(cur + "|ROOM", SPORTS[cur].label + " live chat");
-  else if (tnav === "profile") showProfile();
-  else if (tnav === "home") window.scrollTo({ top: 0, behavior: "smooth" });
+  const oracleSheet = document.getElementById("oracleSheet");
+  if (tnav === "oracle"){
+    oracleSheet?.classList.remove("hidden");
+    openOracle();
+  } else {
+    oracleSheet?.classList.add("hidden");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
   document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === tnav));
 })); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 /* ---------- Feedback ---------- */
@@ -15560,7 +15183,6 @@ try{ document.getElementById("profLogout")?.addEventListener("click", (e) => {
 }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profTerms")?.addEventListener("click", () => openTerms("terms")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.getElementById("profPrivacy")?.addEventListener("click", () => openTerms("privacy")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("wireRefresh")?.addEventListener("click", () => refreshWireNow()); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 function syncPickTriggers(){
   document.querySelectorAll(".pick-trigger[data-pick-for]").forEach(btn => {
     const sel = document.getElementById(btn.dataset.pickFor);
@@ -15652,7 +15274,6 @@ try{ document.getElementById("wireScores")?.addEventListener("click", (e) => {
 try{ document.getElementById("gamePreviewBack")?.addEventListener("click", () => document.getElementById("gamePreview")?.classList.add("hidden")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 
 try{ document.getElementById("espnPromoBtn")?.addEventListener("click", () => openInAppBrowser("https://www.espn.com")); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
-try{ document.getElementById("wireClose")?.addEventListener("click", ()=>{ stopWireAutoRefresh(); document.body.classList.remove("wire-open"); document.querySelectorAll("[data-nav]").forEach(x => x.classList.toggle("nav-on", x.dataset.nav === "home")); }); }catch(_e){ try{ console.warn("AMGPICKZ restore:", _e && _e.message); }catch(_e2){} }
 try{ document.addEventListener("click", (e) => {
   const link = e.target.closest && e.target.closest("#newsList a, #offseasonNews a");
   if (!link) return;
