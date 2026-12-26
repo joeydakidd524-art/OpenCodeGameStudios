@@ -1,8 +1,8 @@
 {
-  "build": 315,
-  "version": "2.41",
+  "build": 316,
+  "version": "2.42",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 315: Critical Game Meter, player friction matching, and stakes-adjusted projected medians (scenario layer).",
-  "sha256": "b1cfea288d98e2f9921d8af885a8923dfdb898a765b42695d825a535f098cc66",
-  "sig": "85VJ392PzALxKob7PR3oIl7a66NtNf4+TPGgYBnrdXBpqgF7xjgYty2dZjr3srFnDnAxzGAmfrUCNHHrd8E2Ow=="
+  "notes": "Build 316: fix remote payload gate BUNDLED_BUILD to match bundled build.",
+  "sha256": "76ea79180aace0f1b2c378f930ca6fa79bf78c92088497c6bfc7802cbf5ab736",
+  "sig": "pusd6whWFSjXO9pip6Eje43Jxev7cdrwgSVHxERstSvZqs7SJAOCPinb0FxBUejcZdrK71jvTE2grA6SLF+CfQ=="
 }
