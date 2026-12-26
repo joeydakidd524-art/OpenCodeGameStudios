@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 320;
+    var BUNDLED_BUILD = 321;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -2209,7 +2209,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 320; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 321; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -7766,7 +7766,6 @@ function buildRows(){
       const seq = _ms.seq;
       const _noData = seq.length === 0;
       if (_noData && !(_fallbackM && _fallbackM.key === m.key && (_isRosterPlayer || cfg.roster))) continue;
-      const _limitedData = !_noData && seq.length < 3;
       const _syntheticMarket = !!m.synthetic;
       const last5 = seq.slice(-5);
       const baseline = seq.slice(-15, -5);
@@ -7792,6 +7791,8 @@ function buildRows(){
          same ordered list so "last 5" is always the newest 5. */
       const _meetList = (_histList.length ? _histList : _seqList).slice().sort((a, b) => new Date(a.date) - new Date(b.date));
       const _vsVals = _meetList.map(x => x.v);
+      // Limited sample only when there is not enough matchup history AND not enough total samples.
+      const _limitedData = !_noData && _meetList.length < 3 && seq.length < 3;
       const _vsOppAvg = _vsVals.length ? medianOf(_vsVals) : null;
       const _vsOppLine = _vsOppAvg != null ? (m.rawLine ? Math.round(_vsOppAvg * 100) : Math.round(_vsOppAvg * 2) / 2) : null;
       const _vsMeetings = _vsVals;
