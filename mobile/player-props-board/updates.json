@@ -1,8 +1,8 @@
 {
-  "build": 318,
-  "version": "2.44",
+  "build": 319,
+  "version": "2.45",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 318: slim app to Stats + Oracle tabs only.",
-  "sha256": "40f6b0aa3ac4323b54e26ba0fe58e3440adbca3db545d56ae83b110e3b7b5f87",
-  "sig": "NQdTqz5FsSaz8y3mCofypWdzFCQ2lNR5DylmrnkiYtikqGteP6kGknWs7qHwYxEZAwNZpCikaFnNRrQ5ZX25gg=="
+  "notes": "Build 319: NFL full-season weeks fetch + deeper 8-season career history for accurate meetings/samples across sports.",
+  "sha256": "cad5c3a57eb0d8780f6b080b7601316faeff60f1167e1279f69c53e977ff4c31",
+  "sig": "O7l4cqugvF98T+HtwqQktrCF9TJw6IpMeFtR8msSMQryWRRNNUBM3bBvV6QO47+9snjamMI/ICOFRoEOBlEMSw=="
 }

@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 318;
+    var BUNDLED_BUILD = 319;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -2210,7 +2210,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 318; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 319; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -2401,7 +2401,7 @@ const SPORTS = {
       {key:"BLK",label:"Blocks",get:s=>anyVal(s,"BLK")},
       {key:"STK",label:"Blocks+Steals",parts:["BLK","STL"],get:s=>sumVals(s,["BLK","STL"])},
       {key:"PRA",label:"Pts+Reb+Ast",parts:["PTS","REB","AST"],get:s=>sumVals(s,["PTS","REB","AST"])} ] },
-  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", kalshi:{passYds:"KXNFLPASSYDS",rushYds:"KXNFLRSHYDS",recYds:"KXNFLRECYDS",rec:"KXNFLREC"}, roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", windowDays:84, cap:320, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
+  nfl:{ label:"NFL", emoji:"🏈", tint:"rgba(146,90,43,.26)", kalshi:{passYds:"KXNFLPASSYDS",rushYds:"KXNFLRSHYDS",recYds:"KXNFLRECYDS",rec:"KXNFLREC"}, roster:true, logo:{league:"nfl", key:"abbr"}, path:"football/nfl", weeks:true, cap:420, keep:["passing:YDS","rushing:YDS","rushing:TD","receiving:YDS","receiving:REC","receiving:TD"],
     markets:[
       {key:"passYds",label:"Pass Yards",stat:"passing:YDS",get:s=>gVal(s,"passing","YDS")},
       {key:"rushYds",label:"Rush Yards",stat:"rushing:YDS",get:s=>gVal(s,"rushing","YDS")},
@@ -2690,11 +2690,18 @@ async function fetchEvents(cfg){
     return evs.sort((a,b)=> new Date(b.date) - new Date(a.date)).slice(0, cfg.cap);
   }
   let events = [];
-  if (cfg.weeks){ // NCAAF: ESPN ignores ?dates=, needs season/week/seasontype
+  if (cfg.weeks){ // Football: ESPN needs season/week/seasontype (dates ignored).
     const yr = new Date().getFullYear(); const season = (new Date().getUTCMonth() >= 7) ? yr : yr - 1;
-    await pool(Array.from({length: 15}, (_,i)=>18-i), 10, async w=>{
+    const isNFL = (cfg.path || "").indexOf("/nfl") >= 0;
+    const regWeeks = 18;
+    const weekNums = [];
+    for (let w = 1; w <= regWeeks; w++) weekNums.push({ w, st: 2 });
+    // include postseason (bowls/playoffs)
+    const postMax = isNFL ? 5 : 5;
+    for (let w = 1; w <= postMax; w++) weekNums.push({ w, st: 3 });
+    await pool(weekNums, 10, async wk=>{
       try{
-        const d = await fetchJSON(`${API}${cfg.path}/scoreboard?season=${season}&week=${w}&seasontype=2${cfg.groups?`&groups=${cfg.groups}`:""}`);
+        const d = await fetchJSON(`${API}${cfg.path}/scoreboard?season=${season}&week=${wk.w}&seasontype=${wk.st}${cfg.groups?`&groups=${cfg.groups}`:""}`);
         (d.events||[]).forEach(e=>events.push(e));
       }catch(e){}
     });
@@ -5878,7 +5885,8 @@ function seasonYearsFor(key){
   const now = new Date();
   const y = now.getFullYear();
   const start = key === "nba" ? (now.getMonth() >= 9 ? y + 1 : y) : (now.getMonth() >= 7 ? y : y - 1);
-  return [start, start - 1, start - 2, start - 3];
+  // Deeper career history so vs-opponent meetings reflect real sample size.
+  return [start, start - 1, start - 2, start - 3, start - 4, start - 5, start - 6, start - 7];
 }
 const GL_API = "https://site.web.api.espn.com/apis/common/v3/sports/";
 function gamelogStartLabel(key){
@@ -6268,7 +6276,7 @@ async function fetchVsHistory(key, force){
   byPair.forEach(m => {
     [...m.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).forEach(ev=> evMap.set(ev.id, ev));
   });
-  const evList = [...evMap.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 300);
+  const evList = [...evMap.values()].sort((a,b)=>new Date(b.date)-new Date(a.date)).slice(0, 500);
   if (!evList.length){
     const emptyByPlayer = {};
     let emptyOk = false;
