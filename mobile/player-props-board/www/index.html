@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 322;
+    var BUNDLED_BUILD = 323;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -242,30 +242,74 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
-    --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
-    --line:rgba(103,210,255,.18); --line2:rgba(167,139,250,.28);
-    --txt:#eaf6ff; --mut:#8ea6c8; --acc:#22d3ee; --vio:#a78bfa; --mag:#f472b6;
-    --grn:#34f5c5; --red:#fb7185; --blu:#818cf8;
-    --glow:0 0 24px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.05);
+    /* ESPN-inspired dark (morph black illuminated) */
+    --bg:#0b0d10; --panel:#161a1f; --panel2:#1d232b;
+    --line:#2a313a; --line2:#3a424d;
+    --txt:#f5f6f7; --mut:#b7c0ca; --acc:#e61e2a; --vio:#ff4747; --mag:#ff6b6b;
+    --grn:#1db954; --red:#e61e2a; --blu:#4da3ff;
+    --glow:0 0 0 1px rgba(230,30,42,.12), 0 10px 28px rgba(0,0,0,.45);
   }
   body.theme-light{
-    --bg:#eef4fb; --panel:rgba(255,255,255,.86); --panel2:rgba(245,248,255,.92);
-    --line:rgba(37,99,235,.14); --line2:rgba(124,58,237,.18);
-    --txt:#102033; --mut:#52667f; --acc:#0891b2; --vio:#7c3aed; --mag:#db2777;
-    --grn:#059669; --red:#e11d48; --blu:#2563eb;
-    --glow:0 8px 24px rgba(15,23,42,.08), inset 0 1px 0 rgba(255,255,255,.9);
+    --bg:#f1f3f5; --panel:#ffffff; --panel2:#f7f8fa;
+    --line:#d7dde3; --line2:#c7ced6;
+    --txt:#151a1f; --mut:#5c6670; --acc:#cc0000; --vio:#d00; --mag:#e61e2a;
+    --grn:#148a3d; --red:#cc0000; --blu:#2563eb;
+    --glow:0 2px 10px rgba(16,24,40,.08);
   }
-  .theme-toggle{flex:0 0 auto;width:42px;height:42px;border-radius:14px;border:1px solid var(--line2);background:linear-gradient(160deg,rgba(255,255,255,.08),rgba(0,0,0,.18));color:var(--txt);font-size:18px;cursor:pointer;box-shadow:0 0 18px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.08);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .theme-toggle{flex:0 0 auto;width:42px;height:42px;border-radius:12px;border:1px solid var(--line2);background:var(--panel2);color:var(--txt);font-size:18px;cursor:pointer;box-shadow:var(--glow)}
   .theme-toggle:active{transform:scale(.97)}
-  body.theme-light .theme-toggle{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(226,232,240,.9));box-shadow:0 6px 18px rgba(15,23,42,.10)}
-  body.theme-light{background:
-      radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.10), transparent 60%),
-      radial-gradient(900px 620px at 92% 0%, rgba(167,139,250,.10), transparent 55%),
-      linear-gradient(180deg,#f8fbff 0%,#eef4fb 100%) !important;
-    color:var(--txt)}
-  body.theme-light .panel, body.theme-light .stat, body.theme-light .card, body.theme-light #oracleSheet, body.theme-light #playerDetail, body.theme-light #gamePreview{background-color:rgba(255,255,255,.86) !important; color:var(--txt)}
+  body.theme-light .theme-toggle{background:#fff}
+  body.theme-light{background:#f1f3f5 !important;color:var(--txt)}
+  body.theme-light .panel, body.theme-light .stat, body.theme-light .card, body.theme-light #oracleSheet, body.theme-light #playerDetail, body.theme-light #gamePreview{background:var(--panel) !important;color:var(--txt) !important;border-color:var(--line) !important;box-shadow:0 2px 10px rgba(16,24,40,.06) !important}
   body.theme-light table, body.theme-light th, body.theme-light td{color:var(--txt)}
-  body.theme-light .small, body.theme-light .status{color:var(--mut)}
+  body.theme-light th{background:var(--panel2);color:var(--mut);font-size:11px;text-transform:uppercase;letter-spacing:.05em;padding:10px 8px;border-bottom:1px solid var(--line);text-align:left;position:sticky;top:0}
+  body.theme-light tr:nth-child(even){background:rgba(255,255,255,.02)}
+  body.theme-light tr:hover{background:rgba(230,30,42,.06)}
+  body.theme-light .small, body.theme-light .status, body.theme-light .hint{color:var(--mut) !important}
+  body.theme-light input, body.theme-light select{background:#fff !important;color:var(--txt) !important;border:1px solid var(--line) !important}
+  body.theme-light .tab{background:#fff !important;color:#2b3440 !important;border:1px solid var(--line) !important}
+  body.theme-light .tab.on{background:#e61e2a;border-color:#e61e2a;color:#fff;box-shadow:0 4px 14px rgba(230,30,42,.28)}
+  body.theme-light .bottomnav{background:#fff !important;border-top:1px solid var(--line) !important}
+  body.theme-light .bottomnav button{color:#5c6670 !important}
+  body.theme-light .bottomnav button.nav-on{color:#cc0000 !important}
+  body.theme-light h1, body.theme-light .h1-gradient{color:var(--txt) !important;-webkit-text-fill-color:unset !important;background:none !important}
+  body.theme-light .pill{border-color:#d7dde3}
+  body.theme-light .pick-vote-btn{background:#fff !important;color:#151a1f !important;border-color:#d7dde3 !important}
+  body.theme-light .pick-vote-btn.on{background:#fff5f5 !important;color:#b30000 !important;border-color:#e61e2a !important}
+  body.theme-light footer{color:#5c6670 !important}
+  body.theme-light a{color:#0b5ed7 !important}
+  body.theme-light #splash{background:#0b0d10 !important}
+  body.theme-light .marketbtn, body.theme-light .pickbtn, body.theme-light .act{border-color:var(--line) !important}
+  /* ESPN scheme harmonization */
+  .tab.on,.marketbtn.on,.filter.on,.chip.on{background:#e61e2a !important;color:#fff !important;border-color:#e61e2a !important;box-shadow:0 4px 14px rgba(230,30,42,.22) !important}
+  .tab{background:var(--panel) !important;color:var(--mut) !important;border:1px solid var(--line) !important;box-shadow:none !important}
+  .tab:hover{color:var(--txt) !important;border-color:#e61e2a !important}
+  .marketbtn{background:var(--panel2) !important;color:var(--mut) !important;border:1px solid var(--line) !important}
+  .panel{background:var(--panel) !important;border:1px solid var(--line) !important;box-shadow:var(--glow) !important}
+  .stat,.card{background:var(--panel2) !important;border:1px solid var(--line) !important}
+  th{background:var(--panel2) !important;color:var(--mut) !important;border-bottom:1px solid var(--line) !important}
+  tr:nth-child(even){background:rgba(255,255,255,.02) !important}
+  tr:hover{background:rgba(230,30,42,.05) !important}
+  .dot,.live-dot{color:#e61e2a !important;-webkit-text-fill-color:#e61e2a !important}
+  a{color:#4da3ff}
+  body.theme-light tr:nth-child(even){background:#fafbfc !important}
+  body.theme-light tr:hover{background:#f5f7fa !important}
+  body.theme-light .panel,body.theme-light .stat,body.theme-light .card,body.theme-light .pd-head,body.theme-light .profile-sec,body.theme-light .game-card,body.theme-light .odds-card,body.theme-light .oracle-card{background:#fff !important;color:var(--txt) !important;border-color:var(--line) !important;box-shadow:0 1px 4px rgba(16,24,40,.06) !important}
+  body.theme-light .marketbtn,body.theme-light .tab{background:#fff !important;color:#374151 !important}
+  body.theme-light .marketbtn.on,body.theme-light .tab.on,body.theme-light .filter.on,body.theme-light .chip.on{background:#cc0000 !important;color:#fff !important;border-color:#cc0000 !important}
+  body.theme-light .muted,body.theme-light .small,body.theme-light .status,body.theme-light label{color:#5c6670 !important}
+  body.theme-light .h1-gradient{background:none !important;color:#151a1f !important;-webkit-text-fill-color:#151a1f !important}
+  body.theme-light h1{color:#151a1f !important}
+  body.theme-light .dot{color:#cc0000 !important;-webkit-text-fill-color:#cc0000 !important}
+  body.theme-light .pick-vote-count{background:#f3f4f6 !important;color:#b30000 !important;border-color:#e5e7eb !important}
+  body.theme-light .pill.fav-pill{display:none}
+  body.theme-light #playerDetail,body.theme-light #oracleSheet,body.theme-light #gamePreview{background:#f1f3f5 !important}
+  body.theme-light .bottomnav{background:#ffffff !important;border-top:1px solid #d7dde3 !important;box-shadow:0 -2px 10px rgba(16,24,40,.06) !important}
+  body.theme-light .bottomnav button.nav-on{color:#cc0000 !important}
+  body.theme-light .bottomnav button{color:#5c6670 !important}
+  body.theme-light .install-chip{background:#fff !important;color:#151a1f !important;border:1px solid #d7dde3 !important}
+  body.theme-light .toast{background:#1f2937 !important;color:#fff !important}
+
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
@@ -273,27 +317,28 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   html{scrollbar-color:#312e81 #04050d;scrollbar-width:thin;scrollbar-gutter:stable}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
     background:
-      radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.24), transparent 60%),
-      radial-gradient(900px 620px at 92% 0%, rgba(167,139,250,.22), transparent 55%),
-      radial-gradient(760px 520px at 50% 112%, rgba(244,114,182,.13), transparent 60%),
-      var(--bg);
+      radial-gradient(1200px 500px at 50% -10%, rgba(230,30,42,.16), transparent 60%),
+      linear-gradient(180deg,#14181d 0%, var(--bg) 100%);
     background-attachment:fixed}
   ::-webkit-scrollbar{width:14px;height:14px}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a78bfa);border-radius:99px;border:2px solid #070b1a}
-  ::-webkit-scrollbar-thumb:active{background:linear-gradient(#67e8f9,#c4b5fd)}
-  ::-webkit-scrollbar-track{background:#070b1a}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#e61e2a,#8b1118);border-radius:99px;border:2px solid #0b0d10}
+  ::-webkit-scrollbar-thumb:active{background:linear-gradient(#ff4747,#c4121d)}
+  ::-webkit-scrollbar-track{background:#0b0d10}
+  body.theme-light ::-webkit-scrollbar-thumb{background:linear-gradient(#d11a2a,#ef4444);border:2px solid #eef2f6}
+  body.theme-light ::-webkit-scrollbar-track{background:#eef2f6}
   header{padding:20px 16px 8px;max-width:1180px;margin:0 auto}
-  h1{font-size:23px;margin:0 0 6px;letter-spacing:.06em;text-transform:uppercase;font-weight:900;color:var(--txt,#eaf6ff)}
-  .h1-gradient{background:linear-gradient(90deg,#eaf6ff,#22d3ee 35%,#a78bfa 65%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-  h1 .dot{-webkit-text-fill-color:#22d3ee;color:#22d3ee;text-shadow:0 0 14px #22d3ee}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.03em;text-transform:uppercase;font-weight:900;color:var(--txt,#f5f6f7)}
+  .h1-gradient{color:var(--txt);-webkit-text-fill-color:var(--txt);background:none}
+  h1 .dot{-webkit-text-fill-color:#e61e2a;color:#e61e2a;text-shadow:0 0 10px rgba(230,30,42,.45)}
   .sub{color:var(--mut);font-size:13px;line-height:1.55;max-width:900px}
-  .sub b{color:#a5f3fc}
+  .sub b{color:#ff6b6b}
+  body.theme-light .sub b{color:#cc0000}
   main{max-width:1180px;margin:0 auto;padding:8px 16px 28px}
   .tabs{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
   .tab{background:linear-gradient(145deg,rgba(27,38,74,.88),rgba(9,12,28,.92));color:var(--txt);
     border:1px solid var(--line);padding:9px 15px;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
     clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);transition:box-shadow .15s,transform .15s}
-  .tab:hover{box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .tab:hover{border-color:#e61e2a;color:var(--txt)}
   .tab.on{background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#a78bfa);color:#04121c;border-color:transparent;
     box-shadow:0 0 20px rgba(34,211,238,.5)}
   .tab .off{font-size:10px;opacity:.75;letter-spacing:.03em}
@@ -303,7 +348,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stat{flex:1 1 140px;background:linear-gradient(145deg,rgba(34,211,238,.15),rgba(167,139,250,.11));
     border:1px solid rgba(103,210,255,.16);border-radius:13px;padding:11px 13px;
     clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-  .stat .n{font-size:21px;font-weight:900;color:#67e8f9;
+  .stat .n{font-size:21px;font-weight:900;color:#ff5a5a;
     background:linear-gradient(90deg,#67e8f9,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .stat .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
   .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
@@ -313,7 +358,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pick-trigger{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(103,210,255,.35);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:#eaf6ff;font-weight:700;font-size:12.5px;letter-spacing:normal;text-transform:none;max-width:min(72vw,320px);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 10px rgba(0,0,0,.25)}
   .pick-trigger:active{transform:scale(.98)}
   .pick-trigger .pick-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pick-trigger .pick-chev{color:#67e8f9;font-size:10px;flex:0 0 auto}
+  .pick-trigger .pick-chev{color:#ff5a5a;font-size:10px;flex:0 0 auto}
   #pickSheet{position:fixed;inset:0;z-index:1720;background:rgba(2,4,10,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end}
   #pickSheet.hidden{display:none}
   .pick-card{width:100%;max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,#0d1526,#070b16 70%);border-radius:26px 26px 0 0;border-top:1px solid rgba(103,210,255,.30);padding:18px 16px calc(22px + var(--safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:pickUp .22s ease-out}
@@ -326,7 +371,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pick-opt.on .pick-dot{border-color:transparent;background:linear-gradient(135deg,#22d3ee,#a78bfa);box-shadow:0 0 8px rgba(34,211,238,.7)}
   select,input[type=search]{background:rgba(4,8,20,.68);color:var(--txt);border:1px solid var(--line2);
     border-radius:10px;padding:9px 11px;font-size:14px;max-width:100%;outline:none}
-  select:focus,input[type=search]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
+  select:focus,input[type=search]:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35)}
   input[type=search]{min-width:175px}
   .seg{display:inline-flex;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
   .seg button{background:rgba(10,16,34,.8);color:var(--txt);border:0;padding:9px 13px;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
@@ -343,7 +388,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .status.err{color:#fda4af}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{padding:9px 11px;border-bottom:1px solid rgba(103,210,255,.10);text-align:left;vertical-align:top}
-  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#67e8f9;position:sticky;top:0;
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#ff5a5a;position:sticky;top:0;
     background:rgba(8,12,28,.96)}
   td.p{font-weight:800;color:#f0fbff}
   .small{font-size:12px;color:var(--mut)}
@@ -370,7 +415,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .cgm-bar{flex:1;display:block;height:7px;min-width:64px;background:rgba(10,16,34,.9);border:1px solid rgba(251,146,60,.28);border-radius:99px;overflow:hidden}
   .cgm-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34f5c5,#facc15,#fb923c,#f43f5e);box-shadow:0 0 10px rgba(251,146,60,.55)}
   .cgm-score{font-size:11px;font-weight:800;color:#fdba74;font-variant-numeric:tabular-nums}
-  .scen-line{color:#a5f3fc;font-weight:700}
+  .scen-line{color:#fca5a5;font-weight:700}
   .pd-cgm-card{margin-top:4px}
   .pd-cgm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .pd-cgm-big{font-size:26px;font-weight:900;color:#fdba74;line-height:1;font-variant-numeric:tabular-nums}
@@ -391,7 +436,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
       background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));
       box-shadow:0 0 16px rgba(34,211,238,.10)}
     td{border-bottom:0;padding:3px 0}
-    td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
+    td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ff5a5a}
     td.p::before{display:none}
     td.p{font-size:16px;padding-bottom:1px}
     .l5{white-space:normal;font-size:15px;line-height:1.7}
@@ -401,14 +446,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .offseason h2{font-size:20px;margin:2px 0 8px;letter-spacing:.05em;text-transform:uppercase;
     background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .offseason p{color:var(--mut);line-height:1.6;font-size:14px;max-width:760px}
-  .offseason b{color:#a5f3fc}
-  .count{font-size:23px;font-weight:900;color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
+  .offseason b{color:#fca5a5}
+  .count{font-size:23px;font-weight:900;color:#ff5a5a;text-shadow:0 0 16px rgba(34,211,238,.6)}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12px;line-height:1.65}
-  footer a{color:#67e8f9}
-  footer #checkUpdateLink{background:none;border:0;padding:0;font:inherit;color:#67e8f9;cursor:pointer}
+  footer a{color:#ff5a5a}
+  footer #checkUpdateLink{background:none;border:0;padding:0;font:inherit;color:#ff5a5a;cursor:pointer}
   .news-item{padding:7px 0;border-bottom:1px solid rgba(103,210,255,.10)}
   .news-item a{color:var(--txt);text-decoration:none}
-  .news-item a:hover{color:#67e8f9}
+  .news-item a:hover{color:#ff5a5a}
   .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
   #splash{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
@@ -512,20 +557,20 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chatfoot input{min-height:38px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
-  .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
+  .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#fca5a5;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
   .chat-voice-bar{display:flex;align-items:center;gap:8px;margin-top:8px}
   .chat-voice-bar.hidden{display:none}
   .voice-dot{width:9px;height:9px;border-radius:50%;background:#fb7185;box-shadow:0 0 10px rgba(251,113,133,.8);animation:voicePulse 1s ease-in-out infinite}
   @keyframes voicePulse{50%{opacity:.35;transform:scale(.8)}}
   .chat-audio{display:block;width:100%;margin-top:6px;max-width:320px}
-  .voice-player{display:flex;align-items:center;gap:9px;margin-top:6px;max-width:320px;padding:7px 11px;border-radius:999px;background:linear-gradient(160deg,rgba(34,211,238,.12),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.28)}
+  .voice-player{display:flex;align-items:center;gap:9px;margin-top:6px;max-width:320px;padding:7px 11px;border-radius:999px;background:linear-gradient(160deg,rgba(230,30,42,.10),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.28)}
   .vp-btn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:linear-gradient(135deg,#22d3ee,#a78bfa);color:#04121c;font-size:12px;font-weight:900;line-height:1}
   .vp-btn:disabled{opacity:.4}
   .vp-bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;min-width:60px}
   .vp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
-  .vp-time{flex:0 0 auto;font-size:10px;font-weight:800;color:#a5f3fc;font-variant-numeric:tabular-nums}
+  .vp-time{flex:0 0 auto;font-size:10px;font-weight:800;color:#fca5a5;font-variant-numeric:tabular-nums}
   .chat-audio-meta{font-size:9.5px;opacity:.6;margin-top:1px}
-  .chat-audio-meta .audio-open{background:none;border:0;color:#67e8f9;font:inherit;font-size:9.5px;padding:0;text-decoration:underline;cursor:pointer}
+  .chat-audio-meta .audio-open{background:none;border:0;color:#ff5a5a;font:inherit;font-size:9.5px;padding:0;text-decoration:underline;cursor:pointer}
   .chat-img{display:block;margin-top:6px;max-width:100%;width:auto;height:auto;max-height:min(42vh,320px);object-fit:contain;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
   #chatImgSheet{position:fixed;inset:0;z-index:1700;background:rgba(2,4,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
   #streamPopup{position:fixed;inset:0;z-index:1900;background:rgba(2,4,10,.78);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -570,9 +615,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Futuristic 2029 skin over Juice-style layout: slate deep-navy cards, cyan/violet accents, compact chips, bottom nav === */
   :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--panel2:rgba(23,32,64,.72);--line:rgba(103,210,255,.18);--line2:rgba(167,139,250,.28);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#22d3ee;--vio:#a78bfa;--mag:#f472b6;--grn:#34f5c5}
   body{padding-bottom:92px}
-  h1 .dot{-webkit-text-fill-color:#22d3ee;color:#22d3ee;text-shadow:0 0 14px #22d3ee}
+  h1 .dot{-webkit-text-fill-color:#e61e2a;color:#e61e2a;text-shadow:0 0 14px #22d3ee}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .hud-pill{flex:0 0 auto;background:rgba(13,20,42,.85);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#67e8f9}
+  .hud-pill{flex:0 0 auto;background:rgba(13,20,42,.85);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#ff5a5a}
   .install-chip{display:flex;align-items:center;gap:9px;margin:10px 16px 0;padding:9px 12px;border-radius:14px;border:1px solid rgba(103,210,255,.28);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:var(--txt);font-size:12.5px;line-height:1.35}
   .install-chip.hidden{display:none!important}
   .install-chip .ic-txt{flex:1;min-width:0}
@@ -584,24 +629,24 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .tab.on .tab-emoji{transform:scale(1.12)}
   button.act{background:linear-gradient(90deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;box-shadow:0 0 18px rgba(34,211,238,.4)}
   select,input[type=search]{background:rgba(4,8,20,.68);border-radius:999px;border-color:var(--line2)}
-  .statbar b{color:#67e8f9}
+  .statbar b{color:#ff5a5a}
   .bar>i{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#22d3ee);box-shadow:0 0 14px rgba(167,139,250,.7)}
-  th{color:#67e8f9;background:rgba(8,12,28,.96)}
+  th{color:#ff5a5a;background:rgba(8,12,28,.96)}
   td.p{color:#f0fbff}
   .bookline{color:var(--acc)}
   .chatbtn{background:rgba(255,255,255,.06);border-color:var(--line2)}
-  .nextline-hero{font-size:23px;font-weight:900;color:#67e8f9;letter-spacing:.01em;text-shadow:0 0 16px rgba(34,211,238,.55)}
+  .nextline-hero{font-size:23px;font-weight:900;color:#ff5a5a;letter-spacing:.01em;text-shadow:0 0 16px rgba(34,211,238,.55)}
   .nextline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .nextline-row .nextline-hero{flex:1 1 auto;min-width:0}
   .l5chip{display:inline-block;background:rgba(4,8,20,.55);border:1px solid rgba(103,210,255,.22);border-radius:9px;padding:4px 9px;margin:1px 2px;font-weight:800;color:#eaf6ff}
   .cmp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .cmp-chip{background:rgba(4,8,20,.55);border:1px solid rgba(167,139,250,.35);border-radius:10px;padding:5px 8px;text-align:center;min-width:52px}
   .cmp-chip .cl{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#8ea6c8;font-weight:700}
-  .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#a5f3fc}
+  .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#fca5a5}
   .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(6,10,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-area-inset-bottom))}
   .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px;cursor:pointer;min-width:50px;min-height:44px;justify-content:center}
   .bottomnav .bic{font-size:21px;line-height:1.1}
-  .bottomnav button.nav-on{color:#22d3ee}
+  .bottomnav button.nav-on{color:#e61e2a}
   #playNavBtn{min-width:44px}
   @media (max-width:380px){ .bottomnav button{min-width:42px} }
   .bottomnav .nav-orb{display:none}
@@ -631,7 +676,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   html:has(#splash){scrollbar-width:none}
   html:has(#splash)::-webkit-scrollbar, body:has(#splash)::-webkit-scrollbar{display:none;width:0;height:0}
   .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
-  .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
+  .auth-remember input{width:auto;min-height:0;accent-color:#e61e2a}
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
   #chatMsgs{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
@@ -645,11 +690,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   body.game-room #chatSheet{padding-bottom:calc(74px + var(--safe-area-inset-bottom))}
   .drop-hero{display:flex;align-items:center;gap:12px;margin-top:8px}
   .drop-hero-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--p) * 1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex:0 0 auto;box-shadow:0 0 12px rgba(34,211,238,.25)}
-  .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#a5f3fc}
+  .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#fca5a5}
   .drop-hero-name{font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tk-next-row.hot .tk-next-bar i{background:linear-gradient(90deg,#f472b6,#fb7185);box-shadow:0 0 8px rgba(244,114,182,.6)}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
-  .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
+  .chatfoot input[type=text]:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35)}
   .live-badge{display:inline-block;color:#34f5c5;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid rgba(52,245,197,.45);border-radius:999px;padding:3px 10px;margin-left:8px;animation:livePulse 1.8s ease-in-out infinite}
 
 .follow-badge{display:inline-block;color:#fff;font-size:10px;font-weight:900;letter-spacing:.05em;border:1px solid rgba(103,210,255,.3);background:#111827;border-radius:999px;padding:2px 6px;margin-left:4px;vertical-align:middle;min-width:18px;text-align:center}
@@ -681,7 +726,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .wire-scores::-webkit-scrollbar{display:none}
   .wire-score{flex:0 0 auto;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;min-width:230px}
   .ws-team{display:flex;align-items:center;gap:7px;font-weight:800}
-  .ws-team i{font-style:normal;font-size:18px;color:#67e8f9}
+  .ws-team i{font-style:normal;font-size:18px;color:#ff5a5a}
   .ws-logo{width:26px;height:26px;object-fit:contain}
   .ws-mid{font-size:10.5px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .wire-hero{display:block;text-decoration:none;color:#fff;background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:18px;overflow:hidden;margin-bottom:12px}
@@ -703,7 +748,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .suggest-item:last-child{border-bottom:0}
   .suggest-item:active{background:rgba(34,211,238,.16)}
   .suggest-item .sg-team{color:#8ea6c8;font-size:12px}
-  .suggest-item .sg-kind{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#67e8f9;border:1px solid rgba(103,210,255,.3);border-radius:999px;padding:2px 8px}
+  .suggest-item .sg-kind{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#ff5a5a;border:1px solid rgba(103,210,255,.3);border-radius:999px;padding:2px 8px}
 
 
 
@@ -719,14 +764,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Upgraded profile === */
   .pf-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 55%);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 26px rgba(0,0,0,.4)}
   .pf-hero .avatar-col{gap:6px}
-  .pf-hero .profile-avatar{width:64px;height:64px;box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
+  .pf-hero .profile-avatar{width:64px;height:64px;box-shadow:0 0 0 3px rgba(230,30,42,.14),0 0 18px rgba(34,211,238,.35)}
   .pf-hero .profile-name{font-size:23px;background:linear-gradient(90deg,#eaf6ff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
   .pf-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .pf-pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#a5f3fc}
+  .pf-pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.35);color:#fca5a5}
   .pf-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
   .pf-tile{border-radius:16px;padding:12px 8px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(10,16,32,.8));border:1px solid var(--line);color:var(--txt);font:inherit;cursor:pointer}
   .pf-tile b{display:block;font-size:20px}
-  .pf-tile em{display:block;font-style:normal;color:#67e8f9;font-weight:900;font-size:11px}
+  .pf-tile em{display:block;font-style:normal;color:#ff5a5a;font-weight:900;font-size:11px}
   .pf-tile span{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-top:4px}
   .pf-h{font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin:20px 2px 8px}
   .pf-group{border-radius:18px;margin-top:8px;overflow:hidden;background:linear-gradient(180deg,rgba(13,21,38,.7),rgba(7,11,22,.55));border:1px solid var(--line)}
@@ -735,7 +780,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pf-group>summary::-webkit-details-marker{display:none}
   .pf-group>summary .pf-ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.25);font-size:14px;flex:0 0 auto}
   .pf-group>summary .pf-cnt{margin-left:auto;font-size:10.5px;font-weight:800;color:#8ea6c8}
-  .pf-group>summary .pf-chv{color:#67e8f9;font-size:11px;transition:transform .2s}
+  .pf-group>summary .pf-chv{color:#ff5a5a;font-size:11px;transition:transform .2s}
   .pf-group[open]>summary .pf-chv{transform:rotate(180deg)}
   .pf-gbody{padding:0 14px 14px}
   .pf-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.05);font-size:12.5px}
@@ -770,7 +815,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .about-count{font-size:10px;color:#8ea6c8;padding-top:6px;white-space:nowrap}
   .about-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
   .profile-sec{margin-top:24px}
-  .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
+  .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#ff5a5a;margin-bottom:10px;font-size:13px}
   .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .fav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(103,210,255,.16);color:#eaf6ff;border-radius:12px;padding:10px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:46px}
   .fav-item:active{background:rgba(34,211,238,.16)}
@@ -778,10 +823,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
   .fav-team-btn{background:#141a29;border:1.5px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:14px;padding:11px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px}
   .fav-team-btn img{width:30px;height:30px;object-fit:contain}
-  .fav-team-btn.on{border-color:#22d3ee;background:rgba(34,211,238,.14);box-shadow:0 0 0 1px rgba(34,211,238,.4)}
+  .fav-team-btn.on{border-color:#e61e2a;background:rgba(34,211,238,.14);box-shadow:0 0 0 1px rgba(34,211,238,.4)}
   .profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .pstat{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:14px;padding:12px 8px;text-align:center}
-  .pstat b{display:block;font-size:21px;color:#67e8f9}
+  .pstat b{display:block;font-size:21px;color:#ff5a5a}
   .pstat span{font-size:10.5px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em}
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
@@ -793,14 +838,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:18px;padding:18px 14px;margin-top:16px;text-align:center}
   .gp-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-weight:900;min-width:0}
   .gp-logo{width:52px;height:52px;object-fit:contain}
-  .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
+  .gp-score{font-size:34px;color:#ff5a5a;line-height:1.1}
   .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
   .gp-rec{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
   .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
   .gp-pname{font-weight:800;font-size:14px;min-width:0}
   .gp-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-  .gp-chip{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#a5f3fc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+  .gp-chip{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#fca5a5;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 
   .wire-refresh-icon{display:inline-block}
   .refreshing .wire-refresh-icon{animation:wirespin .7s linear infinite}
@@ -825,7 +870,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Favorite chips + collapsed pickers === */
   .fav-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .fav-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);color:#eaf6ff;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:800}
-  .fav-chip button{background:none;border:0;color:#a5f3fc;font-size:13px;cursor:pointer;padding:2px 6px;line-height:1}
+  .fav-chip button{background:none;border:0;color:#fca5a5;font-size:13px;cursor:pointer;padding:2px 6px;line-height:1}
   .fav-picker{margin-top:8px}
   .fav-grid{max-height:232px;overflow-y:auto}
 
@@ -848,7 +893,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .auth-error{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px;text-align:left}
   .auth-reset{background:none;border:0;color:#8ea6c8;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline}
   .auth-card input[type=text],.auth-card input[type=password]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:48px;padding:10px 13px;width:100%}
-  .auth-card input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .auth-card input:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
   .auth-card input:disabled{opacity:.55}
 
   .auth-shake{animation:authShake .4s ease}
@@ -862,7 +907,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   header{padding-top:max(var(--safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;padding:13px 15px}
-    td::before{color:#67e8f9}
+    td::before{color:#ff5a5a}
   }
 
   /* === Slim futuristic chat bubbles + emoji reactions; chat footer clears the bottom nav === */
@@ -878,11 +923,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
   .msg-acts{display:flex;gap:8px;align-items:center;margin-top:4px}
   .reactbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;min-height:28px;line-height:1}
-  .reactbtn.on{background:rgba(34,211,238,.18);border-color:#22d3ee;color:#a5f3fc}
+  .reactbtn.on{background:rgba(230,30,42,.14);border-color:#e61e2a;color:#fca5a5}
 
   .gp-player-btn{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
   .gp-player-btn:active{transform:scale(.99)}
-  .gp-rank{color:#67e8f9;font-weight:900;min-width:24px;text-align:center}
+  .gp-rank{color:#ff5a5a;font-weight:900;min-width:24px;text-align:center}
   .gp-chip-best{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5);color:#fde68a}
   #playerDetail{position:fixed;inset:0;z-index:960;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #playerDetail.hidden{display:none}
@@ -898,7 +943,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   @keyframes pdPop{from{transform:scale(.82) translateY(3px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
   .pd-stat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
   .pd-stat-name{font-weight:900;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .pd-median{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;box-shadow:0 0 10px rgba(34,211,238,.18)}
+  .pd-median{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.45);color:#fca5a5;box-shadow:0 0 10px rgba(230,30,42,.14)}
   .pd-rec{display:inline-flex;gap:7px;margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.02em}
   .pd-rec .pd-rec-o{color:#34f5c5}
   .pd-rec .pd-rec-u{color:#fb7185}
@@ -912,22 +957,22 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-val.best{outline:1px solid rgba(251,191,36,.65);outline-offset:1px}
   .pd-val.best::before{content:"👑";position:absolute;top:-9px;right:-5px;font-size:10px;filter:drop-shadow(0 0 4px rgba(251,191,36,.8))}
   .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);content-visibility:auto;contain-intrinsic-size:auto 54px}
-  .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#a5f3fc;min-width:62px}
+  .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#fca5a5;min-width:62px}
   .pd-line-opp{font-size:11px;font-weight:800;color:#8ea6c8}
   .pd-line-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:120px}
   .pd-val-sm{padding:3px 9px;font-size:11.5px;animation:pdPop .3s ease-out both}
   @media (prefers-reduced-motion: reduce){ .pd-val,.pd-val-sm{animation:none !important} }
   /* 2029 theme across the player page */
   #playerDetail .pd-head{background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.22);border-radius:20px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.35)}
-  #playerDetail .pd-face,#playerDetail .pd-initials{box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
+  #playerDetail .pd-face,#playerDetail .pd-initials{box-shadow:0 0 0 3px rgba(230,30,42,.14),0 0 18px rgba(34,211,238,.35)}
   #playerDetail .profile-sec-title{background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.08em}
   #playerDetail .profile-sec-title::after{content:"";display:block;height:1px;margin-top:7px;background:linear-gradient(90deg,rgba(103,232,249,.5),rgba(167,139,250,.25),transparent)}
   #playerDetail .pickbtn{border-radius:999px;border-color:rgba(103,210,255,.4);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
   #playerDetail .profile-sec{background:linear-gradient(180deg,rgba(13,21,38,.55),rgba(7,11,22,.35));border:1px solid rgba(103,210,255,.12);border-radius:18px;padding:12px;margin-top:12px}
-  .pick-vote-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.14));color:#eaf6ff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(34,211,238,.18);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+  .pick-vote-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.14));color:#eaf6ff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(230,30,42,.14);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
   .pick-vote-btn:active{transform:scale(.98)}
   .pick-vote-btn.on{background:linear-gradient(135deg,rgba(34,211,238,.32),rgba(52,211,153,.20));border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(34,211,238,.28),0 8px 24px rgba(0,0,0,.25)}
-  .pick-vote-count{min-width:22px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);font-size:11px;color:#a5f3fc;text-align:center}
+  .pick-vote-count{min-width:22px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);font-size:11px;color:#fca5a5;text-align:center}
   .pick-vote-sub{display:block;font-size:10px;font-weight:700;opacity:.72;margin-top:4px}
   body:has(#playerDetail:not(.hidden)) #seasonFx{display:none}
 
@@ -938,7 +983,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .fd-pill{font-size:11px;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:4px 12px;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.4);color:#cbd5e1;white-space:nowrap}
   .fd-pill.linked{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.55);color:#86efac}
   .fd-input{width:100%;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:50px;padding:10px 14px;font-size:16px;margin-top:14px}
-  .fd-input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .fd-input:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
   .fd-actions{display:flex;flex-direction:column;gap:9px;margin-top:13px}
   .fd-actions button{width:100%}
   .fd-points{margin:15px 0 0;padding-left:19px;color:#8ea6c8;font-size:13px;line-height:1.55}
@@ -961,7 +1006,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #feedbackSheet .pick-card{width:100%}
   .fb-chips{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
   .fb-chip{background:#0d1526;border:1px solid rgba(103,210,255,.25);color:#9fb4d8;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700}
-  .fb-chip.on{color:#06121f;background:#22d3ee;border-color:#22d3ee}
+  .fb-chip.on{color:#06121f;background:#22d3ee;border-color:#e61e2a}
   #fbText{width:100%;background:#0b1222;border:1px solid rgba(103,210,255,.25);border-radius:14px;color:#e8f6ff;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;min-height:96px}
   #fbText:focus{outline:none;border-color:rgba(103,210,255,.55)}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
@@ -969,7 +1014,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
   .stream-side{display:flex;align-items:center;gap:7px;font-size:16px}
   .stream-logo{width:26px;height:26px;object-fit:contain}
-  .stream-at{color:#67e8f9;font-weight:900}
+  .stream-at{color:#ff5a5a;font-weight:900}
   .stream-watch{width:100%;margin-top:10px}
   .stream-svcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .stream-svc{flex:1 1 30%}
@@ -1003,7 +1048,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   @media (prefers-reduced-motion: reduce){ .lc-slogan-txt,.lc-title{animation:none} }
 
   .stream-live{color:#fb7185;font-weight:900}
-  .stream-bcast{color:#a5f3fc}
+  .stream-bcast{color:#fca5a5}
   .stream-refresh{margin-left:auto}
 
   .chat-viewers{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.13);border-radius:999px;padding:4px 10px;white-space:nowrap}
@@ -1015,7 +1060,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .off-move{padding:7px 2px;border-bottom:1px solid rgba(103,210,255,.08);font-size:13px;line-height:1.5}
 
   .ufc-lead-row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}
-  .ufc-lead-row b{color:#67e8f9;white-space:nowrap}
+  .ufc-lead-row b{color:#ff5a5a;white-space:nowrap}
 
   .oddball-horse{display:block;filter:drop-shadow(0 0 4px rgba(148,163,184,.45))}
 
@@ -1037,8 +1082,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .tab:active{transform:scale(.9);transition-duration:.07s}
 
   .chat-reply-bar{display:flex;align-items:center;gap:8px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-left:3px solid #22d3ee;border-radius:10px;padding:6px 8px 6px 10px}
-  .chat-reply-bar .small{flex:1;min-width:0;color:#a5f3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .reply-quote{background:rgba(34,211,238,.09);border-left:3px solid #22d3ee;border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:#a5f3fc}
+  .chat-reply-bar .small{flex:1;min-width:0;color:#fca5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reply-quote{background:rgba(34,211,238,.09);border-left:3px solid #22d3ee;border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:#fca5a5}
   .reply-quote b{color:#e0f7ff}
   .replybtn{background:none;border:1px solid rgba(255,255,255,.14);color:#8ea6c8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer}
   .replybtn:active{transform:scale(.93)}
@@ -1046,7 +1091,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
 
   .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
-  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#fca5a5;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
   .wire-share-btn:active{transform:scale(.94)}
   .wire-share-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
   .wire-hero>a{display:block;text-decoration:none;color:inherit}
@@ -1199,12 +1244,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .om-join{padding:0 14px;flex:0 0 auto}
   #gameTicker{max-height:44vh;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
   .tk-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:linear-gradient(160deg,#0e1a2e,#0a1120);border:1px solid rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35)}
-  .tk-score-team b{color:#a5f3fc;font-size:13px}
+  .tk-score-team b{color:#fca5a5;font-size:13px}
   .tk-score-at{opacity:.6}
   .tk-score-state{font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:.03em}
   .tk-watch{margin-left:auto;padding:0 10px;font-size:11px}
   .tk-next{border:1px dashed rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px}
-  .tk-next-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:#67e8f9;font:inherit;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;text-align:left}
+  .tk-next-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:#ff5a5a;font:inherit;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;text-align:left}
   .tk-next-title span{margin-left:auto;opacity:.75;font-size:9px;letter-spacing:.04em}
   .tk-next-list{max-height:0;overflow:hidden;transition:max-height .25s ease}
   .tk-next-list.open{max-height:40vh;overflow-y:auto;padding-right:2px}
@@ -1248,7 +1293,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .mcard-sub{font-size:10.5px;opacity:.85;margin-top:3px}
   .mcard-game{font-size:10px;opacity:.7;margin-top:6px}
   .mcard-wit{font-size:9.5px;opacity:.55;margin-top:2px}
-  .mcard-reg{font-size:9.5px;opacity:.8;margin-top:3px;color:#a5f3fc}
+  .mcard-reg{font-size:9.5px;opacity:.8;margin-top:3px;color:#fca5a5}
   .cards-note{margin-top:18px;font-size:11px;line-height:1.55;opacity:.78;border-top:1px solid rgba(103,210,255,.15);padding-top:12px}
   .cards-note b{color:#e3f2ff}
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
@@ -1262,7 +1307,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oo-orb:active{transform:translate(-50%,-50%) scale(.94)}
   @keyframes ooPulse{0%,100%{box-shadow:0 0 26px rgba(34,211,238,.30),inset 0 0 18px rgba(167,139,250,.22)}50%{box-shadow:0 0 44px rgba(34,211,238,.5),inset 0 0 26px rgba(167,139,250,.35)}}
   .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:8px 12px;font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
-  .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(230,30,42,.18),rgba(230,30,42,.10));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
   .coach-card{margin-top:12px;border-radius:18px;padding:14px;background:linear-gradient(165deg,rgba(34,211,238,.10),rgba(10,16,32,.9));border:1px solid rgba(103,210,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
   .coach-kicker{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .coach-head{display:flex;align-items:center;gap:10px;margin-top:10px}
@@ -1271,7 +1316,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-name{font-weight:900;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .coach-team{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   .coach-verdict{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);white-space:nowrap}
-  .coach-verdict.play{background:linear-gradient(90deg,rgba(52,245,197,.22),rgba(34,211,238,.18));border-color:rgba(52,245,197,.6);color:#a7f3d0}
+  .coach-verdict.play{background:linear-gradient(90deg,rgba(52,245,197,.22),rgba(230,30,42,.14));border-color:rgba(52,245,197,.6);color:#a7f3d0}
   .coach-verdict.fade{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#fecdd3}
   .coach-verdict.watch{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fde68a}
   .coach-verdict.out{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#cbd5e1}
@@ -1280,7 +1325,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .analyst-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(103,210,255,.035) 0 1px,transparent 1px 4px);opacity:.5}
   .ad-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
   .ad-quote{display:flex;gap:9px;padding:10px 11px;border-radius:14px;background:linear-gradient(165deg,rgba(34,211,238,.07),rgba(5,8,16,.85));border:1px solid rgba(103,210,255,.18)}
-  .ad-mark{font-size:22px;line-height:1;color:#67e8f9;opacity:.7;flex:0 0 auto}
+  .ad-mark{font-size:22px;line-height:1;color:#ff5a5a;opacity:.7;flex:0 0 auto}
   .ad-text{font-size:12.5px;font-weight:700;line-height:1.4}
   .ad-sub{font-size:10.5px;opacity:.65;line-height:1.4;margin-top:2px}
   .ad-src{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8ea6c8}
@@ -1301,7 +1346,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-home{text-align:center;padding-top:6px}
   .oracle-mast{text-align:left;margin-top:12px;padding:13px 14px;border:1px solid rgba(251,191,36,.24);border-radius:16px;background:linear-gradient(180deg,rgba(251,191,36,.08),rgba(34,211,238,.04) 65%,transparent)}
   .oracle-mast-title{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:2.6px;font-size:15.5px;color:#fde68a}
-  .oracle-mast-date{margin-top:3px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#a5f3fc;opacity:.8}
+  .oracle-mast-date{margin-top:3px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#fca5a5;opacity:.8}
   .oracle-mast-lead{margin-top:8px;font-size:12px;line-height:1.55;color:#dbeafe;opacity:.92}
   .oracle-index{margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
   .oracle-index-row{display:flex;align-items:center;gap:10px;width:100%;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.13);border-radius:12px;padding:9px 11px;color:inherit;font:inherit;cursor:pointer}
@@ -1316,7 +1361,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-cover-frame{width:min(78vw,300px);border:1px solid rgba(251,191,36,.38);border-radius:10px;padding:28px 20px;text-align:center;background:linear-gradient(160deg,rgba(251,191,36,.09),rgba(34,211,238,.05) 55%,rgba(167,139,250,.09));box-shadow:0 18px 60px rgba(0,0,0,.65),inset 0 0 40px rgba(251,191,36,.06)}
   .oracle-cover-title{font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:3.5px;color:#fde68a;font-weight:700;line-height:1.35}
   .oracle-cover-rule{height:1px;margin:14px auto;width:70%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.6),transparent)}
-  .oracle-cover-vol{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a5f3fc;opacity:.85}
+  .oracle-cover-vol{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#fca5a5;opacity:.85}
   .oracle-cover-motto{font-family:Georgia,serif;font-size:10.5px;letter-spacing:2.4px;color:#cbd5e1;opacity:.55;margin-top:16px}
   @keyframes pageTurn{from{transform:perspective(900px) rotateX(7deg) translateY(6px);opacity:.25;filter:blur(1.2px)}to{transform:none;opacity:1;filter:none}}
   .page-in{animation:pageTurn .38s cubic-bezier(.2,.8,.2,1)}
@@ -1337,7 +1382,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bubble-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#22d3ee var(--bp,0deg),rgba(148,163,184,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
   .bubble.live .bubble-ring{background:conic-gradient(#4ade80 var(--bp,0deg),rgba(148,163,184,.16) 0)}
   .bubble-face{width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:top center;border-radius:50%;background:#141a29}
-  .bubble-initials{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#a5f3fc}
+  .bubble-initials{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fca5a5}
   .bubble-tgt{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#e2f3ff;background:rgba(6,10,24,.92);border:1px solid rgba(34,211,238,.3);border-radius:999px;padding:0 5px}
   .bubble-nm{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:800;color:#8ea6c8;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
   #bubbleSheet{position:fixed;left:0;right:0;bottom:0;z-index:1500;background:rgba(7,11,22,.985);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 14px calc(16px + var(--safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
@@ -1346,7 +1391,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bubble-sheet-head b{font-size:14px}
   .bubble-x{margin-left:auto;background:rgba(148,163,184,.12);border:0;color:#cbd5e1;border-radius:999px;width:28px;height:28px;cursor:pointer}
   .bubble-risk-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-  .bubble-risk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:12px;padding:9px 11px;color:#e2f3ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+  .bubble-risk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(230,30,42,.18);border-radius:12px;padding:9px 11px;color:#e2f3ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
   .bubble-risk em{font-style:normal;font-size:10px;opacity:.6;font-weight:600}
   .bubble-claim{display:flex;align-items:center;gap:8px;font-size:11px;padding:6px 2px;opacity:.85}
   .bubble-claim .st{margin-left:auto;font-weight:900}
@@ -1374,15 +1419,15 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .season-arch-name{font-size:13px;font-weight:900;display:block}
   .season-arch-desc{font-size:10.5px;color:#9fb3cc;line-height:1.45;margin-top:4px;display:block}
   .season-char{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);margin-top:12px}
-  .season-char-badge{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(160deg,rgba(167,139,250,.25),rgba(34,211,238,.12));border:1px solid rgba(167,139,250,.35);flex:0 0 auto}
+  .season-char-badge{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(160deg,rgba(167,139,250,.25),rgba(230,30,42,.10));border:1px solid rgba(167,139,250,.35);flex:0 0 auto}
   .season-char-name{font-size:16px;font-weight:900}
   .season-char-meta{font-size:11px;color:#9fb3cc;margin-top:3px;line-height:1.45}
   .season-quest{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(34,211,238,.08),rgba(10,16,32,.75));border:1px solid rgba(34,211,238,.28)}
-  .season-quest-k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
+  .season-quest-k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#ff5a5a}
   .season-quest-q{font-size:16px;font-weight:800;line-height:1.5;margin-top:8px;color:#f1f5f9}
   .season-quest-meta{font-size:11px;color:#9fb3cc;margin-top:8px;line-height:1.55}
   .season-quest-state{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
-  .season-quest-state.live{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.35)}
+  .season-quest-state.live{background:rgba(230,30,42,.10);color:#ff5a5a;border:1px solid rgba(34,211,238,.35)}
   .season-quest-state.won{background:rgba(74,222,128,.12);color:#86efac;border:1px solid rgba(74,222,128,.35)}
   .season-quest-state.lost{background:rgba(251,113,133,.10);color:#fda4af;border:1px solid rgba(251,113,133,.30)}
   .season-quest-state.sealed{background:rgba(251,191,36,.10);color:#fcd34d;border:1px solid rgba(251,191,36,.30)}
@@ -1436,7 +1481,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .reading-title{font-weight:900;font-size:13.5px;line-height:1.25;flex:1;min-width:0}
   .reading-sub{color:var(--mut);font-size:10.5px;margin-top:2px}
   .reading-conf{flex:0 0 46px;text-align:right}
-  .reading-conf b{font-size:14px;font-weight:900;color:#a5f3fc}
+  .reading-conf b{font-size:14px;font-weight:900;color:#fca5a5}
   .reading-conf span{display:block;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:900}
   .reading-meter{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
   .reading-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
@@ -1462,8 +1507,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     background-size:300% 100%;animation:hudBorder 7s linear infinite}
   @keyframes hudBorder{to{background-position:300% 0}}
   .oracle-drop-head{position:relative;display:flex;align-items:center;gap:8px;width:100%;background:linear-gradient(90deg,rgba(34,211,238,.13),transparent 65%);border:0;border-bottom:1px solid rgba(103,210,255,.18);color:#eaf6ff;font:inherit;padding:12px 14px;cursor:pointer;text-align:left}
-  .oracle-drop-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a5f3fc;text-shadow:0 0 14px rgba(34,211,238,.45)}
-  .oracle-drop-head > span:last-child{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;opacity:.85}
+  .oracle-drop-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fca5a5;text-shadow:0 0 14px rgba(34,211,238,.45)}
+  .oracle-drop-head > span:last-child{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ff5a5a;opacity:.85}
   .hud-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#22d3ee;box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.6);animation:hudPulse 1.6s ease-in-out infinite}
   @keyframes hudPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
   .oracle-drop-body{position:relative;display:flex;flex-direction:column;max-height:50vh;overflow:auto}
@@ -1473,8 +1518,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .inj-sport-head:active{background:rgba(34,211,238,.09)}
   .inj-sport-emoji{font-size:15px;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
   .inj-sport-name{font-weight:900;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
-  .inj-sport-n{margin-left:auto;font-size:10px;font-weight:900;color:#67e8f9;border:1px solid rgba(103,210,255,.35);border-radius:999px;padding:1px 8px;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(34,211,238,.18)}
-  .inj-sport-arrow{color:#67e8f9;font-size:10px;transition:transform .22s ease}
+  .inj-sport-n{margin-left:auto;font-size:10px;font-weight:900;color:#ff5a5a;border:1px solid rgba(103,210,255,.35);border-radius:999px;padding:1px 8px;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(230,30,42,.14)}
+  .inj-sport-arrow{color:#ff5a5a;font-size:10px;transition:transform .22s ease}
   .inj-sport.on .inj-sport-arrow{transform:rotate(180deg)}
   .inj-sport-body{padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px}
   .inj-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(10,16,32,.2));border:1px solid rgba(103,210,255,.11)}
@@ -1488,7 +1533,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Live booth, game timeline, replay, watch party, witnesses === */
   .tk-booth{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .tk-booth .pickbtn{flex:1 1 auto;min-height:28px;padding:0 10px;font-size:10.5px}
-  .tk-booth .pickbtn.on{border-color:rgba(34,211,238,.75);box-shadow:0 0 10px rgba(34,211,238,.3);color:#a5f3fc}
+  .tk-booth .pickbtn.on{border-color:rgba(34,211,238,.75);box-shadow:0 0 10px rgba(34,211,238,.3);color:#fca5a5}
   .mcard-replay{display:inline-flex;align-items:center;gap:5px;margin-top:8px;min-height:26px;padding:0 10px;font-size:10px}
   .mcard-share{margin-top:6px;min-height:26px;padding:0 10px;font-size:10px}
   .tl-wrap{position:relative;margin-top:10px;padding-left:16px;max-height:46vh;overflow:auto}
@@ -1509,9 +1554,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
   .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-  .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
+  .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#fca5a5;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-  .stream-kicker{font-size:9px;letter-spacing:3px;color:#22d3ee;font-weight:800;opacity:.8}
+  .stream-kicker{font-size:9px;letter-spacing:3px;color:#e61e2a;font-weight:800;opacity:.8}
   .stream-title{font-weight:900;font-size:17px;letter-spacing:.4px;margin-top:2px}
   .stream-note{font-size:11px;line-height:1.45;opacity:.6;margin-top:8px;letter-spacing:.2px}
   .stream-svc{letter-spacing:1.4px;text-transform:uppercase;font-size:10px;font-weight:800}
@@ -1557,7 +1602,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-empty-card{margin-top:14px;padding:12px 14px;border:1px dashed rgba(148,163,184,.25);border-radius:14px;background:rgba(148,163,184,.04)}
   .pd-empty-title{font-weight:800;font-size:12.5px;margin-bottom:4px}
   .rk-board{display:flex;flex-direction:column;gap:6px}
-  .rk-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#a5f3fc}
+  .rk-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fca5a5}
   .rk-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
   .rk-board-row{display:flex;align-items:center;gap:9px;font-size:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(148,163,184,.05));border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:7px 10px}
   .rk-board-row.t1{background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,.04));border-color:rgba(251,191,36,.4);box-shadow:0 0 18px rgba(251,191,36,.08)}
@@ -1565,7 +1610,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .rk-board-row.t3{background:linear-gradient(90deg,rgba(251,146,60,.13),rgba(251,146,60,.03));border-color:rgba(251,146,60,.32)}
   .rk-board-row.t1 .rk-rank{color:#fbbf24}
   .rk-board-row .rk-name em{font-style:normal;opacity:.5;font-weight:600}
-  .rk-rank{width:26px;font-weight:900;color:#22d3ee}
+  .rk-rank{width:26px;font-weight:900;color:#e61e2a}
   .rk-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rk-score{font-weight:900;color:#fbbf24}
   .rk-hist{display:flex;flex-direction:column;gap:4px}
@@ -1576,7 +1621,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-card{padding:6px 10px}
   .coach-row+.coach-row{border-top:1px solid rgba(148,163,184,.1)}
   .coach-main{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:9px 0;cursor:pointer;text-align:left}
-  .coach-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#a5f3fc}
+  .coach-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fca5a5}
   .coach-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
   .coach-txt{flex:1;min-width:0;display:flex;flex-direction:column}
   .coach-txt b{font-size:12.5px}
@@ -1587,8 +1632,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pickem-edge{flex:0 0 auto;font-weight:900;font-size:12px;color:#4ade80}
   .oracle-chip.agent{color:#c7d2fe;background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.28)}
   .oracle-chip.agent.on{color:#04050d;background:linear-gradient(90deg,#22d3ee,#a78bfa);border-color:transparent}
-  .oracle-agent-tag{font-size:9px;font-weight:800;color:#22d3ee;margin-right:6px;text-transform:uppercase;letter-spacing:.4px}
-  .oracle-chip:active{background:rgba(34,211,238,.18)}
+  .oracle-agent-tag{font-size:9px;font-weight:800;color:#e61e2a;margin-right:6px;text-transform:uppercase;letter-spacing:.4px}
+  .oracle-chip:active{background:rgba(230,30,42,.14)}
   .oracle-mic{flex:0 0 auto;padding:0 12px}
   .review-card{border-radius:16px;padding:12px;margin-top:12px;background:linear-gradient(165deg,rgba(251,191,36,.08),rgba(10,16,32,.85));border:1px solid rgba(251,191,36,.35)}
   .review-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
@@ -1608,9 +1653,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-save-btn{margin-left:auto;flex:0 0 auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);color:#fde68a;font-size:9.5px;font-weight:800;padding:3px 9px}
   .oracle-log{margin-top:10px}
   .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
-  .oracle-msg b{color:#a5f3fc;font-size:12.5px}
+  .oracle-msg b{color:#fca5a5;font-size:12.5px}
   .radar-wrap{display:flex;justify-content:center;margin-top:14px}
-  .radar{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(34,211,238,.12)}
+  .radar{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(230,30,42,.10)}
   .radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(103,210,255,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
   .radar-ring.r1{width:33%;height:33%} .radar-ring.r2{width:66%;height:66%} .radar-ring.r3{width:92%;height:92%}
   .radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(34,211,238,.25) 360deg);animation:radarSpin 4s linear infinite}
@@ -1623,7 +1668,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .radar-card-face{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1e293b;flex:0 0 auto}
   .radar-card-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
   .radar-card-name{font-weight:900;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .radar-card-line{margin-top:8px;font-weight:800;font-size:12px;color:#a5f3fc}
+  .radar-card-line{margin-top:8px;font-weight:800;font-size:12px;color:#fca5a5}
   .radar-card-edge{font-size:10.5px;font-weight:800;color:#34f5c5;margin-top:2px}
   .radar-blip i{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:blipPulse 1.8s ease-in-out infinite}
   .radar-blip.hot i{background:#f472b6;box-shadow:0 0 12px #f472b6;animation-duration:.7s}
@@ -1636,7 +1681,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .radar-legend-row:active{transform:scale(.99);border-color:rgba(34,211,238,.45)}
   .radar-legend-rank{flex:0 0 auto;opacity:.5;font-weight:800;font-size:9.5px}
   .radar-legend-name{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .radar-legend-line{flex:0 0 auto;color:#a5f3fc;font-weight:700}
+  .radar-legend-line{flex:0 0 auto;color:#fca5a5;font-weight:700}
   .radar-legend-edge{flex:0 0 auto;color:#34f5c5;font-weight:900}
   @keyframes blipPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
   .sim-controls select,.sim-controls input{border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:10px 14px;font:inherit;font-size:13px}
@@ -1669,7 +1714,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-folder.on{border-color:rgba(34,211,238,.6);background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10));box-shadow:0 0 12px rgba(34,211,238,.25)}
   .vf-icon{font-size:20px}
   .vf-label{font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
-  .vf-n{font-size:13px;font-weight:900;color:#a5f3fc}
+  .vf-n{font-size:13px;font-weight:900;color:#fca5a5}
   .vf-v{font-size:8.5px;font-weight:800;color:#a7f3d0}
   .vault-tiers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .vault-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(17,26,46,.6);border:1px solid rgba(255,255,255,.07);font-size:13px}
@@ -1834,7 +1879,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* reactions + reply/menu: one compact ghost row */
   .react-row{gap:2px;margin-top:4px;align-items:center}
   #chatMsgs .bubble .reactbtn{min-height:20px;height:20px;padding:0 6px;font-size:10.5px;border-radius:999px;background:transparent;border:1px solid transparent;color:#93a4bd;opacity:.6;line-height:1}
-  #chatMsgs .bubble .reactbtn.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.45);color:#a5f3fc;opacity:1}
+  #chatMsgs .bubble .reactbtn.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.45);color:#fca5a5;opacity:1}
   #chatMsgs .bubble .replybtn{height:20px;padding:0 7px;font-size:10px;border-radius:999px;border:1px solid transparent;background:transparent;color:#7d8ba3;font-weight:600}
   #chatMsgs .bubble .replybtn:active{transform:scale(.95)}
 
@@ -1845,7 +1890,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chatfoot input[type=text]{min-height:38px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:14px;padding:0 12px}
   .chatfoot input[type=text]:focus{border-color:rgba(34,211,238,.55);box-shadow:none}
   .chat-cam{height:38px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb2cc;font-size:15px;padding:0 9px}
-  #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-weight:700;font-size:13px;box-shadow:none}
+  #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#fca5a5;font-weight:700;font-size:13px;box-shadow:none}
   #chatAnonBtn.on{background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.65);color:#e9d5ff;box-shadow:0 0 10px rgba(167,139,250,.45)}
   /* === Chat v3: extra-slender pass === */
   #chatMsgs{font-size:13px}
@@ -2254,7 +2299,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 322; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 323; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -4299,7 +4344,7 @@ function renderTradeSheet(){
     const peer = loadPeerCards()[_tradePeer.dev];
     const myCards = loadCards();
     const theirCards = peer ? peer.cards : [];
-    b += `<div class="trade-offer"><div class="trade-offer-head">🤝 New offer · <span style="color:#67e8f9">${esc(_tradePeer.name)}</span>
+    b += `<div class="trade-offer"><div class="trade-offer-head">🤝 New offer · <span style="color:#ff5a5a">${esc(_tradePeer.name)}</span>
       <button type="button" class="pickbtn" id="tradeRefreshPeer" style="margin-left:auto;padding:0 10px;font-size:11px">↻ Their cards</button></div>
       <div class="trade-sides">
         <div class="trade-side"><div class="trade-side-label">You give (${_tradeSelGive.size}/${TRADE_MAX_CARDS})</div><div class="trade-strip">${tradeChips(myCards, "tgive", _tradeSelGive)}</div></div>
@@ -5898,9 +5943,9 @@ function renderProfileFollows(){
   
   let milestonesHtml = "";
   if (milestones.length > 0){
-    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#67e8f9"><b>•</b> ${milestones.join(`<span style="color:#67e8f9">·</span>`)}</div>`;
+    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#ff5a5a"><b>•</b> ${milestones.join(`<span style="color:#ff5a5a">·</span>`)}</div>`;
   }else{
-    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#67e8f9">Earn milestones by following sports and users!</div>`;
+    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#ff5a5a">Earn milestones by following sports and users!</div>`;
   }
   
   // Combine follows display with milestones
@@ -5912,12 +5957,12 @@ function renderProfileFollows(){
   if (friendsBox){
     if (myFollowingCount > 0 || myFollowersCount > 0){
       friendsBox.innerHTML = `<div style="margin-top:6px;padding:6px 8px;border:1px solid rgba(103,210,255,.16);border-radius:12px;background:#141a29;">
-        <div style="font-size:11px;color:#67e8f9;margin-bottom:2px">Following</div>
+        <div style="font-size:11px;color:#ff5a5a;margin-bottom:2px">Following</div>
         <div style="font-size:18px;font-weight:900;color:#fff;margin-bottom:2px">${myFollowingCount} ${myFollowingCount === 1 ? "user" : "users"}</div>
         <div style="font-size:11px;color:#8ea6c8">${myFollowersCount} ${myFollowersCount === 1 ? "follower" : "followers"}</div>
       </div>`;
    }else{
-      friendsBox.innerHTML = `<div style="margin-top:6px;font-size:11px;color:#67e8f9">No follows yet — tap sport chips to follow</div>`;
+      friendsBox.innerHTML = `<div style="margin-top:6px;font-size:11px;color:#ff5a5a">No follows yet — tap sport chips to follow</div>`;
     }
   }
 
@@ -13781,7 +13826,7 @@ function initPredictionContest(){
           `Winner of ${games[0].home} vs ${games[0].away}` : 
           'No games available yet'}
       </div>
-      <select id="predWinner" style="width:100%;padding:6px 8px;font-size:12px;margin-top:4px;border-radius:6;border:1px solid rgba(103,210,255,.16);background:#141a29;color:#67e8f9">
+      <select id="predWinner" style="width:100%;padding:6px 8px;font-size:12px;margin-top:4px;border-radius:6;border:1px solid rgba(103,210,255,.16);background:#141a29;color:#ff5a5a">
         <option value="">Select a prediction</option>
         ${games.map(g => `<option value="${g.home}">${g.home}</option><option value="${g.away}">${g.away}</option>`).join('')}
       </select>
@@ -13836,11 +13881,11 @@ function initPredictionContest(){
     if (top3.length > 0) {
       html = '<div style="margin-top:8px"><strong>Top predictors:</strong>';
       for (const [name, correct] of top3) {
-        html += ` <span style="color:#67e8f9">• ${name}: ${correct} correct</span>`;
+        html += ` <span style="color:#ff5a5a">• ${name}: ${correct} correct</span>`;
       }
       html += '</div>';
     } else {
-      html = '<div style="margin-top:8px;color:#67e8f9">No predictions submitted yet — be the first!</div>';
+      html = '<div style="margin-top:8px;color:#ff5a5a">No predictions submitted yet — be the first!</div>';
     }
     predResult.innerHTML = html;
   }

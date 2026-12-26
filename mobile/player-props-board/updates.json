@@ -1,8 +1,8 @@
 {
-  "build": 322,
-  "version": "2.48",
+  "build": 323,
+  "version": "2.49",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 322: player pick-vote button, morph black illuminated theme, dark/light toggle.",
-  "sha256": "8adca48a776258ecb166fc8469ab0802511ee81857a8d4ba72ec317b54184b6b",
-  "sig": "gFascqUEHg1PVnwE0AKYaZFngTQl1x8YDXrH8NfZQpNlQhtrUkNK24NCRKIctVxt0U+efSydMLz2BCfMdKFplg=="
+  "notes": "Build 323: ESPN-style color scheme and polished dark/light mode.",
+  "sha256": "1f8b9553b65e97a58a62668e197ddf541d4f8f5a27ab9e07d017b2e7ac422db7",
+  "sig": "z5P6hp1M7TJg8YFCVx90brjHWPBEydP5HvCLlT6q6dNtIvRTT0w8ChWFWCwmYWE8zyfruE7KxKpNvmpeZt2IWg=="
 }
