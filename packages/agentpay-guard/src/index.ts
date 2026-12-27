@@ -16,7 +16,16 @@ export {
   type SpendStateView,
 } from './policy.ts';
 export { SpendStore } from './state.ts';
-export { LedgerError, MockLedger, type LedgerAdapter, type Settlement } from './ledger.ts';
+export {
+  LedgerError,
+  MockLedger,
+  isDeferredLedger,
+  isDirectLedger,
+  type DeferredLedgerAdapter,
+  type LedgerAdapter,
+  type PreparedPayment,
+  type Settlement,
+} from './ledger.ts';
 export {
   GENESIS_HASH,
   ReceiptLog,
@@ -34,4 +43,68 @@ export {
   type ApprovalHandler,
   type ApprovalRequest,
 } from './approval.ts';
-export { createPaymentProxy, parsePaymentRequired, type ProxyOptions } from './proxy.ts';
+export {
+  createPaymentProxy,
+  parsePaymentRequired,
+  type ParsePaymentRequiredOptions,
+  type ProxyOptions,
+} from './proxy.ts';
+export { keccak256, keccak256Hex, keccak256utf8 } from './keccak.ts';
+export {
+  addressFromPrivateKey,
+  generatePrivateKey,
+  getCompressedPublicKey,
+  getUncompressedPublicKey,
+  isAddress,
+  parsePrivateKey,
+  parseSignature,
+  recoverAddress,
+  recoverPublicKey,
+  sameAddress,
+  signHash,
+  signatureToHex,
+  verifySignature,
+  type EcdsaSignature,
+  type Point,
+} from './secp256k1.ts';
+export {
+  domainSeparator,
+  eip3009TypedData,
+  eip712Digest,
+  recoverTypedDataAddress,
+  signTypedData,
+  type Eip3009Authorization,
+  type Eip3009Domain,
+  type Eip712TypedData,
+} from './eip712.ts';
+export {
+  X402Ledger,
+  chainIdFromNetwork,
+  decodeX402Header,
+  encodeX402Header,
+  isX402PaymentRequired,
+  parseX402PaymentRequired,
+  type Eip3009Payload,
+  type ParseX402Options,
+  type X402Authorization,
+  type X402LedgerOptions,
+  type X402PaymentContext,
+  type X402PaymentPayloadV2,
+  type X402PaymentRequiredV2,
+  type X402PaymentRequirementV2,
+  type X402ResourceInfo,
+  type X402SettlementResponse,
+  type X402SupportedResponse,
+  type X402VerifyResponse,
+} from './x402.ts';
+export {
+  FacilitatorError,
+  HttpFacilitator,
+  MockFacilitator,
+  createX402ResourceHandler,
+  type HttpFacilitatorOptions,
+  type MockFacilitatorOptions,
+  type X402Facilitator,
+  type X402ResourceContext,
+  type X402ResourceOptions,
+} from './x402-facilitator.ts';

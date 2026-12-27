@@ -1,14 +1,18 @@
 import type { SpendTokenClaims } from './token.ts';
+import type { X402PaymentContext } from './x402.ts';
 
 /** Payment terms advertised by a paid endpoint in its 402 response. */
 export interface PaymentTerms {
   merchant: string;
   resource: string;
+  /** Integer amount in atomic units of `asset` (for USDC, 1e-6 units). */
   amount: number;
   asset: string;
   network?: string;
   payTo?: string;
   scheme?: string;
+  /** Raw x402 v2 challenge context when the terms came from an x402 server. */
+  x402?: X402PaymentContext;
 }
 
 export interface SpendStateView {

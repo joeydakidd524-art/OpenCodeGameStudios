@@ -8,9 +8,20 @@ import { randomUUID } from 'node:crypto';
 import { TokenError, verifyToken, type KeyLike } from './token.ts';
 import { evaluatePolicy, type PaymentTerms } from './policy.ts';
 import type { SpendStore } from './state.ts';
-import type { LedgerAdapter } from './ledger.ts';
+import {
+  isDeferredLedger,
+  isDirectLedger,
+  type DeferredLedgerAdapter,
+  type LedgerAdapter,
+  type Settlement,
+} from './ledger.ts';
 import type { ReceiptEntry, ReceiptLog } from './receipt.ts';
 import type { ApprovalHandler } from './approval.ts';
+import {
+  isX402PaymentRequired,
+  parseX402PaymentRequired,
+  type X402PaymentRequiredV2,
+} from './x402.ts';
 
 export interface ProxyOptions {
   /** Base URL of the upstream paid service, e.g. http://127.0.0.1:4000 */
@@ -19,48 +30,75 @@ export interface ProxyOptions {
   publicKey: KeyLike;
   /** Required `aud` value for tokens accepted by this proxy. */
   scope: string;
-  ledger: LedgerAdapter;
+  /** Synchronous mock/metered ledger, or deferred x402 signer. */
+  ledger: LedgerAdapter | DeferredLedgerAdapter;
   spendStore: SpendStore;
   receiptLog: ReceiptLog;
   approvalHandler: ApprovalHandler;
   /** Injectable clock returning unix seconds (tests). */
   now?: () => number;
+  /** Choose which x402 accepts[] entry to pay; defaults to the first valid one. */
+  x402SelectRequirement?: (required: X402PaymentRequiredV2) => number | undefined;
+}
+
+export interface ParsePaymentRequiredOptions {
+  selectRequirement?: (required: X402PaymentRequiredV2) => number | undefined;
 }
 
 const STRIPPED_REQUEST_HEADERS = new Set([
   'x-spend-token',
   'payment-signature',
   'payment-response',
+  'x-agentpay-receipt',
   'host',
   'connection',
   'content-length',
 ]);
 
-/** Decode a `PAYMENT-REQUIRED` header (base64url JSON) into payment terms. */
-export function parsePaymentRequired(header: string | null | undefined): PaymentTerms | null {
+/**
+ * Decode a `PAYMENT-REQUIRED` header into payment terms.
+ *
+ * Supports both the AgentPay Phase 1 shape (base64url JSON with merchant,
+ * resource, amount, asset) and x402 v2 `PaymentRequired` (base64 JSON with
+ * x402Version: 2 and accepts[]). x402 terms carry their raw context under
+ * `terms.x402` and normalize the merchant to the requirement's `payTo`.
+ */
+export function parsePaymentRequired(
+  header: string | null | undefined,
+  options: ParsePaymentRequiredOptions = {},
+): PaymentTerms | null {
   if (!header) return null;
+  let decoded: unknown;
   try {
-    const decoded = JSON.parse(Buffer.from(header, 'base64url').toString('utf8')) as unknown;
-    if (!decoded || typeof decoded !== 'object') return null;
-    const terms = decoded as Record<string, unknown>;
-    if (typeof terms.merchant !== 'string' || terms.merchant.length === 0) return null;
-    if (typeof terms.resource !== 'string' || terms.resource.length === 0) return null;
-    if (typeof terms.asset !== 'string' || terms.asset.length === 0) return null;
-    if (typeof terms.amount !== 'number' || !Number.isSafeInteger(terms.amount) || terms.amount <= 0) {
-      return null;
-    }
-    return {
-      merchant: terms.merchant,
-      resource: terms.resource,
-      amount: terms.amount,
-      asset: terms.asset,
-      ...(typeof terms.network === 'string' ? { network: terms.network } : {}),
-      ...(typeof terms.payTo === 'string' ? { payTo: terms.payTo } : {}),
-      ...(typeof terms.scheme === 'string' ? { scheme: terms.scheme } : {}),
-    };
+    // Accept canonical base64, padded or not, as well as base64url.
+    const normalized = header.trim().replace(/-/g, '+').replace(/_/g, '/');
+    decoded = JSON.parse(Buffer.from(normalized, 'base64').toString('utf8')) as unknown;
   } catch {
     return null;
   }
+  if (isX402PaymentRequired(decoded)) {
+    return parseX402PaymentRequired(
+      decoded,
+      options.selectRequirement ? { selectRequirement: options.selectRequirement } : {},
+    );
+  }
+  if (!decoded || typeof decoded !== 'object') return null;
+  const terms = decoded as Record<string, unknown>;
+  if (typeof terms.merchant !== 'string' || terms.merchant.length === 0) return null;
+  if (typeof terms.resource !== 'string' || terms.resource.length === 0) return null;
+  if (typeof terms.asset !== 'string' || terms.asset.length === 0) return null;
+  if (typeof terms.amount !== 'number' || !Number.isSafeInteger(terms.amount) || terms.amount <= 0) {
+    return null;
+  }
+  return {
+    merchant: terms.merchant,
+    resource: terms.resource,
+    amount: terms.amount,
+    asset: terms.asset,
+    ...(typeof terms.network === 'string' ? { network: terms.network } : {}),
+    ...(typeof terms.payTo === 'string' ? { payTo: terms.payTo } : {}),
+    ...(typeof terms.scheme === 'string' ? { scheme: terms.scheme } : {}),
+  };
 }
 
 async function readBody(req: IncomingMessage): Promise<Buffer> {
@@ -90,12 +128,45 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.end(body);
 }
 
+function errorReason(error: unknown, fallback: string): string {
+  if (error && typeof error === 'object' && 'code' in error && typeof error.code === 'string') {
+    return error.code;
+  }
+  return fallback;
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function receiptSummaryHeader(
+  receipt: ReceiptEntry,
+  settlement: Settlement,
+  policyDecision: string,
+): string {
+  return Buffer.from(
+    JSON.stringify({
+      receipt_id: receipt.body.receipt_id,
+      receipt_hash: receipt.hash,
+      settlement_ref: settlement.ref,
+      policy_decision: policyDecision,
+      ...(settlement.pending ? { pending: true } : {}),
+    }),
+    'utf8',
+  ).toString('base64url');
+}
+
 /**
  * Create the payment proxy server. The agent sends requests through this
  * proxy with an `x-spend-token` header. When the upstream replies 402 with
  * `PAYMENT-REQUIRED` terms, the proxy enforces policy, settles via the
  * LedgerAdapter, records a signed receipt, and retries with
  * `PAYMENT-SIGNATURE`.
+ *
+ * With a deferred ledger (x402), the proxy signs the payment on retry,
+ * settles only after the resource server returns a successful
+ * `PAYMENT-RESPONSE`, and relays that protocol header alongside an
+ * `X-AGENTPAY-RECEIPT` summary.
  */
 export function createPaymentProxy(options: ProxyOptions): Server {
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
@@ -122,8 +193,13 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       await relayResponse(res, firstResponse);
       return;
     }
+    const requiredHeader = firstResponse.headers.get('payment-required');
+    await firstResponse.arrayBuffer().catch(() => undefined);
 
-    const terms = parsePaymentRequired(firstResponse.headers.get('payment-required'));
+    const terms = parsePaymentRequired(
+      requiredHeader,
+      options.x402SelectRequirement ? { selectRequirement: options.x402SelectRequirement } : {},
+    );
     if (!terms) {
       sendJson(res, 502, { decision: 'denied', reason: 'invalid_payment_terms' });
       return;
@@ -133,6 +209,7 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       agent: string;
       nonce: string;
       reason: string;
+      message?: string;
     }): ReceiptEntry =>
       options.receiptLog.append({
         agent: entry.agent,
@@ -195,15 +272,34 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       policyDecision = 'approved_by_human';
     }
 
-    let settlement;
+    if (isDeferredLedger(options.ledger)) {
+      await handleDeferred({
+        ledger: options.ledger,
+        terms,
+        claims,
+        targetUrl,
+        baseForward,
+        paymentId,
+        policyDecision,
+        res,
+        logDenied,
+      });
+      return;
+    }
+
+    if (!isDirectLedger(options.ledger)) {
+      options.spendStore.release(claims.nonce, paymentId);
+      logDenied({ agent: claims.sub, nonce: claims.nonce, reason: 'ledger_not_configured' });
+      sendJson(res, 502, { decision: 'denied', reason: 'ledger_not_configured' });
+      return;
+    }
+
+    let settlement: Settlement;
     try {
       settlement = await options.ledger.pay(terms);
     } catch (error) {
       options.spendStore.release(claims.nonce, paymentId);
-      const reason =
-        error && typeof error === 'object' && 'code' in error && typeof error.code === 'string'
-          ? error.code
-          : 'settlement_failed';
+      const reason = errorReason(error, 'settlement_failed');
       logDenied({ agent: claims.sub, nonce: claims.nonce, reason });
       sendJson(res, 502, { decision: 'denied', reason });
       return;
@@ -236,16 +332,87 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       'payment-signature': Buffer.from(JSON.stringify(paymentProof), 'utf8').toString('base64url'),
     };
     const paidResponse = await fetch(targetUrl, { ...baseForward, headers: retryHeaders });
-    const receiptHeader = Buffer.from(
-      JSON.stringify({
-        receipt_id: receipt.body.receipt_id,
-        receipt_hash: receipt.hash,
-        settlement_ref: settlement.ref,
-        policy_decision: policyDecision,
-      }),
-      'utf8',
-    ).toString('base64url');
+    const receiptHeader = receiptSummaryHeader(receipt, settlement, policyDecision);
     await relayResponse(res, paidResponse, { 'payment-response': receiptHeader });
+  }
+
+  async function handleDeferred(context: {
+    ledger: DeferredLedgerAdapter;
+    terms: PaymentTerms;
+    claims: { sub: string; nonce: string };
+    targetUrl: string;
+    baseForward: RequestInit;
+    paymentId: string;
+    policyDecision: 'allowed' | 'approved_by_human';
+    res: ServerResponse;
+    logDenied: (entry: { agent: string; nonce: string; reason: string }) => ReceiptEntry;
+  }): Promise<void> {
+    const { ledger, terms, claims, targetUrl, baseForward, paymentId, policyDecision, res, logDenied } =
+      context;
+
+    let prepared;
+    try {
+      prepared = await ledger.prepare(terms);
+    } catch (error) {
+      options.spendStore.release(claims.nonce, paymentId);
+      const reason = errorReason(error, 'prepare_failed');
+      logDenied({ agent: claims.sub, nonce: claims.nonce, reason });
+      sendJson(res, 502, { decision: 'denied', reason, message: errorMessage(error) });
+      return;
+    }
+
+    let paidResponse: Response;
+    try {
+      const retryHeaders = {
+        ...(baseForward.headers as Record<string, string>),
+        ...prepared.headers,
+      };
+      paidResponse = await fetch(targetUrl, { ...baseForward, headers: retryHeaders });
+    } catch (error) {
+      prepared.cancel();
+      options.spendStore.release(claims.nonce, paymentId);
+      logDenied({ agent: claims.sub, nonce: claims.nonce, reason: 'upstream_error' });
+      sendJson(res, 502, {
+        decision: 'denied',
+        reason: 'upstream_error',
+        message: errorMessage(error),
+      });
+      return;
+    }
+
+    let settlement: Settlement;
+    try {
+      settlement = await prepared.settle(paidResponse);
+    } catch (error) {
+      prepared.cancel();
+      options.spendStore.release(claims.nonce, paymentId);
+      await paidResponse.arrayBuffer().catch(() => undefined);
+      const reason = errorReason(error, 'settlement_failed');
+      logDenied({ agent: claims.sub, nonce: claims.nonce, reason });
+      sendJson(res, 502, { decision: 'denied', reason, message: errorMessage(error) });
+      return;
+    }
+
+    const receipt = options.receiptLog.append({
+      agent: claims.sub,
+      token_nonce: claims.nonce,
+      merchant: terms.merchant,
+      resource: terms.resource,
+      amount: terms.amount,
+      asset: terms.asset,
+      rail: settlement.rail,
+      settlement_ref: settlement.ref,
+      policy_decision: policyDecision,
+      issued_at: now(),
+    });
+    options.spendStore.commit(claims.nonce, paymentId);
+
+    const protocolSettlement = paidResponse.headers.get('payment-response');
+    const extraHeaders: Record<string, string> = {
+      'x-agentpay-receipt': receiptSummaryHeader(receipt, settlement, policyDecision),
+    };
+    if (protocolSettlement) extraHeaders['payment-response'] = protocolSettlement;
+    await relayResponse(res, paidResponse, extraHeaders);
   }
 
   return createServer((req, res) => {

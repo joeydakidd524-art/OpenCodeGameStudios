@@ -169,7 +169,12 @@ utility token only becomes relevant once real usage exists.
 - Swap mock ledger for x402-compatible client on Base Sepolia USDC; stand up a
   tiny paid test endpoint (or use an existing x402 testnet resource).
 - Verify settlement via testnet explorer; record tx hashes.
-- Output: testnet demo + screenshots/tx hashes.
+- Output: testnet demo + screenshots/tx hashes. (Offline implementation complete
+  in `packages/agentpay-guard/`: pure-TS keccak/secp256k1/EIP-712/EIP-3009,
+  x402 v2 headers/parser, deferred `X402Ledger`, `MockFacilitator` /
+  `HttpFacilitator` / `createX402ResourceHandler`, proxy x402 flow, 54 tests,
+  `npm run demo:x402`, ADR-0001. Live Base Sepolia settlement against
+  `https://x402.org/facilitator` still requires a funded disposable test wallet.)
 
 ### Phase 3 — Evidence tooling & integration
 - `verify` CLI for tokens/receipts; export audit log.
@@ -220,15 +225,29 @@ utility token only becomes relevant once real usage exists.
 **Tooling:** zero-dependency TypeScript run natively by Node 26 (type
 stripping), ESM, tests via `node --test`, no build step.
 
-**Phase 1 status:** scaffolded in `packages/agentpay-guard/` — Spend Token
+**Phase 1 status:** complete in `packages/agentpay-guard/` — Spend Token
 sign/verify, pure policy engine, spend store with pending reservations,
 mock ledger, hash-chained signed receipt log, HTTP payment proxy, console/test
-approval handlers, `apg` CLI (`keygen`, `verify`), demo, and tests. Remaining
-Phase 1 follow-ups: maybe ADR, docs/README, and test-thread edge cases.
+approval handlers, `apg` CLI (`keygen`, `verify`), demo, and tests.
+
+**Phase 2 status:** complete offline in `packages/agentpay-guard/` — pure-TS
+keccak-256, secp256k1, EIP-712/EIP-3009 signing, x402 v2 header codec and
+challenge parser, deferred `X402Ledger` on Base Sepolia USDC (EIP-155 chain id
+84532, USDC `0x036CbD53842c5426634e7929541eC2318f3dCF7e`), `HttpFacilitator`
+(`https://x402.org/facilitator`), `MockFacilitator` for offline tests/demos,
+`createX402ResourceHandler` for paid endpoints, deferred proxy flow with
+`settlement_pending` conservative commit, `apg wallet` / `apg x402` commands,
+x402 demo, and 54 passing tests. Decision recorded in ADR-0001. Live Base
+Sepolia settlement against the public facilitator still needs a funded
+disposable wallet.
 
 ## 15. Immediate next steps
 
 1. ~~Resolve the six decisions in section 14.~~ Done.
 2. ~~Scaffold the TypeScript prototype (Phase 1) with tests.~~ Done.
-3. Write an ADR in `docs/architecture/` once the prototype shape is agreed.
-4. Start Phase 2: x402 `LedgerAdapter` for Base Sepolia USDC + a paid test endpoint.
+3. ~~Write an ADR in `docs/architecture/` once the prototype shape is agreed.~~
+   Done: ADR-0001.
+4. ~~Phase 2: x402 `LedgerAdapter` for Base Sepolia USDC + a paid test endpoint.~~
+   Done offline; live testnet settlement pending a funded wallet.
+5. Phase 3: integrate `apps/3d-store` (`sample-cube.zip`) behind the proxy as
+   the first internal paid service; add audit export/verify tooling.

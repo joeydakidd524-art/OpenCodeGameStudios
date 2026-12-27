@@ -6,11 +6,55 @@ export interface Settlement {
   rail: string;
   amount: number;
   asset: string;
+  /**
+   * True when the rail accepted/broadcast the payment but finality is not yet
+   * confirmed (for example, x402 `settlement_pending`). The proxy records the
+   * spend conservatively so the budget cannot be overrun while reconciling.
+   */
+  pending?: boolean;
 }
 
+/** A ledger that settles synchronously as part of the proxy request. */
 export interface LedgerAdapter {
   readonly rail: string;
   pay(terms: PaymentTerms): Promise<Settlement>;
+}
+
+/**
+ * A payment prepared by a deferred ledger (such as x402). The proxy sends
+ * `headers` on the retried upstream request, then calls `settle(response)` to
+ * read the rail's proof that money actually moved.
+ */
+export interface PreparedPayment {
+  headers: Record<string, string>;
+  settle(response: Response): Promise<Settlement>;
+  /** Release any local state if the payment will not complete. */
+  cancel(): void;
+}
+
+/**
+ * A ledger that authorizes a payment before the request and only commits it
+ * after the resource server confirms settlement (x402 exact flow).
+ */
+export interface DeferredLedgerAdapter {
+  readonly rail: string;
+  prepare(terms: PaymentTerms): Promise<PreparedPayment>;
+}
+
+export function isDeferredLedger(ledger: unknown): ledger is DeferredLedgerAdapter {
+  return (
+    !!ledger &&
+    typeof ledger === 'object' &&
+    typeof (ledger as { prepare?: unknown }).prepare === 'function'
+  );
+}
+
+export function isDirectLedger(ledger: unknown): ledger is LedgerAdapter {
+  return (
+    !!ledger &&
+    typeof ledger === 'object' &&
+    typeof (ledger as { pay?: unknown }).pay === 'function'
+  );
 }
 
 export class LedgerError extends Error {

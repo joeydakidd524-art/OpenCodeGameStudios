@@ -1,6 +1,6 @@
 {
   "name": "agentpay-guard",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Control and evidence layer for AI agent payments: scoped spend tokens, a policy-enforcing payment proxy, and signed receipts.",
   "license": "MIT",
@@ -13,7 +13,8 @@
   },
   "scripts": {
     "test": "node --test test/*.test.ts",
-    "demo": "node demo/demo.ts"
+    "demo": "node demo/demo.ts",
+    "demo:x402": "node demo/x402-demo.ts"
   },
   "engines": {
     "node": ">=22.6"
