@@ -59,6 +59,7 @@ interface SetupOptions {
   now?: () => number;
   tokenOverrides?: Partial<SpendTokenClaims>;
   budget?: number;
+  maxBodyBytes?: number;
 }
 
 async function setup(t: TestContext, options: SetupOptions = {}) {
@@ -78,6 +79,7 @@ async function setup(t: TestContext, options: SetupOptions = {}) {
     receiptLog,
     approvalHandler,
     ...(options.now ? { now: options.now } : {}),
+    ...(options.maxBodyBytes ? { maxBodyBytes: options.maxBodyBytes } : {}),
   });
   const proxyPort = await listen(proxy);
   t.after(async () => {
@@ -208,4 +210,135 @@ test('fails closed when the funder balance is insufficient', async (t) => {
   assert.equal(context.ledger.balance('funder'), 3);
   assert.equal(context.spendStore.view(context.claims.nonce).spent, 0);
   assert.equal(context.receiptLog.entries[0].body.denied_reason, 'insufficient_funds');
+});
+
+function createFreeEndpoint(): Server {
+  return createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/plain' });
+    res.end('free-content');
+  });
+}
+
+test('does not relay a non-402 upstream response to a caller with a forged token', async (t) => {
+  const upstream = createFreeEndpoint();
+  const upstreamPort = await listen(upstream);
+  const keys = generateKeyPair();
+  const proxy = createPaymentProxy({
+    upstreamBaseUrl: `http://127.0.0.1:${upstreamPort}`,
+    publicKey: keys.publicKey,
+    scope: 'test-scope',
+    ledger: new MockLedger('funder', 100),
+    spendStore: new SpendStore(),
+    receiptLog: new ReceiptLog(keys.privateKey),
+    approvalHandler: new AutoApprove(),
+  });
+  const proxyPort = await listen(proxy);
+  t.after(async () => {
+    await closeServer(proxy);
+    await closeServer(upstream);
+  });
+
+  const forged = await fetch(`http://127.0.0.1:${proxyPort}/resource`, {
+    headers: { 'x-spend-token': 'forged.signature' },
+  });
+  assert.equal(forged.status, 403);
+  assert.equal(await forged.text(), '{"decision":"denied","reason":"bad_signature"}');
+
+  // A valid token still receives the free content.
+  const claims: SpendTokenClaims = {
+    v: 1,
+    iss: 'test-issuer',
+    sub: 'agent-1',
+    aud: 'test-scope',
+    budget_max: 9,
+    per_tx_max: 8,
+    allow: ['demo-shop'],
+    approve_over: 5,
+    expires: 4_102_444_800,
+    nonce: randomUUID(),
+  };
+  const token = signToken(claims, keys.privateKey);
+  const ok = await fetch(`http://127.0.0.1:${proxyPort}/resource`, {
+    headers: { 'x-spend-token': token },
+  });
+  assert.equal(ok.status, 200);
+  assert.equal(await ok.text(), 'free-content');
+});
+
+test('re-checks policy after the approval wait; denies when the token expired during the wait', async (t) => {
+  const clock = { now: 0 };
+  const approvalHandler = {
+    async request() {
+      clock.now = 5000;
+      return true;
+    },
+  };
+  const context = await setup(t, {
+    now: () => clock.now,
+    tokenOverrides: { expires: 1000, approve_over: 4 },
+    approvalHandler,
+  });
+  const response = await callProxy(context.baseUrl, '/resource', context.token);
+  assert.equal(response.status, 403);
+  assert.equal((await response.json()).reason, 'token_expired');
+  assert.equal(context.spendStore.view(context.claims.nonce).spent, 0);
+  assert.equal(context.spendStore.view(context.claims.nonce).pending, 0);
+  assert.equal(context.receiptLog.entries.length, 1);
+  assert.equal(context.receiptLog.entries[0].body.policy_decision, 'denied');
+  assert.equal(context.receiptLog.entries[0].body.denied_reason, 'token_expired');
+});
+
+test('rejects request bodies over maxBodyBytes with 413', async (t) => {
+  const context = await setup(t, { maxBodyBytes: 16 });
+  const response = await fetch(`${context.baseUrl}/resource`, {
+    method: 'POST',
+    headers: { 'x-spend-token': context.token, 'content-type': 'text/plain' },
+    body: 'x'.repeat(17),
+  });
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).reason, 'body_too_large');
+});
+
+test('rejects upstream response bodies over maxBodyBytes with 413', async (t) => {
+  // A free endpoint that emits a body larger than the configured cap.
+  const upstreamServer = createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'text/plain' });
+    res.end('x'.repeat(100));
+  });
+  const upstreamPort = await listen(upstreamServer);
+  const keys = generateKeyPair();
+  const proxy = createPaymentProxy({
+    upstreamBaseUrl: `http://127.0.0.1:${upstreamPort}`,
+    publicKey: keys.publicKey,
+    scope: 'test-scope',
+    ledger: new MockLedger('funder', 100),
+    spendStore: new SpendStore(),
+    receiptLog: new ReceiptLog(keys.privateKey),
+    approvalHandler: new AutoApprove(),
+    maxBodyBytes: 16,
+  });
+  const proxyPort = await listen(proxy);
+  t.after(async () => {
+    await closeServer(proxy);
+    await closeServer(upstreamServer);
+  });
+
+  const claims: SpendTokenClaims = {
+    v: 1,
+    iss: 'test-issuer',
+    sub: 'agent-1',
+    aud: 'test-scope',
+    budget_max: 9,
+    per_tx_max: 8,
+    allow: ['demo-shop'],
+    approve_over: 5,
+    expires: 4_102_444_800,
+    nonce: randomUUID(),
+  };
+  const token = signToken(claims, keys.privateKey);
+  const response = await fetch(`http://127.0.0.1:${proxyPort}/resource`, {
+    headers: { 'x-spend-token': token },
+  });
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).reason, 'body_too_large');
 });

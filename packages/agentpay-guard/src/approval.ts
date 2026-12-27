@@ -24,17 +24,20 @@ export class ConsoleApproval implements ApprovalHandler {
 
   async request(req: ApprovalRequest): Promise<boolean> {
     const rl = createInterface({ input: stdin, output: stdout });
+    let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const question =
         `Approve payment of ${req.terms.amount} ${req.terms.asset} to ` +
         `${req.terms.merchant} for ${req.terms.resource} (agent ${req.agent})? [y/N] `;
-      const answer = await Promise.race([
-        rl.question(question),
-        new Promise<string>((resolve) => {
-          const timer = setTimeout(() => resolve(''), this.timeoutMs);
-          timer.unref();
-        }),
-      ]);
+      const timeoutPromise = new Promise<string>((resolve) => {
+        timer = setTimeout(() => resolve(''), this.timeoutMs);
+        timer.unref();
+      });
+      const answer = await Promise.race([rl.question(question), timeoutPromise]);
+      // The timeout must not fire after the question was answered.
+      if (timer !== undefined) {
+        clearTimeout(timer);
+      }
       const normalized = answer.trim().toLowerCase();
       return normalized === 'y' || normalized === 'yes';
     } finally {

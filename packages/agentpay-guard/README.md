@@ -115,7 +115,8 @@ node apps/3d-store/server.ts --open   # local browsing, no payment
 
 Testnet keys live in `packages/agentpay-guard/.keys/` (gitignored, `0600`).
 They are disposable. Production keys must not be stored on a phone or
-committed; that is a Phase 4 decision.
+committed; that was confirmed in the Phase 4 key-handling review
+(`docs/security/agentpay-guard-threat-model.md`).
 
 ## Status
 
@@ -127,5 +128,9 @@ committed; that is a Phase 4 decision.
   serves public catalog/previews and x402-paid `sample-cube.zip` downloads;
   `apg token verify` and `apg audit export|summary` verify and aggregate logs.
   Demo/test coverage is offline; live settlement still needs a funded wallet.
-- Next: Phase 4 — security and legal review (threat model, key handling,
-  non-custodial posture), then Phase 5 pilot.
+- Phase 4 (security review): complete offline. Threat model and self-audit in
+  `docs/security/`; hardening decisions in
+  `docs/architecture/adr-0003-agentpay-guard-phase4-security-hardening.md`.
+  Known limitations are documented there and in the threat model.
+- Next: Phase 5 pilot; live Base Sepolia settlement still needs a funded
+  disposable wallet.

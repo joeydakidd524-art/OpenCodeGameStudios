@@ -182,6 +182,28 @@ test('X402Ledger settle accepts a successful settlement and validates its fields
     () => prepared.settle(settlementHeader({ success: true, transaction: TX_HASH, network: 'eip155:8453' })),
     (error: unknown) => error instanceof LedgerError && error.code === 'network_mismatch',
   );
+  // A settlement that claims a different amount than the requirement is rejected.
+  await assert.rejects(
+    () =>
+      prepared.settle(
+        settlementHeader({ success: true, transaction: TX_HASH, network: 'eip155:84532', amount: '4999' }),
+      ),
+    (error: unknown) => error instanceof LedgerError && error.code === 'amount_mismatch',
+  );
+  // A settlement that claims a different asset than the requirement is rejected.
+  await assert.rejects(
+    () =>
+      prepared.settle(
+        settlementHeader({
+          success: true,
+          transaction: TX_HASH,
+          network: 'eip155:84532',
+          amount: '5000',
+          asset: '0x0000000000000000000000000000000000000000',
+        }),
+      ),
+    (error: unknown) => error instanceof LedgerError && error.code === 'asset_mismatch',
+  );
   await assert.rejects(
     () =>
       prepared.settle(

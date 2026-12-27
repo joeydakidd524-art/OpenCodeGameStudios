@@ -5,7 +5,7 @@ import {
   type ServerResponse,
 } from 'node:http';
 import { randomUUID } from 'node:crypto';
-import { TokenError, verifyToken, type KeyLike } from './token.ts';
+import { TokenError, verifyToken, type KeyLike, type SpendTokenClaims } from './token.ts';
 import { evaluatePolicy, type PaymentTerms } from './policy.ts';
 import type { SpendStore } from './state.ts';
 import {
@@ -39,6 +39,11 @@ export interface ProxyOptions {
   now?: () => number;
   /** Choose which x402 accepts[] entry to pay; defaults to the first valid one. */
   x402SelectRequirement?: (required: X402PaymentRequiredV2) => number | undefined;
+  /**
+   * Cap on request/response body bytes; defaults to 8 MiB. Larger bodies
+   * are rejected (413) instead of being buffered without bound.
+   */
+  maxBodyBytes?: number;
 }
 
 export interface ParsePaymentRequiredOptions {
@@ -101,12 +106,41 @@ export function parsePaymentRequired(
   };
 }
 
-async function readBody(req: IncomingMessage): Promise<Buffer> {
+const DEFAULT_MAX_BODY_BYTES = 8 * 1024 * 1024;
+
+/** Thrown when a request or response body exceeds the configured cap. */
+export class BodyTooLargeError extends Error {
+  constructor() {
+    super('body exceeds maximum allowed size');
+    this.name = 'BodyTooLargeError';
+  }
+}
+
+async function readBody(req: IncomingMessage, maxBytes: number): Promise<Buffer> {
   const chunks: Buffer[] = [];
+  let total = 0;
   for await (const chunk of req) {
-    chunks.push(typeof chunk === 'string' ? Buffer.from(chunk) : chunk);
+    const buf = typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+    total += buf.length;
+    if (total > maxBytes) {
+      throw new BodyTooLargeError();
+    }
+    chunks.push(buf);
   }
   return Buffer.concat(chunks);
+}
+
+/**
+ * Build the upstream URL for a proxied request. Absolute-form request
+ * targets (proxy-style absolute URLs) are used as-is; otherwise the
+ * request path is appended to the upstream base.
+ */
+function buildTargetUrl(upstreamBase: string, requestUrl: string | undefined): string {
+  const url = requestUrl ?? '/';
+  if (/^https?:\/\//i.test(url) || url.startsWith('//')) {
+    return url;
+  }
+  return `${upstreamBase}${url}`;
 }
 
 function forwardHeaders(req: IncomingMessage, extra: Record<string, string> = {}): Record<string, string> {
@@ -171,6 +205,7 @@ function receiptSummaryHeader(
 export function createPaymentProxy(options: ProxyOptions): Server {
   const now = options.now ?? (() => Math.floor(Date.now() / 1000));
   const upstreamBase = options.upstreamBaseUrl.replace(/\/+$/, '');
+  const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
     const tokenHeader = req.headers['x-spend-token'];
@@ -180,8 +215,17 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       return;
     }
 
-    const targetUrl = `${upstreamBase}${req.url ?? '/'}`;
-    const body = await readBody(req);
+    const targetUrl = buildTargetUrl(upstreamBase, req.url);
+    let body: Buffer;
+    try {
+      body = await readBody(req, maxBodyBytes);
+    } catch (error) {
+      if (error instanceof BodyTooLargeError) {
+        sendJson(res, 413, { decision: 'denied', reason: 'body_too_large' });
+        return;
+      }
+      throw error;
+    }
     const baseForward: RequestInit = {
       method: req.method ?? 'GET',
       headers: forwardHeaders(req),
@@ -190,7 +234,16 @@ export function createPaymentProxy(options: ProxyOptions): Server {
 
     const firstResponse = await fetch(targetUrl, baseForward);
     if (firstResponse.status !== 402) {
-      await relayResponse(res, firstResponse);
+      // Gate the relay on token verification: an unverifiable token must
+      // not observe upstream response content.
+      try {
+        verifyToken(token, options.publicKey);
+      } catch (error) {
+        const reason = error instanceof TokenError ? error.code : 'invalid_token';
+        sendJson(res, 403, { decision: 'denied', reason });
+        return;
+      }
+      await relayResponse(res, firstResponse, {}, maxBodyBytes);
       return;
     }
     const requiredHeader = firstResponse.headers.get('payment-required');
@@ -269,7 +322,39 @@ export function createPaymentProxy(options: ProxyOptions): Server {
         sendJson(res, 403, { decision: 'denied', reason: 'approval_rejected' });
         return;
       }
+      // The approval wait may have outlived the token: re-verify the token
+      // and re-run policy before committing the reservation.
+      options.spendStore.release(claims.nonce, paymentId);
+      let rechecked: SpendTokenClaims;
+      try {
+        rechecked = verifyToken(token, options.publicKey);
+      } catch (error) {
+        const reason = error instanceof TokenError ? error.code : 'invalid_token';
+        logDenied({ agent: claims.sub, nonce: claims.nonce, reason });
+        sendJson(res, 403, { decision: 'denied', reason });
+        return;
+      }
+      const recheck = evaluatePolicy(
+        rechecked,
+        terms,
+        options.spendStore.view(rechecked.nonce),
+        now(),
+        options.scope,
+      );
+      if (recheck.decision === 'denied') {
+        logDenied({ agent: rechecked.sub, nonce: rechecked.nonce, reason: recheck.reason });
+        sendJson(res, 403, { decision: 'denied', reason: recheck.reason });
+        return;
+      }
+      // Policy still allows: re-apply the spend reservation.
+      const reservationAgain = options.spendStore.tryReserve(rechecked.nonce, paymentId, terms.amount);
+      if (!reservationAgain.ok) {
+        logDenied({ agent: rechecked.sub, nonce: rechecked.nonce, reason: reservationAgain.reason });
+        sendJson(res, 409, { decision: 'denied', reason: reservationAgain.reason });
+        return;
+      }
       policyDecision = 'approved_by_human';
+      claims = rechecked;
     }
 
     if (isDeferredLedger(options.ledger)) {
@@ -333,7 +418,7 @@ export function createPaymentProxy(options: ProxyOptions): Server {
     };
     const paidResponse = await fetch(targetUrl, { ...baseForward, headers: retryHeaders });
     const receiptHeader = receiptSummaryHeader(receipt, settlement, policyDecision);
-    await relayResponse(res, paidResponse, { 'payment-response': receiptHeader });
+    await relayResponse(res, paidResponse, { 'payment-response': receiptHeader }, maxBodyBytes);
   }
 
   async function handleDeferred(context: {
@@ -412,7 +497,7 @@ export function createPaymentProxy(options: ProxyOptions): Server {
       'x-agentpay-receipt': receiptSummaryHeader(receipt, settlement, policyDecision),
     };
     if (protocolSettlement) extraHeaders['payment-response'] = protocolSettlement;
-    await relayResponse(res, paidResponse, extraHeaders);
+    await relayResponse(res, paidResponse, extraHeaders, maxBodyBytes);
   }
 
   return createServer((req, res) => {
@@ -441,12 +526,62 @@ const STRIPPED_RESPONSE_HEADERS = new Set([
   'x-agentpay-receipt',
 ]);
 
+async function readBoundedResponseBody(upstream: Response, maxBytes: number): Promise<Buffer> {
+  const contentLength = upstream.headers.get('content-length');
+  if (contentLength !== null) {
+    const parsed = Number(contentLength);
+    if (Number.isFinite(parsed) && parsed > maxBytes) throw new BodyTooLargeError();
+  }
+  if (!upstream.body) {
+    return Buffer.from(await upstream.arrayBuffer());
+  }
+  const reader = upstream.body.getReader();
+  const chunks: Buffer[] = [];
+  let total = 0;
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) throw new BodyTooLargeError();
+      chunks.push(Buffer.from(value.buffer, value.byteOffset, value.byteLength));
+    }
+  } finally {
+    try {
+      reader.releaseLock();
+    } catch {
+      // The stream may already be cancelled.
+    }
+  }
+  return Buffer.concat(chunks);
+}
+
 async function relayResponse(
   res: ServerResponse,
   upstream: Response,
   extraHeaders: Record<string, string> = {},
+  maxBytes: number = DEFAULT_MAX_BODY_BYTES,
 ): Promise<void> {
-  const payload = Buffer.from(await upstream.arrayBuffer());
+  let payload: Buffer;
+  try {
+    payload = await readBoundedResponseBody(upstream, maxBytes);
+  } catch (error) {
+    if (error instanceof BodyTooLargeError) {
+      // Cancel the upstream body so oversized responses are not held open.
+      try {
+        if (upstream.body) await upstream.body.cancel();
+      } catch {
+        // Best effort only.
+      }
+      if (!res.headersSent) {
+        sendJson(res, 413, { decision: 'denied', reason: 'body_too_large' });
+      } else {
+        res.destroy();
+      }
+      return;
+    }
+    throw error;
+  }
   const headers: Record<string, string | number> = {};
   upstream.headers.forEach((value, name) => {
     if (!STRIPPED_RESPONSE_HEADERS.has(name.toLowerCase())) headers[name.toLowerCase()] = value;

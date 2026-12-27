@@ -50,6 +50,7 @@ export {
   type AuditSummary,
 } from './audit.ts';
 export {
+  BodyTooLargeError,
   createPaymentProxy,
   parsePaymentRequired,
   type ParsePaymentRequiredOptions,

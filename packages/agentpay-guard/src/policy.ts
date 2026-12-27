@@ -1,3 +1,4 @@
+import { isAddress } from './secp256k1.ts';
 import type { SpendTokenClaims } from './token.ts';
 import type { X402PaymentContext } from './x402.ts';
 
@@ -29,6 +30,15 @@ export type DenyReason =
   | 'per_tx_exceeded'
   | 'budget_exceeded';
 
+/**
+ * Merchant comparison that is exact, or case-insensitive when both values
+ * are EVM addresses (addresses are case-insensitive hex).
+ */
+function sameMerchant(a: string, b: string): boolean {
+  if (a === b) return true;
+  return isAddress(a) && isAddress(b) && a.toLowerCase() === b.toLowerCase();
+}
+
 export type PolicyDecision =
   | { decision: 'allowed'; claims: SpendTokenClaims }
   | { decision: 'approval_required'; claims: SpendTokenClaims }
@@ -54,10 +64,10 @@ export function evaluatePolicy(
   if (!Number.isSafeInteger(terms.amount) || terms.amount <= 0) {
     return { decision: 'denied', reason: 'invalid_amount', claims };
   }
-  if (claims.deny && claims.deny.includes(terms.merchant)) {
+  if (claims.deny && claims.deny.some((merchant) => sameMerchant(merchant, terms.merchant))) {
     return { decision: 'denied', reason: 'merchant_denied', claims };
   }
-  if (!claims.allow.includes(terms.merchant)) {
+  if (!claims.allow.some((merchant) => sameMerchant(merchant, terms.merchant))) {
     return { decision: 'denied', reason: 'merchant_not_allowed', claims };
   }
   if (terms.amount > claims.per_tx_max) {

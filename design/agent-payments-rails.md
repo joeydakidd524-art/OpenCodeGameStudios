@@ -192,6 +192,8 @@ utility token only becomes relevant once real usage exists.
 - Confirm non-custodial posture and jurisdiction questions (no legal claims
   until reviewed).
 - Output: security checklist, go/no-go gate.
+  (Complete offline: threat model and self-audit in `docs/security/`,
+  hardening decisions in ADR-0003; live testnet item still open.)
 
 ### Phase 5 — Pilot
 - Invite a small number of developers/agents; measure receipts, failures, and
@@ -257,7 +259,8 @@ disposable wallet.
 5. ~~Phase 3: integrate `apps/3d-store` (`sample-cube.zip`) behind the proxy as
    the first internal paid service; add audit export/verify tooling.~~ Done
    offline: store server, audit module, CLI commands, demo, tests, ADR-0002.
-6. Phase 4: threat model, self-audit checklist, key-handling review, and
-   non-custodial/jurisdiction questions before any real-money use.
-7. Live testnet check (still open): fund a disposable Base Sepolia wallet and
-   record a tx hash via `https://x402.org/facilitator`.
+6. ~~Phase 4: threat model, self-audit checklist, key-handling review, and
+   non-custodial/jurisdiction questions before any real-money use.~~ Done
+   offline: `docs/security/` (threat model, self-audit) and ADR-0003.
+7. ~~Live testnet check (still open): fund a disposable Base Sepolia wallet and
+   record a tx hash via `https://x402.org/facilitator`.~~ Still open.

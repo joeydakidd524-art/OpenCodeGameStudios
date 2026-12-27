@@ -84,3 +84,36 @@ test('requires approval above approve_over', () => {
   const decision = evaluatePolicy(claims({ approve_over: 4 }), terms, { spent: 0, pending: 0 }, NOW, 'test-scope');
   assert.equal(decision.decision, 'approval_required');
 });
+
+const EVM_MERCHANT = '0x209693Bc6afc0C5328bB36FaF03C514EF312287C';
+
+test('matches EVM address merchants case-insensitively', () => {
+  const decision = evaluatePolicy(
+    claims({ allow: [EVM_MERCHANT] }),
+    { ...terms, merchant: EVM_MERCHANT.toLowerCase() },
+    { spent: 0, pending: 0 },
+    NOW,
+    'test-scope',
+  );
+  assert.equal(decision.decision, 'allowed');
+
+  const denied = evaluatePolicy(
+    claims({ deny: [EVM_MERCHANT.toLowerCase()] }),
+    { ...terms, merchant: EVM_MERCHANT },
+    { spent: 0, pending: 0 },
+    NOW,
+    'test-scope',
+  );
+  assert.equal(denied.decision === 'denied' ? denied.reason : '', 'merchant_denied');
+});
+
+test('non-address merchants remain case-sensitive', () => {
+  const decision = evaluatePolicy(
+    claims(),
+    { ...terms, merchant: 'Demo-Shop' },
+    { spent: 0, pending: 0 },
+    NOW,
+    'test-scope',
+  );
+  assert.equal(decision.decision === 'denied' ? decision.reason : '', 'merchant_not_allowed');
+});

@@ -16,7 +16,7 @@ import {
   type Settlement,
 } from './ledger.ts';
 import { eip3009TypedData, signTypedData } from './eip712.ts';
-import { addressFromPrivateKey, isAddress } from './secp256k1.ts';
+import { addressFromPrivateKey, isAddress, sameAddress } from './secp256k1.ts';
 
 export interface X402ResourceInfo {
   url: string;
@@ -236,7 +236,7 @@ export function chainIdFromNetwork(network: string): number | null {
 export class X402Ledger implements DeferredLedgerAdapter {
   readonly rail = 'x402';
   readonly address: string;
-  privateKey: string;
+  private privateKey: string;
   network?: string;
   now: () => number;
   validitySeconds?: number;
@@ -362,6 +362,19 @@ export class X402Ledger implements DeferredLedgerAdapter {
         }
         if (settlement.payer && settlement.payer.toLowerCase() !== this.address.toLowerCase()) {
           throw new LedgerError('payer_mismatch', 'Settlement payer does not match wallet address');
+        }
+        if (settlement.amount !== undefined) {
+          if (typeof settlement.amount !== 'string' || settlement.amount !== requirement.amount) {
+            throw new LedgerError(
+              'amount_mismatch',
+              `Settlement amount does not match requirement: ${String(settlement.amount)}`,
+            );
+          }
+        }
+        if (settlement.asset !== undefined) {
+          if (typeof settlement.asset !== 'string' || !sameAddress(settlement.asset, requirement.asset)) {
+            throw new LedgerError('asset_mismatch', 'Settlement asset does not match requirement');
+          }
         }
         return {
           ref: settlement.transaction,
