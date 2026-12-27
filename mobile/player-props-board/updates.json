@@ -1,8 +1,8 @@
 {
-  "build": 323,
-  "version": "2.49",
+  "build": 324,
+  "version": "2.50",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 323: ESPN-style color scheme and polished dark/light mode.",
-  "sha256": "1f8b9553b65e97a58a62668e197ddf541d4f8f5a27ab9e07d017b2e7ac422db7",
-  "sig": "z5P6hp1M7TJg8YFCVx90brjHWPBEydP5HvCLlT6q6dNtIvRTT0w8ChWFWCwmYWE8zyfruE7KxKpNvmpeZt2IWg=="
+  "notes": "Build 324: Gulf luxury (Abu Dhabi/Saudi-inspired) theme with polished dark/light modes.",
+  "sha256": "37f2dc5fc79f02c0b4e39eb499e9732fb10699fd5dcda4b5f488cc64ae0e40b7",
+  "sig": "ffjKRx3YVCrQG8UNEn1DzaXPCf/FPd3O6XjgN4Ft/oerwzwITYl0o+RMeMyImHgnec507O6DZnXTSKUNudWHHA=="
 }
