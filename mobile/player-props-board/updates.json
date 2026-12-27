@@ -1,8 +1,8 @@
 {
-  "build": 325,
-  "version": "2.51",
+  "build": 326,
+  "version": "2.52",
   "url": "https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/main/mobile/player-props-board/www/index.html",
-  "notes": "Build 325: simple jungle theme, white cards, improved legibility.",
-  "sha256": "d41b11b37153a192465fae4744cd0ad67c4fa65dd46ac2f9426f8318409029f3",
-  "sig": "zVPufqadLtbP9ffXAEmsqMkgKeVBX1vfeXE6xLdNHcTqECBUGrvd48rlUSd9vzbIPo/Jl/9i6zRgyOBHe6r+/g=="
+  "notes": "Build 326: restore original futuristic 2029 theme.",
+  "sha256": "0dcc26cac364c8aa8240ee75b5b8fc538938bec4059d2951f9e88d16a25c850f",
+  "sig": "9F8TNoQtN/iEGlwT5TcssroTwfR6YNTWmB0rArpapoXmMB9OF89c3lfwOOiBMtpLwgmIyBemBAgCCy4Btmg3Yg=="
 }

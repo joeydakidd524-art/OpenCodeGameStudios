@@ -9,7 +9,7 @@
    (fresh install / any failure) renders this file directly - proven path. */
 (function(){
   try{
-    var BUNDLED_BUILD = 325;
+    var BUNDLED_BUILD = 326;
     try{ localStorage.removeItem("pb_remote_html"); localStorage.removeItem("pb_remote_build"); }catch(e){}
     var rb = parseInt(localStorage.getItem("pb_remote_build_v2") || "0", 10);
     var remote = localStorage.getItem("pb_remote_html_v2");
@@ -202,7 +202,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 :root{--safe-area-inset-top:env(safe-area-inset-top,0px);--safe-area-inset-right:env(safe-area-inset-right,0px);--safe-area-inset-bottom:env(safe-area-inset-bottom,0px);--safe-area-inset-left:env(safe-area-inset-left,0px)}
 </style>
 
-<meta name="theme-color" content="#173d2b">
+<meta name="theme-color" content="#04050d">
 <meta name="description" content="AMGPICKZ live last-5-games player over/under hit-rate board for NBA, NFL, NCAAF, NCAAB, NHL, WNBA and MLB. Educational stats only.">
 <title>AMGPICKZ — Vs Opponent Median Board</title>
 <!-- PWA manifest link intentionally removed: the web app must not be installable
@@ -234,7 +234,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <meta name="twitter:title" content="AMGPICKZ - where the players live">
 <meta name="twitter:description" content="Live player medians, collectible prop cards, the Oracle and chat.">
 <meta name="twitter:image" content="https://joeydakidd524-art.github.io/OpenCodeGameStudios/og-image.png">
-<meta name="theme-color" content="#173d2b">
+<meta name="theme-color" content="#04050d">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -242,72 +242,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
   :root{
-    /* Simple jungle theme: white cards, black text, jungle green accents */
-    --bg:#1a3a2a; --panel:#ffffff; --panel2:#f6f8f6;
-    --line:#d7e2d8; --line2:#7fb069;
-    --txt:#111111; --mut:#44524a; --acc:#1f6f43; --vio:#2e7d57; --mag:#7fb069;
-    --grn:#1f8f5f; --red:#c0392b; --blu:#1f6f43;
-    --glow:0 2px 10px rgba(0,0,0,.10);
+    --bg:#04050d; --panel:rgba(13,20,42,.78); --panel2:rgba(23,32,64,.72);
+    --line:rgba(103,210,255,.18); --line2:rgba(167,139,250,.28);
+    --txt:#eaf6ff; --mut:#8ea6c8; --acc:#22d3ee; --vio:#a78bfa; --mag:#f472b6;
+    --grn:#34f5c5; --red:#fb7185; --blu:#818cf8;
+    --glow:0 0 24px rgba(34,211,238,.12), inset 0 1px 0 rgba(255,255,255,.05);
   }
-  /* Jungle background */
-  body{
-    background:
-      radial-gradient(900px 500px at 10% -10%, rgba(127,176,105,.25), transparent 60%),
-      radial-gradient(900px 500px at 90% 0%, rgba(46,125,87,.25), transparent 60%),
-      linear-gradient(180deg,#244f39 0%, #173d2b 45%, #122f22 100%) !important;
-    color:#111 !important;
-  }
-  /* Side jungle decor (vines/snakes) */
-  body:before, body:after{
-    content:"🐍🌿🍃🐍🌿🍃";
-    position:fixed; top:0; bottom:0; width:28px;
-    display:flex; flex-direction:column; justify-content:space-around; align-items:center;
-    font-size:20px; line-height:1; opacity:.55; pointer-events:none; z-index:0;
-    text-shadow:0 2px 6px rgba(0,0,0,.25);
-  }
-  body:before{left:2px;}
-  body:after{right:2px;}
-  header,main,footer,.wrap, #oracleSheet, #playerDetail, #gamePreview { position:relative; z-index:1; }
-
-  /* Simple readable surfaces */
-  .panel,.stat,.card,.pd-head,.profile-sec,.game-card,.odds-card,.oracle-card,#playerDetail,#oracleSheet,#gamePreview{
-    background:#ffffff !important; color:#111 !important; border:1px solid #d7e2d8 !important; box-shadow:0 2px 8px rgba(0,0,0,.08) !important;
-  }
-  #oracleSheet,#gamePreview,#playerDetail{background:#f3f7f4 !important;}
-  .profile-sec{background:#fff !important;}
-  h1,.h1-gradient{color:#f4fbf7 !important;-webkit-text-fill-color:#f4fbf7 !important;background:none !important;text-shadow:0 2px 8px rgba(0,0,0,.25)}
-  .sub{color:#dcebe3 !important}
-  .sub b{color:#d9f99d !important}
-  .dot,.live-dot{color:#9ae66e !important;-webkit-text-fill-color:#9ae66e !important;text-shadow:none !important}
-  th{background:#eef5f0 !important;color:#1f3a2d !important;border-bottom:1px solid #d7e2d8 !important}
-  td{color:#111 !important;}
-  tr:nth-child(even){background:#f8fbf9 !important}
-  tr:hover{background:#eef6f0 !important}
-  .small,.status,.hint,label,.muted{color:#44524a !important}
-  a{color:#1f6f43 !important}
-  input,select,textarea{background:#fff !important;color:#111 !important;border:1px solid #cfdad2 !important}
-
-  /* Buttons / tabs */
-  .tab,.marketbtn,.filter,.chip,.pickbtn,.act,.seg button{
-    background:#ffffff !important;color:#1f3a2d !important;border:1px solid #cfe0d4 !important;box-shadow:none !important;
-  }
-  .tab:hover,.marketbtn:hover,.pickbtn:hover,.act:hover{border-color:#2e7d57 !important;color:#14532d !important}
-  .tab.on,.marketbtn.on,.filter.on,.chip.on,.seg button.on,.act{
-    background:#1f6f43 !important;color:#ffffff !important;border-color:#1f6f43 !important;box-shadow:0 2px 8px rgba(0,0,0,.12) !important;
-  }
-  .pickbtn.over.sel{background:#1f8f5f !important;color:#fff !important;border-color:#1f8f5f !important}
-  .pickbtn.under.sel{background:#c0392b !important;color:#fff !important;border-color:#c0392b !important}
-  .pick-vote-btn{background:#f4fbf7 !important;color:#14532d !important;border:1px solid #9fcca8 !important;box-shadow:0 2px 6px rgba(0,0,0,.08) !important}
-  .pick-vote-btn.on{background:#e8f7ee !important;color:#0f5132 !important;border-color:#1f6f43 !important}
-  .pick-vote-count{background:#ffffff !important;color:#14532d !important;border:1px solid #cfe0d4 !important}
-  .bottomnav{background:#ffffff !important;border-top:1px solid #d7e2d8 !important}
-  .bottomnav button{color:#4b5b52 !important}
-  .bottomnav button.nav-on{color:#1f6f43 !important}
-  footer{color:#dcebe3 !important}
-  footer button, footer .btn, #checkUpdateLink{background:#ffffff !important;color:#14532d !important;border:1px solid #cfe0d4 !important;border-radius:10px;padding:8px 14px;font-weight:700}
-  .install-chip,.toast{background:#ffffff !important;color:#111 !important;border:1px solid #d7e2d8 !important}
-  .pill{border-color:#d7e2d8 !important}
-
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}
   button:focus:not(:focus-visible),a:focus:not(:focus-visible){outline:none}
@@ -315,30 +255,28 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   html{scrollbar-color:#312e81 #04050d;scrollbar-width:thin;scrollbar-gutter:stable}
   body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--txt);
     background:
-      radial-gradient(1000px 420px at 20% -10%, rgba(212,168,83,.16), transparent 60%),
-      radial-gradient(900px 420px at 85% 0%, rgba(31,143,106,.14), transparent 60%),
-      linear-gradient(180deg,#0d1a17 0%, var(--bg) 100%);
+      radial-gradient(900px 520px at 12% -10%, rgba(34,211,238,.24), transparent 60%),
+      radial-gradient(900px 620px at 92% 0%, rgba(167,139,250,.22), transparent 55%),
+      radial-gradient(760px 520px at 50% 112%, rgba(244,114,182,.13), transparent 60%),
+      var(--bg);
     background-attachment:fixed}
   ::-webkit-scrollbar{width:14px;height:14px}
-  ::-webkit-scrollbar-thumb{background:linear-gradient(#d4a853,#8a6a2f);border-radius:99px;border:2px solid #07110f}
-  ::-webkit-scrollbar-thumb:active{background:linear-gradient(#e6c36a,#b8892e)}
-  ::-webkit-scrollbar-track{background:#07110f}
-  body.theme-light ::-webkit-scrollbar-thumb{background:linear-gradient(#c89b3c,#e6c36a);border:2px solid #f3ecdf}
-  body.theme-light ::-webkit-scrollbar-track{background:#f3ecdf}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(#22d3ee,#a78bfa);border-radius:99px;border:2px solid #070b1a}
+  ::-webkit-scrollbar-thumb:active{background:linear-gradient(#67e8f9,#c4b5fd)}
+  ::-webkit-scrollbar-track{background:#070b1a}
   header{padding:20px 16px 8px;max-width:1180px;margin:0 auto}
-  h1{font-size:23px;margin:0 0 6px;letter-spacing:.03em;text-transform:uppercase;font-weight:900;color:var(--txt,#f5f6f7)}
-  .h1-gradient{color:var(--txt);-webkit-text-fill-color:var(--txt);background:none}
-  h1 .dot{-webkit-text-fill-color:#d4a853;color:#d4a853;text-shadow:0 0 12px rgba(212,168,83,.45)}
+  h1{font-size:23px;margin:0 0 6px;letter-spacing:.06em;text-transform:uppercase;font-weight:900;color:var(--txt,#eaf6ff)}
+  .h1-gradient{background:linear-gradient(90deg,#eaf6ff,#22d3ee 35%,#a78bfa 65%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+  h1 .dot{-webkit-text-fill-color:#22d3ee;color:#22d3ee;text-shadow:0 0 14px #22d3ee}
   .sub{color:var(--mut);font-size:13px;line-height:1.55;max-width:900px}
-  .sub b{color:#e6c36a}
-  body.theme-light .sub b{color:#8a5a00}
+  .sub b{color:#a5f3fc}
   main{max-width:1180px;margin:0 auto;padding:8px 16px 28px}
   .tabs{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
   .tab{background:linear-gradient(145deg,rgba(27,38,74,.88),rgba(9,12,28,.92));color:var(--txt);
     border:1px solid var(--line);padding:9px 15px;font-size:12.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;
     clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px);transition:box-shadow .15s,transform .15s}
-  .tab:hover{border-color:#d4a853;color:var(--txt)}
-  .tab.on{background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#1a1408;border-color:#d4a853;
+  .tab:hover{box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .tab.on{background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#a78bfa);color:#04121c;border-color:transparent;
     box-shadow:0 0 20px rgba(34,211,238,.5)}
   .tab .off{font-size:10px;opacity:.75;letter-spacing:.03em}
   .card{background:linear-gradient(160deg,rgba(21,30,60,.82),rgba(7,10,24,.88));border:1px solid var(--line);
@@ -347,8 +285,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stat{flex:1 1 140px;background:linear-gradient(145deg,rgba(34,211,238,.15),rgba(167,139,250,.11));
     border:1px solid rgba(103,210,255,.16);border-radius:13px;padding:11px 13px;
     clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
-  .stat .n{font-size:21px;font-weight:900;color:#ff5a5a;
-    background:none;-webkit-background-clip:unset;background-clip:unset;-webkit-text-fill-color:var(--txt);color:var(--txt)}
+  .stat .n{font-size:21px;font-weight:900;color:#67e8f9;
+    background:linear-gradient(90deg,#67e8f9,#c4b5fd);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
   .stat .l{font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.09em}
   .controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
   .controls label{font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.07em}
@@ -357,37 +295,37 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pick-trigger{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid rgba(103,210,255,.35);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:#eaf6ff;font-weight:700;font-size:12.5px;letter-spacing:normal;text-transform:none;max-width:min(72vw,320px);box-shadow:inset 0 1px 0 rgba(255,255,255,.10),0 2px 10px rgba(0,0,0,.25)}
   .pick-trigger:active{transform:scale(.98)}
   .pick-trigger .pick-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .pick-trigger .pick-chev{color:#ff5a5a;font-size:10px;flex:0 0 auto}
+  .pick-trigger .pick-chev{color:#67e8f9;font-size:10px;flex:0 0 auto}
   #pickSheet{position:fixed;inset:0;z-index:1720;background:rgba(2,4,10,.66);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);display:flex;align-items:flex-end}
   #pickSheet.hidden{display:none}
   .pick-card{width:100%;max-height:72vh;overflow-y:auto;background:linear-gradient(180deg,#0d1526,#070b16 70%);border-radius:26px 26px 0 0;border-top:1px solid rgba(103,210,255,.30);padding:18px 16px calc(22px + var(--safe-area-inset-bottom));box-shadow:0 -18px 50px rgba(0,0,0,.6);animation:pickUp .22s ease-out}
   @keyframes pickUp{from{transform:translateY(24px);opacity:.4}to{transform:translateY(0);opacity:1}}
-  .pick-title{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:none;color:var(--acc);padding:2px 6px 8px}
+  .pick-title{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;padding:2px 6px 8px}
   .pick-opt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 16px;margin-top:7px;border-radius:999px;border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.025);color:#dbeafe;font-size:14px;font-weight:600;text-align:left}
   .pick-opt:active{transform:scale(.99)}
   .pick-opt.on{border-color:rgba(34,211,238,.6);background:linear-gradient(90deg,rgba(34,211,238,.14),rgba(167,139,250,.10));color:#fff}
   .pick-dot{width:9px;height:9px;border-radius:50%;border:1.5px solid rgba(255,255,255,.35);margin-left:auto;flex:0 0 auto}
-  .pick-opt.on .pick-dot{border-color:transparent;background:linear-gradient(135deg,#c89b3c,#e6c36a);box-shadow:0 0 8px rgba(212,168,83,.6)}
+  .pick-opt.on .pick-dot{border-color:transparent;background:linear-gradient(135deg,#22d3ee,#a78bfa);box-shadow:0 0 8px rgba(34,211,238,.7)}
   select,input[type=search]{background:rgba(4,8,20,.68);color:var(--txt);border:1px solid var(--line2);
     border-radius:10px;padding:9px 11px;font-size:14px;max-width:100%;outline:none}
-  select:focus,input[type=search]:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35)}
+  select:focus,input[type=search]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
   input[type=search]{min-width:175px}
   .seg{display:inline-flex;border:1px solid var(--line2);border-radius:11px;overflow:hidden}
-  .seg button{background:var(--panel2);color:var(--mut);border:0;padding:9px 13px;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
-  .seg button.on{background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#1a1408}
-  button.act{background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#1a1408;border:0;padding:10px 17px;
-    font-size:13px;font-weight:900;letter-spacing:.05em;cursor:pointer;box-shadow:0 0 18px rgba(212,168,83,.25);
+  .seg button{background:rgba(10,16,34,.8);color:var(--txt);border:0;padding:9px 13px;font-size:12.5px;font-weight:700;letter-spacing:.04em;cursor:pointer}
+  .seg button.on{background:linear-gradient(90deg,#22d3ee,#818cf8);color:#04121c}
+  button.act{background:linear-gradient(90deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;border:0;padding:10px 17px;
+    font-size:13px;font-weight:900;letter-spacing:.05em;cursor:pointer;box-shadow:0 0 18px rgba(34,211,238,.4);
     clip-path:polygon(11px 0,100% 0,100% calc(100% - 11px),calc(100% - 11px) 100%,0 100%,0 11px)}
   button.act:disabled{opacity:.5;cursor:wait}
   .bar{height:8px;background:rgba(10,16,34,.85);border:1px solid rgba(103,210,255,.14);border-radius:99px;overflow:hidden;margin-top:11px}
-  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c89b3c,#e6c36a,#1f8f6a,#c89b3c);
+  .bar>i{display:block;height:100%;width:0;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#22d3ee);
     background-size:200% 100%;transition:width .2s}
   @keyframes shift{to{background-position:200% 0}}
   .status{font-size:13px;color:var(--mut);margin-top:9px;line-height:1.55}
   .status.err{color:#fda4af}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th,td{padding:9px 11px;border-bottom:1px solid rgba(103,210,255,.10);text-align:left;vertical-align:top}
-  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#ff5a5a;position:sticky;top:0;
+  th{font-size:10.5px;text-transform:uppercase;letter-spacing:.09em;color:#67e8f9;position:sticky;top:0;
     background:rgba(8,12,28,.96)}
   td.p{font-weight:800;color:#f0fbff}
   .small{font-size:12px;color:var(--mut)}
@@ -397,24 +335,24 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .p{color:var(--mut);font-weight:800}
   .pill{display:inline-block;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;
     border:1px solid var(--line2);background:rgba(10,16,34,.8);color:var(--txt)}
-  .pill.hot{background:linear-gradient(90deg,#1f8f5f,#3ddc97);color:#062016;border-color:transparent;
+  .pill.hot{background:linear-gradient(90deg,#34f5c5,#22d3ee);color:#03211a;border-color:transparent;
     box-shadow:0 0 13px rgba(52,245,197,.5)}
-  .pill.oam{background:linear-gradient(90deg,#c89b3c,#e6c36a);color:#1a1408;border-color:transparent;
+  .pill.oam{background:linear-gradient(90deg,#a78bfa,#22d3ee);color:#0b0321;border-color:transparent;
     box-shadow:0 0 13px rgba(167,139,250,.45)}
-  .pill.cold{background:linear-gradient(90deg,#c44b3f,#e46a5a);color:#2a0a07;border-color:transparent;
+  .pill.cold{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent;
     box-shadow:0 0 13px rgba(251,113,133,.45)}
   .pill.crit{background:linear-gradient(90deg,#fb923c,#f43f5e);color:#24050a;border-color:transparent;
     box-shadow:0 0 13px rgba(251,146,60,.45)}
   .pill.fric{background:linear-gradient(90deg,#f43f5e,#a855f7);color:#fff;border-color:transparent;
     box-shadow:0 0 13px rgba(244,63,94,.4)}
-  .pill.scen{background:linear-gradient(90deg,#1f8f5f,#7dd3c7);color:#062016;border-color:transparent;
+  .pill.scen{background:linear-gradient(90deg,#22d3ee,#34f5c5);color:#03211a;border-color:transparent;
     box-shadow:0 0 13px rgba(52,245,197,.4)}
   .cgm{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:150px}
   .cgm-lbl{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:#fdba74;white-space:nowrap}
   .cgm-bar{flex:1;display:block;height:7px;min-width:64px;background:rgba(10,16,34,.9);border:1px solid rgba(251,146,60,.28);border-radius:99px;overflow:hidden}
   .cgm-fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#34f5c5,#facc15,#fb923c,#f43f5e);box-shadow:0 0 10px rgba(251,146,60,.55)}
   .cgm-score{font-size:11px;font-weight:800;color:#fdba74;font-variant-numeric:tabular-nums}
-  .scen-line{color:#fca5a5;font-weight:700}
+  .scen-line{color:#a5f3fc;font-weight:700}
   .pd-cgm-card{margin-top:4px}
   .pd-cgm-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .pd-cgm-big{font-size:26px;font-weight:900;color:#fdba74;line-height:1;font-variant-numeric:tabular-nums}
@@ -425,8 +363,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-scen-list li{margin:2px 0}
   .pd-src{color:var(--mut);font-size:11px}
   .track{height:7px;background:rgba(10,16,34,.9);border:1px solid rgba(103,210,255,.12);border-radius:99px;overflow:hidden;min-width:70px;margin-top:6px}
-  .track>i{display:block;height:100%;background:linear-gradient(90deg,#1f8f5f,#3ddc97);box-shadow:0 0 10px rgba(61,220,151,.35)}
-  .track.under>i{background:linear-gradient(90deg,#c44b3f,#e46a5a);box-shadow:0 0 10px rgba(228,106,90,.35)}
+  .track>i{display:block;height:100%;background:linear-gradient(90deg,#34f5c5,#22d3ee);box-shadow:0 0 10px rgba(52,245,197,.6)}
+  .track.under>i{background:linear-gradient(90deg,#fb7185,#f472b6);box-shadow:0 0 10px rgba(251,113,133,.55)}
   .wrap{overflow-x:auto}
   @media(max-width:760px){
     thead{display:none}
@@ -435,7 +373,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
       background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));
       box-shadow:0 0 16px rgba(34,211,238,.10)}
     td{border-bottom:0;padding:3px 0}
-    td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ff5a5a}
+    td::before{content:attr(data-label);display:block;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9}
     td.p::before{display:none}
     td.p{font-size:16px;padding-bottom:1px}
     .l5{white-space:normal;font-size:15px;line-height:1.7}
@@ -443,17 +381,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     th,td{font-size:14px}
   }
   .offseason h2{font-size:20px;margin:2px 0 8px;letter-spacing:.05em;text-transform:uppercase;
-    background:none;color:#e6c36a;-webkit-text-fill-color:#e6c36a}
+    background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .offseason p{color:var(--mut);line-height:1.6;font-size:14px;max-width:760px}
-  .offseason b{color:#fca5a5}
-  .count{font-size:23px;font-weight:900;color:#ff5a5a;text-shadow:0 0 16px rgba(34,211,238,.6)}
+  .offseason b{color:#a5f3fc}
+  .count{font-size:23px;font-weight:900;color:#67e8f9;text-shadow:0 0 16px rgba(34,211,238,.6)}
   footer{max-width:1180px;margin:0 auto;padding:0 16px 30px;color:var(--mut);font-size:12px;line-height:1.65}
-  footer a{color:#ff5a5a}
-  footer #checkUpdateLink{background:none;border:0;padding:0;font:inherit;color:#ff5a5a;cursor:pointer}
+  footer a{color:#67e8f9}
+  footer #checkUpdateLink{background:none;border:0;padding:0;font:inherit;color:#67e8f9;cursor:pointer}
   .news-item{padding:7px 0;border-bottom:1px solid rgba(103,210,255,.10)}
   .news-item a{color:var(--txt);text-decoration:none}
-  .news-item a:hover{color:#ff5a5a}
-  .trade-tag{color:#e6c36a;font-weight:900;font-size:11px;letter-spacing:.06em}
+  .news-item a:hover{color:#67e8f9}
+  .trade-tag{color:#f472b6;font-weight:900;font-size:11px;letter-spacing:.06em}
   #splash{position:fixed;inset:0;width:100vw;height:100dvh;max-height:100dvh;z-index:2100;display:flex;align-items:center;justify-content:center;overflow:hidden;
     background:radial-gradient(700px 420px at 18% -10%, rgba(34,211,238,.25), transparent 60%),
     radial-gradient(700px 460px at 90% 0%, rgba(167,139,250,.22), transparent 55%), #04050d;
@@ -492,21 +430,21 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .splash-word{position:relative;display:inline-block;font-weight:900;letter-spacing:.1em;font-size:clamp(23px,7vw,34px);text-transform:uppercase;line-height:1.15}
   .splash-base{color:rgba(142,166,200,.30)}
   .splash-fill{position:absolute;left:0;top:0;width:0%;overflow:hidden;white-space:nowrap;color:transparent;
-    background:none;color:#e6c36a;-webkit-text-fill-color:#e6c36a;
+    background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;
     transition:width .25s ease}
-  .splash-letter{color:var(--lc,#d4a853);opacity:.38;text-shadow:0 0 14px var(--lc,#d4a853);transition:color .25s ease,text-shadow .25s ease,transform .25s ease,opacity .25s ease;display:inline-block}
-  .splash-letter.on{color:var(--lc,#d4a853);opacity:1;text-shadow:0 0 22px var(--lc,#d4a853);transform:translateY(-2px) scale(1.07)}
+  .splash-letter{color:var(--lc,#22d3ee);opacity:.38;text-shadow:0 0 14px var(--lc,#22d3ee);transition:color .25s ease,text-shadow .25s ease,transform .25s ease,opacity .25s ease;display:inline-block}
+  .splash-letter.on{color:var(--lc,#22d3ee);opacity:1;text-shadow:0 0 22px var(--lc,#22d3ee);transform:translateY(-2px) scale(1.07)}
   .splash-gap{display:inline-block;width:.5em}
   .splash-bar>i{animation:none;width:0%;transition:width .25s ease}
   .splash-t{font-weight:900;letter-spacing:.14em;font-size:21px;text-transform:uppercase;
-    background:none;color:#f6f3ea;-webkit-text-fill-color:#f6f3ea}
+    background:linear-gradient(90deg,#eaf6ff,#22d3ee,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
   .splash-s{color:#8ea6c8;font-size:13px;margin-top:10px;letter-spacing:.04em}
   .splash-lang{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:16px;font-size:12px;color:#8ea6c8}
   .splash-lang[hidden]{display:none}
   .splash-bar{width:min(340px,78vw);height:7px;margin:18px auto 0;border-radius:99px;background:rgba(10,16,34,.9);
     border:1px solid rgba(103,210,255,.2);overflow:hidden}
   .splash-bar>i{display:block;height:100%;width:45%;border-radius:99px;
-    background:linear-gradient(90deg,#c89b3c,#e6c36a,#1f8f6a);background-size:200% 100%;
+    background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6);background-size:200% 100%;
     animation:splashshim 1.1s ease-in-out infinite alternate}
   @keyframes splashshim{from{transform:translateX(-30%)}to{transform:translateX(160%)}}
   .hidden{display:none!important}
@@ -538,8 +476,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Picks + chat (social layer, local-first) === */
   .pickrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
   .pickbtn{flex:1;min-height:48px;border-radius:999px;border:1.5px solid var(--line2);background:rgba(255,255,255,.05);color:var(--txt);font-weight:800;letter-spacing:.05em;font-size:14px;cursor:pointer}
-  .pickbtn.over.sel{background:linear-gradient(135deg,#1f8f5f,#3ddc97);color:#062016;border-color:transparent}
-  .pickbtn.under.sel{background:linear-gradient(135deg,#c44b3f,#e46a5a);color:#2a0a07;border-color:transparent}
+  .pickbtn.over.sel{background:linear-gradient(90deg,#34f5c5,#22d3ee);color:#03211a;border-color:transparent}
+  .pickbtn.under.sel{background:linear-gradient(90deg,#fb7185,#f9a8d4);color:#1c040c;border-color:transparent}
   .chatbtn{flex:0 0 auto;min-height:48px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line2);background:rgba(255,255,255,.06);color:var(--txt);font-weight:800;font-size:14px;cursor:pointer}
   .pickres.hit{color:var(--grn);font-weight:800}
   .pickres.miss{color:var(--red);font-weight:800}
@@ -551,25 +489,25 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .msg{margin:0 0 12px}
   .msg .meta{font-size:12.5px;color:var(--mut)}
   .likebtn{margin-top:4px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);border-radius:999px;padding:5px 12px;font-size:13px;cursor:pointer}
-  .likebtn.liked{background:rgba(212,168,83,.22);border-color:#d4a853}
+  .likebtn.liked{background:rgba(244,114,182,.25);border-color:#f472b6}
   .chatfoot{padding:6px 10px calc(8px + var(--safe-area-inset-bottom));border-top:1px solid var(--line);display:flex;flex-direction:column;gap:5px}
   .chatfoot input{min-height:38px}
   .chatrow{display:flex;gap:8px}
   .chatrow input{flex:1}
-  .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#fca5a5;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
+  .chat-cam{flex:0 0 auto;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;border-radius:12px;padding:0 10px;font-size:18px;line-height:1;font-family:inherit}
   .chat-voice-bar{display:flex;align-items:center;gap:8px;margin-top:8px}
   .chat-voice-bar.hidden{display:none}
   .voice-dot{width:9px;height:9px;border-radius:50%;background:#fb7185;box-shadow:0 0 10px rgba(251,113,133,.8);animation:voicePulse 1s ease-in-out infinite}
   @keyframes voicePulse{50%{opacity:.35;transform:scale(.8)}}
   .chat-audio{display:block;width:100%;margin-top:6px;max-width:320px}
-  .voice-player{display:flex;align-items:center;gap:9px;margin-top:6px;max-width:320px;padding:7px 11px;border-radius:999px;background:linear-gradient(160deg,rgba(230,30,42,.10),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.28)}
-  .vp-btn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#1a1408;font-size:12px;font-weight:900;line-height:1}
+  .voice-player{display:flex;align-items:center;gap:9px;margin-top:6px;max-width:320px;padding:7px 11px;border-radius:999px;background:linear-gradient(160deg,rgba(34,211,238,.12),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.28)}
+  .vp-btn{flex:0 0 auto;width:30px;height:30px;border-radius:50%;border:0;background:linear-gradient(135deg,#22d3ee,#a78bfa);color:#04121c;font-size:12px;font-weight:900;line-height:1}
   .vp-btn:disabled{opacity:.4}
   .vp-bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;min-width:60px}
-  .vp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#c89b3c,#e6c36a,#1f8f6a)}
-  .vp-time{flex:0 0 auto;font-size:10px;font-weight:800;color:#fca5a5;font-variant-numeric:tabular-nums}
+  .vp-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
+  .vp-time{flex:0 0 auto;font-size:10px;font-weight:800;color:#a5f3fc;font-variant-numeric:tabular-nums}
   .chat-audio-meta{font-size:9.5px;opacity:.6;margin-top:1px}
-  .chat-audio-meta .audio-open{background:none;border:0;color:#ff5a5a;font:inherit;font-size:9.5px;padding:0;text-decoration:underline;cursor:pointer}
+  .chat-audio-meta .audio-open{background:none;border:0;color:#67e8f9;font:inherit;font-size:9.5px;padding:0;text-decoration:underline;cursor:pointer}
   .chat-img{display:block;margin-top:6px;max-width:100%;width:auto;height:auto;max-height:min(42vh,320px);object-fit:contain;border-radius:12px;border:1px solid rgba(103,210,255,.25);cursor:zoom-in;background:#0b1220}
   #chatImgSheet{position:fixed;inset:0;z-index:1700;background:rgba(2,4,10,.88);display:flex;align-items:center;justify-content:center;padding:20px}
   #streamPopup{position:fixed;inset:0;z-index:1900;background:rgba(2,4,10,.78);display:flex;align-items:center;justify-content:center;padding:20px}
@@ -612,40 +550,40 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .terms-body p{margin:0 0 10px}
   .terms-open{color:var(--acc);font-size:11.5px}
   /* === Futuristic 2029 skin over Juice-style layout: slate deep-navy cards, cyan/violet accents, compact chips, bottom nav === */
-  :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--panel2:rgba(23,32,64,.72);--line:rgba(103,210,255,.18);--line2:rgba(167,139,250,.28);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#d4a853;--vio:#c89b3c;--mag:#d4a853;--grn:#34f5c5}
+  :root{--bg:#04050d;--panel:rgba(13,20,42,.78);--panel2:rgba(23,32,64,.72);--line:rgba(103,210,255,.18);--line2:rgba(167,139,250,.28);--txt:#eaf6ff;--mut:#8ea6c8;--acc:#22d3ee;--vio:#a78bfa;--mag:#f472b6;--grn:#34f5c5}
   body{padding-bottom:92px}
-  h1 .dot{-webkit-text-fill-color:#e61e2a;color:#e61e2a;text-shadow:0 0 14px #d4a853}
+  h1 .dot{-webkit-text-fill-color:#22d3ee;color:#22d3ee;text-shadow:0 0 14px #22d3ee}
   header{display:flex;align-items:center;justify-content:space-between;gap:10px}
-  .hud-pill{flex:0 0 auto;background:rgba(13,20,42,.85);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#ff5a5a}
+  .hud-pill{flex:0 0 auto;background:rgba(13,20,42,.85);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:12.5px;font-weight:800;color:#67e8f9}
   .install-chip{display:flex;align-items:center;gap:9px;margin:10px 16px 0;padding:9px 12px;border-radius:14px;border:1px solid rgba(103,210,255,.28);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));color:var(--txt);font-size:12.5px;line-height:1.35}
   .install-chip.hidden{display:none!important}
   .install-chip .ic-txt{flex:1;min-width:0}
-  .install-chip .ic-go{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;color:#04121c;background:linear-gradient(90deg,#d4a853,#c89b3c)}
+  .install-chip .ic-go{flex:0 0 auto;border:0;border-radius:999px;padding:7px 12px;font:inherit;font-weight:800;color:#04121c;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
   .install-chip .ic-x{flex:0 0 auto;border:0;background:none;color:#8ea6c8;padding:2px 6px;font-size:15px}
   .card{background:linear-gradient(160deg,rgba(21,30,60,.82),rgba(7,10,24,.88));border:1px solid var(--line);border-radius:20px;box-shadow:var(--glow)}
   .tab{background:linear-gradient(180deg,var(--tint,transparent),rgba(9,12,28,.92));border:1.5px solid var(--line2)}
-  .tab.on{background:linear-gradient(90deg,#d4a853,#a07a2a 55%,#c89b3c);border-color:transparent;color:#04121c;box-shadow:0 0 20px rgba(34,211,238,.5)}
+  .tab.on{background:linear-gradient(90deg,#22d3ee,#818cf8 55%,#a78bfa);border-color:transparent;color:#04121c;box-shadow:0 0 20px rgba(34,211,238,.5)}
   .tab.on .tab-emoji{transform:scale(1.12)}
-  button.act{background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#1a1408;box-shadow:0 0 18px rgba(212,168,83,.25)}
+  button.act{background:linear-gradient(90deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;box-shadow:0 0 18px rgba(34,211,238,.4)}
   select,input[type=search]{background:rgba(4,8,20,.68);border-radius:999px;border-color:var(--line2)}
-  .statbar b{color:#ff5a5a}
-  .bar>i{background:linear-gradient(90deg,#d4a853,#c89b3c,#d4a853,#d4a853);box-shadow:0 0 14px rgba(167,139,250,.7)}
-  th{color:#ff5a5a;background:rgba(8,12,28,.96)}
+  .statbar b{color:#67e8f9}
+  .bar>i{background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6,#22d3ee);box-shadow:0 0 14px rgba(167,139,250,.7)}
+  th{color:#67e8f9;background:rgba(8,12,28,.96)}
   td.p{color:#f0fbff}
   .bookline{color:var(--acc)}
   .chatbtn{background:rgba(255,255,255,.06);border-color:var(--line2)}
-  .nextline-hero{font-size:23px;font-weight:900;color:#ff5a5a;letter-spacing:.01em;text-shadow:0 0 16px rgba(34,211,238,.55)}
+  .nextline-hero{font-size:23px;font-weight:900;color:#67e8f9;letter-spacing:.01em;text-shadow:0 0 16px rgba(34,211,238,.55)}
   .nextline-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
   .nextline-row .nextline-hero{flex:1 1 auto;min-width:0}
   .l5chip{display:inline-block;background:rgba(4,8,20,.55);border:1px solid rgba(103,210,255,.22);border-radius:9px;padding:4px 9px;margin:1px 2px;font-weight:800;color:#eaf6ff}
   .cmp-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
   .cmp-chip{background:rgba(4,8,20,.55);border:1px solid rgba(167,139,250,.35);border-radius:10px;padding:5px 8px;text-align:center;min-width:52px}
   .cmp-chip .cl{display:block;font-size:9px;letter-spacing:.07em;text-transform:uppercase;color:#8ea6c8;font-weight:700}
-  .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#fca5a5}
+  .cmp-chip .cv{display:block;font-size:15px;font-weight:900;color:#a5f3fc}
   .bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:1400;display:flex;align-items:flex-end;justify-content:space-around;background:rgba(6,10,24,.97);border-top:1px solid var(--line);padding:6px 8px calc(6px + var(--safe-area-inset-bottom))}
   .bottomnav button{background:none;border:0;color:var(--mut);font:inherit;font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 4px;cursor:pointer;min-width:50px;min-height:44px;justify-content:center}
   .bottomnav .bic{font-size:21px;line-height:1.1}
-  .bottomnav button.nav-on{color:#d4a853}
+  .bottomnav button.nav-on{color:#22d3ee}
   #playNavBtn{min-width:44px}
   @media (max-width:380px){ .bottomnav button{min-width:42px} }
   .bottomnav .nav-orb{display:none}
@@ -675,7 +613,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   html:has(#splash){scrollbar-width:none}
   html:has(#splash)::-webkit-scrollbar, body:has(#splash)::-webkit-scrollbar{display:none;width:0;height:0}
   .auth-remember{display:flex;gap:9px;align-items:center;font-size:13px;color:#8ea6c8;margin-top:14px;text-align:left;cursor:pointer}
-  .auth-remember input{width:auto;min-height:0;accent-color:#e61e2a}
+  .auth-remember input{width:auto;min-height:0;accent-color:#22d3ee}
   /* === Modern solid live worldwide chat === */
   #chatSheet{background:#0a0e1a}
   #chatMsgs{overflow-y:auto !important;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y;min-height:0;flex:1 1 auto}
@@ -688,19 +626,19 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   body.game-room .chat-head{padding:10px 14px}
   body.game-room #chatSheet{padding-bottom:calc(74px + var(--safe-area-inset-bottom))}
   .drop-hero{display:flex;align-items:center;gap:12px;margin-top:8px}
-  .drop-hero-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#d4a853 calc(var(--p) * 1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex:0 0 auto;box-shadow:0 0 12px rgba(34,211,238,.25)}
-  .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#fca5a5}
+  .drop-hero-ring{width:54px;height:54px;border-radius:50%;background:conic-gradient(#22d3ee calc(var(--p) * 1%),rgba(255,255,255,.08) 0);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:11px;flex:0 0 auto;box-shadow:0 0 12px rgba(34,211,238,.25)}
+  .drop-hero-ring span{width:42px;height:42px;border-radius:50%;background:#0a0f1c;display:flex;align-items:center;justify-content:center;color:#a5f3fc}
   .drop-hero-name{font-weight:900;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .tk-next-row.hot .tk-next-bar i{background:linear-gradient(90deg,#d4a853,#fb7185);box-shadow:0 0 8px rgba(244,114,182,.6)}
+  .tk-next-row.hot .tk-next-bar i{background:linear-gradient(90deg,#f472b6,#fb7185);box-shadow:0 0 8px rgba(244,114,182,.6)}
   .chatfoot input[type=text]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:16px}
-  .chatfoot input[type=text]:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35)}
+  .chatfoot input[type=text]:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35)}
   .live-badge{display:inline-block;color:#34f5c5;font-size:11px;font-weight:900;letter-spacing:.08em;border:1px solid rgba(52,245,197,.45);border-radius:999px;padding:3px 10px;margin-left:8px;animation:livePulse 1.8s ease-in-out infinite}
 
 .follow-badge{display:inline-block;color:#fff;font-size:10px;font-weight:900;letter-spacing:.05em;border:1px solid rgba(103,210,255,.3);background:#111827;border-radius:999px;padding:2px 6px;margin-left:4px;vertical-align:middle;min-width:18px;text-align:center}
   @keyframes livePulse{0%,100%{opacity:1}50%{opacity:.45}}
   #chatMsgs .msg{display:flex;gap:7px;margin:0 0 8px;align-items:flex-start}
   #chatMsgs .msg.mine{flex-direction:row-reverse}
-  #chatMsgs .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#d4a853,#c89b3c);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;flex:0 0 auto;font-size:15px}
+  #chatMsgs .avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;flex:0 0 auto;font-size:15px}
   #chatMsgs .bubble{background:rgba(27,33,51,.72);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:6px 10px;max-width:68%;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
   #chatMsgs .msg.mine .bubble{background:linear-gradient(135deg,#0891b2,#7c3aed);border-color:transparent;color:#fff}
   #chatMsgs .bubble .meta{font-size:10.5px;color:#9aa3b8;margin-bottom:2px}
@@ -720,12 +658,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .wire-sports{display:flex;gap:8px;overflow-x:auto;padding:12px 2px 10px;scrollbar-width:none}
   .wire-sports::-webkit-scrollbar{display:none}
   .wire-chip{flex:0 0 auto;background:#171d2e;border:1.5px solid rgba(255,255,255,.14);color:#eaf6ff;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;min-height:40px}
-  .wire-chip.on{background:linear-gradient(135deg,#c89b3c,#e6c36a);color:#04121c;border-color:transparent}
+  .wire-chip.on{background:linear-gradient(90deg,#22d3ee,#818cf8,#a78bfa);color:#04121c;border-color:transparent}
   .wire-scores{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
   .wire-scores::-webkit-scrollbar{display:none}
   .wire-score{flex:0 0 auto;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:14px;padding:10px 14px;display:flex;align-items:center;gap:12px;min-width:230px}
   .ws-team{display:flex;align-items:center;gap:7px;font-weight:800}
-  .ws-team i{font-style:normal;font-size:18px;color:#ff5a5a}
+  .ws-team i{font-style:normal;font-size:18px;color:#67e8f9}
   .ws-logo{width:26px;height:26px;object-fit:contain}
   .ws-mid{font-size:10.5px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .wire-hero{display:block;text-decoration:none;color:#fff;background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:18px;overflow:hidden;margin-bottom:12px}
@@ -747,7 +685,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .suggest-item:last-child{border-bottom:0}
   .suggest-item:active{background:rgba(34,211,238,.16)}
   .suggest-item .sg-team{color:#8ea6c8;font-size:12px}
-  .suggest-item .sg-kind{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#ff5a5a;border:1px solid rgba(103,210,255,.3);border-radius:999px;padding:2px 8px}
+  .suggest-item .sg-kind{margin-left:auto;font-size:9.5px;font-weight:900;letter-spacing:.08em;color:#67e8f9;border:1px solid rgba(103,210,255,.3);border-radius:999px;padding:2px 8px}
 
 
 
@@ -763,23 +701,23 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Upgraded profile === */
   .pf-hero{display:flex;gap:14px;align-items:center;padding:16px;border-radius:22px;background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 55%);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 8px 26px rgba(0,0,0,.4)}
   .pf-hero .avatar-col{gap:6px}
-  .pf-hero .profile-avatar{width:64px;height:64px;box-shadow:0 0 0 3px rgba(230,30,42,.14),0 0 18px rgba(34,211,238,.35)}
+  .pf-hero .profile-avatar{width:64px;height:64px;box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
   .pf-hero .profile-name{font-size:23px;background:linear-gradient(90deg,#eaf6ff,#a5f3fc);-webkit-background-clip:text;background-clip:text;color:transparent}
   .pf-pills{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-  .pf-pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.35);color:#fca5a5}
+  .pf-pill{font-size:10px;font-weight:800;padding:3px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.35);color:#a5f3fc}
   .pf-tiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:12px}
   .pf-tile{border-radius:16px;padding:12px 8px;text-align:center;background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(10,16,32,.8));border:1px solid var(--line);color:var(--txt);font:inherit;cursor:pointer}
   .pf-tile b{display:block;font-size:20px}
-  .pf-tile em{display:block;font-style:normal;color:#ff5a5a;font-weight:900;font-size:11px}
+  .pf-tile em{display:block;font-style:normal;color:#67e8f9;font-weight:900;font-size:11px}
   .pf-tile span{display:block;font-size:10px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;opacity:.75;margin-top:4px}
-  .pf-h{font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#e6c36a,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent;margin:20px 2px 8px}
+  .pf-h{font-size:12px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;margin:20px 2px 8px}
   .pf-group{border-radius:18px;margin-top:8px;overflow:hidden;background:linear-gradient(180deg,rgba(13,21,38,.7),rgba(7,11,22,.55));border:1px solid var(--line)}
   .pf-group[open]{border-color:rgba(103,210,255,.35)}
   .pf-group>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:11px;padding:14px;font-weight:800;font-size:13.5px}
   .pf-group>summary::-webkit-details-marker{display:none}
   .pf-group>summary .pf-ic{width:30px;height:30px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(34,211,238,.10);border:1px solid rgba(34,211,238,.25);font-size:14px;flex:0 0 auto}
   .pf-group>summary .pf-cnt{margin-left:auto;font-size:10.5px;font-weight:800;color:#8ea6c8}
-  .pf-group>summary .pf-chv{color:#ff5a5a;font-size:11px;transition:transform .2s}
+  .pf-group>summary .pf-chv{color:#67e8f9;font-size:11px;transition:transform .2s}
   .pf-group[open]>summary .pf-chv{transform:rotate(180deg)}
   .pf-gbody{padding:0 14px 14px}
   .pf-row{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid rgba(255,255,255,.05);font-size:12.5px}
@@ -796,7 +734,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   ::-webkit-scrollbar-thumb:active{background:linear-gradient(180deg,rgba(34,211,238,.65),rgba(167,139,250,.65))}
   ::-webkit-scrollbar-corner{background:transparent}
   .profile-head{display:flex;gap:14px;align-items:flex-start}
-  .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#d4a853,#a07a2a,#c89b3c);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
+  .profile-avatar{flex:0 0 auto;width:62px;height:62px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#818cf8,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:30px;box-shadow:0 8px 22px rgba(34,211,238,.35)}
   .profile-name{font-size:25px;font-weight:900;line-height:1.15}
   #userProfileSheet,#dmSheet{position:fixed;inset:0;z-index:1300;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px;overflow-y:auto}
   #userProfileSheet.hidden,#dmSheet.hidden{display:none!important}
@@ -814,7 +752,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .about-count{font-size:10px;color:#8ea6c8;padding-top:6px;white-space:nowrap}
   .about-foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:8px}
   .profile-sec{margin-top:24px}
-  .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#ff5a5a;margin-bottom:10px;font-size:13px}
+  .profile-sec-title{font-weight:900;letter-spacing:.07em;text-transform:uppercase;color:#67e8f9;margin-bottom:10px;font-size:13px}
   .fav-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
   .fav-item{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(103,210,255,.16);color:#eaf6ff;border-radius:12px;padding:10px 13px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:46px}
   .fav-item:active{background:rgba(34,211,238,.16)}
@@ -822,10 +760,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .fav-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
   .fav-team-btn{background:#141a29;border:1.5px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:14px;padding:11px 8px;font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;min-height:64px}
   .fav-team-btn img{width:30px;height:30px;object-fit:contain}
-  .fav-team-btn.on{border-color:#e61e2a;background:rgba(34,211,238,.14);box-shadow:0 0 0 1px rgba(34,211,238,.4)}
+  .fav-team-btn.on{border-color:#22d3ee;background:rgba(34,211,238,.14);box-shadow:0 0 0 1px rgba(34,211,238,.4)}
   .profile-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
   .pstat{background:#141a29;border:1px solid rgba(103,210,255,.16);border-radius:14px;padding:12px 8px;text-align:center}
-  .pstat b{display:block;font-size:21px;color:#ff5a5a}
+  .pstat b{display:block;font-size:21px;color:#67e8f9}
   .pstat span{font-size:10.5px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em}
   .profile-actions{display:flex;flex-wrap:wrap;gap:8px}
   .profile-actions button:disabled{opacity:.45}
@@ -837,14 +775,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .gp-banner{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(103,210,255,.18);border-radius:18px;padding:18px 14px;margin-top:16px;text-align:center}
   .gp-side{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;font-weight:900;min-width:0}
   .gp-logo{width:52px;height:52px;object-fit:contain}
-  .gp-score{font-size:34px;color:#ff5a5a;line-height:1.1}
+  .gp-score{font-size:34px;color:#67e8f9;line-height:1.1}
   .gp-mid{font-size:11px;color:#8ea6c8;text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
   .gp-meeting{display:flex;justify-content:space-between;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:10px 13px;margin-bottom:7px;font-size:13.5px}
   .gp-rec{display:block;font-size:10.5px;font-weight:700;opacity:.7;margin-top:2px}
   .gp-player{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:7px}
   .gp-pname{font-weight:800;font-size:14px;min-width:0}
   .gp-chips{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
-  .gp-chip{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#fca5a5;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+  .gp-chip{background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.35);color:#a5f3fc;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
 
   .wire-refresh-icon{display:inline-block}
   .refreshing .wire-refresh-icon{animation:wirespin .7s linear infinite}
@@ -858,7 +796,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .slot-plus{font-size:22px;line-height:1;color:#8ea6c8}
   .slot-label{font-size:9.5px;color:#8ea6c8;font-weight:700}
   .slot-face{width:44px;height:44px;border-radius:50%;object-fit:cover;background:#0d1220;border:2px solid rgba(34,211,238,.45)}
-  .slot-initials{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#d4a853,#c89b3c);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:16px;border:2px solid rgba(34,211,238,.45)}
+  .slot-initials{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:16px;border:2px solid rgba(34,211,238,.45)}
   .slot-logo{width:40px;height:40px;object-fit:contain}
   .slot-name{font-size:10.5px;font-weight:800;line-height:1.2;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
   .slot-team{font-size:9px;color:#8ea6c8;line-height:1.15;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -869,7 +807,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Favorite chips + collapsed pickers === */
   .fav-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .fav-chip{display:inline-flex;align-items:center;gap:4px;background:rgba(34,211,238,.14);border:1px solid rgba(34,211,238,.4);color:#eaf6ff;border-radius:999px;padding:5px 6px 5px 12px;font-size:13px;font-weight:800}
-  .fav-chip button{background:none;border:0;color:#fca5a5;font-size:13px;cursor:pointer;padding:2px 6px;line-height:1}
+  .fav-chip button{background:none;border:0;color:#a5f3fc;font-size:13px;cursor:pointer;padding:2px 6px;line-height:1}
   .fav-picker{margin-top:8px}
   .fav-grid{max-height:232px;overflow-y:auto}
 
@@ -892,7 +830,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .auth-error{background:rgba(244,63,94,.15);border:1px solid rgba(244,63,94,.45);color:#fecdd3;border-radius:12px;padding:9px 12px;font-size:13px;font-weight:700;margin-bottom:10px;text-align:left}
   .auth-reset{background:none;border:0;color:#8ea6c8;font-size:12px;margin-top:12px;cursor:pointer;text-decoration:underline}
   .auth-card input[type=text],.auth-card input[type=password]{background:#141a29;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:48px;padding:10px 13px;width:100%}
-  .auth-card input:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .auth-card input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
   .auth-card input:disabled{opacity:.55}
 
   .auth-shake{animation:authShake .4s ease}
@@ -906,7 +844,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   header{padding-top:max(var(--safe-area-inset-top),12px)}
   @media(max-width:760px){
     tr{background:linear-gradient(155deg,rgba(34,211,238,.10),rgba(13,20,42,.9) 45%,rgba(167,139,250,.10));border-color:var(--line2);border-radius:18px;padding:13px 15px}
-    td::before{color:#ff5a5a}
+    td::before{color:#67e8f9}
   }
 
   /* === Slim futuristic chat bubbles + emoji reactions; chat footer clears the bottom nav === */
@@ -922,17 +860,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .react-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
   .msg-acts{display:flex;gap:8px;align-items:center;margin-top:4px}
   .reactbtn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#eaf6ff;border-radius:999px;padding:2px 9px;font-size:12.5px;cursor:pointer;min-height:28px;line-height:1}
-  .reactbtn.on{background:rgba(230,30,42,.14);border-color:#e61e2a;color:#fca5a5}
+  .reactbtn.on{background:rgba(34,211,238,.18);border-color:#22d3ee;color:#a5f3fc}
 
   .gp-player-btn{width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
   .gp-player-btn:active{transform:scale(.99)}
-  .gp-rank{color:#ff5a5a;font-weight:900;min-width:24px;text-align:center}
+  .gp-rank{color:#67e8f9;font-weight:900;min-width:24px;text-align:center}
   .gp-chip-best{background:rgba(251,191,36,.16);border-color:rgba(251,191,36,.5);color:#fde68a}
   #playerDetail{position:fixed;inset:0;z-index:960;overflow-y:auto;background:#0a0e1a;padding-top:max(var(--safe-area-inset-top),30px)}
   #playerDetail.hidden{display:none}
   .pd-head{display:flex;gap:14px;align-items:center;margin-top:16px}
   .pd-face{width:74px;height:74px;border-radius:50%;object-fit:cover;border:2px solid rgba(34,211,238,.5);background:#141a29;flex:0 0 auto}
-  .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#d4a853,#c89b3c);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
+  .pd-initials{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#22d3ee,#a78bfa);display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;font-size:28px;flex:0 0 auto;border:2px solid rgba(34,211,238,.5)}
   .pd-values{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
   .pd-val{position:relative;contain:layout paint style;background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10) 55%,rgba(10,16,32,.92));border:1px solid rgba(103,210,255,.30);border-radius:999px;padding:6px 13px;font-weight:800;font-size:13.5px;color:#f2fbff;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.45);animation:pdPop .32s ease-out both}
   @keyframes pdFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.5px)}}
@@ -941,8 +879,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-val.push{border-color:rgba(251,191,36,.55);background:linear-gradient(160deg,rgba(251,191,36,.18),rgba(167,139,250,.08) 55%,rgba(24,18,6,.92));box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 10px rgba(251,191,36,.16)}
   @keyframes pdPop{from{transform:scale(.82) translateY(3px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
   .pd-stat-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:18px}
-  .pd-stat-name{font-weight:900;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#e6c36a,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .pd-median{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.45);color:#fca5a5;box-shadow:0 0 10px rgba(230,30,42,.14)}
+  .pd-stat-name{font-weight:900;font-size:12.5px;letter-spacing:.09em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .pd-median{font-size:11px;font-weight:900;padding:2px 9px;border-radius:999px;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.45);color:#a5f3fc;box-shadow:0 0 10px rgba(34,211,238,.18)}
   .pd-rec{display:inline-flex;gap:7px;margin-left:auto;font-size:11px;font-weight:900;letter-spacing:.02em}
   .pd-rec .pd-rec-o{color:#34f5c5}
   .pd-rec .pd-rec-u{color:#fb7185}
@@ -956,22 +894,22 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-val.best{outline:1px solid rgba(251,191,36,.65);outline-offset:1px}
   .pd-val.best::before{content:"👑";position:absolute;top:-9px;right:-5px;font-size:10px;filter:drop-shadow(0 0 4px rgba(251,191,36,.8))}
   .pd-line{display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:9px 11px;margin-bottom:7px;border-radius:14px;background:linear-gradient(160deg,rgba(34,211,238,.07),rgba(10,16,32,.78));border:1px solid rgba(103,210,255,.16);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);content-visibility:auto;contain-intrinsic-size:auto 54px}
-  .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#fca5a5;min-width:62px}
+  .pd-line-date{font-size:11px;font-weight:900;letter-spacing:.03em;color:#a5f3fc;min-width:62px}
   .pd-line-opp{font-size:11px;font-weight:800;color:#8ea6c8}
   .pd-line-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1;min-width:120px}
   .pd-val-sm{padding:3px 9px;font-size:11.5px;animation:pdPop .3s ease-out both}
   @media (prefers-reduced-motion: reduce){ .pd-val,.pd-val-sm{animation:none !important} }
   /* 2029 theme across the player page */
   #playerDetail .pd-head{background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.22);border-radius:20px;padding:14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 6px 20px rgba(0,0,0,.35)}
-  #playerDetail .pd-face,#playerDetail .pd-initials{box-shadow:0 0 0 3px rgba(230,30,42,.14),0 0 18px rgba(34,211,238,.35)}
-  #playerDetail .profile-sec-title{background:linear-gradient(90deg,#e6c36a,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.08em}
+  #playerDetail .pd-face,#playerDetail .pd-initials{box-shadow:0 0 0 3px rgba(34,211,238,.18),0 0 18px rgba(34,211,238,.35)}
+  #playerDetail .profile-sec-title{background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent;letter-spacing:.08em}
   #playerDetail .profile-sec-title::after{content:"";display:block;height:1px;margin-top:7px;background:linear-gradient(90deg,rgba(103,232,249,.5),rgba(167,139,250,.25),transparent)}
   #playerDetail .pickbtn{border-radius:999px;border-color:rgba(103,210,255,.4);background:linear-gradient(160deg,rgba(34,211,238,.10),rgba(10,16,32,.85));box-shadow:inset 0 1px 0 rgba(255,255,255,.10)}
   #playerDetail .profile-sec{background:linear-gradient(180deg,rgba(13,21,38,.55),rgba(7,11,22,.35));border:1px solid rgba(103,210,255,.12);border-radius:18px;padding:12px;margin-top:12px}
-  .pick-vote-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.14));color:#eaf6ff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(230,30,42,.14);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
+  .pick-vote-btn{display:inline-flex;align-items:center;gap:8px;margin-top:10px;padding:10px 14px;border-radius:999px;border:1px solid rgba(103,232,249,.35);background:linear-gradient(135deg,rgba(34,211,238,.16),rgba(167,139,250,.14));color:#eaf6ff;font:inherit;font-size:12px;font-weight:900;letter-spacing:.04em;cursor:pointer;box-shadow:0 0 0 1px rgba(255,255,255,.04),0 8px 24px rgba(34,211,238,.18);transition:transform .12s ease,box-shadow .2s ease,background .2s ease}
   .pick-vote-btn:active{transform:scale(.98)}
   .pick-vote-btn.on{background:linear-gradient(135deg,rgba(34,211,238,.32),rgba(52,211,153,.20));border-color:rgba(103,232,249,.7);box-shadow:0 0 18px rgba(34,211,238,.28),0 8px 24px rgba(0,0,0,.25)}
-  .pick-vote-count{min-width:22px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);font-size:11px;color:#fca5a5;text-align:center}
+  .pick-vote-count{min-width:22px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.10);font-size:11px;color:#a5f3fc;text-align:center}
   .pick-vote-sub{display:block;font-size:10px;font-weight:700;opacity:.72;margin-top:4px}
   body:has(#playerDetail:not(.hidden)) #seasonFx{display:none}
 
@@ -982,7 +920,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .fd-pill{font-size:11px;font-weight:900;letter-spacing:.04em;border-radius:999px;padding:4px 12px;background:rgba(148,163,184,.16);border:1px solid rgba(148,163,184,.4);color:#cbd5e1;white-space:nowrap}
   .fd-pill.linked{background:rgba(34,197,94,.18);border-color:rgba(34,197,94,.55);color:#86efac}
   .fd-input{width:100%;background:#0a0e1a;color:#eaf6ff;border:1.5px solid rgba(103,210,255,.28);border-radius:14px;min-height:50px;padding:10px 14px;font-size:16px;margin-top:14px}
-  .fd-input:focus{border-color:#e61e2a;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
+  .fd-input:focus{border-color:#22d3ee;box-shadow:0 0 12px rgba(34,211,238,.35);outline:none}
   .fd-actions{display:flex;flex-direction:column;gap:9px;margin-top:13px}
   .fd-actions button{width:100%}
   .fd-points{margin:15px 0 0;padding-left:19px;color:#8ea6c8;font-size:13px;line-height:1.55}
@@ -1005,7 +943,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   #feedbackSheet .pick-card{width:100%}
   .fb-chips{display:flex;gap:8px;margin:2px 0 10px;flex-wrap:wrap}
   .fb-chip{background:#0d1526;border:1px solid rgba(103,210,255,.25);color:#9fb4d8;border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px;font-weight:700}
-  .fb-chip.on{color:#06121f;background:#d4a853;border-color:#e61e2a}
+  .fb-chip.on{color:#06121f;background:#22d3ee;border-color:#22d3ee}
   #fbText{width:100%;background:#0b1222;border:1px solid rgba(103,210,255,.25);border-radius:14px;color:#e8f6ff;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;min-height:96px}
   #fbText:focus{outline:none;border-color:rgba(103,210,255,.55)}
   .stream-games{display:flex;flex-direction:column;gap:9px;margin-top:12px}
@@ -1013,7 +951,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .stream-match{display:flex;align-items:center;justify-content:center;gap:10px}
   .stream-side{display:flex;align-items:center;gap:7px;font-size:16px}
   .stream-logo{width:26px;height:26px;object-fit:contain}
-  .stream-at{color:#ff5a5a;font-weight:900}
+  .stream-at{color:#67e8f9;font-weight:900}
   .stream-watch{width:100%;margin-top:10px}
   .stream-svcs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .stream-svc{flex:1 1 30%}
@@ -1037,17 +975,17 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     0%,100%{filter:drop-shadow(0 0 7px rgba(34,211,238,.16))}
     50%{filter:drop-shadow(0 0 16px rgba(34,211,238,.42)) drop-shadow(0 0 28px rgba(167,139,250,.22))}
   }
-  .lc-title .od1{background:linear-gradient(180deg,#e0fbff,#d4a853);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lc-title .od2{background:linear-gradient(180deg,#ffffff,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lc-title .od1{background:linear-gradient(180deg,#e0fbff,#22d3ee);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .lc-title .od2{background:linear-gradient(180deg,#ffffff,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .lc-slogan{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:7.5px;font-weight:900;letter-spacing:.26em;text-transform:uppercase;max-width:100%}
   .lc-slogan-rule{width:26px;height:1px;background:linear-gradient(90deg,transparent,rgba(34,211,238,.8))}
-  .lc-slogan-txt{background:linear-gradient(90deg,#e6c36a,#c89b3c,#d4a853,#e6c36a);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lcShimmer 7s linear infinite}
+  .lc-slogan-txt{background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6,#67e8f9);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:lcShimmer 7s linear infinite}
   @keyframes lcShimmer{0%{background-position:0% 0}100%{background-position:220% 0}}
   .lc-gem{color:#e11d2e;font-size:7px;letter-spacing:0;text-shadow:0 0 8px rgba(225,29,46,.85)}
   @media (prefers-reduced-motion: reduce){ .lc-slogan-txt,.lc-title{animation:none} }
 
   .stream-live{color:#fb7185;font-weight:900}
-  .stream-bcast{color:#fca5a5}
+  .stream-bcast{color:#a5f3fc}
   .stream-refresh{margin-left:auto}
 
   .chat-viewers{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:800;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);background:rgba(167,139,250,.13);border-radius:999px;padding:4px 10px;white-space:nowrap}
@@ -1059,7 +997,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .off-move{padding:7px 2px;border-bottom:1px solid rgba(103,210,255,.08);font-size:13px;line-height:1.5}
 
   .ufc-lead-row{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:#141a29;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:9px 13px;margin-bottom:6px;color:inherit;font:inherit;cursor:pointer}
-  .ufc-lead-row b{color:#ff5a5a;white-space:nowrap}
+  .ufc-lead-row b{color:#67e8f9;white-space:nowrap}
 
   .oddball-horse{display:block;filter:drop-shadow(0 0 4px rgba(148,163,184,.45))}
 
@@ -1069,7 +1007,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
 
   .bottomnav button.oddsmaker-tab{background:transparent;border:none;padding:4px 4px}
   .oddball-inner{position:relative;display:flex;align-items:center;justify-content:center;background:transparent;padding:0}
-  .oddball-word .od1,.od1{background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 45%,#a07a2a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .oddball-word .od1,.od1{background:linear-gradient(180deg,#7dd3fc 0%,#38bdf8 45%,#818cf8 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
   .oddball-word .od2,.od2{color:#d7dee8}
 
   /* === Slim sport bubbles (compact, bubble-pop press) === */
@@ -1080,9 +1018,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .tab .off{font-size:8.5px;letter-spacing:.08em}
   .tab:active{transform:scale(.9);transition-duration:.07s}
 
-  .chat-reply-bar{display:flex;align-items:center;gap:8px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-left:3px solid #d4a853;border-radius:10px;padding:6px 8px 6px 10px}
-  .chat-reply-bar .small{flex:1;min-width:0;color:#fca5a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .reply-quote{background:rgba(34,211,238,.09);border-left:3px solid #d4a853;border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:#fca5a5}
+  .chat-reply-bar{display:flex;align-items:center;gap:8px;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.3);border-left:3px solid #22d3ee;border-radius:10px;padding:6px 8px 6px 10px}
+  .chat-reply-bar .small{flex:1;min-width:0;color:#a5f3fc;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .reply-quote{background:rgba(34,211,238,.09);border-left:3px solid #22d3ee;border-radius:8px;padding:5px 8px;margin:0 0 6px;font-size:12px;line-height:1.4;color:#a5f3fc}
   .reply-quote b{color:#e0f7ff}
   .replybtn{background:none;border:1px solid rgba(255,255,255,.14);color:#8ea6c8;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700;cursor:pointer}
   .replybtn:active{transform:scale(.93)}
@@ -1090,7 +1028,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .offseason-fineprint{font-size:11.5px;color:#7d90b3;line-height:1.55;margin-top:16px;border-top:1px solid rgba(103,210,255,.12);padding-top:10px}
 
   .share-net{border:0;color:#fff;font-weight:800;font-size:12px;border-radius:999px;padding:6px 12px;cursor:pointer}
-  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#fca5a5;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
+  .wire-share-btn{background:none;border:1px solid rgba(255,255,255,.16);color:#a5f3fc;border-radius:999px;padding:4px 12px;font-size:11.5px;font-weight:800;cursor:pointer}
   .wire-share-btn:active{transform:scale(.94)}
   .wire-share-row{display:flex;flex-wrap:wrap;gap:6px;padding:0 12px 12px}
   .wire-hero>a{display:block;text-decoration:none;color:inherit}
@@ -1133,7 +1071,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .prem-owned{color:#34d399;font-weight:900;margin-top:auto;padding-top:8px;font-size:13px}
   #storeSheet{position:fixed;inset:0;z-index:1250;background:rgba(2,4,10,.74);display:flex;align-items:center;justify-content:center;padding:20px}
   .store-card{background:#101828;border:1px solid rgba(245,158,11,.4);border-radius:20px;padding:20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.65);max-height:calc(100dvh - 40px);overflow-y:auto}
-  .prem-bubble{border:1.5px solid transparent;background:linear-gradient(#171d30,#171d30) padding-box,linear-gradient(135deg,#f59e0b,#e11d2e,#a07a2a) border-box}
+  .prem-bubble{border:1.5px solid transparent;background:linear-gradient(#171d30,#171d30) padding-box,linear-gradient(135deg,#f59e0b,#e11d2e,#818cf8) border-box}
   .prem-inline{display:inline-block;vertical-align:-5px;margin:0 1px}
   #premiumTray{display:flex;gap:7px;overflow-x:auto;padding:2px 0}
   #premiumTray.hidden{display:none}
@@ -1142,7 +1080,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .prem-tray-btn.armed{border-color:#f43f5e !important;background:rgba(244,43,94,.22) !important;color:#fda4af;font-weight:900}
   .chat-system{text-align:center;color:#8ea6c8;font-size:11.5px;font-weight:700;padding:7px 0}
 
-  .amgpickz-brand{font-weight:900;font-size:1.72em;letter-spacing:.02em;line-height:1;background:linear-gradient(90deg,#e6c36a,#d4a853 22%,#a07a2a 45%,#c89b3c 68%,#e879f9 86%,#d4a853);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;-webkit-text-stroke:0}
+  .amgpickz-brand{font-weight:900;font-size:1.72em;letter-spacing:.02em;line-height:1;background:linear-gradient(90deg,#67e8f9,#22d3ee 22%,#818cf8 45%,#a78bfa 68%,#e879f9 86%,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;text-shadow:none;-webkit-text-stroke:0}
   .amgpickz-diamond{width:.52em;height:.52em;vertical-align:-.03em;margin-left:.1em;filter:drop-shadow(0 0 5px rgba(129,140,248,.8))}
   #splash .amgpickz-diamond{position:static;width:1.05em;height:1.05em;vertical-align:-.12em;margin:0 0 0 .14em;animation:markPulse 2.6s ease-in-out infinite;will-change:filter}
   @keyframes markPulse{0%,100%{filter:drop-shadow(0 0 3px rgba(129,140,248,.55))}50%{filter:drop-shadow(0 0 11px rgba(232,121,249,.9))}}
@@ -1229,7 +1167,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .call-status{font-size:14px;opacity:.9;margin-top:2px;text-shadow:0 2px 14px rgba(0,0,0,.7)}
   .call-actions{position:absolute;left:0;right:0;bottom:calc(var(--safe-area-inset-bottom) + 28px);display:flex;gap:14px;justify-content:center;z-index:3}
   .call-actions button{width:58px;height:58px;border-radius:50%;font-size:24px;line-height:1;background:rgba(16,24,40,.92);color:#dbeafe;border:1px solid rgba(103,210,255,.35);box-shadow:0 8px 22px rgba(0,0,0,.45)}
-  .call-actions button.call-end{background:linear-gradient(90deg,#fb7185,#d4a853);color:#2a0612;border-color:transparent}
+  .call-actions button.call-end{background:linear-gradient(90deg,#fb7185,#f472b6);color:#2a0612;border-color:transparent}
   .om-toolbar{display:flex;align-items:center;gap:10px;margin-top:12px}
   .om-game{display:flex;align-items:center;gap:10px;background:rgba(10,16,34,.8);border:1px solid var(--line2);border-radius:14px;padding:10px 12px;margin-top:10px}
   .om-game .om-info{flex:1;min-width:0}
@@ -1243,12 +1181,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .om-join{padding:0 14px;flex:0 0 auto}
   #gameTicker{max-height:44vh;overflow-y:auto;padding:6px 10px;border-bottom:1px solid rgba(103,210,255,.18);background:rgba(8,14,26,.92);font-size:11.5px;line-height:1.6}
   .tk-score{display:flex;align-items:center;gap:8px;flex-wrap:wrap;position:sticky;top:0;z-index:3;background:linear-gradient(160deg,#0e1a2e,#0a1120);border:1px solid rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:8px;font-weight:800;box-shadow:0 6px 14px rgba(0,0,0,.35)}
-  .tk-score-team b{color:#fca5a5;font-size:13px}
+  .tk-score-team b{color:#a5f3fc;font-size:13px}
   .tk-score-at{opacity:.6}
   .tk-score-state{font-size:10px;color:#fbbf24;font-weight:800;letter-spacing:.03em}
   .tk-watch{margin-left:auto;padding:0 10px;font-size:11px}
   .tk-next{border:1px dashed rgba(103,210,255,.22);border-radius:12px;padding:6px 10px;margin-bottom:6px}
-  .tk-next-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:#ff5a5a;font:inherit;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;text-align:left}
+  .tk-next-title{display:flex;align-items:center;gap:6px;width:100%;background:none;border:0;color:#67e8f9;font:inherit;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;padding:0;cursor:pointer;text-align:left}
   .tk-next-title span{margin-left:auto;opacity:.75;font-size:9px;letter-spacing:.04em}
   .tk-next-list{max-height:0;overflow:hidden;transition:max-height .25s ease}
   .tk-next-list.open{max-height:40vh;overflow-y:auto;padding-right:2px}
@@ -1256,7 +1194,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .tk-next-rank{flex:0 0 auto;width:16px;opacity:.55;font-weight:800;font-size:9px}
   .tk-next-name{flex:0 0 auto;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
   .tk-next-bar{flex:1;height:5px;border-radius:99px;background:rgba(255,255,255,.10);overflow:hidden;min-width:40px}
-  .tk-next-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4a853,#c89b3c,#d4a853)}
+  .tk-next-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
   .tk-next-num{flex:0 0 auto;opacity:.8}
   .tk-next-pitch{font-size:9px;opacity:.6;line-height:1.45;margin-top:6px}
   #gameTicker.hidden{display:none}
@@ -1292,7 +1230,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .mcard-sub{font-size:10.5px;opacity:.85;margin-top:3px}
   .mcard-game{font-size:10px;opacity:.7;margin-top:6px}
   .mcard-wit{font-size:9.5px;opacity:.55;margin-top:2px}
-  .mcard-reg{font-size:9.5px;opacity:.8;margin-top:3px;color:#fca5a5}
+  .mcard-reg{font-size:9.5px;opacity:.8;margin-top:3px;color:#a5f3fc}
   .cards-note{margin-top:18px;font-size:11px;line-height:1.55;opacity:.78;border-top:1px solid rgba(103,210,255,.15);padding-top:12px}
   .cards-note b{color:#e3f2ff}
   .chase-item{padding:3px 0;border-bottom:1px solid rgba(103,210,255,.08);font-size:11px;line-height:1.5}
@@ -1306,16 +1244,16 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oo-orb:active{transform:translate(-50%,-50%) scale(.94)}
   @keyframes ooPulse{0%,100%{box-shadow:0 0 26px rgba(34,211,238,.30),inset 0 0 18px rgba(167,139,250,.22)}50%{box-shadow:0 0 44px rgba(34,211,238,.5),inset 0 0 26px rgba(167,139,250,.35)}}
   .oracle-lens{position:absolute;transform:translate(-50%,-50%);border-radius:999px;padding:8px 12px;font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;background:rgba(10,16,32,.92);border:1px solid rgba(255,255,255,.14);color:#dbeafe;white-space:nowrap}
-  .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(230,30,42,.18),rgba(230,30,42,.10));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
+  .oracle-lens.on{border-color:rgba(34,211,238,.7);background:linear-gradient(90deg,rgba(34,211,238,.2),rgba(167,139,250,.2));color:#fff;box-shadow:0 0 14px rgba(34,211,238,.35)}
   .coach-card{margin-top:12px;border-radius:18px;padding:14px;background:linear-gradient(165deg,rgba(34,211,238,.10),rgba(10,16,32,.9));border:1px solid rgba(103,210,255,.28);box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
-  .coach-kicker{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#e6c36a,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .coach-kicker{font-size:10px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .coach-head{display:flex;align-items:center;gap:10px;margin-top:10px}
   .coach-face{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:0 0 auto;box-shadow:0 0 0 2px rgba(34,211,238,.25),0 0 14px rgba(34,211,238,.3)}
-  .coach-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#d4a853,#c89b3c)}
+  .coach-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
   .coach-name{font-weight:900;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .coach-team{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   .coach-verdict{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.05em;padding:4px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);white-space:nowrap}
-  .coach-verdict.play{background:linear-gradient(90deg,rgba(52,245,197,.22),rgba(230,30,42,.14));border-color:rgba(52,245,197,.6);color:#a7f3d0}
+  .coach-verdict.play{background:linear-gradient(90deg,rgba(52,245,197,.22),rgba(34,211,238,.18));border-color:rgba(52,245,197,.6);color:#a7f3d0}
   .coach-verdict.fade{background:rgba(251,113,133,.14);border-color:rgba(251,113,133,.5);color:#fecdd3}
   .coach-verdict.watch{background:rgba(251,191,36,.12);border-color:rgba(251,191,36,.45);color:#fde68a}
   .coach-verdict.out{background:rgba(148,163,184,.14);border-color:rgba(148,163,184,.4);color:#cbd5e1}
@@ -1324,7 +1262,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .analyst-desk::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(180deg,rgba(103,210,255,.035) 0 1px,transparent 1px 4px);opacity:.5}
   .ad-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
   .ad-quote{display:flex;gap:9px;padding:10px 11px;border-radius:14px;background:linear-gradient(165deg,rgba(34,211,238,.07),rgba(5,8,16,.85));border:1px solid rgba(103,210,255,.18)}
-  .ad-mark{font-size:22px;line-height:1;color:#ff5a5a;opacity:.7;flex:0 0 auto}
+  .ad-mark{font-size:22px;line-height:1;color:#67e8f9;opacity:.7;flex:0 0 auto}
   .ad-text{font-size:12.5px;font-weight:700;line-height:1.4}
   .ad-sub{font-size:10.5px;opacity:.65;line-height:1.4;margin-top:2px}
   .ad-src{display:flex;align-items:center;gap:7px;margin-top:6px;font-size:9px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8ea6c8}
@@ -1345,7 +1283,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-home{text-align:center;padding-top:6px}
   .oracle-mast{text-align:left;margin-top:12px;padding:13px 14px;border:1px solid rgba(251,191,36,.24);border-radius:16px;background:linear-gradient(180deg,rgba(251,191,36,.08),rgba(34,211,238,.04) 65%,transparent)}
   .oracle-mast-title{font-family:Georgia,'Times New Roman',serif;font-weight:700;letter-spacing:2.6px;font-size:15.5px;color:#fde68a}
-  .oracle-mast-date{margin-top:3px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#fca5a5;opacity:.8}
+  .oracle-mast-date{margin-top:3px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#a5f3fc;opacity:.8}
   .oracle-mast-lead{margin-top:8px;font-size:12px;line-height:1.55;color:#dbeafe;opacity:.92}
   .oracle-index{margin-top:12px;display:flex;flex-direction:column;gap:6px;text-align:left}
   .oracle-index-row{display:flex;align-items:center;gap:10px;width:100%;background:rgba(148,163,184,.06);border:1px solid rgba(148,163,184,.13);border-radius:12px;padding:9px 11px;color:inherit;font:inherit;cursor:pointer}
@@ -1360,7 +1298,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-cover-frame{width:min(78vw,300px);border:1px solid rgba(251,191,36,.38);border-radius:10px;padding:28px 20px;text-align:center;background:linear-gradient(160deg,rgba(251,191,36,.09),rgba(34,211,238,.05) 55%,rgba(167,139,250,.09));box-shadow:0 18px 60px rgba(0,0,0,.65),inset 0 0 40px rgba(251,191,36,.06)}
   .oracle-cover-title{font-family:Georgia,'Times New Roman',serif;font-size:21px;letter-spacing:3.5px;color:#fde68a;font-weight:700;line-height:1.35}
   .oracle-cover-rule{height:1px;margin:14px auto;width:70%;background:linear-gradient(90deg,transparent,rgba(251,191,36,.6),transparent)}
-  .oracle-cover-vol{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#fca5a5;opacity:.85}
+  .oracle-cover-vol{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#a5f3fc;opacity:.85}
   .oracle-cover-motto{font-family:Georgia,serif;font-size:10.5px;letter-spacing:2.4px;color:#cbd5e1;opacity:.55;margin-top:16px}
   @keyframes pageTurn{from{transform:perspective(900px) rotateX(7deg) translateY(6px);opacity:.25;filter:blur(1.2px)}to{transform:none;opacity:1;filter:none}}
   .page-in{animation:pageTurn .38s cubic-bezier(.2,.8,.2,1)}
@@ -1378,10 +1316,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bubble.popped{animation:bubblePop .38s ease-out forwards}
   @keyframes bubblePop{0%{transform:scale(1);opacity:1}55%{transform:scale(1.28);opacity:1}100%{transform:scale(.35);opacity:0}}
   @media (prefers-reduced-motion: reduce){.bubble{animation:none}.bubble.popped{animation:none}}
-  .bubble-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#d4a853 var(--bp,0deg),rgba(148,163,184,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
+  .bubble-ring{position:absolute;inset:0;border-radius:50%;background:conic-gradient(#22d3ee var(--bp,0deg),rgba(148,163,184,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px));mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 2px))}
   .bubble.live .bubble-ring{background:conic-gradient(#4ade80 var(--bp,0deg),rgba(148,163,184,.16) 0)}
   .bubble-face{width:calc(100% - 8px);height:calc(100% - 8px);object-fit:cover;object-position:top center;border-radius:50%;background:#141a29}
-  .bubble-initials{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fca5a5}
+  .bubble-initials{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#a5f3fc}
   .bubble-tgt{position:absolute;bottom:-2px;left:50%;transform:translateX(-50%);font-size:9px;font-weight:900;color:#e2f3ff;background:rgba(6,10,24,.92);border:1px solid rgba(34,211,238,.3);border-radius:999px;padding:0 5px}
   .bubble-nm{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:8.5px;font-weight:800;color:#8ea6c8;white-space:nowrap;max-width:70px;overflow:hidden;text-overflow:ellipsis}
   #bubbleSheet{position:fixed;left:0;right:0;bottom:0;z-index:1500;background:rgba(7,11,22,.985);border-top:1px solid var(--line);border-radius:20px 20px 0 0;padding:14px 14px calc(16px + var(--safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
@@ -1390,14 +1328,14 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .bubble-sheet-head b{font-size:14px}
   .bubble-x{margin-left:auto;background:rgba(148,163,184,.12);border:0;color:#cbd5e1;border-radius:999px;width:28px;height:28px;cursor:pointer}
   .bubble-risk-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
-  .bubble-risk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(230,30,42,.18);border-radius:12px;padding:9px 11px;color:#e2f3ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
+  .bubble-risk{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.2);border-radius:12px;padding:9px 11px;color:#e2f3ff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;text-align:left}
   .bubble-risk em{font-style:normal;font-size:10px;opacity:.6;font-weight:600}
   .bubble-claim{display:flex;align-items:center;gap:8px;font-size:11px;padding:6px 2px;opacity:.85}
   .bubble-claim .st{margin-left:auto;font-weight:900}
   .bubble-claim .st.pending{color:#fbbf24}
   .bubble-claim .st.won{color:#4ade80}
   .bubble-claim .st.lost{color:#f87171}
-  .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#e6c36a,#c89b3c,#d4a853);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
+  .oracle-home-trust b{display:block;font-size:38px;font-weight:900;background:linear-gradient(90deg,#67e8f9,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.05}
   .oracle-home-trust span{display:block;font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#8ea6c8;margin-top:4px}
   .oracle-learn-line{margin-top:7px;font-size:10.5px;font-weight:700;color:#a5b4fc;opacity:.85;letter-spacing:.02em}
   .oracle-home-peek{display:block;width:100%;margin-top:14px;padding:12px;border-radius:16px;text-align:left;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.8));border:1px solid rgba(103,210,255,.22);color:var(--txt);font:inherit}
@@ -1408,7 +1346,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === The Long Season (RPG) === */
   .season-hero{padding:18px 16px;border-radius:20px;background:linear-gradient(160deg,rgba(167,139,250,.16),rgba(15,23,42,.92) 55%,rgba(34,211,238,.10));border:1px solid rgba(167,139,250,.35);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.08)}
   .season-kicker{font-size:10px;font-weight:900;letter-spacing:.18em;text-transform:uppercase;color:#c4b5fd}
-  .season-title{font-size:28px;font-weight:900;letter-spacing:.04em;margin-top:4px;background:linear-gradient(90deg,#f5f3ff,#c4b5fd,#e6c36a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .season-title{font-size:28px;font-weight:900;letter-spacing:.04em;margin-top:4px;background:linear-gradient(90deg,#f5f3ff,#c4b5fd,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
   .season-sub{font-size:12px;color:#9fb3cc;line-height:1.6;margin-top:6px}
   .season-arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
   .season-arch{padding:14px 12px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);text-align:left;color:var(--txt);font:inherit;cursor:pointer}
@@ -1418,15 +1356,15 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .season-arch-name{font-size:13px;font-weight:900;display:block}
   .season-arch-desc{font-size:10.5px;color:#9fb3cc;line-height:1.45;margin-top:4px;display:block}
   .season-char{display:flex;gap:12px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.10);margin-top:12px}
-  .season-char-badge{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(160deg,rgba(167,139,250,.25),rgba(230,30,42,.10));border:1px solid rgba(167,139,250,.35);flex:0 0 auto}
+  .season-char-badge{width:54px;height:54px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:28px;background:linear-gradient(160deg,rgba(167,139,250,.25),rgba(34,211,238,.12));border:1px solid rgba(167,139,250,.35);flex:0 0 auto}
   .season-char-name{font-size:16px;font-weight:900}
   .season-char-meta{font-size:11px;color:#9fb3cc;margin-top:3px;line-height:1.45}
   .season-quest{margin-top:14px;padding:16px;border-radius:18px;background:linear-gradient(180deg,rgba(34,211,238,.08),rgba(10,16,32,.75));border:1px solid rgba(34,211,238,.28)}
-  .season-quest-k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#ff5a5a}
+  .season-quest-k{font-size:10px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;color:#67e8f9}
   .season-quest-q{font-size:16px;font-weight:800;line-height:1.5;margin-top:8px;color:#f1f5f9}
   .season-quest-meta{font-size:11px;color:#9fb3cc;margin-top:8px;line-height:1.55}
   .season-quest-state{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:6px 10px;border-radius:999px;font-size:10px;font-weight:900;letter-spacing:.06em;text-transform:uppercase}
-  .season-quest-state.live{background:rgba(230,30,42,.10);color:#ff5a5a;border:1px solid rgba(34,211,238,.35)}
+  .season-quest-state.live{background:rgba(34,211,238,.12);color:#67e8f9;border:1px solid rgba(34,211,238,.35)}
   .season-quest-state.won{background:rgba(74,222,128,.12);color:#86efac;border:1px solid rgba(74,222,128,.35)}
   .season-quest-state.lost{background:rgba(251,113,133,.10);color:#fda4af;border:1px solid rgba(251,113,133,.30)}
   .season-quest-state.sealed{background:rgba(251,191,36,.10);color:#fcd34d;border:1px solid rgba(251,191,36,.30)}
@@ -1480,10 +1418,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .reading-title{font-weight:900;font-size:13.5px;line-height:1.25;flex:1;min-width:0}
   .reading-sub{color:var(--mut);font-size:10.5px;margin-top:2px}
   .reading-conf{flex:0 0 46px;text-align:right}
-  .reading-conf b{font-size:14px;font-weight:900;color:#fca5a5}
+  .reading-conf b{font-size:14px;font-weight:900;color:#a5f3fc}
   .reading-conf span{display:block;font-size:8px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:900}
   .reading-meter{height:4px;border-radius:99px;background:rgba(255,255,255,.08);margin-top:9px;overflow:hidden}
-  .reading-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4a853,#c89b3c,#d4a853)}
+  .reading-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa,#f472b6)}
   .reading-acts{display:flex;gap:6px;margin-top:9px}
   .reading-acts .pickbtn{flex:1;padding:0 8px;min-height:32px;font-size:11px}
   .reading-acts .act{flex:1;padding:0 8px;min-height:32px;font-size:11px}
@@ -1506,9 +1444,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     background-size:300% 100%;animation:hudBorder 7s linear infinite}
   @keyframes hudBorder{to{background-position:300% 0}}
   .oracle-drop-head{position:relative;display:flex;align-items:center;gap:8px;width:100%;background:linear-gradient(90deg,rgba(34,211,238,.13),transparent 65%);border:0;border-bottom:1px solid rgba(103,210,255,.18);color:#eaf6ff;font:inherit;padding:12px 14px;cursor:pointer;text-align:left}
-  .oracle-drop-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fca5a5;text-shadow:0 0 14px rgba(34,211,238,.45)}
-  .oracle-drop-head > span:last-child{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ff5a5a;opacity:.85}
-  .hud-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#d4a853;box-shadow:0 0 10px #d4a853,0 0 22px rgba(34,211,238,.6);animation:hudPulse 1.6s ease-in-out infinite}
+  .oracle-drop-head b{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a5f3fc;text-shadow:0 0 14px rgba(34,211,238,.45)}
+  .oracle-drop-head > span:last-child{margin-left:auto;font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#67e8f9;opacity:.85}
+  .hud-dot{width:7px;height:7px;border-radius:50%;flex:0 0 auto;background:#22d3ee;box-shadow:0 0 10px #22d3ee,0 0 22px rgba(34,211,238,.6);animation:hudPulse 1.6s ease-in-out infinite}
   @keyframes hudPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.72)}}
   .oracle-drop-body{position:relative;display:flex;flex-direction:column;max-height:50vh;overflow:auto}
   .inj-sport{border-top:1px solid rgba(103,210,255,.1)}
@@ -1517,8 +1455,8 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .inj-sport-head:active{background:rgba(34,211,238,.09)}
   .inj-sport-emoji{font-size:15px;filter:drop-shadow(0 0 8px rgba(34,211,238,.45))}
   .inj-sport-name{font-weight:900;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase}
-  .inj-sport-n{margin-left:auto;font-size:10px;font-weight:900;color:#ff5a5a;border:1px solid rgba(103,210,255,.35);border-radius:999px;padding:1px 8px;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(230,30,42,.14)}
-  .inj-sport-arrow{color:#ff5a5a;font-size:10px;transition:transform .22s ease}
+  .inj-sport-n{margin-left:auto;font-size:10px;font-weight:900;color:#67e8f9;border:1px solid rgba(103,210,255,.35);border-radius:999px;padding:1px 8px;background:rgba(34,211,238,.1);box-shadow:0 0 12px rgba(34,211,238,.18)}
+  .inj-sport-arrow{color:#67e8f9;font-size:10px;transition:transform .22s ease}
   .inj-sport.on .inj-sport-arrow{transform:rotate(180deg)}
   .inj-sport-body{padding:2px 10px 10px;display:flex;flex-direction:column;gap:6px}
   .inj-row{display:flex;align-items:center;gap:9px;padding:7px 8px;border-radius:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(10,16,32,.2));border:1px solid rgba(103,210,255,.11)}
@@ -1532,30 +1470,30 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* === Live booth, game timeline, replay, watch party, witnesses === */
   .tk-booth{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
   .tk-booth .pickbtn{flex:1 1 auto;min-height:28px;padding:0 10px;font-size:10.5px}
-  .tk-booth .pickbtn.on{border-color:rgba(34,211,238,.75);box-shadow:0 0 10px rgba(34,211,238,.3);color:#fca5a5}
+  .tk-booth .pickbtn.on{border-color:rgba(34,211,238,.75);box-shadow:0 0 10px rgba(34,211,238,.3);color:#a5f3fc}
   .mcard-replay{display:inline-flex;align-items:center;gap:5px;margin-top:8px;min-height:26px;padding:0 10px;font-size:10px}
   .mcard-share{margin-top:6px;min-height:26px;padding:0 10px;font-size:10px}
   .tl-wrap{position:relative;margin-top:10px;padding-left:16px;max-height:46vh;overflow:auto}
-  .tl-wrap::before{content:"";position:absolute;left:4px;top:2px;bottom:2px;width:2px;border-radius:99px;background:linear-gradient(#d4a853,#c89b3c 60%,transparent)}
+  .tl-wrap::before{content:"";position:absolute;left:4px;top:2px;bottom:2px;width:2px;border-radius:99px;background:linear-gradient(#22d3ee,#a78bfa 60%,transparent)}
   .tl-item{position:relative;padding:6px 0 8px}
-  .tl-dot{position:absolute;left:-16px;top:10px;width:9px;height:9px;border-radius:50%;background:#1e293b;border:2px solid #d4a853;box-shadow:0 0 8px rgba(34,211,238,.5)}
-  .tl-item.tl-rare .tl-dot{border-color:#c89b3c}
+  .tl-dot{position:absolute;left:-16px;top:10px;width:9px;height:9px;border-radius:50%;background:#1e293b;border:2px solid #22d3ee;box-shadow:0 0 8px rgba(34,211,238,.5)}
+  .tl-item.tl-rare .tl-dot{border-color:#a78bfa}
   .tl-item.tl-epic .tl-dot{border-color:#f59e0b;box-shadow:0 0 10px rgba(245,158,11,.6)}
   .tl-item.tl-legendary .tl-dot{border-color:#fb7185;box-shadow:0 0 12px rgba(251,113,133,.7)}
   .tl-head{font-size:11.5px;font-weight:800;display:flex;gap:6px;align-items:baseline;flex-wrap:wrap}
   .tl-head .small{margin-left:auto;opacity:.65}
   .tl-text{font-size:10.5px;opacity:.8;line-height:1.4;margin-top:1px}
   .party-bubble{border:1px solid rgba(251,191,36,.35);background:linear-gradient(150deg,rgba(251,191,36,.12),rgba(34,211,238,.06))}
-  .party-chip{background:linear-gradient(90deg,#f59e0b,#d4a853);color:#051018;border-radius:99px;padding:1px 8px;font-size:9px;font-weight:900;letter-spacing:.05em}
+  .party-chip{background:linear-gradient(90deg,#f59e0b,#22d3ee);color:#051018;border-radius:99px;padding:1px 8px;font-size:9px;font-weight:900;letter-spacing:.05em}
   .party-card{margin-top:6px}
   .party-title{font-size:14px;font-weight:900}
   .oracle-card b{font-size:13px}
   .oracle-ask-row{display:flex;gap:8px;margin-top:14px}
   .oracle-ask-row input{flex:1;min-width:0;border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:11px 15px;font:inherit;font-size:13.5px}
   .oracle-suggest{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-  .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#fca5a5;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
+  .oracle-chip{flex:0 0 auto;border-radius:999px;padding:6px 11px;font-size:10.5px;font-weight:800;color:#a5f3fc;background:rgba(34,211,238,.08);border:1px solid rgba(34,211,238,.28)}
   .oracle-agents{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
-  .stream-kicker{font-size:9px;letter-spacing:3px;color:#e61e2a;font-weight:800;opacity:.8}
+  .stream-kicker{font-size:9px;letter-spacing:3px;color:#22d3ee;font-weight:800;opacity:.8}
   .stream-title{font-weight:900;font-size:17px;letter-spacing:.4px;margin-top:2px}
   .stream-note{font-size:11px;line-height:1.45;opacity:.6;margin-top:8px;letter-spacing:.2px}
   .stream-svc{letter-spacing:1.4px;text-transform:uppercase;font-size:10px;font-weight:800}
@@ -1601,7 +1539,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pd-empty-card{margin-top:14px;padding:12px 14px;border:1px dashed rgba(148,163,184,.25);border-radius:14px;background:rgba(148,163,184,.04)}
   .pd-empty-title{font-weight:800;font-size:12.5px;margin-bottom:4px}
   .rk-board{display:flex;flex-direction:column;gap:6px}
-  .rk-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#fca5a5}
+  .rk-av{flex:0 0 26px;width:26px;height:26px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.25);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:900;color:#a5f3fc}
   .rk-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
   .rk-board-row{display:flex;align-items:center;gap:9px;font-size:12px;background:linear-gradient(90deg,rgba(34,211,238,.06),rgba(148,163,184,.05));border:1px solid rgba(148,163,184,.12);border-radius:12px;padding:7px 10px}
   .rk-board-row.t1{background:linear-gradient(90deg,rgba(251,191,36,.16),rgba(251,191,36,.04));border-color:rgba(251,191,36,.4);box-shadow:0 0 18px rgba(251,191,36,.08)}
@@ -1609,7 +1547,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .rk-board-row.t3{background:linear-gradient(90deg,rgba(251,146,60,.13),rgba(251,146,60,.03));border-color:rgba(251,146,60,.32)}
   .rk-board-row.t1 .rk-rank{color:#fbbf24}
   .rk-board-row .rk-name em{font-style:normal;opacity:.5;font-weight:600}
-  .rk-rank{width:26px;font-weight:900;color:#e61e2a}
+  .rk-rank{width:26px;font-weight:900;color:#22d3ee}
   .rk-name{flex:1;min-width:0;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .rk-score{font-weight:900;color:#fbbf24}
   .rk-hist{display:flex;flex-direction:column;gap:4px}
@@ -1620,7 +1558,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .coach-card{padding:6px 10px}
   .coach-row+.coach-row{border-top:1px solid rgba(148,163,184,.1)}
   .coach-main{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;color:inherit;font:inherit;padding:9px 0;cursor:pointer;text-align:left}
-  .coach-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(230,30,42,.10);border:1px solid rgba(34,211,238,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#fca5a5}
+  .coach-av{flex:0 0 38px;width:38px;height:38px;border-radius:50%;overflow:hidden;background:rgba(34,211,238,.12);border:1px solid rgba(34,211,238,.3);display:flex;align-items:center;justify-content:center;font-weight:900;color:#a5f3fc}
   .coach-av img{width:100%;height:100%;object-fit:cover;object-position:top center}
   .coach-txt{flex:1;min-width:0;display:flex;flex-direction:column}
   .coach-txt b{font-size:12.5px}
@@ -1630,9 +1568,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .pickem-name span{font-weight:600;opacity:.6;font-size:10.5px}
   .pickem-edge{flex:0 0 auto;font-weight:900;font-size:12px;color:#4ade80}
   .oracle-chip.agent{color:#c7d2fe;background:rgba(167,139,250,.08);border-color:rgba(167,139,250,.28)}
-  .oracle-chip.agent.on{color:#04050d;background:linear-gradient(90deg,#d4a853,#c89b3c);border-color:transparent}
-  .oracle-agent-tag{font-size:9px;font-weight:800;color:#e61e2a;margin-right:6px;text-transform:uppercase;letter-spacing:.4px}
-  .oracle-chip:active{background:rgba(230,30,42,.14)}
+  .oracle-chip.agent.on{color:#04050d;background:linear-gradient(90deg,#22d3ee,#a78bfa);border-color:transparent}
+  .oracle-agent-tag{font-size:9px;font-weight:800;color:#22d3ee;margin-right:6px;text-transform:uppercase;letter-spacing:.4px}
+  .oracle-chip:active{background:rgba(34,211,238,.18)}
   .oracle-mic{flex:0 0 auto;padding:0 12px}
   .review-card{border-radius:16px;padding:12px;margin-top:12px;background:linear-gradient(165deg,rgba(251,191,36,.08),rgba(10,16,32,.85));border:1px solid rgba(251,191,36,.35)}
   .review-head{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13px}
@@ -1652,9 +1590,9 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .oracle-save-btn{margin-left:auto;flex:0 0 auto;border-radius:999px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.07);color:#fde68a;font-size:9.5px;font-weight:800;padding:3px 9px}
   .oracle-log{margin-top:10px}
   .oracle-msg{border-top:1px solid rgba(255,255,255,.06);padding:9px 2px}
-  .oracle-msg b{color:#fca5a5;font-size:12.5px}
+  .oracle-msg b{color:#a5f3fc;font-size:12.5px}
   .radar-wrap{display:flex;justify-content:center;margin-top:14px}
-  .radar{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(230,30,42,.10)}
+  .radar{position:relative;width:min(92vw,420px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(34,211,238,.10),rgba(2,6,16,.85) 72%);border:1px solid rgba(103,210,255,.25);overflow:hidden;box-shadow:inset 0 0 40px rgba(34,211,238,.12)}
   .radar-ring{position:absolute;border-radius:50%;border:1px solid rgba(103,210,255,.14);left:50%;top:50%;transform:translate(-50%,-50%)}
   .radar-ring.r1{width:33%;height:33%} .radar-ring.r2{width:66%;height:66%} .radar-ring.r3{width:92%;height:92%}
   .radar-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,transparent 0 300deg,rgba(34,211,238,.25) 360deg);animation:radarSpin 4s linear infinite}
@@ -1665,12 +1603,12 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .radar-card-x{position:absolute;top:6px;right:6px;width:24px;height:24px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#eaf6ff;font-size:11px;line-height:1;cursor:pointer}
   .radar-card-top{display:flex;align-items:center;gap:9px;padding-right:22px}
   .radar-card-face{width:34px;height:34px;border-radius:50%;object-fit:cover;background:#1e293b;flex:0 0 auto}
-  .radar-card-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#d4a853,#c89b3c)}
+  .radar-card-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
   .radar-card-name{font-weight:900;font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .radar-card-line{margin-top:8px;font-weight:800;font-size:12px;color:#fca5a5}
+  .radar-card-line{margin-top:8px;font-weight:800;font-size:12px;color:#a5f3fc}
   .radar-card-edge{font-size:10.5px;font-weight:800;color:#34f5c5;margin-top:2px}
-  .radar-blip i{width:7px;height:7px;border-radius:50%;background:#d4a853;box-shadow:0 0 8px #d4a853;animation:blipPulse 1.8s ease-in-out infinite}
-  .radar-blip.hot i{background:#d4a853;box-shadow:0 0 12px #d4a853;animation-duration:.7s}
+  .radar-blip i{width:7px;height:7px;border-radius:50%;background:#22d3ee;box-shadow:0 0 8px #22d3ee;animation:blipPulse 1.8s ease-in-out infinite}
+  .radar-blip.hot i{background:#f472b6;box-shadow:0 0 12px #f472b6;animation-duration:.7s}
   .radar-blip b{font-size:8.5px;opacity:.9}
   .radar-blip em{font-style:normal;font-size:8px;opacity:.7}
   .radar-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -1680,7 +1618,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .radar-legend-row:active{transform:scale(.99);border-color:rgba(34,211,238,.45)}
   .radar-legend-rank{flex:0 0 auto;opacity:.5;font-weight:800;font-size:9.5px}
   .radar-legend-name{flex:1;min-width:0;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-  .radar-legend-line{flex:0 0 auto;color:#fca5a5;font-weight:700}
+  .radar-legend-line{flex:0 0 auto;color:#a5f3fc;font-weight:700}
   .radar-legend-edge{flex:0 0 auto;color:#34f5c5;font-weight:900}
   @keyframes blipPulse{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.5);opacity:1}}
   .sim-controls select,.sim-controls input{border-radius:999px;border:1px solid rgba(103,210,255,.3);background:rgba(10,16,32,.85);color:var(--txt);padding:10px 14px;font:inherit;font-size:13px}
@@ -1692,7 +1630,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .sim-bars-live .sim-bar{transition:height .18s ease,background .2s ease}
   .sim-axis{display:flex;justify-content:space-between;font-size:9px;color:#5b6b85;margin-top:4px;font-weight:800}
   .sim-live-head{display:flex;align-items:center;gap:10px;margin-top:12px;font-weight:900}
-  .sim-cum{font-size:24px;background:linear-gradient(90deg,#e6c36a,#c89b3c);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .sim-cum{font-size:24px;background:linear-gradient(90deg,#67e8f9,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
   .sim-verdict{margin-left:auto;font-size:9.5px;letter-spacing:.05em;text-transform:uppercase;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.18)}
   .sim-verdict.green{color:#a7f3d0;border-color:rgba(52,245,197,.55);background:rgba(52,245,197,.1)}
   .sim-verdict.red{color:#fecdd3;border-color:rgba(251,113,133,.55);background:rgba(251,113,133,.1)}
@@ -1713,7 +1651,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-folder.on{border-color:rgba(34,211,238,.6);background:linear-gradient(160deg,rgba(34,211,238,.16),rgba(167,139,250,.10));box-shadow:0 0 12px rgba(34,211,238,.25)}
   .vf-icon{font-size:20px}
   .vf-label{font-size:10px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
-  .vf-n{font-size:13px;font-weight:900;color:#fca5a5}
+  .vf-n{font-size:13px;font-weight:900;color:#a5f3fc}
   .vf-v{font-size:8.5px;font-weight:800;color:#a7f3d0}
   .vault-tiers{display:flex;flex-direction:column;gap:7px;margin-top:12px}
   .vault-tier{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:rgba(17,26,46,.6);border:1px solid rgba(255,255,255,.07);font-size:13px}
@@ -1728,11 +1666,11 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .vault-set{display:flex;align-items:center;gap:10px;margin-top:8px}
   .vault-set-name{flex:1;min-width:0;font-size:12px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .vault-set-bar{flex:0 0 84px;height:6px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
-  .vault-set-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#d4a853,#c89b3c)}
+  .vault-set-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
   .vault-set-n{flex:0 0 auto;font-size:10.5px;font-weight:800;opacity:.75}
   .vault-card-wrap{position:relative}
   .vault-pin{position:absolute;top:-6px;right:-4px;z-index:3;border-radius:50%;width:26px;height:26px;border:1px solid rgba(255,255,255,.25);background:rgba(10,16,32,.92);font-size:12px;line-height:1;cursor:pointer}
-  .vault-pin.on{background:linear-gradient(135deg,#d4a853,#c89b3c);border-color:transparent;box-shadow:0 0 10px rgba(34,211,238,.6)}
+  .vault-pin.on{background:linear-gradient(135deg,#22d3ee,#a78bfa);border-color:transparent;box-shadow:0 0 10px rgba(34,211,238,.6)}
   .showcase-row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .showcase-slot{flex:1 1 30%;min-width:90px}
   /* Tap any card to enlarge it */
@@ -1743,7 +1681,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .card-zoom-body .mcard-big{font-size:34px}
   .zoom-profile{display:flex;align-items:center;gap:10px;margin-top:12px;padding:12px;border-radius:16px;background:linear-gradient(160deg,rgba(34,211,238,.08),rgba(10,16,32,.85));border:1px solid rgba(103,210,255,.22)}
   .zoom-profile .zp-face{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:0 0 auto;background:#1e293b}
-  .zoom-profile .zp-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#d4a853,#c89b3c)}
+  .zoom-profile .zp-initials{display:flex;align-items:center;justify-content:center;font-weight:900;color:#04121c;background:linear-gradient(135deg,#22d3ee,#a78bfa)}
   .zoom-profile .zp-name{font-weight:900;font-size:14px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .zoom-profile .zp-sub{font-size:10.5px;color:#8ea6c8;margin-top:2px}
   @keyframes cardZoomIn{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
@@ -1810,10 +1748,10 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
     -webkit-mask-composite:xor;mask-composite:exclude;
     animation:mcardBorderSpin 4.5s linear infinite}
   .mcard.sty-gold::before{background:conic-gradient(from var(--mcard-ang,0deg),#facc15,#fff8d8,#f59e0b,#facc15,#7c5c00,#facc15)}
-  .mcard.sty-holo::before{background:conic-gradient(from var(--mcard-ang,0deg),#d4a853,#c89b3c,#fb7185,#d4a853,#34d399,#d4a853)}
+  .mcard.sty-holo::before{background:conic-gradient(from var(--mcard-ang,0deg),#22d3ee,#a78bfa,#fb7185,#22d3ee,#34d399,#22d3ee)}
   .mcard.sty-fire::before{background:conic-gradient(from var(--mcard-ang,0deg),#fb923c,#fde68a,#ef4444,#fb923c,#7c2d12,#fb923c)}
   .mcard.sty-ice::before{background:conic-gradient(from var(--mcard-ang,0deg),#7dd3fc,#e0f2fe,#a5b4fc,#7dd3fc,#0c4a6e,#7dd3fc)}
-  .mcard.sty-diamond::before{background:conic-gradient(from var(--mcard-ang,0deg),#e6c36a,#ffffff,#c89b3c,#f9a8d4,#e6c36a)}
+  .mcard.sty-diamond::before{background:conic-gradient(from var(--mcard-ang,0deg),#67e8f9,#ffffff,#a78bfa,#f9a8d4,#67e8f9)}
   .mcard.sty-gold{--chase-glow:rgba(250,204,21,.42);animation:mcardChaseGlow 2.8s ease-in-out infinite}
   .mcard.sty-holo{--chase-glow:rgba(167,139,250,.45);animation:mcardChaseGlow 2.6s ease-in-out infinite}
   .mcard.sty-fire{--chase-glow:rgba(251,146,60,.45);animation:mcardChaseGlow 2.2s ease-in-out infinite}
@@ -1878,7 +1816,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   /* reactions + reply/menu: one compact ghost row */
   .react-row{gap:2px;margin-top:4px;align-items:center}
   #chatMsgs .bubble .reactbtn{min-height:20px;height:20px;padding:0 6px;font-size:10.5px;border-radius:999px;background:transparent;border:1px solid transparent;color:#93a4bd;opacity:.6;line-height:1}
-  #chatMsgs .bubble .reactbtn.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.45);color:#fca5a5;opacity:1}
+  #chatMsgs .bubble .reactbtn.on{background:rgba(34,211,238,.14);border-color:rgba(34,211,238,.45);color:#a5f3fc;opacity:1}
   #chatMsgs .bubble .replybtn{height:20px;padding:0 7px;font-size:10px;border-radius:999px;border:1px solid transparent;background:transparent;color:#7d8ba3;font-weight:600}
   #chatMsgs .bubble .replybtn:active{transform:scale(.95)}
 
@@ -1889,7 +1827,7 @@ function toggleFollow(targetName){ const follows = getFollows(); const myName = 
   .chatfoot input[type=text]{min-height:38px;border-radius:12px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);font-size:14px;padding:0 12px}
   .chatfoot input[type=text]:focus{border-color:rgba(34,211,238,.55);box-shadow:none}
   .chat-cam{height:38px;border-radius:10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.10);color:#9fb2cc;font-size:15px;padding:0 9px}
-  #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#fca5a5;font-weight:700;font-size:13px;box-shadow:none}
+  #chatSend{min-height:38px;padding:0 15px;border-radius:12px;background:rgba(34,211,238,.16);border:1px solid rgba(34,211,238,.4);color:#a5f3fc;font-weight:700;font-size:13px;box-shadow:none}
   #chatAnonBtn.on{background:rgba(167,139,250,.22);border-color:rgba(167,139,250,.65);color:#e9d5ff;box-shadow:0 0 10px rgba(167,139,250,.45)}
   /* === Chat v3: extra-slender pass === */
   #chatMsgs{font-size:13px}
@@ -1971,7 +1909,7 @@ html[data-season="summer"] body{background:
   radial-gradient(1100px 700px at 50% -10%, rgba(251,191,36,.16), transparent 60%),
   radial-gradient(900px 600px at 100% 0%, rgba(34,211,238,.14), transparent 55%),
   linear-gradient(180deg,#0f1308,#0a1218 45%,#04050d) !important;}
-html[data-season="summer"]{--acc:#fcd34d;--vio:#e6c36a;--line2:rgba(252,211,77,.26);--season-glow:rgba(252,211,77,.75)}
+html[data-season="summer"]{--acc:#fcd34d;--vio:#67e8f9;--line2:rgba(252,211,77,.26);--season-glow:rgba(252,211,77,.75)}
 /* July 4 */
 html[data-season="july4"] body{background:
   radial-gradient(1100px 700px at 20% -10%, rgba(239,68,68,.18), transparent 60%),
@@ -2033,7 +1971,7 @@ html[data-season="christmas"] .oracle-home-peek:active{border-color:rgba(248,113
 <div id="splash" aria-hidden="true">
   <video id="splashSting" class="splash-sting" muted playsinline webkit-playsinline preload="auto" aria-hidden="true"><source src="amgpickz-sting.mp4" type="video/mp4"></video>
   <div class="splash-box">
-    <div class="splash-word" aria-label="AMGPICKZ"><span class="splash-letter" style="--lc:#e6c36a">A</span><span class="splash-letter" style="--lc:#d4a853">M</span><span class="splash-letter" style="--lc:#38bdf8">G</span><span class="splash-letter" style="--lc:#a07a2a">P</span><span class="splash-letter" style="--lc:#c89b3c">I</span><span class="splash-letter" style="--lc:#c084fc">C</span><span class="splash-letter" style="--lc:#e879f9">K</span><span class="splash-letter" style="--lc:#d4a853">Z</span><svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c36a"/><stop offset=".4" stop-color="#a07a2a"/><stop offset=".7" stop-color="#c89b3c"/><stop offset="1" stop-color="#d4a853"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></div>
+    <div class="splash-word" aria-label="AMGPICKZ"><span class="splash-letter" style="--lc:#67e8f9">A</span><span class="splash-letter" style="--lc:#22d3ee">M</span><span class="splash-letter" style="--lc:#38bdf8">G</span><span class="splash-letter" style="--lc:#818cf8">P</span><span class="splash-letter" style="--lc:#a78bfa">I</span><span class="splash-letter" style="--lc:#c084fc">C</span><span class="splash-letter" style="--lc:#e879f9">K</span><span class="splash-letter" style="--lc:#f472b6">Z</span><svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></div>
     <div class="splash-bar"><i id="splashBarFill"></i></div>
     <div class="splash-s" id="splashSub">Loading latest board</div>
     <div class="splash-slogan">Where the players live.</div>
@@ -2085,8 +2023,8 @@ try{
 })();
 </script>
 
-<header style="display:flex;align-items:center;justify-content:space-between;gap:10px">
-  <h1 style="margin:0"><span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c36a"/><stop offset=".4" stop-color="#a07a2a"/><stop offset=".7" stop-color="#c89b3c"/><stop offset="1" stop-color="#d4a853"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
+<header>
+  <h1><span class="amgpickz-brand">AMGPICKZ<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg></span> <span class="dot">●</span> <span class="h1-gradient">Vs Opponent Median Board</span></h1>
 </header>
 <div id="installChip" class="install-chip hidden" role="note">
   <span class="ic-txt" id="installChipTxt"></span>
@@ -2184,7 +2122,7 @@ try{
     <div class="status" id="emptyMsg"></div>
   </section>
 <nav class="bottomnav" aria-label="Main">
-  <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#d4a853"/><stop offset="55%" stop-color="#a07a2a"/><stop offset="100%" stop-color="#d4a853"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span><span data-i18n="navStats">Stats</span></button>
+  <button data-nav="home" class="nav-on" aria-label="Stats board"><span class="bic stats-bolt"><svg width="21" height="21" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="boltGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#818cf8"/><stop offset="100%" stop-color="#f472b6"/></linearGradient></defs><path d="M13.2 2 4.4 13.6h5.3L8.6 22l8.7-11.6h-5.3L13.2 2z" fill="url(#boltGrad)" stroke="#e0f7ff" stroke-width="0.7"/></svg></span><span data-i18n="navStats">Stats</span></button>
 <button data-nav="oracle"><span class="bic">🔮</span><span>Oracle</span></button>
 </nav>
 <div id="pickSheet" class="hidden" role="dialog" aria-label="Choose option">
@@ -2276,7 +2214,7 @@ try{
 <script>
 "use strict";
 
-const APP_BUILD = 325; // bump on every remote-content update (kept in sync with updates.json)
+const APP_BUILD = 326; // bump on every remote-content update (kept in sync with updates.json)
 /* Relay base. ntfy.sh now rejects every publish that carries a browser Origin
    header (403 without CORS headers, shown as "Failed to fetch" in the WebView),
    so chat/calls/claims go through a community ntfy instance that allows it. */
@@ -3718,8 +3656,8 @@ document.getElementById("gamesSheet")?.addEventListener("click", (e) => {
 setInterval(() => { const sh = document.getElementById("gamesSheet"); if (sh && !sh.classList.contains("hidden")) loadOddsmaker(false); }, 60000);
 /* ---------- Moment Cards ---------- */
 const CARD_RARITY = {
-  common: { label: "Common", icon: "🔥", color: "#d4a853" },
-  rare: { label: "Rare", icon: "💥", color: "#c89b3c" },
+  common: { label: "Common", icon: "🔥", color: "#22d3ee" },
+  rare: { label: "Rare", icon: "💥", color: "#a78bfa" },
   epic: { label: "Epic", icon: "🏆", color: "#f59e0b" },
   legendary: { label: "Legendary", icon: "👑", color: "#fb7185" }
 };
@@ -4321,7 +4259,7 @@ function renderTradeSheet(){
     const peer = loadPeerCards()[_tradePeer.dev];
     const myCards = loadCards();
     const theirCards = peer ? peer.cards : [];
-    b += `<div class="trade-offer"><div class="trade-offer-head">🤝 New offer · <span style="color:#ff5a5a">${esc(_tradePeer.name)}</span>
+    b += `<div class="trade-offer"><div class="trade-offer-head">🤝 New offer · <span style="color:#67e8f9">${esc(_tradePeer.name)}</span>
       <button type="button" class="pickbtn" id="tradeRefreshPeer" style="margin-left:auto;padding:0 10px;font-size:11px">↻ Their cards</button></div>
       <div class="trade-sides">
         <div class="trade-side"><div class="trade-side-label">You give (${_tradeSelGive.size}/${TRADE_MAX_CARDS})</div><div class="trade-strip">${tradeChips(myCards, "tgive", _tradeSelGive)}</div></div>
@@ -5920,9 +5858,9 @@ function renderProfileFollows(){
   
   let milestonesHtml = "";
   if (milestones.length > 0){
-    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#ff5a5a"><b>•</b> ${milestones.join(`<span style="color:#ff5a5a">·</span>`)}</div>`;
+    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#67e8f9"><b>•</b> ${milestones.join(`<span style="color:#67e8f9">·</span>`)}</div>`;
   }else{
-    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#ff5a5a">Earn milestones by following sports and users!</div>`;
+    milestonesHtml = `<div style="margin-top:4px;font-size:10px;color:#67e8f9">Earn milestones by following sports and users!</div>`;
   }
   
   // Combine follows display with milestones
@@ -5934,12 +5872,12 @@ function renderProfileFollows(){
   if (friendsBox){
     if (myFollowingCount > 0 || myFollowersCount > 0){
       friendsBox.innerHTML = `<div style="margin-top:6px;padding:6px 8px;border:1px solid rgba(103,210,255,.16);border-radius:12px;background:#141a29;">
-        <div style="font-size:11px;color:#ff5a5a;margin-bottom:2px">Following</div>
+        <div style="font-size:11px;color:#67e8f9;margin-bottom:2px">Following</div>
         <div style="font-size:18px;font-weight:900;color:#fff;margin-bottom:2px">${myFollowingCount} ${myFollowingCount === 1 ? "user" : "users"}</div>
         <div style="font-size:11px;color:#8ea6c8">${myFollowersCount} ${myFollowersCount === 1 ? "follower" : "followers"}</div>
       </div>`;
    }else{
-      friendsBox.innerHTML = `<div style="margin-top:6px;font-size:11px;color:#ff5a5a">No follows yet — tap sport chips to follow</div>`;
+      friendsBox.innerHTML = `<div style="margin-top:6px;font-size:11px;color:#67e8f9">No follows yet — tap sport chips to follow</div>`;
     }
   }
 
@@ -9786,7 +9724,7 @@ const SEASON_WORLDS = {
   halloween: { label: "Haunted", icon: "🎃", color: "#f97316" },
   thanksgiving: { label: "Feast", icon: "🦃", color: "#f59e0b" }
 };
-function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#c89b3c" }; }
+function seasonSkinOf(key){ return SEASON_WORLDS[key] || { label: "Standard", icon: "✨", color: "#a78bfa" }; }
 /* Season edition only counts while the seasonal theme is actually on - data-season is set/removed by applySeasonalTheme. */
 function currentSeasonTag(){ try{ return document.documentElement.getAttribute("data-season") || ""; }catch(e){ return ""; } }
 function loadPacks(){
@@ -11368,7 +11306,7 @@ function premiumSvg(id, size){
     psa10: `<rect x="14" y="3" width="36" height="42" rx="5" fill="#1f2937" stroke="#9ca3af" stroke-width="2"/><rect x="19" y="9" width="26" height="7" rx="1.5" fill="#e11d2e"/><text x="32" y="14.5" text-anchor="middle" font-size="5.5" font-weight="900" fill="#fff" font-family="Arial">PSA 10</text><rect x="19" y="19" width="26" height="22" rx="2" fill="#111827"/><path d="M32 23l6 6-6 9-6-9z" fill="#e11d2e"/><path d="M32 23l3 3h-6z" fill="#fda4af"/><circle cx="32" cy="29.5" r="1.4" fill="#fff"/>`,
     belt: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ffffff"/><stop offset="100%" stop-color="#cbd5e1"/></linearGradient></defs><path d="M8 24h6M6 31l6 2M52 28h6" stroke="#f59e0b" stroke-width="2.4" stroke-linecap="round"/><circle cx="13" cy="11" r="4.5" fill="#dc2626"/><path d="M10.5 8.5c1.6 1.6 1.6 3.4 0 5M15.5 8.5c-1.6 1.6-1.6 3.4 0 5" stroke="#fecaca" stroke-width="1.1" fill="none"/><polygon points="32,13 49,20 49,34 32,46 15,34 15,20" fill="url(#${gid})" stroke="#dc2626" stroke-width="2"/><text x="32" y="31.5" text-anchor="middle" font-size="9.5" font-weight="900" fill="#dc2626" font-family="Arial">OUT</text><path d="M58 5 L46 13" stroke="#1e3a5f" stroke-width="6" stroke-linecap="round"/><path d="M58 5 L46 13" stroke="#2563eb" stroke-width="2" stroke-linecap="round" opacity="0.6"/><circle cx="44" cy="14.5" r="3.6" fill="#f2c79b"/><path d="M42 15.5 L35 19" stroke="#f2c79b" stroke-width="2.6" stroke-linecap="round"/><path d="M45.5 11.5 L47 8" stroke="#f2c79b" stroke-width="2.4" stroke-linecap="round"/>`,
     crown: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#e2e8f0"/><stop offset="45%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0369a1"/></linearGradient></defs><ellipse cx="32" cy="10" rx="25" ry="7.5" fill="#cbd5e1"/><ellipse cx="21" cy="7" rx="11" ry="5" fill="#e2e8f0"/><ellipse cx="43" cy="7" rx="12" ry="5" fill="#e2e8f0"/><path d="M13 14 L51 14" stroke="#f97316" stroke-width="2.4" stroke-linecap="round"/><path d="M13 15 C20 26 26 34 30 44 L34 44 C38 34 44 26 51 15 Z" fill="url(#${gid})"/><path d="M18 23 C26 19 38 19 46 23" stroke="#f8fafc" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M23 32 C28 29 36 29 41 32" stroke="#bae6fd" stroke-width="2" fill="none" stroke-linecap="round"/><polygon points="39,17 34,27 37,27 33,35 42,25 39,25 43,17" fill="#fde047"/>`,
-    venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#c89b3c"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
+    venom: `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#7c3aed"/><stop offset="100%" stop-color="#4c1d95"/></linearGradient></defs><path d="M6 34 L14 26 L26 17 L34 12 L44 17 L56 22 L57 34 L6 34 Z" fill="url(#${gid})"/><path d="M30 13 L36 19 M27 17 L33 23 M24 21 L30 27" stroke="#ede9fe" stroke-width="2.2" stroke-linecap="round"/><path d="M18 30 L50 25 L52 30 L20 34 Z" fill="#ddd6fe" opacity="0.85"/><rect x="5" y="34" width="53" height="5" rx="2" fill="#f8fafc"/><rect x="5" y="38.5" width="53" height="2.6" rx="1.2" fill="#171717"/><path d="M44 17 L50 20 L48 25 L43 22 Z" fill="#171717"/>`,
   };
   const inner = arts[id] || arts.bolt;
   if (id === "verified") return `<svg class="prem-inline" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true">${inner}</svg>`;
@@ -13066,7 +13004,7 @@ function createPlayScene(){
       try{ if (b.ring) b.ring.destroy(); }catch(e){}
     }
     button(x, y, label, cb){
-      const b = this.add.text(x, y, label, { fontFamily: "system-ui, sans-serif", fontSize: "16px", fontWeight: "800", color: "#04121c", backgroundColor: "#d4a853", padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
+      const b = this.add.text(x, y, label, { fontFamily: "system-ui, sans-serif", fontSize: "16px", fontWeight: "800", color: "#04121c", backgroundColor: "#22d3ee", padding: { x: 14, y: 8 } }).setOrigin(0.5).setDepth(21).setInteractive({ useHandCursor: true });
       b.on("pointerdown", cb);
       return b;
     }
@@ -13803,7 +13741,7 @@ function initPredictionContest(){
           `Winner of ${games[0].home} vs ${games[0].away}` : 
           'No games available yet'}
       </div>
-      <select id="predWinner" style="width:100%;padding:6px 8px;font-size:12px;margin-top:4px;border-radius:6;border:1px solid rgba(103,210,255,.16);background:#141a29;color:#ff5a5a">
+      <select id="predWinner" style="width:100%;padding:6px 8px;font-size:12px;margin-top:4px;border-radius:6;border:1px solid rgba(103,210,255,.16);background:#141a29;color:#67e8f9">
         <option value="">Select a prediction</option>
         ${games.map(g => `<option value="${g.home}">${g.home}</option><option value="${g.away}">${g.away}</option>`).join('')}
       </select>
@@ -13858,11 +13796,11 @@ function initPredictionContest(){
     if (top3.length > 0) {
       html = '<div style="margin-top:8px"><strong>Top predictors:</strong>';
       for (const [name, correct] of top3) {
-        html += ` <span style="color:#ff5a5a">• ${name}: ${correct} correct</span>`;
+        html += ` <span style="color:#67e8f9">• ${name}: ${correct} correct</span>`;
       }
       html += '</div>';
     } else {
-      html = '<div style="margin-top:8px;color:#ff5a5a">No predictions submitted yet — be the first!</div>';
+      html = '<div style="margin-top:8px;color:#67e8f9">No predictions submitted yet — be the first!</div>';
     }
     predResult.innerHTML = html;
   }
@@ -13872,7 +13810,7 @@ function initPredictionContest(){
 }
 
 /* ===== Restored from build before the parallel rewrite (see git 6e7e312c) ===== */
-const AMGPICKZ_DIAMOND_SVG = '<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c36a"/><stop offset=".4" stop-color="#a07a2a"/><stop offset=".7" stop-color="#c89b3c"/><stop offset="1" stop-color="#d4a853"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg>';
+const AMGPICKZ_DIAMOND_SVG = '<svg class="amgpickz-diamond" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="amgpGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67e8f9"/><stop offset=".4" stop-color="#818cf8"/><stop offset=".7" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><path fill-rule="evenodd" d="M32 3 L61 61 H3 Z M32 23 L42.6 61 H21.4 Z" fill="url(#amgpGrad)"/><path d="M16.3 41.9 H41.5 L37.4 46.5 H20.2 Z" fill="url(#amgpGrad)"/></svg>';
 const LANGS = {
 en:{name:"English",strings:{createYour:"Create your",profileWord:"profile",setPassword:"Set your password",welcomeBack:"Welcome back",forgotTitle:"🔐 Forgot password?",authSubCreate:"Pick a username and password — this username is your locked chat identity on this device.",authSubLogin:"Log in with your username and password to enter AMGPICKZ.",authSubSetpw:"Review or change your username below, then choose a password to secure it.",authSubRecover:"Forgot it? Enter the recovery email/phone saved on this device (or a new one if you never saved one), then set a new password.",createAccount:"Create account",loginBtn:"Log in",savePwEnter:"Save password & enter",resetPwEnter:"Reset password & enter",usernameLabel:"Username",passwordLabel:"Password",createPwLabel:"Create password",newPwLabel:"New password",confirmLabel:"Confirm password",pwPh:"Min. 6 characters",pw2Ph:"Repeat password",forgotPassword:"Forgot password?",backToLogin:"← Back to login",saveLoginLabel:"Save my username & password on this device (skip typing next time)",recoveryLabel:"Recovery email or phone (optional)",recoveryPh:"Email or phone number",recHintSaved:"Recovery contact on file: {v}",recHintNone:"No recovery contact saved yet — enter one now and it will be saved on this device only.",eraseProfile:"Erase local profile completely",eraseConfirm:"Tap again to erase everything on this device",privacyNote:"🔒 Encrypted on this device · We save nothing on any server · No tracking, no ads — stats app only.",privacyHow:"How your data stays private",byContinuing:"By continuing you agree to the",termsWord:"Terms & Conditions",privacyWord:"Privacy",langLabel:"Language",navProfile:"Profile",navStats:"Stats",navChat:"Chat",navStreams:"Streams",navWire:"Wire",reloadBtn:"↻ Reload live data",disclaimerNote:"ℹ️ Statistics refresh automatically in the background. To view the very latest live data, tap “Reload live data” above.",marketLabel:"Market",teamLabel:"Team",sortLabel:"Sort",allTeams:"All teams",sortMedian:"Highest vs-opp median",sortLine:"Highest line",sortLowline:"Lowest line",sortMeetings:"Most meetings",sortName:"Player A–Z",sortNextGame:"Next upcoming game",searchPh:"Search player or team…",thPlayer:"Player",thTeam:"Team",thLine:"Next game line",thMeetings:"Meetings",thLast5:"Last 5 vs opponent",thPast:"Past matchups",pickSport:"Pick a sport above. In-season boards load automatically.",loadingHeadlines:"Loading headlines…",favPlayer:"⭐ Favorite player",favTeam:"🏟️ Favorite team",findFavPlayers:"🔍 Find favorite players",chooseFavTeam:"🏟️ Choose favorite team",favPlayerSearchPh:"Search players in this sport…",connectedTitle:"🔗 Connected accounts",premiumShopTitle:"💎 Premium Chat Shop",myBadgesTitle:"🏅 My Badges",logoutBtn:"🚪 Log out",closeBtn:"✕ Close",memberSince:"Member since",chatPh:"Message…",sendBtn:"Send",chattingAs:"Chatting as:",nameLocked:"· name locked",replyBtn:"↩ Reply",buy:"Buy",buyAnother:"Buy another",owned:"Owned",inTray:"In your chat tray below",saleEnded:"Sale ended — gone forever 🚫",noLongerAvail:"No longer available — ever",secureCheckout:"🔒 Secure checkout",badgeShow:"✓ Next to my name",badgeHide:"Show next to my name",badgeLifetime:"Lifetime",boughtOn:"bought",badgeLocked:"Locked next to your name in chat.",badgeTakenOut:"Taken out — hidden next to your name in chat.",badgesEmpty:"No badges yet — only badges you buy appear here. Badges sit locked next to your name in chat, and you can take one out any time from here.",saleEndedBadge:"sale ended Apr 1, 2027 — yours forever",streamsTitle:"📺 STREAMS",streamsNote:"Tonight’s games through official broadcasters — nothing extra to load. Tap Watch and you’ll land on the official game page inside AMGPICKZ."}},
 es:{name:"Español",strings:{createYour:"Crea tu",profileWord:"perfil",setPassword:"Establece tu contraseña",welcomeBack:"Bienvenido de nuevo",forgotTitle:"🔐 ¿Olvidaste tu contraseña?",authSubCreate:"Elige un nombre de usuario y una contraseña: este nombre será tu identidad en el chat en este dispositivo.",authSubLogin:"Inicia sesión con tu nombre de usuario y contraseña para entrar a AMGPICKZ.",authSubSetpw:"Revisa o cambia tu nombre de usuario abajo y elige una contraseña para protegerlo.",authSubRecover:"¿La olvidaste? Ingresa el correo/teléfono de recuperación guardado en este dispositivo (o uno nuevo si nunca guardaste uno) y establece una nueva contraseña.",createAccount:"Crear cuenta",loginBtn:"Iniciar sesión",savePwEnter:"Guardar contraseña y entrar",resetPwEnter:"Restablecer contraseña y entrar",usernameLabel:"Nombre de usuario",passwordLabel:"Contraseña",createPwLabel:"Crear contraseña",newPwLabel:"Nueva contraseña",confirmLabel:"Confirmar contraseña",pwPh:"Mín. 6 caracteres",pw2Ph:"Repite la contraseña",forgotPassword:"¿Olvidaste tu contraseña?",backToLogin:"← Volver a iniciar sesión",saveLoginLabel:"Guardar mi nombre de usuario y contraseña en este dispositivo (saltar el paso la próxima vez)",recoveryLabel:"Correo o teléfono de recuperación (opcional)",recoveryPh:"Correo o número de teléfono",recHintSaved:"Contacto de recuperación guardado: {v}",recHintNone:"Aún no hay contacto de recuperación guardado: ingresa uno ahora y se guardará solo en este dispositivo.",eraseProfile:"Borrar el perfil local por completo",eraseConfirm:"Toca otra vez para borrar todo en este dispositivo",privacyNote:"🔒 Cifrado en este dispositivo · No guardamos nada en ningún servidor · Sin rastreo ni anuncios: AMGPICKZ es solo una app de estadísticas.",privacyHow:"Cómo se protegen tus datos",byContinuing:"Al continuar aceptas los",termsWord:"Términos y condiciones",privacyWord:"Privacidad",langLabel:"Idioma",navProfile:"Perfil",navStats:"Estadísticas",navChat:"Chat",navStreams:"Transmisiones",navWire:"Noticias",reloadBtn:"↻ Recargar datos en vivo",disclaimerNote:"ℹ️ Las estadísticas se actualizan automáticamente en segundo plano. Para ver los datos más recientes, toca «Recargar datos en vivo» arriba.",marketLabel:"Mercado",teamLabel:"Equipo",sortLabel:"Ordenar",allTeams:"Todos los equipos",sortMedian:"Mayor mediana vs rival",sortLine:"Línea más alta",sortLowline:"Línea más baja",sortMeetings:"Más enfrentamientos",sortName:"Jugador A–Z",sortNextGame:"Próximo partido",searchPh:"Buscar jugador o equipo…",thPlayer:"Jugador",thTeam:"Equipo",thLine:"Línea del próximo partido",thMeetings:"Enfrentamientos",thLast5:"Últimos 5 vs rival",thPast:"Historial",pickSport:"Elige un deporte arriba. Los tableros en temporada se cargan automáticamente.",loadingHeadlines:"Cargando titulares…",favPlayer:"⭐ Jugador favorito",favTeam:"🏟️ Equipo favorito",findFavPlayers:"🔍 Buscar jugadores favoritos",chooseFavTeam:"🏟️ Elige tu equipo favorito",favPlayerSearchPh:"Buscar jugadores en este deporte…",connectedTitle:"🔗 Cuentas conectadas",premiumShopTitle:"💎 Tienda Premium",myBadgesTitle:"🏅 Mis insignias",logoutBtn:"🚪 Cerrar sesión",closeBtn:"✕ Cerrar",memberSince:"Miembro desde",chatPh:"Mensaje…",sendBtn:"Enviar",chattingAs:"Chateando como:",nameLocked:"· nombre fijo",replyBtn:"↩ Responder",buy:"Comprar",buyAnother:"Comprar otro",owned:"Comprado",inTray:"En tu bandeja de chat abajo",saleEnded:"Venta terminada — desapareció para siempre 🚫",noLongerAvail:"Ya no disponible — nunca",secureCheckout:"🔒 Pago seguro",badgeShow:"✓ Junto a mi nombre",badgeHide:"Mostrar junto a mi nombre",badgeLifetime:"De por vida",boughtOn:"comprada",badgeLocked:"Fijada junto a tu nombre en el chat.",badgeTakenOut:"Retirada: oculta junto a tu nombre en el chat.",badgesEmpty:"Aún no tienes insignias: solo aparecen aquí las insignias que compras. Van fijadas junto a tu nombre en el chat y puedes quitarlas cuando quieras desde aquí.",saleEndedBadge:"venta terminada el 1 abr 2027 — tuya para siempre",streamsTitle:"📺 TRANSMISIONES",streamsNote:"Partidos de hoy a través de canales oficiales, sin carga extra. Toca Ver y llegarás a la página oficial del partido dentro de AMGPICKZ."}},
