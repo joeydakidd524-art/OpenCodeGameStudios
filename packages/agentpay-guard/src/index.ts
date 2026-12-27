@@ -44,6 +44,12 @@ export {
   type ApprovalRequest,
 } from './approval.ts';
 export {
+  buildAuditBundle,
+  summarizeReceipts,
+  type AuditBundle,
+  type AuditSummary,
+} from './audit.ts';
+export {
   createPaymentProxy,
   parsePaymentRequired,
   type ParsePaymentRequiredOptions,

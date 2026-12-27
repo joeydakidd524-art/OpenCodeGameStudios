@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { generateKeyPair } from './token.ts';
+import { TokenError, generateKeyPair, verifyToken } from './token.ts';
 import { verifyReceiptLog, type ReceiptEntry } from './receipt.ts';
+import { buildAuditBundle } from './audit.ts';
 import { addressFromPrivateKey, generatePrivateKey } from './secp256k1.ts';
 import { X402Ledger, decodeX402Header } from './x402.ts';
 import { HttpFacilitator } from './x402-facilitator.ts';
@@ -19,6 +20,12 @@ Usage:
   apg keygen [--out <dir>]              Generate an Ed25519 issuer key pair (default .keys)
   apg verify <receipts.jsonl> --pubkey <public-key.pem>
                                         Verify a receipt log offline
+  apg token verify <spend-token> --pubkey <public-key.pem> [--scope <aud>]
+                                        Verify a Spend Token offline
+  apg audit export <receipts.jsonl> --pubkey <public-key.pem> [--out <bundle.json>]
+                                        Verify and export an audit bundle (JSON)
+  apg audit summary <receipts.jsonl> --pubkey <public-key.pem>
+                                        Print decision/spend totals from a verified log
   apg wallet new [--out <dir>]          Generate a secp256k1 payer wallet (default .keys/payer.key)
   apg wallet address [--key <path>]     Print the EVM address of a payer wallet
   apg x402 supported [--facilitator <url>]
@@ -44,7 +51,15 @@ function readPrivateKey(path: string): string {
   return readFileSync(path, 'utf8').trim();
 }
 
-const VALUE_FLAGS = new Set(['--key', '--max-amount', '--network', '--facilitator']);
+const VALUE_FLAGS = new Set([
+  '--key',
+  '--max-amount',
+  '--network',
+  '--facilitator',
+  '--pubkey',
+  '--out',
+  '--scope',
+]);
 
 function positionalArgs(args: string[]): string[] {
   const positional: string[] = [];
@@ -175,6 +190,14 @@ async function runPay(args: string[]): Promise<void> {
   }
 }
 
+function readReceiptLog(path: string): ReceiptEntry[] {
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0)
+    .map((line) => JSON.parse(line) as ReceiptEntry);
+}
+
 async function main(): Promise<void> {
   const [command, ...args] = process.argv.slice(2);
   if (!command || command === 'help' || command === '--help' || command === '-h') {
@@ -204,11 +227,7 @@ async function main(): Promise<void> {
       return;
     }
     const publicKey = readFileSync(pubPath, 'utf8');
-    const lines = readFileSync(logPath, 'utf8')
-      .split('\n')
-      .map((line) => line.trim())
-      .filter((line) => line.length > 0);
-    const entries = lines.map((line) => JSON.parse(line) as ReceiptEntry);
+    const entries = readReceiptLog(logPath);
     const result = verifyReceiptLog(entries, publicKey);
     if (result.ok) {
       console.log(`OK: ${entries.length} receipt(s) verified`);
@@ -216,6 +235,78 @@ async function main(): Promise<void> {
       console.error(`FAILED: ${result.errors.length} problem(s)`);
       for (const error of result.errors) console.error(`- ${error}`);
       process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (command === 'token') {
+    const sub = args[0];
+    if (sub !== 'verify') {
+      console.error('Usage: apg token verify <spend-token> --pubkey <public-key.pem> [--scope <aud>]');
+      process.exitCode = 2;
+      return;
+    }
+    const rest = args.slice(1);
+    const [token] = positionalArgs(rest);
+    const pubPath = flagValue(rest, '--pubkey');
+    if (!token || !pubPath) {
+      console.error('Usage: apg token verify <spend-token> --pubkey <public-key.pem> [--scope <aud>]');
+      process.exitCode = 2;
+      return;
+    }
+    const publicKey = readFileSync(pubPath, 'utf8');
+    try {
+      const claims = verifyToken(token, publicKey);
+      const scope = flagValue(rest, '--scope');
+      if (scope !== undefined && claims.aud !== scope) {
+        console.error(`FAILED: token scope ${claims.aud} does not match expected ${scope}`);
+        process.exitCode = 1;
+        return;
+      }
+      const now = Math.floor(Date.now() / 1000);
+      console.log(JSON.stringify({ valid: true, expired: claims.expires <= now, claims }, null, 2));
+    } catch (error) {
+      const message = error instanceof TokenError ? error.message : error instanceof Error ? error.message : String(error);
+      console.error(`FAILED: ${message}`);
+      process.exitCode = 1;
+    }
+    return;
+  }
+
+  if (command === 'audit') {
+    const sub = args[0];
+    if (sub !== 'export' && sub !== 'summary') {
+      console.error('Usage: apg audit <export|summary> <receipts.jsonl> --pubkey <public-key.pem> [--out <file>]');
+      process.exitCode = 2;
+      return;
+    }
+    const rest = args.slice(1);
+    const [logPath] = positionalArgs(rest);
+    const pubPath = flagValue(rest, '--pubkey');
+    if (!logPath || !pubPath) {
+      console.error(`Usage: apg audit ${sub} <receipts.jsonl> --pubkey <public-key.pem>${sub === 'export' ? ' [--out <file>]' : ''}`);
+      process.exitCode = 2;
+      return;
+    }
+    const publicKey = readFileSync(pubPath, 'utf8');
+    const bundle = buildAuditBundle(readReceiptLog(logPath), publicKey);
+    if (!bundle.verified) {
+      console.error(`FAILED: receipt log did not verify (${bundle.errors.length} problem(s))`);
+      for (const error of bundle.errors) console.error(`- ${error}`);
+      process.exitCode = 1;
+      return;
+    }
+    if (sub === 'summary') {
+      console.log(JSON.stringify(bundle.summary, null, 2));
+      return;
+    }
+    const serialized = `${JSON.stringify(bundle, null, 2)}\n`;
+    const outPath = flagValue(rest, '--out');
+    if (outPath) {
+      writeFileSync(outPath, serialized, { mode: 0o600 });
+      console.log(`OK: wrote audit bundle (${bundle.entries.length} receipts) to ${outPath}`);
+    } else {
+      process.stdout.write(serialized);
     }
     return;
   }

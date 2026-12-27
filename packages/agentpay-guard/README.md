@@ -1,14 +1,20 @@
 # agentpay-guard
 
 Control and evidence layer for AI agent payments: scoped spend tokens, a
-policy-enforcing payment proxy, signed receipts, and a zero-dependency x402
-testnet rail (EIP-3009 USDC on Base Sepolia). Non-custodial; nothing here holds
-funds or other people's keys.
+policy-enforcing payment proxy, signed receipts, verified audit exports, and a
+zero-dependency x402 testnet rail (EIP-3009 USDC on Base Sepolia). Non-custodial;
+nothing here holds funds or other people's keys.
+
+The first internal paid service is [`apps/3d-store`](../../apps/3d-store): its
+optional server protects `GET /download/<slug>.zip` with x402 while keeping the
+catalog, health check, and previews public.
 
 See [`design/agent-payments-rails.md`](../../design/agent-payments-rails.md) for
-the product design and phased plan, and
+the product design and phased plan,
 [`docs/architecture/adr-0001-agentpay-guard-x402-rail.md`](../../docs/architecture/adr-0001-agentpay-guard-x402-rail.md)
-for the Phase 2 decision record.
+for the Phase 2 decision record, and
+[`docs/architecture/adr-0002-agentpay-guard-store-and-audit-tooling.md`](../../docs/architecture/adr-0002-agentpay-guard-store-and-audit-tooling.md)
+for Phase 3.
 
 ## Requirements
 
@@ -19,9 +25,10 @@ for the Phase 2 decision record.
 
 ```bash
 cd packages/agentpay-guard
-npm test             # 54 tests with node --test
+npm test             # 66 tests with node --test
 npm run demo         # Phase 1: scripted agent against a mock-ledger endpoint
 npm run demo:x402    # Phase 2: x402 v2 EIP-3009 flow with MockFacilitator
+npm run demo:store   # Phase 3: agent buys sample-cube.zip through the proxy
 ```
 
 CLI:
@@ -29,11 +36,21 @@ CLI:
 ```bash
 node src/cli.ts keygen --out .keys
 node src/cli.ts verify receipts.jsonl --pubkey .keys/issuer.pub.pem
+node src/cli.ts token verify <spend-token> --pubkey .keys/issuer.pub.pem --scope my-scope
+node src/cli.ts audit export receipts.jsonl --pubkey .keys/issuer.pub.pem --out bundle.json
+node src/cli.ts audit summary receipts.jsonl --pubkey .keys/issuer.pub.pem
 node src/cli.ts wallet new --out .keys
 node src/cli.ts wallet address --key .keys/payer.key
 node src/cli.ts x402 supported --facilitator https://x402.org/facilitator
 node src/cli.ts x402 pay http://127.0.0.1:4021/paid --key .keys/payer.key \
   --max-amount 5000 --network eip155:84532 --dry-run
+```
+
+Store server (optional agent-payable surface for `apps/3d-store`):
+
+```bash
+node apps/3d-store/server.ts --pay-to 0x... --facilitator mock --price-atomic 5000
+node apps/3d-store/server.ts --open   # local browsing, no payment
 ```
 
 `keygen` and `wallet new` write keys with `0600` permissions into a gitignored
@@ -55,9 +72,14 @@ node src/cli.ts x402 pay http://127.0.0.1:4021/paid --key .keys/payer.key \
 | `src/eip712.ts` | EIP-712 typed-data hashing and EIP-3009 `TransferWithAuthorization` signing |
 | `src/x402.ts` | x402 v2 headers, `PaymentRequired` parsing, `X402Ledger` (EIP-3009 deferred signer) |
 | `src/x402-facilitator.ts` | `HttpFacilitator`, `MockFacilitator`, `createX402ResourceHandler` |
-| `src/cli.ts` | `apg` CLI (`keygen`, `verify`, `wallet`, `x402`) |
+| `src/audit.ts` | `summarizeReceipts`, `buildAuditBundle` verified audit exports |
+| `src/cli.ts` | `apg` CLI (`keygen`, `verify`, `token verify`, `audit export|summary`, `wallet`, `x402`) |
 | `demo/demo.ts` | Phase 1 mock demo: allow, escalate, deny |
 | `demo/x402-demo.ts` | Phase 2 x402 demo: allowed, pending, failed settlement, approval |
+| `demo/3d-store-demo.ts` | Phase 3 store demo: buy `sample-cube.zip`, budget denial, audit |
+| `test/store-integration.test.ts` | Store server + proxy + audit end-to-end tests |
+| `test/cli.test.ts` | CLI token/audit/verify exit-code and tamper tests |
+| `apps/3d-store/server.ts` | Optional x402-paid store server (catalog, previews, downloads) |
 
 ## Payment flow
 
@@ -101,5 +123,9 @@ committed; that is a Phase 4 decision.
 - Phase 2 (x402 v2 testnet rail on Base Sepolia USDC, pure-TypeScript crypto,
   facilitators, deferred proxy flow): complete offline; live settlement needs a
   funded disposable testnet wallet.
-- Next: Phase 3 — integrate `apps/3d-store` (`sample-cube.zip`) as the first
-  paid service behind the proxy, plus audit/export tooling.
+- Phase 3 (store integration + evidence tooling): complete offline. `apps/3d-store`
+  serves public catalog/previews and x402-paid `sample-cube.zip` downloads;
+  `apg token verify` and `apg audit export|summary` verify and aggregate logs.
+  Demo/test coverage is offline; live settlement still needs a funded wallet.
+- Next: Phase 4 — security and legal review (threat model, key handling,
+  non-custodial posture), then Phase 5 pilot.

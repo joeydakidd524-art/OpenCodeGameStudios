@@ -1,0 +1,9 @@
+{
+  "name": "3d-store",
+  "private": true,
+  "type": "module",
+  "description": "Static 3D file storefront with an optional x402 agent-payable server.",
+  "scripts": {
+    "serve": "node server.ts"
+  }
+}

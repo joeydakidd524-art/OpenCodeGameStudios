@@ -430,17 +430,30 @@ export function createPaymentProxy(options: ProxyOptions): Server {
   });
 }
 
+const STRIPPED_RESPONSE_HEADERS = new Set([
+  'content-length',
+  'transfer-encoding',
+  'connection',
+  'keep-alive',
+  'upgrade',
+  'payment-required',
+  'payment-response',
+  'x-agentpay-receipt',
+]);
+
 async function relayResponse(
   res: ServerResponse,
   upstream: Response,
   extraHeaders: Record<string, string> = {},
 ): Promise<void> {
   const payload = Buffer.from(await upstream.arrayBuffer());
-  const headers: Record<string, string | number> = {
-    'content-type': upstream.headers.get('content-type') ?? 'application/octet-stream',
-    'content-length': payload.length,
-    ...extraHeaders,
-  };
+  const headers: Record<string, string | number> = {};
+  upstream.headers.forEach((value, name) => {
+    if (!STRIPPED_RESPONSE_HEADERS.has(name.toLowerCase())) headers[name.toLowerCase()] = value;
+  });
+  headers['content-type'] ??= upstream.headers.get('content-type') ?? 'application/octet-stream';
+  headers['content-length'] = payload.length;
+  Object.assign(headers, extraHeaders);
   res.writeHead(upstream.status, headers);
   res.end(payload);
 }

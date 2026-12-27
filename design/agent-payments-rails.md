@@ -180,7 +180,12 @@ utility token only becomes relevant once real usage exists.
 - `verify` CLI for tokens/receipts; export audit log.
 - Integrate one of our own apps as a first paid service (e.g. `apps/3d-store`
   listing or a props/data endpoint) behind a flag.
-- Output: working feature + integration notes.
+- Output: working feature + integration notes. (Complete offline:
+  `apps/3d-store/server.ts` serves public catalog/previews and x402-paid
+  `/download/<slug>.zip` with `--open` free mode; `apg token verify` added;
+  `apg audit export|summary` verify and aggregate logs; `src/audit.ts`
+  `buildAuditBundle`; store demo, store integration tests, CLI tests, 66
+  passing tests total, ADR-0002.)
 
 ### Phase 4 — Security and legal review
 - Threat model, self-audit checklist, key-handling review.
@@ -249,5 +254,10 @@ disposable wallet.
    Done: ADR-0001.
 4. ~~Phase 2: x402 `LedgerAdapter` for Base Sepolia USDC + a paid test endpoint.~~
    Done offline; live testnet settlement pending a funded wallet.
-5. Phase 3: integrate `apps/3d-store` (`sample-cube.zip`) behind the proxy as
-   the first internal paid service; add audit export/verify tooling.
+5. ~~Phase 3: integrate `apps/3d-store` (`sample-cube.zip`) behind the proxy as
+   the first internal paid service; add audit export/verify tooling.~~ Done
+   offline: store server, audit module, CLI commands, demo, tests, ADR-0002.
+6. Phase 4: threat model, self-audit checklist, key-handling review, and
+   non-custodial/jurisdiction questions before any real-money use.
+7. Live testnet check (still open): fund a disposable Base Sepolia wallet and
+   record a tx hash via `https://x402.org/facilitator`.
