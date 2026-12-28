@@ -83,7 +83,16 @@
         <input id="proxy-approve-over" placeholder="e.g. 100 (leave empty to disable local prompt)" />
         <button class="btn" onclick="doProxySend()">Send through proxy</button>
         <pre id="proxy-result">Result will appear here.</pre>
-        <p class="hint">The proxy flow calls your Node AgentPay Guard proxy. For real payments the proxy must be running and reachable. Server-side console approval (if enabled on the proxy) is a server-side concern; this screen adds a local in-app approval prompt before sending.</p>
+        <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
+          <div class="pill">Server approvals</div>
+          <p class="hint">If the proxy uses <code>HttpApproval</code>, pending approvals appear here and can be approved/denied from the phone.</p>
+          <div class="row">
+            <button class="btn secondary" onclick="refreshApprovals()">Refresh pending</button>
+            <button class="btn secondary" onclick="toggleAutoApprovals()">Auto-refresh: <span id="auto-approvals">off</span></button>
+          </div>
+          <pre id="approvals-result">No pending approvals loaded.</pre>
+        </div>
+        <p class="hint">The proxy flow calls your Node AgentPay Guard proxy. For real payments the proxy must be running and reachable.</p>
       </div>
     </section>
 
@@ -135,13 +144,129 @@ function setPre(id, v) { document.getElementById(id).textContent = typeof v === 
 
 function hasBridge() { return typeof AgentPayGuard !== 'undefined'; }
 
-function doVerifyToken() {
+function b64urlToBytes(s) {
+  s = s.replace(/-/g,'+').replace(/_/g,'/');
+  while (s.length % 4) s += '=';
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i);
+  return out;
+}
+function hexToBytes(hex) {
+  hex = hex.replace(/[^0-9a-fA-F]/g,'');
+  const out = new Uint8Array(hex.length/2);
+  for (let i=0;i<out.length;i++) out[i]=parseInt(hex.substr(i*2,2),16);
+  return out;
+}
+function bytesToHex(buf) {
+  return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+function canonicalJson(value) {
+  if (value === null) return 'null';
+  if (typeof value === 'number' || typeof value === 'boolean') return JSON.stringify(value);
+  if (typeof value === 'string') return JSON.stringify(value);
+  if (Array.isArray(value)) return '[' + value.map(canonicalJson).join(',') + ']';
+  if (typeof value === 'object') {
+    const keys = Object.keys(value).sort();
+    return '{' + keys.map(k => JSON.stringify(k)+':'+canonicalJson(value[k])).join(',') + '}';
+  }
+  throw new Error('Cannot canonicalize ' + typeof value);
+}
+async function sha256Hex(str) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+  return bytesToHex(buf);
+}
+async function importEd25519PublicKey(rawBytes) {
+  // Try raw (modern browsers) then SPKI
+  try {
+    return await crypto.subtle.importKey('raw', rawBytes, {name:'Ed25519'}, false, ['verify']);
+  } catch (e) {
+    // SPKI prefix for Ed25519
+    const prefix = new Uint8Array([0x30,0x2a,0x30,0x05,0x06,0x03,0x2b,0x65,0x70,0x03,0x21,0x00]);
+    const spki = new Uint8Array(prefix.length + rawBytes.length);
+    spki.set(prefix); spki.set(rawBytes, prefix.length);
+    return await crypto.subtle.importKey('spki', spki, {name:'Ed25519'}, false, ['verify']);
+  }
+}
+async function verifyTokenJs(token, publicKeyHex) {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2 || !parts[0] || !parts[1]) return {ok:false,error:'malformed_token',message:'Token must have the form payload.signature'};
+    const payloadB64 = parts[0];
+    const sig = b64urlToBytes(parts[1]);
+    const pub = hexToBytes(publicKeyHex);
+    const key = await importEd25519PublicKey(pub);
+    const ok = await crypto.subtle.verify('Ed25519', key, sig, new TextEncoder().encode(payloadB64));
+    if (!ok) return {ok:false,error:'bad_signature',message:'Token signature is invalid'};
+    let claims;
+    try { claims = JSON.parse(new TextDecoder().decode(b64urlToBytes(payloadB64))); }
+    catch(e) { return {ok:false,error:'malformed_payload',message:'Token payload is not valid JSON'}; }
+    // basic validation
+    if (claims.v !== 1) return {ok:false,error:'unsupported_version',message:'Unsupported token version'};
+    for (const f of ['iss','sub','aud','nonce']) { if (typeof claims[f] !== 'string' || !claims[f]) return {ok:false,error:'malformed_payload',message:'Token '+f+' must be a non-empty string'}; }
+    for (const f of ['budget_max','per_tx_max','approve_over']) { if (!Number.isInteger(claims[f]) || claims[f] < 0) return {ok:false,error:'malformed_payload',message:'Token '+f+' must be a non-negative integer'}; }
+    if (!Array.isArray(claims.allow)) return {ok:false,error:'malformed_payload',message:'Token allow must be an array of strings'};
+    if (!Number.isInteger(claims.expires) || claims.expires <= 0) return {ok:false,error:'malformed_payload',message:'Token expires must be a positive unix timestamp'};
+    return {ok:true, claims};
+  } catch (e) {
+    return {ok:false,error:'bad_signature',message:'Token verification failed: ' + e};
+  }
+}
+async function verifyReceiptLogJs(entriesJson, publicKeyHex) {
+  try {
+    const entries = JSON.parse(entriesJson);
+    const pub = hexToBytes(publicKeyHex);
+    const key = await importEd25519PublicKey(pub);
+    const errors = [];
+    let expectedPrev = 'genesis';
+    for (let i=0;i<entries.length;i++) {
+      const entry = entries[i];
+      const body = entry.body;
+      const prevHash = entry.prev_hash;
+      const hash = entry.hash;
+      const sig = b64urlToBytes(entry.signature);
+      if (prevHash !== expectedPrev) errors.push('entry '+i+': prev_hash does not match previous entry');
+      const payload = canonicalJson({body: body, prev_hash: prevHash});
+      const expectedHash = await sha256Hex(payload);
+      if (hash !== expectedHash) errors.push('entry '+i+': hash mismatch');
+      let valid = false;
+      try { valid = await crypto.subtle.verify('Ed25519', key, sig, new TextEncoder().encode(payload)); } catch(e) { valid = false; }
+      if (!valid) errors.push('entry '+i+': signature invalid');
+      expectedPrev = hash;
+    }
+    return {ok: errors.length === 0, errors};
+  } catch (e) {
+    return {ok:false, errors:['verify_error: ' + e]};
+  }
+}
+function summarize(entries) {
+  const decisions={}, deniedReasons={}, totalsByAsset={}, rails={}, merchants={};
+  let approvedOrAllowed=0, denied=0, first=null, last=null;
+  for (const entry of entries) {
+    const b = entry.body;
+    const bump = (m,k,a=1)=>{m[k]=(m[k]||0)+a;};
+    bump(decisions,b.policy_decision); bump(rails,b.rail); bump(merchants,b.merchant);
+    if (b.policy_decision === 'denied') { denied++; if (b.denied_reason) bump(deniedReasons,b.denied_reason); }
+    else { approvedOrAllowed++; bump(totalsByAsset,b.asset,b.amount); }
+    if (first===null || b.issued_at < first) first=b.issued_at;
+    if (last===null || b.issued_at > last) last=b.issued_at;
+  }
+  return {receipts:entries.length, decisions, approved_or_allowed:approvedOrAllowed, denied, denied_reasons:deniedReasons, totals_by_asset:totalsByAsset, rails, merchants, first_issued_at:first, last_issued_at:last};
+}
+async function buildAuditBundleJs(entriesJson, publicKeyHex) {
+  const entries = JSON.parse(entriesJson);
+  const v = await verifyReceiptLogJs(entriesJson, publicKeyHex);
+  return {v:1, generated_at: Math.floor(Date.now()/1000), verified:v.ok, errors:v.errors||[], summary:summarize(entries), entries};
+}
+
+async function doVerifyToken() {
   const token = document.getElementById('token-value').value.trim();
   const pub = document.getElementById('token-pub').value.trim();
   if (!token || !pub) { setPre('token-result', 'Provide both token and public key hex.'); return; }
-  if (!hasBridge()) { setPre('token-result', 'Native bridge not available (open inside the AgentPay Guard Android app).'); return; }
   try {
-    const res = JSON.parse(AgentPayGuard.verifyToken(token, pub));
+    const res = hasBridge()
+      ? JSON.parse(AgentPayGuard.verifyToken(token, pub))
+      : await verifyTokenJs(token, pub);
     if (res.ok) {
       setPre('token-result', { status: 'VALID', claims: res.claims });
     } else {
@@ -163,6 +288,61 @@ function askApproval(text) {
 function resolveApproval(value) {
   document.getElementById('approval-dialog').close();
   if (approvalResolver) { approvalResolver(value); approvalResolver = null; }
+}
+
+let approvalsTimer = null;
+async function refreshApprovals() {
+  const base = document.getElementById('proxy-base').value.trim().replace(/\/+$/, '');
+  if (!base) { setPre('approvals-result', 'Set proxy base URL first.'); return; }
+  try {
+    const resp = await fetch(base + '/__agentpay/approvals');
+    const data = await resp.json();
+    const pending = data.pending || [];
+    if (!pending.length) { setPre('approvals-result', { pending: [] }); return; }
+    // Render with action buttons
+    const container = document.getElementById('approvals-result');
+    container.textContent = '';
+    const wrap = document.createElement('div');
+    pending.forEach(p => {
+      const card = document.createElement('div');
+      card.style.cssText = 'border:1px solid #2a3642;border-radius:10px;padding:10px;margin:8px 0;';
+      const pre = document.createElement('pre');
+      pre.style.margin='0 0 8px 0';
+      pre.textContent = JSON.stringify(p, null, 2);
+      card.appendChild(pre);
+      const row = document.createElement('div');
+      row.className='row';
+      const deny=document.createElement('button'); deny.className='btn danger'; deny.textContent='Deny'; deny.style.marginTop='0';
+      deny.onclick=()=>resolveServerApproval(p.id,false);
+      const ok=document.createElement('button'); ok.className='btn'; ok.textContent='Approve'; ok.style.marginTop='0';
+      ok.onclick=()=>resolveServerApproval(p.id,true);
+      row.appendChild(deny); row.appendChild(ok); card.appendChild(row); wrap.appendChild(card);
+    });
+    container.replaceChildren(wrap);
+  } catch (e) {
+    setPre('approvals-result', 'Failed to load approvals: ' + e);
+  }
+}
+async function resolveServerApproval(id, approved) {
+  const base = document.getElementById('proxy-base').value.trim().replace(/\/+$/, '');
+  try {
+    const resp = await fetch(base + '/__agentpay/approvals/' + encodeURIComponent(id), {
+      method:'POST', headers:{'content-type':'application/json'}, body: JSON.stringify({approved})
+    });
+    const data = await resp.json();
+    await refreshApprovals();
+    const prev = document.getElementById('proxy-result').textContent;
+    setPre('proxy-result', prev + '\n\nApproval resolved: ' + JSON.stringify(data));
+  } catch (e) {
+    setPre('approvals-result', 'Failed to resolve approval: ' + e);
+  }
+}
+function toggleAutoApprovals() {
+  const label = document.getElementById('auto-approvals');
+  if (approvalsTimer) { clearInterval(approvalsTimer); approvalsTimer = null; label.textContent='off'; return; }
+  refreshApprovals();
+  approvalsTimer = setInterval(refreshApprovals, 2000);
+  label.textContent='on';
 }
 
 async function doProxySend() {
@@ -207,14 +387,15 @@ async function doProxySend() {
   }
 }
 
-function doAudit() {
+async function doAudit() {
   const pub = document.getElementById('audit-pub').value.trim();
   const entriesText = document.getElementById('audit-entries').value.trim();
   if (!pub || !entriesText) { setPre('audit-result', 'Provide public key hex and receipt entries JSON.'); return; }
-  if (!hasBridge()) { setPre('audit-result', 'Native bridge not available (open inside the AgentPay Guard Android app).'); return; }
   try {
     JSON.parse(entriesText); // validate JSON
-    const res = JSON.parse(AgentPayGuard.buildAuditBundle(entriesText, pub, ''));
+    const res = hasBridge()
+      ? JSON.parse(AgentPayGuard.buildAuditBundle(entriesText, pub, ''))
+      : await buildAuditBundleJs(entriesText, pub);
     setPre('audit-result', res);
   } catch (e) {
     setPre('audit-result', 'Error: ' + e);

@@ -158,6 +158,9 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
   res.writeHead(status, {
     'content-type': 'application/json',
     'content-length': Buffer.byteLength(body),
+    'access-control-allow-origin': '*',
+    'access-control-allow-headers': 'content-type, x-spend-token, payment-signature',
+    'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
   });
   res.end(body);
 }
@@ -208,6 +211,44 @@ export function createPaymentProxy(options: ProxyOptions): Server {
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
 
   async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> {
+    if (req.method === 'OPTIONS') {
+      res.writeHead(204, {
+        'access-control-allow-origin': '*',
+        'access-control-allow-headers': 'content-type, x-spend-token, payment-signature',
+        'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
+      });
+      res.end();
+      return;
+    }
+    // Control-plane endpoints for mobile/browser approval (HttpApproval).
+    const urlPath = (req.url ?? '/').split('?')[0];
+    if (urlPath.startsWith('/__agentpay/approvals')) {
+      const handler: any = options.approvalHandler as any;
+      res.setHeader('access-control-allow-origin', '*');
+      res.setHeader('access-control-allow-methods', 'GET,POST,OPTIONS');
+      res.setHeader('access-control-allow-headers', 'content-type');
+      if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return; }
+      if (typeof handler.list !== 'function' || typeof handler.resolve !== 'function') {
+        sendJson(res, 404, { error: 'approval_handler_not_http' });
+        return;
+      }
+      if (req.method === 'GET' && urlPath === '/__agentpay/approvals') {
+        sendJson(res, 200, { pending: handler.list() });
+        return;
+      }
+      if (req.method === 'POST') {
+        const id = decodeURIComponent(urlPath.slice('/__agentpay/approvals/'.length));
+        let body: any = {};
+        try { body = JSON.parse((await readBody(req, 64 * 1024)).toString('utf8') || '{}'); } catch { body = {}; }
+        const approved = body.approved === true;
+        const ok = handler.resolve(id, approved);
+        sendJson(res, ok ? 200 : 404, { ok, id, approved });
+        return;
+      }
+      sendJson(res, 405, { error: 'method_not_allowed' });
+      return;
+    }
+
     const tokenHeader = req.headers['x-spend-token'];
     const token = Array.isArray(tokenHeader) ? tokenHeader[0] : tokenHeader;
     if (!token) {

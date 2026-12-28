@@ -40,8 +40,10 @@ export {
   AutoApprove,
   AutoDeny,
   ConsoleApproval,
+  HttpApproval,
   type ApprovalHandler,
   type ApprovalRequest,
+  type PendingApproval,
 } from './approval.ts';
 export {
   buildAuditBundle,

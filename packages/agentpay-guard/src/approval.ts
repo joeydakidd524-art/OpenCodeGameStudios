@@ -59,3 +59,53 @@ export class AutoDeny implements ApprovalHandler {
     return false;
   }
 }
+
+export interface PendingApproval {
+  id: string;
+  agent: string;
+  terms: PaymentTerms;
+  created_at: number;
+}
+
+/**
+ * Approval handler that parks requests until resolved via HTTP/explicit call.
+ * Intended for mobile/browser control where console prompts are unusable.
+ */
+export class HttpApproval implements ApprovalHandler {
+  timeoutMs: number;
+  pending = new Map<string, { req: ApprovalRequest; created_at: number; resolve: (v: boolean) => void; timer: ReturnType<typeof setTimeout> }>();
+
+  constructor(timeoutMs = 120_000) {
+    this.timeoutMs = timeoutMs;
+  }
+
+  async request(req: ApprovalRequest): Promise<boolean> {
+    const id = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
+    return await new Promise<boolean>((resolve) => {
+      const timer = setTimeout(() => {
+        this.pending.delete(id);
+        resolve(false);
+      }, this.timeoutMs);
+      timer.unref?.();
+      this.pending.set(id, { req, created_at: Math.floor(Date.now() / 1000), resolve, timer });
+    });
+  }
+
+  list(): PendingApproval[] {
+    return [...this.pending.entries()].map(([id, v]) => ({
+      id,
+      agent: v.req.agent,
+      terms: v.req.terms,
+      created_at: v.created_at,
+    }));
+  }
+
+  resolve(id: string, approved: boolean): boolean {
+    const item = this.pending.get(id);
+    if (!item) return false;
+    clearTimeout(item.timer);
+    this.pending.delete(id);
+    item.resolve(approved);
+    return true;
+  }
+}
