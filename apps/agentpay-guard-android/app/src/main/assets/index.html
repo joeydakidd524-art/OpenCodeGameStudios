@@ -98,8 +98,8 @@
         </div>
         <div id="update-details" class="small" style="margin-top:10px"></div>
         <div class="row">
-          <button class="btn secondary" onclick="checkForUpdates(true)">Check now</button>
-          <button class="btn secondary" id="install-update-btn" onclick="installUpdate()" style="display:none">Install update</button>
+          <button class="btn" onclick="checkForUpdates(true)">Update app</button>
+          <button class="btn good" id="install-update-btn" onclick="installUpdate()" style="display:none">Install update</button>
         </div>
       </div>
     </section>
@@ -392,8 +392,8 @@ async function doProxySend(){
   }catch(e){ setPre('proxy-result','Request failed: '+e); }
 }
 
-const APP_VERSION = '0.2.0';
-const APP_VERSION_CODE = 2;
+const APP_VERSION = '0.2.1';
+const APP_VERSION_CODE = 3;
 const DEFAULT_UPDATE_MANIFEST = 'https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/fix/skill-framework-validation/apps/agentpay-guard-android/update.json';
 let latestUpdate = null;
 
