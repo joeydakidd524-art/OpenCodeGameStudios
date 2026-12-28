@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>AgentPay Guard</title>
+  <style>
+    :root { --bg:#0f141a; --card:#18212b; --ink:#e8eef5; --muted:#9fb0c0; --accent:#4cc38a; --danger:#ff7a7a; --line:#2a3642; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    header { padding:16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); }
+    header h1 { margin:0; font-size:20px; }
+    header p { margin:4px 0 0; color:var(--muted); font-size:13px; }
+    nav { display:flex; gap:8px; padding:12px 16px; overflow-x:auto; border-bottom:1px solid var(--line); }
+    nav button { background:#1f2a35; color:var(--ink); border:1px solid var(--line); padding:10px 12px; border-radius:10px; font-size:13px; white-space:nowrap; }
+    nav button.active { background:var(--accent); color:#082012; border-color:var(--accent); font-weight:700; }
+    main { padding:16px; padding-bottom:40px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:14px; }
+    label { display:block; font-size:12px; color:var(--muted); margin:10px 0 6px; }
+    input, textarea, select { width:100%; padding:12px; border-radius:10px; border:1px solid var(--line); background:#0f1820; color:var(--ink); font-size:14px; }
+    textarea { min-height:96px; resize:vertical; }
+    .row { display:flex; gap:8px; }
+    .row > * { flex:1; }
+    .btn { margin-top:14px; width:100%; padding:13px; border-radius:12px; border:0; background:var(--accent); color:#082012; font-weight:800; font-size:15px; }
+    .btn.secondary { background:#263445; color:var(--ink); border:1px solid var(--line); }
+    .btn.danger { background:#5a2323; color:#ffd6d6; }
+    pre { white-space:pre-wrap; word-break:break-word; background:#0b1117; border:1px solid var(--line); padding:12px; border-radius:10px; font-size:12px; color:#d7e5f2; margin:10px 0 0; }
+    .ok { color: var(--accent); font-weight:700; }
+    .bad { color: var(--danger); font-weight:700; }
+    .hidden { display:none; }
+    .pill { display:inline-block; padding:3px 8px; border-radius:999px; font-size:11px; background:#223244; color:var(--muted); margin-right:6px; }
+    .hint { font-size:12px; color:var(--muted); margin-top:8px; line-height:1.4; }
+    dialog { border:1px solid var(--line); border-radius:16px; background:var(--card); color:var(--ink); padding:18px; max-width:92vw; }
+    dialog::backdrop { background: rgba(0,0,0,0.6); }
+    .dialog-actions { display:flex; gap:8px; margin-top:14px; }
+    .dialog-actions button { flex:1; padding:12px; border-radius:10px; border:0; font-weight:700; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>AgentPay Guard</h1>
+    <p>Spend tokens · policy proxy · approvals · audit</p>
+  </header>
+  <nav>
+    <button id="tab-token" class="active" onclick="showTab('token')">Verify Token</button>
+    <button id="tab-proxy" onclick="showTab('proxy')">Proxy / Pay</button>
+    <button id="tab-audit" onclick="showTab('audit')">Audit</button>
+    <button id="tab-about" onclick="showTab('about')">About</button>
+  </nav>
+  <main>
+    <section id="screen-token">
+      <div class="card">
+        <div class="pill">Offline</div><div class="pill">Ed25519</div>
+        <label>Issuer public key (hex, 32-byte Ed25519 raw key)</label>
+        <textarea id="token-pub" placeholder="e.g. f5df6d2333c1666a..."></textarea>
+        <label>Spend Token (base64url.payload.base64url.sig)</label>
+        <textarea id="token-value" placeholder="Paste token"></textarea>
+        <button class="btn" onclick="doVerifyToken()">Verify token</button>
+        <pre id="token-result">Result will appear here.</pre>
+      </div>
+    </section>
+
+    <section id="screen-proxy" class="hidden">
+      <div class="card">
+        <div class="pill">HTTP</div><div class="pill">x-spend-token</div>
+        <label>Proxy base URL (AgentPay Guard proxy server)</label>
+        <input id="proxy-base" placeholder="http://127.0.0.1:8787" />
+        <label>Spend Token</label>
+        <textarea id="proxy-token" placeholder="Paste token"></textarea>
+        <div class="row">
+          <div>
+            <label>Method</label>
+            <select id="proxy-method"><option>GET</option><option selected>POST</option><option>PUT</option><option>DELETE</option></select>
+          </div>
+          <div>
+            <label>Path</label>
+            <input id="proxy-path" placeholder="/v1/charge" value="/v1/charge" />
+          </div>
+        </div>
+        <label>Request body (optional)</label>
+        <textarea id="proxy-body" placeholder='{"example":true}'></textarea>
+        <label>Local approval threshold (amount) — shows in-app approval prompt before send</label>
+        <input id="proxy-approve-over" placeholder="e.g. 100 (leave empty to disable local prompt)" />
+        <button class="btn" onclick="doProxySend()">Send through proxy</button>
+        <pre id="proxy-result">Result will appear here.</pre>
+        <p class="hint">The proxy flow calls your Node AgentPay Guard proxy. For real payments the proxy must be running and reachable. Server-side console approval (if enabled on the proxy) is a server-side concern; this screen adds a local in-app approval prompt before sending.</p>
+      </div>
+    </section>
+
+    <section id="screen-audit" class="hidden">
+      <div class="card">
+        <div class="pill">Offline</div><div class="pill">Hash chain</div>
+        <label>Issuer public key (hex)</label>
+        <textarea id="audit-pub" placeholder="32-byte Ed25519 public key hex"></textarea>
+        <label>Receipt log (JSON array of receipt entries)</label>
+        <textarea id="audit-entries" placeholder='[{"body":{...},"prev_hash":"genesis","hash":"...","signature":"..."}]'></textarea>
+        <button class="btn" onclick="doAudit()">Verify & summarize</button>
+        <button class="btn secondary" onclick="loadSampleAudit()">Load sample fixture</button>
+        <pre id="audit-result">Result will appear here.</pre>
+      </div>
+    </section>
+
+    <section id="screen-about" class="hidden">
+      <div class="card">
+        <p><strong>AgentPay Guard Mobile</strong></p>
+        <p class="hint">This app verifies AgentPay Guard Spend Tokens and signed receipt logs locally on-device (Ed25519 + SHA-256), and can send requests through an AgentPay Guard policy proxy over HTTP.</p>
+        <p class="hint">Scope: token verify, proxy/payment flow, in-app approval prompt (local threshold), audit export/verify. The Node package (<code>agentpay-guard</code>) remains the source of truth for issuing tokens and running the proxy.</p>
+        <p class="hint">Security note: never paste real funded wallet keys here. Use disposable/test keys.</p>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="approval-dialog">
+    <h3 style="margin-top:0">Approval required</h3>
+    <p id="approval-text" class="hint"></p>
+    <div class="dialog-actions">
+      <button class="btn danger" onclick="resolveApproval(false)">Reject</button>
+      <button class="btn" onclick="resolveApproval(true)">Approve</button>
+    </div>
+  </dialog>
+
+<script>
+const SAMPLE_ENTRIES = [{"body": {"v": 1, "receipt_id": "ba55af89-98fc-4079-a9f9-f1245d20a640", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 250, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": null, "policy_decision": "allowed", "issued_at": 1700000000}, "prev_hash": "genesis", "hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699", "signature": "Fz4HNRWdey4xxMsAP8MCOjeX0e7qb56fixKrmcIEecIV_CE5DNkmbtWrXghcBxjbJDmWMZkvHWHUSUJ0SvxzCQ"}, {"body": {"v": 1, "receipt_id": "b36430e5-bb4e-4075-9c94-8a2d2c238307", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 75, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": "x402:f1", "policy_decision": "allowed", "issued_at": 1700000000}, "prev_hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699", "hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362", "signature": "3SYXJDsskiCmag2oK8g8u3245xHDchYRUGL8d3D_iY5Amh9cPMvqr2VQk8dGJYhkoy15e2lRafwfHV7OEtg6Bg"}, {"body": {"v": 1, "receipt_id": "06d4c748-be28-4988-89e5-a9184e3b071f", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 250, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": null, "policy_decision": "denied", "denied_reason": "budget_exceeded", "issued_at": 1700000000}, "prev_hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362", "hash": "cbc2ff8496ac88b788f79ffb1769fd89acffe5be3084fc688ffe9e067e1eda43", "signature": "qAYkiLFW6wJYuyJbAVZ3VJvE_UE0EFfB2X4GA3rcegxDnezDp9Fqwk0ZZI1xXqF110shi-eQ8XaeXofJoP51CA"}];
+const SAMPLE_PUB = "f5df6d2333c1666a75f70c8ae422090e835e8d43a360b35ee43713e09b3ff2b5";
+
+function showTab(name) {
+  for (const n of ['token','proxy','audit','about']) {
+    document.getElementById('screen-' + n).classList.toggle('hidden', n !== name);
+    document.getElementById('tab-' + n).classList.toggle('active', n === name);
+  }
+}
+
+function pretty(v) { return JSON.stringify(v, null, 2); }
+function setPre(id, v) { document.getElementById(id).textContent = typeof v === 'string' ? v : pretty(v); }
+
+function hasBridge() { return typeof AgentPayGuard !== 'undefined'; }
+
+function doVerifyToken() {
+  const token = document.getElementById('token-value').value.trim();
+  const pub = document.getElementById('token-pub').value.trim();
+  if (!token || !pub) { setPre('token-result', 'Provide both token and public key hex.'); return; }
+  if (!hasBridge()) { setPre('token-result', 'Native bridge not available (open inside the AgentPay Guard Android app).'); return; }
+  try {
+    const res = JSON.parse(AgentPayGuard.verifyToken(token, pub));
+    if (res.ok) {
+      setPre('token-result', { status: 'VALID', claims: res.claims });
+    } else {
+      setPre('token-result', { status: 'INVALID', error: res.error, message: res.message });
+    }
+  } catch (e) {
+    setPre('token-result', 'Error: ' + e);
+  }
+}
+
+let approvalResolver = null;
+function askApproval(text) {
+  return new Promise((resolve) => {
+    approvalResolver = resolve;
+    document.getElementById('approval-text').textContent = text;
+    document.getElementById('approval-dialog').showModal();
+  });
+}
+function resolveApproval(value) {
+  document.getElementById('approval-dialog').close();
+  if (approvalResolver) { approvalResolver(value); approvalResolver = null; }
+}
+
+async function doProxySend() {
+  const base = document.getElementById('proxy-base').value.trim().replace(/\/+$/, '');
+  const token = document.getElementById('proxy-token').value.trim();
+  const method = document.getElementById('proxy-method').value;
+  const path = document.getElementById('proxy-path').value.trim() || '/';
+  const bodyText = document.getElementById('proxy-body').value;
+  const approveOverRaw = document.getElementById('proxy-approve-over').value.trim();
+  if (!base || !token) { setPre('proxy-result', 'Provide proxy base URL and token.'); return; }
+
+  // Local in-app approval prompt (client-side gate) when a threshold is set.
+  if (approveOverRaw !== '') {
+    const threshold = Number(approveOverRaw);
+    if (Number.isFinite(threshold) && threshold >= 0) {
+      const ok = await askApproval('Local approval gate: you set approve_over=' + threshold + '. Approve sending this request through the proxy? (The proxy enforces the real token policy.)');
+      if (!ok) { setPre('proxy-result', { status: 'denied', reason: 'local_approval_rejected' }); return; }
+    }
+  }
+
+  setPre('proxy-result', 'Sending...');
+  try {
+    const url = base + (path.startsWith('/') ? path : '/' + path);
+    const opts = { method, headers: { 'x-spend-token': token } };
+    if (bodyText && method !== 'GET' && method !== 'HEAD') {
+      opts.headers['content-type'] = 'application/json';
+      opts.body = bodyText;
+    }
+    const resp = await fetch(url, opts);
+    const text = await resp.text();
+    let parsed;
+    try { parsed = JSON.parse(text); } catch { parsed = text; }
+    setPre('proxy-result', {
+      status: resp.status,
+      ok: resp.ok,
+      receipt: resp.headers.get('x-agentpay-receipt'),
+      paymentResponse: resp.headers.get('payment-response'),
+      body: parsed
+    });
+  } catch (e) {
+    setPre('proxy-result', 'Request failed: ' + e + '\n\nCheck that the proxy is running and reachable from this device, and that cleartext HTTP is allowed (it is in this app).');
+  }
+}
+
+function doAudit() {
+  const pub = document.getElementById('audit-pub').value.trim();
+  const entriesText = document.getElementById('audit-entries').value.trim();
+  if (!pub || !entriesText) { setPre('audit-result', 'Provide public key hex and receipt entries JSON.'); return; }
+  if (!hasBridge()) { setPre('audit-result', 'Native bridge not available (open inside the AgentPay Guard Android app).'); return; }
+  try {
+    JSON.parse(entriesText); // validate JSON
+    const res = JSON.parse(AgentPayGuard.buildAuditBundle(entriesText, pub, ''));
+    setPre('audit-result', res);
+  } catch (e) {
+    setPre('audit-result', 'Error: ' + e);
+  }
+}
+
+function loadSampleAudit() {
+  document.getElementById('audit-pub').value = SAMPLE_PUB;
+  document.getElementById('audit-entries').value = JSON.stringify(SAMPLE_ENTRIES, null, 2);
+  setPre('audit-result', 'Sample loaded. Tap "Verify & summarize".');
+}
+</script>
+</body>
+</html>
