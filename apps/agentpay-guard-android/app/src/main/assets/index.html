@@ -121,6 +121,7 @@
         <textarea id="audit-entries" placeholder='[{"body":{...},"prev_hash":"genesis","hash":"...","signature":"..."}]'></textarea>
         <button class="btn" onclick="doAudit()">Verify & summarize</button>
         <button class="btn secondary" onclick="loadSampleAudit()">Load sample fixture</button>
+        <button class="btn secondary" onclick="exportAuditJson()">Export JSON</button>
         <pre id="audit-result">Result will appear here.</pre>
       </div>
     </section>
@@ -509,6 +510,14 @@ function loadSampleAudit() {
   document.getElementById('audit-pub').value = SAMPLE_PUB;
   document.getElementById('audit-entries').value = JSON.stringify(SAMPLE_ENTRIES, null, 2);
   setPre('audit-result', 'Sample loaded. Tap "Verify & summarize".');
+}
+function exportAuditJson() {
+  try {
+    const entries = JSON.parse(document.getElementById('audit-entries').value || '[]');
+    const blob = new Blob([JSON.stringify({exported_at:new Date().toISOString(), entries}, null, 2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = 'michael-audit.json'; a.click();
+  } catch (e) { alert('Export failed: ' + e); }
 }
 </script>
 </body>

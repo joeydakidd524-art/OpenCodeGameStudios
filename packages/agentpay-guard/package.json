@@ -15,7 +15,8 @@
     "test": "node --test test/*.test.ts",
     "demo": "node demo/demo.ts",
     "demo:x402": "node demo/x402-demo.ts",
-    "demo:store": "node demo/3d-store-demo.ts"
+    "demo:store": "node demo/3d-store-demo.ts",
+    "demo:michael": "node demo/michael-admin-demo.ts"
   },
   "engines": {
     "node": ">=22.6"

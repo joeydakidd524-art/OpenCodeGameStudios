@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Michael — Agentic Payments Control Plane</title>
+  <style>
+    :root{--bg:#120b1f;--bg2:#190f2d;--card:#1d1430;--card2:#24183d;--ink:#f5f1ff;--muted:#c7b9e6;--accent:#a06bff;--accent2:#7c4dff;--good:#4cc38a;--warn:#ffcc66;--bad:#ff7a7a;--line:#352a52;}
+    *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#120b1f,#0d0818);color:var(--ink);min-height:100vh}
+    .layout{display:grid;grid-template-columns:260px 1fr;min-height:100vh}
+    aside{border-right:1px solid var(--line);padding:20px;background:rgba(20,12,36,.9);position:sticky;top:0;height:100vh}
+    .brand{display:flex;gap:12px;align-items:center;margin-bottom:24px}
+    .logo{width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,#b07cff,#5a2dbf);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:24px;color:#fff;box-shadow:0 8px 24px rgba(124,77,255,.35)}
+    .brand h1{margin:0;font-size:22px}.brand p{margin:2px 0 0;color:var(--muted);font-size:12px}
+    .nav button{width:100%;text-align:left;padding:12px 14px;margin-bottom:8px;border-radius:12px;border:1px solid transparent;background:transparent;color:var(--muted);font-size:14px;cursor:pointer}
+    .nav button.active,.nav button:hover{background:var(--card2);color:var(--ink);border-color:var(--line)}
+    main{padding:28px;max-width:1400px}
+    .topbar{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px}
+    .topbar h2{margin:0;font-size:28px}.topbar p{margin:6px 0 0;color:var(--muted)}
+    .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:11px;background:#2a1c47;color:#d9c9ff;border:1px solid #433066;margin-right:6px}
+    .grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+    .metric .label{color:var(--muted);font-size:12px}.metric .value{font-size:30px;font-weight:800;margin-top:8px}.metric .sub{color:var(--muted);font-size:12px;margin-top:6px}
+    label{display:block;font-size:12px;color:var(--muted);margin:10px 0 6px}
+    input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#100a1d;color:var(--ink);font-size:14px}
+    textarea{min-height:110px;resize:vertical}
+    .row{display:flex;gap:12px}.row>*{flex:1}
+    .btn{padding:12px 16px;border-radius:12px;border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer}
+    .btn.secondary{background:#2a2042;color:var(--ink);border:1px solid var(--line)}
+    .btn.good{background:#1f6b4a}.btn.bad{background:#6b2a2a}
+    pre{white-space:pre-wrap;word-break:break-word;background:#0d0818;border:1px solid var(--line);padding:14px;border-radius:12px;font-size:12px;color:#e9ddff;overflow:auto}
+    table{width:100%;border-collapse:collapse;font-size:13px} th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+    th{color:var(--muted);font-weight:600}
+    .hidden{display:none}.ok{color:var(--good)}.badc{color:var(--bad)}.warn{color:var(--warn)}
+    .split{display:grid;grid-template-columns:1.2fr .8fr;gap:16px}
+    @media(max-width:1000px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto}.grid{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}}
+    @media(max-width:640px){.grid{grid-template-columns:1fr}.row{flex-direction:column}}
+  </style>
+</head>
+<body>
+<div class="layout">
+  <aside>
+    <div class="brand"><div class="logo">M</div><div><h1>Michael</h1><p>Agentic Payments Control Plane</p></div></div>
+    <div class="nav">
+      <button class="active" data-tab="overview" onclick="showTab('overview')">Overview</button>
+      <button data-tab="mandate" onclick="showTab('mandate')">Mandate / Token</button>
+      <button data-tab="approvals" onclick="showTab('approvals')">Approvals (HITL)</button>
+      <button data-tab="audit" onclick="showTab('audit')">Audit & Export</button>
+      <button data-tab="rails" onclick="showTab('rails')">Rails & Connectors</button>
+      <button data-tab="settings" onclick="showTab('settings')">Setup</button>
+    </div>
+    <div class="card" style="margin-top:20px">
+      <div style="font-size:12px;color:var(--muted)">Environment</div>
+      <div style="margin-top:8px"><span class="pill">Demo / Local</span></div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted)">Proxy: <span id="env-proxy">not set</span></div>
+    </div>
+  </aside>
+  <main>
+    <div class="topbar">
+      <div>
+        <h2 id="page-title">Overview</h2>
+        <p id="page-sub">Control what AI agents can pay, require human approval, and keep verifiable audit evidence.</p>
+      </div>
+      <div><span class="pill">Mastercard Agent Pay</span><span class="pill">Prava HITL</span><span class="pill">Coinbase x402</span><span class="pill">Tempo</span><span class="pill">Stripe Issuing</span><span class="pill">Agentcard</span></div>
+    </div>
+
+    <section id="tab-overview">
+      <div class="grid">
+        <div class="card metric"><div class="label">Rail profiles</div><div class="value">6</div><div class="sub">Integrated control-plane pieces</div></div>
+        <div class="card metric"><div class="label">Approvals pending</div><div class="value" id="m-pending">0</div><div class="sub">HITL queue (proxy)</div></div>
+        <div class="card metric"><div class="label">Audit receipts loaded</div><div class="value" id="m-receipts">0</div><div class="sub">Local verification</div></div>
+        <div class="card metric"><div class="label">Audit status</div><div class="value" id="m-audit">—</div><div class="sub">Signature + hash chain</div></div>
+      </div>
+      <div class="split">
+        <div class="card">
+          <h3 style="margin-top:0">What Michael does</h3>
+          <table>
+            <tr><th>Control</th><th>How</th></tr>
+            <tr><td>Mandates / spend limits</td><td>Signed Spend Token mandates (budget, per-tx, merchant allow/deny, expiry, purpose).</td></tr>
+            <tr><td>Human-in-the-loop</td><td>Local prompt + server approval queue (<code>/__agentpay/approvals</code>) before settlement.</td></tr>
+            <tr><td>Policy proxy</td><td>Verifies token, evaluates policy, reserves spend, settles via selected rail adapter.</td></tr>
+            <tr><td>Verifiable audit</td><td>SHA-256 hash-chained, Ed25519-signed receipts; offline verification + export.</td></tr>
+          </table>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Quick start</h3>
+          <ol style="line-height:1.7;color:var(--muted);padding-left:18px">
+            <li>Set proxy URL in <b>Setup</b> (or run local proxy).</li>
+            <li>Create a mandate in <b>Mandate / Token</b>.</li>
+            <li>Send a request in the mobile/web app (Pay/Proxy).</li>
+            <li>Resolve approvals in <b>Approvals</b>.</li>
+            <li>Verify/export evidence in <b>Audit &amp; Export</b>.</li>
+          </ol>
+          <button class="btn secondary" onclick="showTab('mandate')">Create mandate</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-mandate" class="hidden">
+      <div class="split">
+        <div class="card">
+          <h3 style="margin-top:0">Mandate (Spend Token) builder</h3>
+          <div class="row">
+            <div><label>Agent (sub)</label><input id="m-sub" value="agent-demo" /></div>
+            <div><label>Issuer (iss)</label><input id="m-iss" value="michael-admin" /></div>
+          </div>
+          <div class="row">
+            <div><label>Audience / scope (aud)</label><input id="m-aud" value="merchant:api" /></div>
+            <div><label>Nonce</label><input id="m-nonce" /></div>
+          </div>
+          <div class="row">
+            <div><label>Budget max (minor units)</label><input id="m-budget" type="number" value="1000" /></div>
+            <div><label>Per-tx max</label><input id="m-per" type="number" value="200" /></div>
+            <div><label>Approve over</label><input id="m-approve" type="number" value="100" /></div>
+          </div>
+          <div class="row">
+            <div><label>Allow merchants (comma-separated)</label><input id="m-allow" value="merchant.example" /></div>
+            <div><label>Expires (unix seconds)</label><input id="m-exp" /></div>
+          </div>
+          <label>Purpose</label><input id="m-purpose" value="agentic payment mandate" />
+          <label>Issuer private key (PKCS8 base64 or JWK) — demo only, stays local</label>
+          <textarea id="m-priv" placeholder='{"kty":"OKP","crv":"Ed25519","x":"...","d":"..."} or base64 PKCS8'></textarea>
+          <div class="row">
+            <button class="btn" onclick="generateKey()">Generate demo keypair</button>
+            <button class="btn secondary" onclick="buildMandate()">Build &amp; sign mandate</button>
+          </div>
+          <p class="hint" style="color:var(--muted);font-size:12px;margin-top:10px">Demo signing uses WebCrypto Ed25519 in your browser. Never use real funded keys.</p>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Output</h3>
+          <label>Public key (hex, share with verifier/proxy)</label>
+          <textarea id="m-pub" readonly></textarea>
+          <label>Signed token</label>
+          <textarea id="m-token" readonly></textarea>
+          <label>Claims (JSON)</label>
+          <pre id="m-claims">—</pre>
+        </div>
+      </div>
+    </section>
+    <section id="tab-approvals" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Human-in-the-loop approvals (Prava-style queue)</h3>
+        <p style="color:var(--muted)">Reads pending approvals from the Michael proxy (<code>GET /__agentpay/approvals</code>) and resolves them (<code>POST /__agentpay/approvals/:id</code>).</p>
+        <div class="row">
+          <div><label>Proxy base URL</label><input id="a-base" placeholder="http://127.0.0.1:8787" /></div>
+          <div style="display:flex;align-items:flex-end;gap:8px"><button class="btn" onclick="refreshApprovals()">Refresh</button><button class="btn secondary" onclick="toggleAuto()">Auto-refresh: <span id="a-auto">off</span></button></div>
+        </div>
+        <div id="a-list" style="margin-top:14px"></div>
+        <pre id="a-log" style="margin-top:12px">No actions yet.</pre>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="hidden">
+      <div class="split">
+        <div class="card">
+          <h3 style="margin-top:0">Audit verification</h3>
+          <label>Issuer public key (hex)</label>
+          <textarea id="au-pub" placeholder="32-byte Ed25519 public key hex"></textarea>
+          <label>Receipt log (JSON array)</label>
+          <textarea id="au-entries" placeholder='[{"body":...,"prev_hash":"genesis","hash":"...","signature":"..."}]'></textarea>
+          <div class="row">
+            <button class="btn" onclick="runAudit()">Verify & summarize</button>
+            <button class="btn secondary" onclick="loadSampleAudit()">Load sample</button>
+            <button class="btn secondary" onclick="exportAudit()">Export JSON</button>
+            <button class="btn secondary" onclick="exportCsv()">Export CSV</button>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Result</h3>
+          <pre id="au-result">—</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-rails" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Integrated rails / connectors</h3>
+        <table>
+          <tr><th>Rail</th><th>Piece integrated</th><th>Status</th></tr>
+          <tr><td>Mastercard Agent Pay</td><td>Mandate + consumer controls, HITL confirmation gate, spend limits/merchant rules.</td><td><span class="pill">Control-plane integrated</span></td></tr>
+          <tr><td>Prava</td><td>Human-in-the-loop approval queue and resolve endpoints.</td><td><span class="pill">Integrated</span></td></tr>
+          <tr><td>Coinbase Agentic Wallets &amp; x402</td><td>Crypto/API micropayments (EIP-3009 USDC) via x402 proxy flow.</td><td><span class="pill">Live flow (x402)</span></td></tr>
+          <tr><td>Tempo</td><td>Micropayment rail profile, metadata, receipt tagging; adapter configurable.</td><td><span class="pill">Profile integrated</span></td></tr>
+          <tr><td>Stripe Issuing</td><td>Per-agent virtual card/budget controls mapped to policy/HITL/audit.</td><td><span class="pill">Control-plane integrated</span></td></tr>
+          <tr><td>Agentcard</td><td>Agent card identity/profile with controlled spend + approvals.</td><td><span class="pill">Control-plane integrated</span></td></tr>
+        </table>
+        <p style="color:var(--muted);font-size:12px;margin-top:12px">Honest note: live network settlement for card/Tempo rails requires partner credentials/program onboarding. x402 works with configured facilitator/wallet; mock ledger works for demos.</p>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0">Setup</h3>
+        <label>Michael proxy base URL</label>
+        <input id="s-proxy" placeholder="http://127.0.0.1:8787" />
+        <div class="row" style="margin-top:12px">
+          <button class="btn" onclick="saveSettings()">Save</button>
+          <button class="btn secondary" onclick="testProxy()">Test proxy</button>
+        </div>
+        <pre id="s-result" style="margin-top:12px">—</pre>
+        <p style="color:var(--muted);font-size:12px">Run the Node proxy from <code>packages/agentpay-guard</code> (demo). For HttpApproval mode, the admin Approvals tab can resolve pending payments.</p>
+      </div>
+    </section>
+  </main>
+</div>
+<script>
+const SAMPLE_ENTRIES = [{"body": {"v": 1, "receipt_id": "ba55af89-98fc-4079-a9f9-f1245d20a640", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 250, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": null, "policy_decision": "allowed", "issued_at": 1700000000}, "prev_hash": "genesis", "hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699", "signature": "Fz4HNRWdey4xxMsAP8MCOjeX0e7qb56fixKrmcIEecIV_CE5DNkmbtWrXghcBxjbJDmWMZkvHWHUSUJ0SvxzCQ"}, {"body": {"v": 1, "receipt_id": "b36430e5-bb4e-4075-9c94-8a2d2c238307", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 75, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": "x402:f1", "policy_decision": "allowed", "issued_at": 1700000000}, "prev_hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699", "hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362", "signature": "3SYXJDsskiCmag2oK8g8u3245xHDchYRUGL8d3D_iY5Amh9cPMvqr2VQk8dGJYhkoy15e2lRafwfHV7OEtg6Bg"}, {"body": {"v": 1, "receipt_id": "06d4c748-be28-4988-89e5-a9184e3b071f", "agent": "fixture-agent", "token_nonce": "fixture-nonce", "merchant": "fixture-merchant", "resource": "/fixture-resource", "amount": 250, "asset": "USDC", "rail": "eip155:84532", "settlement_ref": null, "policy_decision": "denied", "denied_reason": "budget_exceeded", "issued_at": 1700000000}, "prev_hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362", "hash": "cbc2ff8496ac88b788f79ffb1769fd89acffe5be3084fc688ffe9e067e1eda43", "signature": "qAYkiLFW6wJYuyJbAVZ3VJvE_UE0EFfB2X4GA3rcegxDnezDp9Fqwk0ZZI1xXqF110shi-eQ8XaeXofJoP51CA"}];
+const SAMPLE_PUB = "f5df6d2333c1666a75f70c8ae422090e835e8d43a360b35ee43713e09b3ff2b5";
+
+function showTab(name){['overview','mandate','approvals','audit','rails','settings'].forEach(n=>{document.getElementById('tab-'+n).classList.toggle('hidden',n!==name);document.querySelector(`[data-tab="${n}"]`).classList.toggle('active',n===name);}); const titles={overview:['Overview','Control what AI agents can pay, require human approval, and keep verifiable audit evidence.'],mandate:['Mandate / Token','Create signed spend mandates with limits and expiry.'],approvals:['Approvals (HITL)','Resolve pending human-approval requests.'],audit:['Audit & Export','Verify signed receipt chains and export evidence.'],rails:['Rails & Connectors','Integrated payment/control rails.'],settings:['Setup','Configure proxy and environment.']}; document.getElementById('page-title').textContent=titles[name][0]; document.getElementById('page-sub').textContent=titles[name][1]; }
+function $(id){return document.getElementById(id);} function setPre(id,v){$(id).textContent=typeof v==='string'?v:JSON.stringify(v,null,2);} 
+function getProxy(){return ($('s-proxy').value||$('a-base').value||'').trim().replace(/\/+$/,'');}
+function saveSettings(){localStorage.setItem('michael.proxy', $('s-proxy').value.trim()); $('env-proxy').textContent=$('s-proxy').value.trim()||'not set'; $('a-base').value=$('s-proxy').value.trim(); setPre('s-result',{ok:true,saved:$('s-proxy').value.trim()});}
+async function testProxy(){const base=getProxy(); if(!base){setPre('s-result','Set proxy URL first');return;} try{const r=await fetch(base+'/__agentpay/approvals'); setPre('s-result',{ok:r.ok,status:r.status,body:await r.text()});}catch(e){setPre('s-result','Error: '+e);}}
+function b64url(bytes){let bin=''; const b=bytes instanceof Uint8Array?bytes:new Uint8Array(bytes); for(const x of b) bin+=String.fromCharCode(x); return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
+function b64urlToBytes(s){s=s.replace(/-/g,'+').replace(/_/g,'/'); while(s.length%4) s+='='; const bin=atob(s); const out=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) out[i]=bin.charCodeAt(i); return out;}
+function hexToBytes(hex){hex=hex.replace(/[^0-9a-fA-F]/g,''); const out=new Uint8Array(hex.length/2); for(let i=0;i<out.length;i++) out[i]=parseInt(hex.substr(i*2,2),16); return out;}
+function bytesToHex(buf){return Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');}
+function canonicalJson(value){ if(value===null) return 'null'; if(typeof value==='number'||typeof value==='boolean') return JSON.stringify(value); if(typeof value==='string') return JSON.stringify(value); if(Array.isArray(value)) return '['+value.map(canonicalJson).join(',')+']'; if(typeof value==='object'){const keys=Object.keys(value).sort(); return '{'+keys.map(k=>JSON.stringify(k)+':'+canonicalJson(value[k])).join(',')+'}';} throw new Error('bad type'); }
+async function sha256Hex(str){const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str)); return bytesToHex(buf);} 
+async function importEd25519PublicKey(rawBytes){ try { return await crypto.subtle.importKey('raw', rawBytes, {name:'Ed25519'}, false, ['verify']); } catch(e){ const prefix=new Uint8Array([0x30,0x2a,0x30,0x05,0x06,0x03,0x2b,0x65,0x70,0x03,0x21,0x00]); const spki=new Uint8Array(prefix.length+rawBytes.length); spki.set(prefix); spki.set(rawBytes,prefix.length); return await crypto.subtle.importKey('spki', spki, {name:'Ed25519'}, false, ['verify']); } }
+async function importEd25519PrivateKey(key){ if(typeof key==='string'){ const s=key.trim(); if(s.startsWith('{')){ return await crypto.subtle.importKey('jwk', JSON.parse(s), {name:'Ed25519'}, true, ['sign']); } const bytes=b64urlToBytes(s); try { return await crypto.subtle.importKey('pkcs8', bytes, {name:'Ed25519'}, true, ['sign']); } catch(e) { return await crypto.subtle.importKey('raw', bytes, {name:'Ed25519'}, true, ['sign']); } } throw new Error('unsupported key format'); }
+
+async function generateKey(){
+  const kp = await crypto.subtle.generateKey({name:'Ed25519'}, true, ['sign','verify']);
+  const jwkPriv = await crypto.subtle.exportKey('jwk', kp.privateKey);
+  const jwkPub = await crypto.subtle.exportKey('jwk', kp.publicKey);
+  const rawPub = b64urlToBytes(jwkPub.x);
+  $('m-priv').value = JSON.stringify(jwkPriv);
+  $('m-pub').value = bytesToHex(rawPub);
+  $('au-pub').value = bytesToHex(rawPub);
+  setPre('m-claims', {ok:true, message:'Demo Ed25519 keypair generated locally', publicKeyHex: bytesToHex(rawPub)});
+}
+async function buildMandate(){
+  try {
+    const claims = {v:1, iss:$('m-iss').value.trim(), sub:$('m-sub').value.trim(), aud:$('m-aud').value.trim(), budget_max:Number($('m-budget').value), per_tx_max:Number($('m-per').value), approve_over:Number($('m-approve').value), allow:$('m-allow').value.split(',').map(s=>s.trim()).filter(Boolean), expires:Number($('m-exp').value), nonce:$('m-nonce').value.trim(), purpose:$('m-purpose').value.trim()};
+    const payload = JSON.stringify(claims);
+    const payloadB64 = b64url(new TextEncoder().encode(payload));
+    const priv = await importEd25519PrivateKey($('m-priv').value);
+    const sig = await crypto.subtle.sign('Ed25519', priv, new TextEncoder().encode(payloadB64));
+    const token = payloadB64 + '.' + b64url(new Uint8Array(sig));
+    $('m-token').value = token;
+    setPre('m-claims', claims);
+    // derive pubkey if possible
+    try{ const jwk=JSON.parse($('m-priv').value); if(jwk.x){ $('m-pub').value = bytesToHex(b64urlToBytes(jwk.x)); $('au-pub').value = $('m-pub').value; } }catch{}
+  } catch(e){ setPre('m-claims', 'Error: '+e); }
+}
+
+async function verifyReceiptLogJs(entriesJson, publicKeyHex){
+  const entries = JSON.parse(entriesJson); const pub = hexToBytes(publicKeyHex); const key = await importEd25519PublicKey(pub);
+  const errors=[]; let expectedPrev='genesis';
+  for(let i=0;i<entries.length;i++){ const entry=entries[i]; const body=entry.body; const prevHash=entry.prev_hash; const hash=entry.hash; const sig=b64urlToBytes(entry.signature);
+    if(prevHash!==expectedPrev) errors.push('entry '+i+': prev_hash does not match previous entry');
+    const payload=canonicalJson({body, prev_hash:prevHash}); const expectedHash=await sha256Hex(payload);
+    if(hash!==expectedHash) errors.push('entry '+i+': hash mismatch');
+    let valid=false; try{ valid=await crypto.subtle.verify('Ed25519', key, sig, new TextEncoder().encode(payload)); }catch(e){ valid=false; }
+    if(!valid) errors.push('entry '+i+': signature invalid'); expectedPrev=hash; }
+  return {ok:errors.length===0, errors};
+}
+function summarize(entries){ const decisions={},deniedReasons={},totalsByAsset={},rails={},merchants={}; let approvedOrAllowed=0,denied=0,first=null,last=null;
+  for(const entry of entries){ const b=entry.body; const bump=(m,k,a=1)=>{m[k]=(m[k]||0)+a;}; bump(decisions,b.policy_decision); bump(rails,b.rail); bump(merchants,b.merchant);
+    if(b.policy_decision==='denied'){ denied++; if(b.denied_reason) bump(deniedReasons,b.denied_reason); } else { approvedOrAllowed++; bump(totalsByAsset,b.asset,b.amount); }
+    if(first===null||b.issued_at<first) first=b.issued_at; if(last===null||b.issued_at>last) last=b.issued_at; }
+  return {receipts:entries.length,decisions,approved_or_allowed:approvedOrAllowed,denied,denied_reasons:deniedReasons,totals_by_asset:totalsByAsset,rails,merchants,first_issued_at:first,last_issued_at:last}; }
+async function runAudit(){
+  try{
+    const entries=JSON.parse($('au-entries').value); const v=await verifyReceiptLogJs($('au-entries').value,$('au-pub').value.trim()); const summary=summarize(entries);
+    const res={verified:v.ok, errors:v.errors, summary, entries}; setPre('au-result', res);
+    $('m-receipts').textContent=String(entries.length); $('m-audit').textContent=v.ok?'VERIFIED':'FAILED'; $('m-audit').className='value '+(v.ok?'ok':'badc');
+  }catch(e){ setPre('au-result','Error: '+e); }
+}
+function loadSampleAudit(){ $('au-pub').value=SAMPLE_PUB; $('au-entries').value=JSON.stringify(SAMPLE_ENTRIES,null,2); setPre('au-result','Sample loaded.'); }
+function exportAudit(){ try{ const entries=JSON.parse($('au-entries').value||'[]'); const blob=new Blob([JSON.stringify({exported_at:new Date().toISOString(), entries},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='michael-audit.json'; a.click(); }catch(e){ alert('Export failed: '+e); } }
+function exportCsv(){ try{ const entries=JSON.parse($('au-entries').value||'[]'); const cols=['receipt_id','agent','merchant','resource','amount','asset','rail','policy_decision','denied_reason','issued_at','hash','prev_hash']; const esc=v=>'"'+String(v??'').replace(/"/g,'""')+'"'; const lines=[cols.join(',')]; for(const e of entries){ const b=e.body||{}; lines.push([b.receipt_id,b.agent,b.merchant,b.resource,b.amount,b.asset,b.rail,b.policy_decision,b.denied_reason,b.issued_at,e.hash,e.prev_hash].map(esc).join(',')); } const blob=new Blob([lines.join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='michael-audit.csv'; a.click(); }catch(e){ alert('CSV export failed: '+e); } }
+
+let autoTimer=null;
+async function refreshApprovals(){ const base=getProxy(); if(!base){ $('a-list').innerHTML='<div style="color:var(--muted)">Set proxy URL in Setup.</div>'; return;} try{ const r=await fetch(base+'/__agentpay/approvals'); const data=await r.json(); const pending=data.pending||[]; $('m-pending').textContent=String(pending.length); if(!pending.length){ $('a-list').innerHTML='<div style="color:var(--muted)">No pending approvals.</div>'; return; } $('a-list').innerHTML=''; pending.forEach(p=>{ const d=document.createElement('div'); d.className='card'; d.innerHTML=`<div style="display:flex;justify-content:space-between;gap:12px;align-items:center"><div><div style="font-weight:700">${p.agent}</div><div style="color:var(--muted);font-size:12px">${p.id}</div></div><div><span class="pill">${p.terms?.amount} ${p.terms?.asset||''}</span></div></div><pre style="margin-top:10px">${JSON.stringify(p,null,2)}</pre>`; const row=document.createElement('div'); row.className='row'; const deny=document.createElement('button'); deny.className='btn bad'; deny.textContent='Deny'; deny.onclick=()=>resolveApproval(p.id,false); const ok=document.createElement('button'); ok.className='btn good'; ok.textContent='Approve'; ok.onclick=()=>resolveApproval(p.id,true); row.appendChild(deny); row.appendChild(ok); d.appendChild(row); $('a-list').appendChild(d); }); }catch(e){ $('a-list').innerHTML='<div style="color:var(--bad)">Error: '+e+'</div>'; } }
+async function resolveApproval(id,approved){ const base=getProxy(); try{ const r=await fetch(base+'/__agentpay/approvals/'+encodeURIComponent(id),{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({approved})}); const data=await r.json(); setPre('a-log', {resolved:id,approved,response:data}); refreshApprovals(); }catch(e){ setPre('a-log','Error: '+e); } }
+function toggleAuto(){ if(autoTimer){ clearInterval(autoTimer); autoTimer=null; $('a-auto').textContent='off'; return;} refreshApprovals(); autoTimer=setInterval(refreshApprovals,2000); $('a-auto').textContent='on'; }
+
+(function init(){ const p=localStorage.getItem('michael.proxy')||''; $('s-proxy').value=p; $('a-base').value=p; $('env-proxy').textContent=p||'not set'; $('m-exp').value=String(Math.floor(Date.now()/1000)+3600); $('m-nonce').value='nonce-'+Math.random().toString(16).slice(2); })();
+</script>
+</body>
+</html>
