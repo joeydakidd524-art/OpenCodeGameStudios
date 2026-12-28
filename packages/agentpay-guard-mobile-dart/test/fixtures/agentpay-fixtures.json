@@ -1,0 +1,64 @@
+{
+  "token": "eyJhbGxvdyI6WyJmaXh0dXJlLW1lcmNoYW50Il0sImFwcHJvdmVfb3ZlciI6MTAwLCJhdWQiOiJmaXh0dXJlLXNjb3BlIiwiYnVkZ2V0X21heCI6MTAwMCwiZXhwaXJlcyI6NDEwMjQ0NDgwMCwiaXNzIjoiZml4dHVyZS1pc3N1ZXIiLCJub25jZSI6ImZpeHR1cmUtbm9uY2UiLCJwZXJfdHhfbWF4Ijo1MDAsInB1cnBvc2UiOiJmaXh0dXJlIiwic3ViIjoiZml4dHVyZS1hZ2VudCIsInYiOjF9.yxEebve2jHNiE4VwRslyNia61UORJwH3DfA9NV82wkGSqL8b_366lguVsp9Z_We4s1-bGa2i50Mx-yvWoiNlDA",
+  "rawPublicKey": "f5df6d2333c1666a75f70c8ae422090e835e8d43a360b35ee43713e09b3ff2b5",
+  "entries": [
+    {
+      "body": {
+        "v": 1,
+        "receipt_id": "ba55af89-98fc-4079-a9f9-f1245d20a640",
+        "agent": "fixture-agent",
+        "token_nonce": "fixture-nonce",
+        "merchant": "fixture-merchant",
+        "resource": "/fixture-resource",
+        "amount": 250,
+        "asset": "USDC",
+        "rail": "eip155:84532",
+        "settlement_ref": null,
+        "policy_decision": "allowed",
+        "issued_at": 1700000000
+      },
+      "prev_hash": "genesis",
+      "hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699",
+      "signature": "Fz4HNRWdey4xxMsAP8MCOjeX0e7qb56fixKrmcIEecIV_CE5DNkmbtWrXghcBxjbJDmWMZkvHWHUSUJ0SvxzCQ"
+    },
+    {
+      "body": {
+        "v": 1,
+        "receipt_id": "b36430e5-bb4e-4075-9c94-8a2d2c238307",
+        "agent": "fixture-agent",
+        "token_nonce": "fixture-nonce",
+        "merchant": "fixture-merchant",
+        "resource": "/fixture-resource",
+        "amount": 75,
+        "asset": "USDC",
+        "rail": "eip155:84532",
+        "settlement_ref": "x402:f1",
+        "policy_decision": "allowed",
+        "issued_at": 1700000000
+      },
+      "prev_hash": "65209eb3c6bb316f981771ee8026a668e37f7cc83f7519809590aaaf74786699",
+      "hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362",
+      "signature": "3SYXJDsskiCmag2oK8g8u3245xHDchYRUGL8d3D_iY5Amh9cPMvqr2VQk8dGJYhkoy15e2lRafwfHV7OEtg6Bg"
+    },
+    {
+      "body": {
+        "v": 1,
+        "receipt_id": "06d4c748-be28-4988-89e5-a9184e3b071f",
+        "agent": "fixture-agent",
+        "token_nonce": "fixture-nonce",
+        "merchant": "fixture-merchant",
+        "resource": "/fixture-resource",
+        "amount": 250,
+        "asset": "USDC",
+        "rail": "eip155:84532",
+        "settlement_ref": null,
+        "policy_decision": "denied",
+        "denied_reason": "budget_exceeded",
+        "issued_at": 1700000000
+      },
+      "prev_hash": "0ec71f850a1a4a1cc4f1574a68f1ac85ff75cc2ababf0b76018938cfa59ff362",
+      "hash": "cbc2ff8496ac88b788f79ffb1769fd89acffe5be3084fc688ffe9e067e1eda43",
+      "signature": "qAYkiLFW6wJYuyJbAVZ3VJvE_UE0EFfB2X4GA3rcegxDnezDp9Fqwk0ZZI1xXqF110shi-eQ8XaeXofJoP51CA"
+    }
+  ]
+}
