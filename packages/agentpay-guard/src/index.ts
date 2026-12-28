@@ -67,6 +67,8 @@ export {
   type MichaelRailId,
   type RailProfile,
 } from './rails.ts';
+export { StripeIssuingClient, stripeModeFromKey, type StripeIssuingConfig, type StripeResult } from './stripe-issuing.ts';
+export { AuthStore, type Account, type Session } from './auth.ts';
 export {
   addressFromPrivateKey,
   generatePrivateKey,

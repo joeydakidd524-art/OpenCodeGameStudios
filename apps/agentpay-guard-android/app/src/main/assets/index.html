@@ -135,6 +135,7 @@
           <option value="stripe_issuing">Stripe Issuing (real card controls)</option>
         </select>
         <div id="stripe-note" class="small hidden" style="margin-top:10px">Stripe Issuing connects real card spending controls. You’ll need your Stripe account/Issuing setup. Until connected, Michael keeps working in Demo mode.</div>
+        <button class="btn secondary" onclick="checkStripeStatus()">Check Stripe connection</button>
         <label>Michael service URL (optional, for live approvals)</label>
         <input id="proxy-base" placeholder="Leave blank for demo mode" />
         <button class="btn secondary" onclick="saveSettings()">Save settings</button>
@@ -155,11 +156,17 @@
 
       <div class="card">
         <div style="font-weight:800;margin-bottom:6px">Account & notifications</div>
-        <label>Account (local name)</label>
-        <input id="account-name" placeholder="you@example.com (sign-in coming soon)" />
-        <div class="toggle" style="margin-top:12px"><div><div style="font-weight:700;font-size:14px">Ask before approving</div><div class="small">Shows a confirm step before approve/deny (use phone screen lock/biometric when available).</div></div><div id="confirm-switch" class="switch on" onclick="toggleConfirm()" role="button"><div class="knob"></div></div></div>
-        <div class="toggle" style="margin-top:12px"><div><div style="font-weight:700;font-size:14px">Approval alerts</div><div class="small">In-app alerts are on. Push notifications activate when connected to a Michael service.</div></div><div id="notif-switch" class="switch on" onclick="toggleNotif()" role="button"><div class="knob"></div></div></div>
-        <button class="btn secondary" onclick="saveAccount()">Save</button>
+        <label>Email</label>
+        <input id="account-name" placeholder="you@example.com" />
+        <label>Password (for Michael service sign-in)</label>
+        <input id="account-pass" type="password" placeholder="At least 8 characters" />
+        <div class="row">
+          <button class="btn secondary" onclick="accountRegister()">Create account</button>
+          <button class="btn secondary" onclick="accountLogin()">Sign in</button>
+        </div>
+        <div class="toggle" style="margin-top:12px"><div><div style="font-weight:700;font-size:14px">Ask before approving</div><div class="small">Uses phone biometric/lock when available before approve/deny.</div></div><div id="confirm-switch" class="switch on" onclick="toggleConfirm()" role="button"><div class="knob"></div></div></div>
+        <div class="toggle" style="margin-top:12px"><div><div style="font-weight:700;font-size:14px">Approval alerts</div><div class="small">Local alerts on this device. Push notifications activate when connected to a Michael service.</div></div><div id="notif-switch" class="switch on" onclick="toggleNotif()" role="button"><div class="knob"></div></div></div>
+        <button class="btn secondary" onclick="saveAccount()">Save local settings</button>
         <pre id="account-result" style="margin-top:10px">—</pre>
       </div>
 
@@ -340,6 +347,7 @@ function exportAuditJson(){ try{ const entries=state.receipts.length?state.recei
 function loadSettings(){try{const s=JSON.parse(localStorage.getItem('michael.settings')||'null');if(s)state.settings={...state.settings,...s};}catch(e){} $('mode-select').value=state.settings.mode||'demo'; $('proxy-base').value=state.settings.proxy||''; $('q-agent').value=state.settings.agent||'my-agent'; $('q-limit').value=state.settings.limit??50; $('q-ask').value=state.settings.ask??10; $('q-mode').value=state.settings.mode||'demo'; onModeChange(); renderHome();}
 function saveSettings(){state.settings.mode=$('mode-select').value; state.settings.proxy=$('proxy-base').value.trim().replace(/\/$/,''); localStorage.setItem('michael.settings', JSON.stringify(state.settings)); setPre('settings-result',{ok:true,saved:{mode:state.settings.mode, service: state.settings.proxy||'(demo/local)'}}); renderHome();}
 function onModeChange(){const mode=$('mode-select').value; const note=document.getElementById('stripe-note'); if(note) note.classList.toggle('hidden', mode!=='stripe_issuing'); $('proxy-rail').value='stripe_issuing';}
+async function checkStripeStatus(){ const base=(state.settings.proxy||$('proxy-base').value||'').trim().replace(/\/$/,''); if(!base){ setPre('settings-result','Set a Michael service URL first.'); return; } try{ const res=await fetch(base+'/__michael/stripe/status'); const data=await res.json(); setPre('settings-result',data); }catch(e){ setPre('settings-result','Error: '+e); } }
 function openSetup(){setupNext(1); $('q-result').style.display='none'; $('q-result').textContent=''; $('setup-dialog').showModal();}
 function setupNext(n){[1,2,3].forEach(i=>{ $('step'+i).classList.toggle('active',i===n); $('sd'+i).classList.toggle('on',i<=n); });}
 function finishSetup(){const agent=$('q-agent').value.trim()||'my-agent'; const limit=Math.max(0, Number($('q-limit').value||0)); const ask=Math.max(0, Number($('q-ask').value||0)); const mode=$('q-mode').value; state.settings.agent=agent; state.settings.limit=limit; state.settings.ask=ask; state.settings.mode=mode; localStorage.setItem('michael.settings', JSON.stringify(state.settings)); localStorage.setItem('michael.setup','1'); $('mode-select').value=mode; onModeChange(); saveSettings(); $('q-result').style.display='block'; setPre('q-result',{ok:true,message:'Setup complete. Michael is ready.', mode: mode==='stripe_issuing'?'Stripe Issuing (connect service when ready)':'Demo mode'}); renderHome(); setTimeout(()=>{ try{$('setup-dialog').close();}catch(e){} showScreen('home'); }, 700);}
@@ -352,14 +360,28 @@ function toggleConfirm(){ const v=!getConfirmEnabled(); localStorage.setItem('mi
 function getNotifEnabled(){ return localStorage.getItem('michael.notif') !== 'off'; }
 function toggleNotif(){ const v=!getNotifEnabled(); localStorage.setItem('michael.notif', v?'on':'off'); $('notif-switch').classList.toggle('on', v); }
 function saveAccount(){ localStorage.setItem('michael.account', $('account-name').value.trim()); setPre('account-result',{ok:true,account:$('account-name').value.trim()||'(not set)',alerts:getNotifEnabled()?'on':'off',confirm:getConfirmEnabled()?'on':'off'}); }
-function askConfirm(title,text){ if(!getConfirmEnabled()) return Promise.resolve(true); $('confirm-title').textContent=title; $('confirm-text').textContent=text; $('confirm-dialog').showModal(); return new Promise(resolve=>{ confirmResolver=resolve; }); }
+async function accountRegister(){ await accountAuth('register'); }
+async function accountLogin(){ await accountAuth('login'); }
+async function accountAuth(kind){ const base=(state.settings.proxy||$('proxy-base').value||'').trim().replace(/\/$/,''); if(!base){ setPre('account-result','Set a Michael service URL in Settings first.'); return; } const email=$('account-name').value.trim(); const password=$('account-pass').value; try{ const res=await fetch(base + (kind==='register'?'/__michael/auth/register':'/__michael/auth/login'),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password})}); const data=await res.json(); if(data.session&&data.session.token){ localStorage.setItem('michael.session', data.session.token); localStorage.setItem('michael.account', email); } setPre('account-result', data); }catch(e){ setPre('account-result','Error: '+e); } }
+async function askConfirm(title,text){
+  if(!getConfirmEnabled()) return Promise.resolve(true);
+  // Prefer OS biometric when available
+  if(hasBridge() && typeof AgentPayGuard.authenticate === 'function'){
+    const cb='__bio_'+Math.random().toString(36).slice(2);
+    const bio = await new Promise(resolve=>{ window[cb]=(ok,msg)=>{ delete window[cb]; resolve({ok:!!ok,msg}); }; try{ AgentPayGuard.authenticate(title+': '+text, cb); }catch(e){ delete window[cb]; resolve({ok:false,msg:'unavailable'}); } setTimeout(()=>{ if(window[cb]){ delete window[cb]; resolve({ok:false,msg:'timeout'}); } }, 30000); });
+    if(bio.ok) return true;
+    if(bio.msg!=='biometric_unavailable' && bio.msg!=='timeout') return false; // explicit cancel/fail
+    // fallback to in-app confirm dialog
+  }
+  $('confirm-title').textContent=title; $('confirm-text').textContent=text; $('confirm-dialog').showModal(); return new Promise(resolve=>{ confirmResolver=resolve; });
+}
 function resolveConfirm(v){ try{$('confirm-dialog').close();}catch(e){} if(confirmResolver){ confirmResolver(v); confirmResolver=null; } }
 async function resolveApproval(id, approved){ const item = state.pending.find(p=>p.id===id); if(!item) return; const ok = await askConfirm(approved?'Approve payment?':'Deny payment?', (item.merchant || 'Merchant') + ' · ' + money(item.amount,item.asset) + '. ' + (item.reason||'')); if(!ok) return; if(item.source==='live' && state.settings.proxy){ try{ const res = await fetch(state.settings.proxy + '/__agentpay/approvals/' + encodeURIComponent(item.id), {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved})}); const data = await res.json().catch(()=>({})); if(!res.ok) { alert('Could not send decision: ' + (data.error||res.status)); return; } }catch(e){ alert('Could not send decision: '+e); return; } } state.pending = state.pending.filter(p=>p.id!==id); const now=Math.floor(Date.now()/1000); const body={v:1, receipt_id:'local-'+Math.random().toString(36).slice(2,8), agent:item.agent||state.settings.agent, token_nonce:'local', merchant:item.merchant||'Merchant', resource:'/payment', amount:item.amount||0, asset:item.asset||'USD', rail:'stripe_issuing', settlement_ref: approved?'approved_by_you':null, policy_decision: approved?'allowed':'denied', denied_reason: approved?undefined:'local_hitl_rejected', issued_at:now}; const entry={body, prev_hash:(state.receipts.length?state.receipts[state.receipts.length-1].hash:'genesis'), hash:'local', signature:'local', local:true}; state.receipts.push(entry); state.verified=null; renderApprovals(); renderReceipts(); renderHome(); }
-async function refreshApprovals(){ if(!state.settings.proxy){ renderApprovals(); return; } try{ const res = await fetch(state.settings.proxy + '/__agentpay/approvals', {method:'GET'}); const data = await res.json(); const live = (data.pending||[]).map(p=>({id:p.id, source:'live', agent:p.agent, merchant:p.merchant, amount:p.amount, asset:p.asset||'USD', reason:p.reason||'Needs your approval', created_at:Date.now()})); state.pending = [...live, ...state.pending.filter(p=>p.source!=='live')]; renderApprovals(); renderHome(); }catch(e){ renderApprovals(); } }
+async function refreshApprovals(){ if(!state.settings.proxy){ renderApprovals(); return; } try{ const res = await fetch(state.settings.proxy + '/__agentpay/approvals', {method:'GET'}); const data = await res.json(); const live = (data.pending||[]).map(p=>({id:p.id, source:'live', agent:p.agent, merchant:p.merchant, amount:p.amount, asset:p.asset||'USD', reason:p.reason||'Needs your approval', created_at:Date.now()})); const prevIds=new Set(state.pending.filter(p=>p.source==='live').map(p=>p.id)); const newOnes=live.filter(p=>!prevIds.has(p.id)); state.pending = [...live, ...state.pending.filter(p=>p.source!=='live')]; renderApprovals(); renderHome(); if(newOnes.length && hasBridge() && typeof AgentPayGuard.notify==='function' && getNotifEnabled()){ try{ AgentPayGuard.notify('Approval needed', newOnes.length+' payment'+(newOnes.length>1?'s':'')+' waiting for your decision.'); }catch(e){} } }catch(e){ renderApprovals(); } }
 let autoOn=false; function toggleAuto(){ autoOn=!autoOn; $('auto-label').textContent = autoOn?'on':'off'; if(state.autoTimer) clearInterval(state.autoTimer); if(autoOn){ state.autoTimer=setInterval(refreshApprovals, 4000); refreshApprovals(); } }
 async function doVerifyToken(){ const pub=$('token-pub').value.trim(); const token=$('token-value').value.trim(); if(!pub||!token){ setPre('token-result','Provide a public key and a token.'); return; } const res = hasBridge()? JSON.parse(AgentPayGuard.verifySpendToken(token,pub)) : await verifyTokenJs(token,pub); setPre('token-result', res); }
 async function doProxySend(){ const base=($('proxy-base').value||state.settings.proxy||'').trim().replace(/\/$/,''); if(!base){ setPre('proxy-result','Set a Michael service URL in Settings first.'); return; } const path=$('proxy-path').value.trim()||'/v1/charge'; const method=$('proxy-method').value; const rail=$('proxy-rail').value; const headers={'Content-Type':'application/json','x-michael-rail':rail}; const token=$('proxy-token').value.trim(); if(token) headers['x-agentpay-token']=token; let body=undefined; if(method!=='GET'){ const bt=$('proxy-body').value.trim(); body = bt?bt:undefined; } try{ const res = await fetch(base+path,{method,headers,body}); const text=await res.text(); let parsed; try{parsed=JSON.parse(text);}catch(e){parsed=text;} setPre('proxy-result',{status:res.status,ok:res.ok,body:parsed}); } catch(e){ setPre('proxy-result','Error: '+e); } }
-const APP_VERSION = '0.3.0'; const APP_VERSION_CODE = 4; const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/ales27pm/agents/main/apps/agentpay-guard-android/update.json'; let availableUpdate = null;
+const APP_VERSION = '0.3.1'; const APP_VERSION_CODE = 5; const UPDATE_MANIFEST_URL = 'https://raw.githubusercontent.com/ales27pm/agents/main/apps/agentpay-guard-android/update.json'; let availableUpdate = null;
 function compareVersions(a,b){ const pa=String(a).split('.').map(n=>parseInt(n,10)||0); const pb=String(b).split('.').map(n=>parseInt(n,10)||0); for(let i=0;i<Math.max(pa.length,pb.length);i++){ const da=pa[i]||0, db=pb[i]||0; if(da>db) return 1; if(da<db) return -1; } return 0; }
 function getAutoUpdateEnabled(){ return localStorage.getItem('michael.autoUpdate') !== 'off'; }
 function setAutoUpdateEnabled(v){ localStorage.setItem('michael.autoUpdate', v?'on':'off'); $('autoupdate-switch').classList.toggle('on', v); }
