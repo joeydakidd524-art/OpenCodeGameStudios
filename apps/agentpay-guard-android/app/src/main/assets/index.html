@@ -73,6 +73,8 @@
           <option value="prava_hitl">Prava — human-in-the-loop approvals</option>
           <option value="coinbase_x402" selected>Coinbase Agentic Wallets & x402 — crypto/API micropayments</option>
           <option value="tempo_micropayment">Tempo — micropayments / metered API</option>
+          <option value="stripe_issuing">Stripe Issuing — agent virtual cards & spend controls</option>
+          <option value="agentcard">Agentcard — agent card identity & controlled spend</option>
         </select>
         <p class="hint" id="rail-hint"></p>
         <label>Michael proxy base URL (policy proxy server)</label>
@@ -144,13 +146,21 @@
         <p><strong>Tempo</strong> <span class="pill">Micropayments</span></p>
         <p class="hint">Integrated piece: Tempo rail profile for low-latency/metered micropayments (rail selection + metadata + receipt rail tagging). Settlement adapter is configurable/stubbed until a Tempo endpoint/wallet is provided; policy/approval/audit still apply.</p>
       </div>
+      <div class="card">
+        <p><strong>Stripe Issuing</strong> <span class="pill">Virtual cards &amp; controls</span></p>
+        <p class="hint">Integrated piece: per-agent virtual card/budget model, merchant/category spend controls, and real-time authorization decisions mapped into Michael policy + HITL + audit. Live Issuing requires Stripe keys/program setup.</p>
+      </div>
+      <div class="card">
+        <p><strong>Agentcard</strong> <span class="pill">Agent card identity</span></p>
+        <p class="hint">Integrated piece: agent payment-card identity/profile with controlled spend limits and auditable approvals, managed through the same mandate/policy/audit plane.</p>
+      </div>
     </section>
 
     <section id="screen-about" class="hidden">
       <div class="card">
         <p><strong>Michael</strong> <span class="pill">purple</span></p>
         <p class="hint">Michael is an agentic payments guard app: verify mandates/tokens, enforce policy, route payments through a proxy, capture human approvals (HITL), and export verifiable audit evidence.</p>
-        <p class="hint">Rail pieces integrated: Mastercard Agent Pay (mandates/controls), Prava (human-in-the-loop approvals), Coinbase Agentic Wallets &amp; x402 (crypto/API micropayments), Tempo (micropayment rail profile).</p>
+        <p class="hint">Rail pieces integrated: Mastercard Agent Pay (mandates/controls), Prava (human-in-the-loop approvals), Coinbase Agentic Wallets &amp; x402 (crypto/API micropayments), Tempo (micropayment rail profile), Stripe Issuing (agent virtual cards/controls), Agentcard (agent card identity).</p>
         <p class="hint">Local verification is offline (Ed25519 + SHA-256). Real settlement requires a running Michael/AgentPay proxy and configured rail credentials. Never paste real funded wallet keys; use disposable/test keys.</p>
       </div>
     </section>
@@ -351,6 +361,18 @@ const RAILS = {
     hint: 'Micropayment/metered rail profile (stub/config): tags requests as Tempo rail for policy/audit; settlement adapter is configurable.',
     approveOver: '1',
     meta: { rail: 'tempo_micropayment', mode: 'micropayment' }
+  },
+  stripe_issuing: {
+    label: 'Stripe Issuing',
+    hint: 'Agent virtual cards & spend controls: per-agent budgets, merchant/category limits, real-time auth decisions (adapter/config).',
+    approveOver: '100',
+    meta: { rail: 'stripe_issuing', mode: 'issuing_controls' }
+  },
+  agentcard: {
+    label: 'Agentcard',
+    hint: 'Agent payment card identity/profile with policy limits and auditable human approvals (adapter/config).',
+    approveOver: '100',
+    meta: { rail: 'agentcard', mode: 'agent_card' }
   }
 };
 
@@ -432,7 +454,7 @@ async function doProxySend() {
   const rail = document.getElementById('proxy-rail').value;
   const railMeta = document.getElementById('proxy-rail-meta').value.trim();
   // Local in-app HITL approval prompt (Prava/Mastercard Agent Pay piece).
-  const needsHitl = (rail === 'prava_hitl' || rail === 'mastercard_agent_pay');
+  const needsHitl = (rail === 'prava_hitl' || rail === 'mastercard_agent_pay' || rail === 'stripe_issuing' || rail === 'agentcard');
   if (approveOverRaw !== '' || needsHitl) {
     const threshold = approveOverRaw !== '' ? Number(approveOverRaw) : null;
     const label = (RAILS[rail] || {}).label || rail;

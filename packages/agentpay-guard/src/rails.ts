@@ -10,7 +10,9 @@ export type MichaelRailId =
   | 'mastercard_agent_pay'
   | 'prava_hitl'
   | 'coinbase_x402'
-  | 'tempo_micropayment';
+  | 'tempo_micropayment'
+  | 'stripe_issuing'
+  | 'agentcard';
 
 export interface RailProfile {
   id: MichaelRailId;
@@ -55,6 +57,24 @@ export const RAIL_PROFILES: Record<MichaelRailId, RailProfile> = {
     description:
       'Metered micropayment rail profile for low-latency API payments; settlement adapter configurable.',
     requiresHumanApproval: false,
+    settlement: 'adapter',
+  },
+  stripe_issuing: {
+    id: 'stripe_issuing',
+    label: 'Stripe Issuing',
+    kind: 'mandate',
+    description:
+      'Card-issuing spend controls: per-agent virtual cards/budgets, merchant/category limits, and real-time authorization decisions.',
+    requiresHumanApproval: true,
+    settlement: 'adapter',
+  },
+  agentcard: {
+    id: 'agentcard',
+    label: 'Agentcard',
+    kind: 'mandate',
+    description:
+      'Agent identity + payment card profile for controlled agent spend, with policy limits and auditable approvals.',
+    requiresHumanApproval: true,
     settlement: 'adapter',
   },
 };

@@ -14,6 +14,11 @@ Java crypto bridge). Purple "M" brand.
 - **Tempo** — micropayment/metered rail profile (rail selection + metadata +
   receipt tagging); settlement adapter configurable/stubbed.
 
+- **Stripe Issuing** — per-agent virtual card/budget model, merchant/category
+  controls, and real-time authorization decisions mapped to policy/HITL/audit.
+- **Agentcard** — agent payment-card identity/profile with controlled spend
+  limits and auditable approvals.
+
 ## Features
 
 - **Verify** — offline Ed25519 verification of a Spend Token / mandate

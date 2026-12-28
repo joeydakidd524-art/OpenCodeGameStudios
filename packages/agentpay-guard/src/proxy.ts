@@ -354,7 +354,7 @@ export function createPaymentProxy(options: ProxyOptions): Server {
     }
 
     let policyDecision: 'allowed' | 'approved_by_human' = 'allowed';
-    const railRequiresHitl = selectedRail === 'prava_hitl' || selectedRail === 'mastercard_agent_pay';
+    const railRequiresHitl = selectedRail === 'prava_hitl' || selectedRail === 'mastercard_agent_pay' || selectedRail === 'stripe_issuing' || selectedRail === 'agentcard';
     if (decision.decision === 'approval_required' || (railRequiresHitl && decision.decision === 'allowed')) {
       const approved = await options.approvalHandler.request({
         agent: claims.sub,
