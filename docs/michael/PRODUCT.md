@@ -1,39 +1,34 @@
-# Michael — Agentic Payments Control Plane
+# Michael — Approve or block agent spending
 
-Michael controls what AI agents are allowed to pay, enforces human approval when needed, and produces verifiable audit evidence.
+Michael is a simple control app for AI agents that can spend money. It sets a limit, asks for approval when needed, and keeps a verified receipt.
 
-## Buyer / problem
-- Teams using AI agents that can spend money (API calls, SaaS, ads, vendor payments).
-- Risks: runaway spend, wrong merchant, no approval, no audit trail.
+## V1 (simple, Stripe Issuing-first)
+- **Main product:** Michael mobile app (Android) + small service/proxy.
+- **Default mode:** Demo mode (no real money) so anyone can try it in 30 seconds.
+- **Primary real connection (v1):** **Stripe Issuing** (real card spending controls for business agents).
+- **Other rails:** Mastercard Agent Pay, Prava HITL, Coinbase x402/USDC, Tempo, Agentcard are available as advanced/coming-soon connectors behind the control plane (not the main v1 flow).
 
-## Core value
-- **Mandates:** signed spend limits (budget, per-tx, allow/deny merchant, expiry, purpose).
-- **Human-in-the-loop:** local prompt + server approval queue before settlement (Prava-style).
-- **Policy proxy:** verifies mandate, evaluates policy, reserves spend, settles via rail.
-- **Verifiable audit:** SHA-256 hash-chained, Ed25519-signed receipts; offline verification + JSON/CSV export.
+## The 3-screen app
+1. **Home** — Protected/Paused, limit, spending, pending count.
+2. **Approvals** — approve/deny requests with a clear reason.
+3. **Receipts** — verified history + export/share.
 
-## Integrated rail pieces
-| Rail | Piece integrated | Status |
-|---|---|---|
-| Mastercard Agent Pay | Mandate/consumer controls + HITL confirmation | Control-plane integrated |
-| Prava | Human-in-the-loop approval queue | Integrated |
-| Coinbase Agentic Wallets & x402 | Crypto/API micropayments (USDC EIP-3009) | Live x402 flow (configurable) |
-| Tempo | Micropayment/metered rail profile | Profile integrated (adapter config) |
-| Stripe Issuing | Agent virtual card/budget controls | Control-plane integrated |
-| Agentcard | Agent card identity/controlled spend | Control-plane integrated |
+Setup is 3 steps: **Name agent -> Set limit -> Choose connection (Demo or Stripe Issuing)**.
 
-Honest status: control plane + x402 flow are implemented; live card-network/Stripe Issuing/Tempo settlement requires partner credentials/program onboarding.
+## What "complete" means for v1
+- Works out of the box in Demo mode.
+- One real connector path: Stripe Issuing sandbox first, then live (requires Stripe account/Issuing program + Michael service config).
+- Human approval before risky/over-limit spend (HITL).
+- Verified receipt proof (Ed25519 signature + hash chain) and export (JSON; PDF/share next).
+- Auto-update check in app (install tap for sideloaded APK).
+- Clear privacy/terms/help in Settings.
 
-## Packaging (recommended)
-- **Starter:** local policy + audit, demo/mock rail.
-- **Pro:** HITL approvals, team roles, audit export, managed proxy.
-- **Business:** production rail connectors, SSO, SIEM/webhooks, SLA.
+## Honest status
+- Implemented now: demo flow, limits, approvals inbox, receipt verification/export, update checks, policy proxy/HITL/audit backend, Stripe Issuing as the selected rail profile.
+- Requires real accounts/integration for production: Stripe Issuing credentials/program, hosted Michael service, real push notifications, auth/accounts, and app-store distribution for fully managed updates.
 
-## Demo
-```bash
-cd packages/agentpay-guard
-npm run demo:michael
-# Admin: http://127.0.0.1:8788/admin
-# App:   http://127.0.0.1:8788/app
-# Proxy: http://127.0.0.1:8787
-```
+## Pricing (simple)
+- **Free / Demo:** local demo, no real money.
+- **Pro ($29/mo):** 1 real connection (Stripe Issuing sandbox/live), approvals, verified receipts/export.
+- **Team ($99/mo):** multiple agents/users, shared approvals, audit exports, webhook/SIEM.
+- **Business (custom):** compliance support, SSO, SLA, additional rails/connectors.

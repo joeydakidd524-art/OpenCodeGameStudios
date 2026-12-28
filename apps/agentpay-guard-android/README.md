@@ -1,52 +1,31 @@
-# Michael (Android)
+# Michael Android app
 
-Michael is an installable Android agentic-payments guard app (WebView + native
-Java crypto bridge). Purple "M" brand.
+Simple mobile app for Michael: **Approve or block agent spending.**
 
-## What it integrates (a piece of each)
-
-- **Mastercard Agent Pay** — mandate/controls model: spend limits, merchant
-  rules, expiry/purpose, and human confirmation for sensitive actions.
-- **Prava** — human-in-the-loop approvals: local in-app prompt and server
-  approval queue (`/__agentpay/approvals`) before settlement.
-- **Coinbase Agentic Wallets & x402** — crypto/API micropayments via x402
-  (EIP-3009 USDC) through the policy proxy, with verifiable settlement/receipts.
-- **Tempo** — micropayment/metered rail profile (rail selection + metadata +
-  receipt tagging); settlement adapter configurable/stubbed.
-
-- **Stripe Issuing** — per-agent virtual card/budget model, merchant/category
-  controls, and real-time authorization decisions mapped to policy/HITL/audit.
-- **Agentcard** — agent payment-card identity/profile with controlled spend
-  limits and auditable approvals.
-
-## Features
-
-- **Verify** — offline Ed25519 verification of a Spend Token / mandate
-  (`base64url(payload).base64url(signature)`).
-- **Pay / Proxy** — sends requests through the Michael policy proxy with
-  `x-spend-token` + selected rail headers; shows receipt/payment response.
-  Includes local HITL prompt and server-approval resolve (HttpApproval).
-- **Audit** — verifies signed receipt hash chain (SHA-256 + Ed25519) and
-  summarizes decisions/totals. Includes "Load sample fixture".
+## What it does (v1)
+- 3-step setup: name agent, set limit, choose Demo or Stripe Issuing.
+- Home: protected/paused status + spending summary.
+- Approvals: approve/deny requests with plain reasons (local demo + live service queue).
+- Receipts: verified proof history + JSON export.
+- Settings: connection, auto-update check, help, privacy/terms. Advanced tools hidden.
 
 ## Build
-
-```sh
+```bash
+cd apps/agentpay-guard-android
 export JAVA_HOME=/data/data/ai.antigem/files/usr/lib/jvm/java-21-openjdk
 ./gradlew --no-daemon assembleDebug
-# APK: app/build/outputs/apk/debug/app-debug.apk
 ```
 
-Notes:
-- Requires Android SDK (platform/build-tools). `gradle.properties` pins
-  `android.aapt2FromMavenOverride` to the system arm64 aapt2 (needed on
-  aarch64 hosts where Maven aapt2 is x86_64).
-- `minSdk 33` (Ed25519 / modern WebView).
-- Never paste real funded wallet keys; use disposable/test keys.
+APK output: `app/build/outputs/apk/debug/app-debug.apk` (copy to `release/michael.apk` for update channel).
 
-## Install on this device
-
-```sh
+## Install (Termux/Android)
+```bash
+cp app/build/outputs/apk/debug/app-debug.apk /sdcard/Download/michael.apk
 termux-open /sdcard/Download/michael.apk
-# or open Downloads and tap michael.apk
 ```
+If blocked, allow installing unknown apps for the installer.
+
+## Notes
+- Demo mode uses test data and does not move real money.
+- Stripe Issuing is the primary real connection for v1; real live settlement needs Stripe Issuing setup + Michael service config.
+- Sideloaded APK updates are check-and-install (user confirms); silent background install is not supported without Play Store/MDM/device-owner.

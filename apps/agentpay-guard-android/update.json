@@ -1,7 +1,7 @@
 {
   "app": "michael",
-  "versionCode": 3,
-  "versionName": "0.2.1",
+  "versionCode": 4,
+  "versionName": "0.3.0",
   "apkUrl": "https://github.com/joeydakidd524-art/OpenCodeGameStudios/raw/fix/skill-framework-validation/apps/agentpay-guard-android/release/michael.apk",
-  "notes": "Michael simplified mobile flow, HITL approvals, receipts, multi-rail control plane, automatic update checks."
+  "notes": "Simplified Michael: 3-step setup, Home/Approvals/Receipts, Stripe Issuing as the main connection, demo mode, clearer receipts and auto-update."
 }

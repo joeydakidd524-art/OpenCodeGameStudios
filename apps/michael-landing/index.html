@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Michael — Approve or block agent spending</title>
+  <style>
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#120b1f;color:#f6f2ff}
+    .wrap{max-width:900px;margin:0 auto;padding:40px 20px}
+    .hero{padding:40px 0}
+    .badge{display:inline-block;background:#2a1c47;border:1px solid #433066;color:#d9c9ff;padding:6px 12px;border-radius:999px;font-size:13px}
+    h1{font-size:48px;line-height:1.05;margin:16px 0} p{color:#c7b9e6;line-height:1.6}
+    .cta a{display:inline-block;margin:10px 10px 0 0;padding:14px 20px;border-radius:14px;text-decoration:none;font-weight:700}
+    .primary{background:#a06bff;color:#fff}.secondary{background:#251a42;color:#fff;border:1px solid #433066}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:28px 0}
+    .card{background:#1d1430;border:1px solid #352a52;border-radius:18px;padding:20px}
+    .price{font-size:28px;font-weight:800;color:#fff}
+    .small{font-size:13px;color:#c7b9e6}
+    ul{color:#c7b9e6;line-height:1.8}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="hero">
+      <span class="badge">Michael for agent payments</span>
+      <h1>Approve or block agent spending.</h1>
+      <p>Michael gives AI agents a spending limit, asks you before risky payments, and keeps a verified receipt. Start in Demo mode. Connect Stripe Issuing when you're ready for real card controls.</p>
+      <div class="cta">
+        <a class="primary" href="../agentpay-guard-android/release/michael.apk">Download Android app</a>
+        <a class="secondary" href="./demo.html">See the simple flow</a>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="card"><h3>1. Set a limit</h3><p>Name your agent and set a weekly limit. Choose when Michael should ask you first.</p></div>
+      <div class="card"><h3>2. Approve or deny</h3><p>When a payment needs you, it appears in Approvals with a plain reason.</p></div>
+      <div class="card"><h3>3. Get a verified receipt</h3><p>Every decision is recorded with a proof you can check and export.</p></div>
+    </div>
+    <h2>Simple pricing</h2>
+    <div class="grid">
+      <div class="card"><div class="price">Free</div><p class="small">Demo mode</p><ul><li>Try the full flow</li><li>No real money</li><li>Local receipts</li></ul></div>
+      <div class="card"><div class="price">$29/mo</div><p class="small">Pro</p><ul><li>Stripe Issuing connection</li><li>Approvals + limits</li><li>Verified receipts/export</li></ul></div>
+      <div class="card"><div class="price">$99/mo</div><p class="small">Team</p><ul><li>Multiple agents/users</li><li>Shared approvals</li><li>Audit exports/webhooks</li></ul></div>
+    </div>
+    <p class="small">Michael is a spending-control and audit tool. Real card payments require Stripe Issuing setup and supported account approval. Demo mode does not move real money.</p>
+  </div>
+</body>
+</html>
