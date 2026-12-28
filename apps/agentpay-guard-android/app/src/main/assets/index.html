@@ -90,6 +90,18 @@
         </div>
         <button class="btn secondary" onclick="showScreen('advanced')">Advanced / Connect rail</button>
       </div>
+
+      <div class="card" id="update-card">
+        <div class="toggle">
+          <div><div style="font-weight:800">App updates</div><div class="sub" id="update-status">Automatic update checks are on.</div></div>
+          <div id="autoupdate-switch" class="switch on" onclick="toggleAutoUpdate()" role="button"><div class="knob"></div></div>
+        </div>
+        <div id="update-details" class="small" style="margin-top:10px"></div>
+        <div class="row">
+          <button class="btn secondary" onclick="checkForUpdates(true)">Check now</button>
+          <button class="btn secondary" id="install-update-btn" onclick="installUpdate()" style="display:none">Install update</button>
+        </div>
+      </div>
     </section>
 
     <section id="screen-approvals" class="hidden">
@@ -155,6 +167,18 @@
         <label>Issuer public key (hex)</label><textarea id="audit-pub"></textarea>
         <label>Receipt log JSON</label><textarea id="audit-entries"></textarea>
         <button class="btn secondary" onclick="runAudit()">Verify receipts</button>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;margin-bottom:6px">Updates</div>
+        <label>Update manifest URL</label>
+        <input id="update-manifest-url" />
+        <label>Current version</label>
+        <input id="update-current" readonly />
+        <div class="row">
+          <button class="btn secondary" onclick="saveUpdateSettings()">Save</button>
+          <button class="btn secondary" onclick="checkForUpdates(true)">Check now</button>
+        </div>
+        <pre id="update-advanced-result" style="margin-top:10px">—</pre>
       </div>
     </section>
   </div>
@@ -368,10 +392,59 @@ async function doProxySend(){
   }catch(e){ setPre('proxy-result','Request failed: '+e); }
 }
 
+const APP_VERSION = '0.2.0';
+const APP_VERSION_CODE = 2;
+const DEFAULT_UPDATE_MANIFEST = 'https://raw.githubusercontent.com/joeydakidd524-art/OpenCodeGameStudios/fix/skill-framework-validation/apps/agentpay-guard-android/update.json';
+let latestUpdate = null;
+
+function getUpdateManifestUrl(){ return (localStorage.getItem('michael.updateManifest') || DEFAULT_UPDATE_MANIFEST).trim(); }
+function getAutoUpdateEnabled(){ const v = localStorage.getItem('michael.autoUpdate'); return v === null ? true : v === 'true'; }
+function setAutoUpdateEnabled(v){ localStorage.setItem('michael.autoUpdate', String(v)); const sw=$('autoupdate-switch'); if(sw) sw.classList.toggle('on', v); const st=$('update-status'); if(st) st.textContent = v ? 'Automatic update checks are on.' : 'Automatic update checks are off.'; }
+function toggleAutoUpdate(){ setAutoUpdateEnabled(!getAutoUpdateEnabled()); }
+function saveUpdateSettings(){ localStorage.setItem('michael.updateManifest', $('update-manifest-url').value.trim() || DEFAULT_UPDATE_MANIFEST); setPre('update-advanced-result', {ok:true, manifest:getUpdateManifestUrl()}); }
+async function checkForUpdates(manual){
+  const manifestUrl = getUpdateManifestUrl();
+  try{
+    if(manual) { $('update-details').textContent = 'Checking for updates...'; }
+    const res = await fetch(manifestUrl, {cache:'no-store'});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const data = await res.json();
+    const remoteCode = Number(data.versionCode || 0);
+    const remoteName = data.versionName || String(remoteCode);
+    const hasUpdate = remoteCode > APP_VERSION_CODE;
+    latestUpdate = hasUpdate ? data : null;
+    const msg = hasUpdate
+      ? `Update available: v${remoteName} (current v${APP_VERSION}). ${data.notes||''}`
+      : `You're up to date (v${APP_VERSION}).`;
+    $('update-details').textContent = msg;
+    const btn=$('install-update-btn'); if(btn) btn.style.display = hasUpdate ? 'block' : 'none';
+    if($('update-advanced-result')) setPre('update-advanced-result', {current:APP_VERSION,currentCode:APP_VERSION_CODE,remoteName,remoteCode,hasUpdate,apkUrl:data.apkUrl||null});
+    if(hasUpdate && !manual){
+      // soft prompt on auto-check
+      $('update-status').textContent = 'Update available: v'+remoteName;
+    }
+    return data;
+  }catch(e){
+    const msg = 'Update check failed: '+e;
+    if(manual) $('update-details').textContent = msg;
+    if($('update-advanced-result')) setPre('update-advanced-result', msg);
+    return null;
+  }
+}
+function installUpdate(){
+  const url = (latestUpdate && latestUpdate.apkUrl) || getUpdateManifestUrl().replace(/update\.json$/, 'release/michael.apk');
+  // Open APK URL; Android will download/open installer. termux-open not available from webview.
+  window.location.href = url;
+}
+
 // keep advanced audit-pub/token-pub in sync a bit
 (function init(){
   $('q-agent').value='my-agent';
+  $('update-manifest-url').value = getUpdateManifestUrl();
+  $('update-current').value = APP_VERSION + ' ('+APP_VERSION_CODE+')';
+  setAutoUpdateEnabled(getAutoUpdateEnabled());
   renderApprovals(); renderReceipts(); renderHome();
+  if(getAutoUpdateEnabled()) { setTimeout(()=>checkForUpdates(false), 1200); }
 })();
 </script>
 </body>
