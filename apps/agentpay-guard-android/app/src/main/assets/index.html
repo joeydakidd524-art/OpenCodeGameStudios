@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
-  <title>AgentPay Guard</title>
+  <title>Michael</title>
   <style>
-    :root { --bg:#0f141a; --card:#18212b; --ink:#e8eef5; --muted:#9fb0c0; --accent:#4cc38a; --danger:#ff7a7a; --line:#2a3642; }
+    :root { --bg:#120b1f; --card:#1d1430; --ink:#f3efff; --muted:#c7b9e6; --accent:#a06bff; --accent2:#6d3bd6; --danger:#ff7a7a; --line:#352a52; }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
     body { margin:0; background:var(--bg); color:var(--ink); }
     header { padding:16px; border-bottom:1px solid var(--line); position:sticky; top:0; background:var(--bg); }
@@ -37,14 +37,18 @@
   </style>
 </head>
 <body>
-  <header>
-    <h1>AgentPay Guard</h1>
-    <p>Spend tokens · policy proxy · approvals · audit</p>
+  <header style="display:flex;gap:12px;align-items:center;">
+    <img src="michael-logo.png" alt="Michael" style="width:44px;height:44px;border-radius:12px;flex:0 0 auto;" />
+    <div>
+      <h1 style="margin:0;font-size:22px;">Michael</h1>
+      <p style="margin:4px 0 0;color:var(--muted);font-size:12px;">Agentic payments guard · mandates · approvals · micropayments · audit</p>
+    </div>
   </header>
   <nav>
     <button id="tab-token" class="active" onclick="showTab('token')">Verify Token</button>
-    <button id="tab-proxy" onclick="showTab('proxy')">Proxy / Pay</button>
+    <button id="tab-proxy" onclick="showTab('proxy')">Pay / Proxy</button>
     <button id="tab-audit" onclick="showTab('audit')">Audit</button>
+    <button id="tab-rails" onclick="showTab('rails')">Rails</button>
     <button id="tab-about" onclick="showTab('about')">About</button>
   </nav>
   <main>
@@ -63,9 +67,17 @@
     <section id="screen-proxy" class="hidden">
       <div class="card">
         <div class="pill">HTTP</div><div class="pill">x-spend-token</div>
-        <label>Proxy base URL (AgentPay Guard proxy server)</label>
+        <label>Rail / strategy</label>
+        <select id="proxy-rail" onchange="applyRailDefaults()">
+          <option value="mastercard_agent_pay">Mastercard Agent Pay — mandate + human controls</option>
+          <option value="prava_hitl">Prava — human-in-the-loop approvals</option>
+          <option value="coinbase_x402" selected>Coinbase Agentic Wallets & x402 — crypto/API micropayments</option>
+          <option value="tempo_micropayment">Tempo — micropayments / metered API</option>
+        </select>
+        <p class="hint" id="rail-hint"></p>
+        <label>Michael proxy base URL (policy proxy server)</label>
         <input id="proxy-base" placeholder="http://127.0.0.1:8787" />
-        <label>Spend Token</label>
+        <label>Spend Token / Mandate token</label>
         <textarea id="proxy-token" placeholder="Paste token"></textarea>
         <div class="row">
           <div>
@@ -79,8 +91,10 @@
         </div>
         <label>Request body (optional)</label>
         <textarea id="proxy-body" placeholder='{"example":true}'></textarea>
-        <label>Local approval threshold (amount) — shows in-app approval prompt before send</label>
+        <label>Local approval threshold (amount) — local in-app HITL prompt before send</label>
         <input id="proxy-approve-over" placeholder="e.g. 100 (leave empty to disable local prompt)" />
+        <label>Rail metadata (JSON, optional — sent as X-Michael-Rail header)</label>
+        <input id="proxy-rail-meta" placeholder='{"rail":"coinbase_x402"}' />
         <button class="btn" onclick="doProxySend()">Send through proxy</button>
         <pre id="proxy-result">Result will appear here.</pre>
         <div style="margin-top:14px; border-top:1px solid var(--line); padding-top:12px;">
@@ -109,12 +123,35 @@
       </div>
     </section>
 
+    <section id="screen-rails" class="hidden">
+      <div class="card">
+        <p><strong>Michael rails</strong> <span class="pill">integrated pieces</span></p>
+        <p class="hint">Michael combines a piece of each rail into one control plane: mandate/token verification, policy proxy, human approvals, and signed audit receipts.</p>
+      </div>
+      <div class="card">
+        <p><strong>Mastercard Agent Pay</strong> <span class="pill">Mandate + controls</span></p>
+        <p class="hint">Integrated piece: agentic payment <em>mandate</em> model (spend limits, merchant allow/deny, expiry, purpose) + explicit human control/approval gates before spend. In Michael this maps to Spend Token mandates, policy checks, and approval prompts.</p>
+      </div>
+      <div class="card">
+        <p><strong>Prava</strong> <span class="pill">Human-in-the-loop</span></p>
+        <p class="hint">Integrated piece: HITL approval queue. When a payment requires approval, Michael parks the request and resolves it via in-app local prompt or server approval endpoint (<code>/__agentpay/approvals</code>) so a human decides allow/deny.</p>
+      </div>
+      <div class="card">
+        <p><strong>Coinbase Agentic Wallets &amp; x402</strong> <span class="pill">Crypto / API micropayments</span></p>
+        <p class="hint">Integrated piece: x402 payment-required flow (EIP-3009 USDC authorization) through the policy proxy; supports API/resource micropayments and on-chain settlement verification (mock/real facilitator configs in the Node package).</p>
+      </div>
+      <div class="card">
+        <p><strong>Tempo</strong> <span class="pill">Micropayments</span></p>
+        <p class="hint">Integrated piece: Tempo rail profile for low-latency/metered micropayments (rail selection + metadata + receipt rail tagging). Settlement adapter is configurable/stubbed until a Tempo endpoint/wallet is provided; policy/approval/audit still apply.</p>
+      </div>
+    </section>
+
     <section id="screen-about" class="hidden">
       <div class="card">
-        <p><strong>AgentPay Guard Mobile</strong></p>
-        <p class="hint">This app verifies AgentPay Guard Spend Tokens and signed receipt logs locally on-device (Ed25519 + SHA-256), and can send requests through an AgentPay Guard policy proxy over HTTP.</p>
-        <p class="hint">Scope: token verify, proxy/payment flow, in-app approval prompt (local threshold), audit export/verify. The Node package (<code>agentpay-guard</code>) remains the source of truth for issuing tokens and running the proxy.</p>
-        <p class="hint">Security note: never paste real funded wallet keys here. Use disposable/test keys.</p>
+        <p><strong>Michael</strong> <span class="pill">purple</span></p>
+        <p class="hint">Michael is an agentic payments guard app: verify mandates/tokens, enforce policy, route payments through a proxy, capture human approvals (HITL), and export verifiable audit evidence.</p>
+        <p class="hint">Rail pieces integrated: Mastercard Agent Pay (mandates/controls), Prava (human-in-the-loop approvals), Coinbase Agentic Wallets &amp; x402 (crypto/API micropayments), Tempo (micropayment rail profile).</p>
+        <p class="hint">Local verification is offline (Ed25519 + SHA-256). Real settlement requires a running Michael/AgentPay proxy and configured rail credentials. Never paste real funded wallet keys; use disposable/test keys.</p>
       </div>
     </section>
   </main>
@@ -133,7 +170,7 @@ const SAMPLE_ENTRIES = [{"body": {"v": 1, "receipt_id": "ba55af89-98fc-4079-a9f9
 const SAMPLE_PUB = "f5df6d2333c1666a75f70c8ae422090e835e8d43a360b35ee43713e09b3ff2b5";
 
 function showTab(name) {
-  for (const n of ['token','proxy','audit','about']) {
+  for (const n of ['token','proxy','audit','rails','about']) {
     document.getElementById('screen-' + n).classList.toggle('hidden', n !== name);
     document.getElementById('tab-' + n).classList.toggle('active', n === name);
   }
@@ -290,6 +327,44 @@ function resolveApproval(value) {
   if (approvalResolver) { approvalResolver(value); approvalResolver = null; }
 }
 
+const RAILS = {
+  mastercard_agent_pay: {
+    label: 'Mastercard Agent Pay',
+    hint: 'Mandate + consumer controls: enforces spend limits/merchant rules and requires human confirmation for sensitive payments.',
+    approveOver: '100',
+    meta: { rail: 'mastercard_agent_pay', mode: 'mandate_hitl' }
+  },
+  prava_hitl: {
+    label: 'Prava (HITL)',
+    hint: 'Human-in-the-loop: route payments for explicit human approval before settlement (local prompt + server approval queue).',
+    approveOver: '0',
+    meta: { rail: 'prava_hitl', mode: 'human_approval' }
+  },
+  coinbase_x402: {
+    label: 'Coinbase Agentic Wallets & x402',
+    hint: 'Crypto/API micropayments via x402 (EIP-3009 USDC). Proxy handles 402 challenge, signs, verifies, settles, and records receipts.',
+    approveOver: '',
+    meta: { rail: 'coinbase_x402', mode: 'x402_micropayment' }
+  },
+  tempo_micropayment: {
+    label: 'Tempo',
+    hint: 'Micropayment/metered rail profile (stub/config): tags requests as Tempo rail for policy/audit; settlement adapter is configurable.',
+    approveOver: '1',
+    meta: { rail: 'tempo_micropayment', mode: 'micropayment' }
+  }
+};
+
+function applyRailDefaults() {
+  const v = document.getElementById('proxy-rail').value;
+  const r = RAILS[v] || RAILS.coinbase_x402;
+  document.getElementById('rail-hint').textContent = r.hint;
+  const meta = document.getElementById('proxy-rail-meta');
+  if (!meta.value || meta.dataset.auto === '1') { meta.value = JSON.stringify(r.meta); meta.dataset.auto = '1'; }
+  const ao = document.getElementById('proxy-approve-over');
+  if (ao.dataset.auto !== '0') { ao.value = r.approveOver; ao.dataset.auto = '1'; }
+}
+document.addEventListener('DOMContentLoaded', () => { try { applyRailDefaults(); } catch(e) {} });
+
 let approvalsTimer = null;
 async function refreshApprovals() {
   const base = document.getElementById('proxy-base').value.trim().replace(/\/+$/, '');
@@ -354,19 +429,25 @@ async function doProxySend() {
   const approveOverRaw = document.getElementById('proxy-approve-over').value.trim();
   if (!base || !token) { setPre('proxy-result', 'Provide proxy base URL and token.'); return; }
 
-  // Local in-app approval prompt (client-side gate) when a threshold is set.
-  if (approveOverRaw !== '') {
-    const threshold = Number(approveOverRaw);
-    if (Number.isFinite(threshold) && threshold >= 0) {
-      const ok = await askApproval('Local approval gate: you set approve_over=' + threshold + '. Approve sending this request through the proxy? (The proxy enforces the real token policy.)');
-      if (!ok) { setPre('proxy-result', { status: 'denied', reason: 'local_approval_rejected' }); return; }
-    }
+  const rail = document.getElementById('proxy-rail').value;
+  const railMeta = document.getElementById('proxy-rail-meta').value.trim();
+  // Local in-app HITL approval prompt (Prava/Mastercard Agent Pay piece).
+  const needsHitl = (rail === 'prava_hitl' || rail === 'mastercard_agent_pay');
+  if (approveOverRaw !== '' || needsHitl) {
+    const threshold = approveOverRaw !== '' ? Number(approveOverRaw) : null;
+    const label = (RAILS[rail] || {}).label || rail;
+    const msg = needsHitl
+      ? `HITL approval (${label}): approve sending this ${method} ${path} through the proxy?` + (threshold !== null ? ` (local threshold ${threshold})` : '')
+      : `Local approval gate: you set approve_over=${threshold}. Approve sending this request through the proxy? (The proxy enforces the real token policy.)`;
+    const ok = await askApproval(msg);
+    if (!ok) { setPre('proxy-result', { status: 'denied', reason: 'local_hitl_rejected', rail }); return; }
   }
 
   setPre('proxy-result', 'Sending...');
   try {
     const url = base + (path.startsWith('/') ? path : '/' + path);
-    const opts = { method, headers: { 'x-spend-token': token } };
+    const opts = { method, headers: { 'x-spend-token': token, 'x-michael-rail': rail } };
+    if (railMeta) opts.headers['x-michael-rail-meta'] = railMeta;
     if (bodyText && method !== 'GET' && method !== 'HEAD') {
       opts.headers['content-type'] = 'application/json';
       opts.body = bodyText;

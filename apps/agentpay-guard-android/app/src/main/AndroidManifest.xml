@@ -3,7 +3,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <application
         android:allowBackup="false"
-        android:label="AgentPay Guard"
+        android:label="Michael"
+        android:icon="@drawable/michael_logo"
+        android:roundIcon="@drawable/michael_logo"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
         android:theme="@android:style/Theme.Material.Light.NoActionBar">

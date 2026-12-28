@@ -159,7 +159,7 @@ function sendJson(res: ServerResponse, status: number, payload: unknown): void {
     'content-type': 'application/json',
     'content-length': Buffer.byteLength(body),
     'access-control-allow-origin': '*',
-    'access-control-allow-headers': 'content-type, x-spend-token, payment-signature',
+    'access-control-allow-headers': 'content-type, x-spend-token, payment-signature, x-michael-rail, x-michael-rail-meta',
     'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
   });
   res.end(body);
@@ -214,7 +214,7 @@ export function createPaymentProxy(options: ProxyOptions): Server {
     if (req.method === 'OPTIONS') {
       res.writeHead(204, {
         'access-control-allow-origin': '*',
-        'access-control-allow-headers': 'content-type, x-spend-token, payment-signature',
+        'access-control-allow-headers': 'content-type, x-spend-token, payment-signature, x-michael-rail, x-michael-rail-meta',
         'access-control-allow-methods': 'GET,POST,PUT,DELETE,OPTIONS',
       });
       res.end();
@@ -251,6 +251,9 @@ export function createPaymentProxy(options: ProxyOptions): Server {
 
     const tokenHeader = req.headers['x-spend-token'];
     const token = Array.isArray(tokenHeader) ? tokenHeader[0] : tokenHeader;
+    const selectedRailHeader = req.headers['x-michael-rail'];
+    const selectedRail = Array.isArray(selectedRailHeader) ? selectedRailHeader[0] : selectedRailHeader;
+    if (selectedRail) res.setHeader('x-michael-rail', String(selectedRail));
     if (!token) {
       sendJson(res, 401, { decision: 'denied', reason: 'missing_token' });
       return;
@@ -351,7 +354,8 @@ export function createPaymentProxy(options: ProxyOptions): Server {
     }
 
     let policyDecision: 'allowed' | 'approved_by_human' = 'allowed';
-    if (decision.decision === 'approval_required') {
+    const railRequiresHitl = selectedRail === 'prava_hitl' || selectedRail === 'mastercard_agent_pay';
+    if (decision.decision === 'approval_required' || (railRequiresHitl && decision.decision === 'allowed')) {
       const approved = await options.approvalHandler.request({
         agent: claims.sub,
         claims,

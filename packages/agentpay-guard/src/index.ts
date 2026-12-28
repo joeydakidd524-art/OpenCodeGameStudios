@@ -59,6 +59,14 @@ export {
   type ProxyOptions,
 } from './proxy.ts';
 export { keccak256, keccak256Hex, keccak256utf8 } from './keccak.ts';
+
+export {
+  RAIL_PROFILES,
+  getRailProfile,
+  listRailProfiles,
+  type MichaelRailId,
+  type RailProfile,
+} from './rails.ts';
 export {
   addressFromPrivateKey,
   generatePrivateKey,
